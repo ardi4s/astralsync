@@ -1,0 +1,81 @@
+/* Semantic aliases. Every value resolves to a raw Geist token or a documented Geist default. */
+:root {
+  --font-sans: "Geist Sans", "Geist", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, monospace;
+
+  --color-bg: var(--geist-background-100);
+  --color-bg-subtle: var(--geist-background-200);
+  --color-surface: var(--geist-background-100);
+  --color-surface-raised: var(--geist-background-100);
+  --color-surface-overlay: var(--geist-background-100);
+  --color-text: var(--geist-gray-1000);
+  --color-text-secondary: var(--geist-gray-900);
+  --color-text-muted: var(--geist-gray-800);
+  --color-text-disabled: var(--geist-gray-700);
+  --color-border: var(--geist-gray-alpha-400);
+  --color-border-subtle: var(--geist-gray-alpha-200);
+  --color-border-strong: var(--geist-gray-alpha-600);
+  --color-hover: var(--geist-gray-alpha-100);
+  --color-active: var(--geist-gray-alpha-200);
+  --color-selected: var(--geist-gray-alpha-200);
+  --color-primary: var(--geist-gray-1000);
+  --color-on-primary: var(--geist-background-100);
+  --color-link: var(--geist-light-blue-700);
+  --color-focus: var(--geist-light-blue-700);
+  --color-info: var(--geist-light-blue-700);
+  --color-success: var(--geist-light-green-700);
+  --color-warning: var(--geist-light-amber-700);
+  --color-danger: var(--geist-light-red-800);
+  --color-on-danger: #ffffff;
+  --color-info-text: var(--geist-light-blue-700);
+  --color-success-text: var(--geist-light-green-900);
+  --color-warning-text: var(--geist-light-amber-900);
+  --color-danger-text: var(--geist-light-red-800);
+  --color-info-bg: var(--geist-light-blue-100);
+  --color-success-bg: var(--geist-light-green-100);
+  --color-warning-bg: var(--geist-light-amber-100);
+  --color-danger-bg: var(--geist-light-red-100);
+  --color-code-bg: var(--geist-gray-alpha-100);
+  --color-overlay: rgb(0 0 0 / 0.4);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+}
+
+[data-theme="dark"] {
+  --color-link: var(--geist-dark-blue-900);
+  --color-focus: var(--geist-dark-blue-900);
+  --color-info: var(--geist-dark-blue-900);
+  --color-success: var(--geist-dark-green-900);
+  --color-warning: var(--geist-dark-amber-700);
+  --color-danger: var(--geist-dark-red-800);
+  --color-info-text: var(--geist-dark-blue-900);
+  --color-success-text: var(--geist-dark-green-900);
+  --color-warning-text: var(--geist-dark-amber-900);
+  --color-danger-text: var(--geist-dark-red-900);
+  --color-info-bg: var(--geist-dark-blue-100);
+  --color-success-bg: var(--geist-dark-green-100);
+  --color-warning-bg: var(--geist-dark-amber-100);
+  --color-danger-bg: var(--geist-dark-red-100);
+  --color-overlay: rgb(0 0 0 / 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-link: var(--geist-dark-blue-900);
+    --color-focus: var(--geist-dark-blue-900);
+    --color-info: var(--geist-dark-blue-900);
+    --color-success: var(--geist-dark-green-900);
+    --color-warning: var(--geist-dark-amber-700);
+    --color-danger: var(--geist-dark-red-800);
+    --color-info-text: var(--geist-dark-blue-900);
+    --color-success-text: var(--geist-dark-green-900);
+    --color-warning-text: var(--geist-dark-amber-900);
+    --color-danger-text: var(--geist-dark-red-900);
+    --color-info-bg: var(--geist-dark-blue-100);
+    --color-success-bg: var(--geist-dark-green-100);
+    --color-warning-bg: var(--geist-dark-amber-100);
+    --color-danger-bg: var(--geist-dark-red-100);
+    --color-overlay: rgb(0 0 0 / 0.65);
+  }
+}

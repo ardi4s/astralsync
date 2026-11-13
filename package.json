@@ -1,0 +1,32 @@
+{
+  "name": "astralsync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted cross-browser bookmark, history, and open-tabs vault",
+  "license": "Apache-2.0",
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "web",
+    "extension",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "bun run dev:web",
+    "dev:web": "cd web && bun run dev",
+    "dev:server": "cd server && go run ./cmd/astralsync",
+    "dev:extension": "cd extension && bun run dev",
+    "build": "bun run tokens:build && bun run build:web && bun run build:extension",
+    "build:web": "cd web && bun run build",
+    "build:extension": "cd extension && bun run build:chrome && bun run build:firefox",
+    "tokens:build": "cd packages/design-tokens && bun run build",
+    "test": "bun run test:server && bun run test:web && bun run test:extension",
+    "test:server": "cd server && go test ./...",
+    "test:web": "cd web && bun run test",
+    "test:extension": "cd extension && bun run test",
+    "typecheck": "bun run typecheck:web && bun run typecheck:extension",
+    "typecheck:web": "cd web && bun run typecheck",
+    "typecheck:extension": "cd extension && bun run typecheck",
+    "format": "gofmt -w server && cd web && bun run format",
+    "audit:tokens": "cd packages/design-tokens && bun run check"
+  }
+}

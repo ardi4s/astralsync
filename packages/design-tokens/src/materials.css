@@ -1,0 +1,36 @@
+/* Geist elevation. Depth clarifies layering; it is not a card aesthetic. */
+:root {
+  --shadow-raised: 0 2px 2px rgb(0 0 0 / 0.04);
+  --shadow-menu:
+    0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.04),
+    0 16px 24px -8px rgb(0 0 0 / 0.06);
+  --shadow-modal:
+    0 1px 1px rgb(0 0 0 / 0.02), 0 8px 16px -4px rgb(0 0 0 / 0.04),
+    0 24px 32px -8px rgb(0 0 0 / 0.06);
+  --shadow-tooltip: 0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.04);
+}
+
+[data-theme="dark"] {
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.16);
+  --shadow-menu:
+    0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.04),
+    0 16px 24px -8px rgb(0 0 0 / 0.06);
+  --shadow-modal:
+    0 1px 1px rgb(0 0 0 / 0.02), 0 8px 16px -4px rgb(0 0 0 / 0.04),
+    0 24px 32px -8px rgb(0 0 0 / 0.06);
+  --shadow-tooltip: 0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.16);
+    --shadow-menu:
+      0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.04),
+      0 16px 24px -8px rgb(0 0 0 / 0.06);
+    --shadow-modal:
+      0 1px 1px rgb(0 0 0 / 0.02), 0 8px 16px -4px rgb(0 0 0 / 0.04),
+      0 24px 32px -8px rgb(0 0 0 / 0.06);
+    --shadow-tooltip:
+      0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.04);
+  }
+}

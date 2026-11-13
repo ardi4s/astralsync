@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Spec traceability reminder",
+      "description": "When a spec file changes, ask the agent to check requirement, design, and task traceability before continuing.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/specs/.*\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec file changed. Before implementing anything else: check that the requirement IDs, design sections, and task references still agree; update tasks.md for any new acceptance criterion; and confirm that no requirement is silently dropped. Report the exact files and IDs you changed."
+      }
+    }
+  ]
+}

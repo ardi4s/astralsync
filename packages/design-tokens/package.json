@@ -1,0 +1,17 @@
+{
+  "name": "@astralsync/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "style": "./src/index.css",
+  "exports": {
+    ".": "./src/index.css",
+    "./index.css": "./src/index.css",
+    "./tokens.json": "./tokens.json",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "bun run scripts/build.mjs",
+    "check": "bun run scripts/check.mjs"
+  }
+}

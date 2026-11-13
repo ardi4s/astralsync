@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Web typecheck on save",
+      "description": "Run the React/TypeScript typecheck when a web source file changes.",
+      "trigger": "PostFileSave",
+      "matcher": "web/src/.*\\.(ts|tsx|css)$",
+      "action": {
+        "type": "command",
+        "command": "cd web && bun run typecheck"
+      },
+      "timeout": 120
+    }
+  ]
+}

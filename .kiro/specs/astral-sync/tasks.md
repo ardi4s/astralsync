@@ -1,0 +1,369 @@
+# Implementation Plan — AstralSync
+
+**Status snapshot:** 2026-11-22
+**Scope:** delivered MVP for Kiroween 2026 (Frankenstein).
+**Rule:** a checkbox is checked only when the code and its verification are in
+this repository. Deferred work is listed explicitly rather than silently marked
+done or deleted.
+
+The original ten-day plan described delta sync, tombstones, and AI search.
+Those are larger than the submitted slice. The delivered architecture is
+React 19 + Vite 8, uses `GET /share-target`, and keeps the curated and ephemeral
+planes separate. The deviations are recorded in `docs/decisions/` and in the
+requirements note.
+
+## Delivered and verified
+
+### M0 — Foundation
+
+- [x] **0.1 Initialize the monorepo**
+  - Root `README.md`, Apache-2.0 `LICENSE`, `.gitignore`, `.env.example`.
+  - `server/`, `web/`, `extension/`, `packages/design-tokens/`, `docs/`.
+  - `.kiro/` is at the root and is not ignored.
+  - _Requirements: R16.1, R16.2, R16.3_
+
+- [x] **0.2 Commit the Kiro spec, steering, and hooks**
+  - `.kiro/specs/astral-sync/{requirements,design,tasks}.md`.
+  - `.kiro/steering/{product,tech,structure,geist}.md`.
+  - `.kiro/hooks/*.json` with Go format/test, web typecheck, and spec
+    traceability hooks; documented in `.kiro/hooks/README.md`.
+  - _Requirements: R16.2, R16.8_
+
+- [x] **0.3 Scaffold the Go server**
+  - `cmd/astralsync`, config loader, structured logger, request ID, graceful
+    shutdown, `GET /healthz`, `GET /readyz`.
+  - Fail-fast when `ASTRALSYNC_ADMIN_TOKEN` is empty.
+  - _Requirements: R1.1, R1.4, R14.7_
+
+- [x] **0.4 Design tokens and the React PWA**
+  - Geist tokens generated from `packages/design-tokens/tokens.json`.
+  - React 19 + Vite 8 + Tailwind 4 + React Router 7.
+  - Routes: `/`, `/bookmarks`, `/history`, `/tabs`, `/devices`, `/search`,
+    `/settings`, `/login`, `/share-target`, not-found, offline.
+  - _Requirements: R9.1, R15.1–R15.4_
+  - _Deviation: React SPA in `docs/decisions/0001-react-vite.md`._
+
+- [x] **0.5 Scaffold the WXT extension**
+  - Chrome MV3 and Firefox MV2 builds; background service worker, popup,
+    options.
+  - Icons at 16/32/48/96/128; builds pass for both targets.
+  - _Requirements: R12.1, R12.4, R12.8_
+
+- [x] **0.6 Add local commands and CI**
+  - `Makefile`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`.
+  - GitHub Actions runs Go tests/vet, web tests/typecheck/build, and extension
+    tests/typecheck/builds.
+  - _Requirements: R14.9, R16.7_
+
+- [x] **0.7 Deterministic seed**
+  - Six folders, 8 bookmarks, 8 history events, 4 open tabs, 2 devices.
+  - Seed only runs on an empty database.
+  - _Requirements: R16.5_
+
+### M1 — Auth, Pairing, and Curated Data
+
+- [x] **1.1 SQLite and migrations**
+  - `modernc.org/sqlite`, WAL, foreign keys, busy timeout, embedded migration
+    runner, idempotent `ensureColumn` upgrades.
+  - _Requirements: R1.2, R1.3, R14.6_
+
+- [x] **1.2 Owner bootstrap, session, and CSRF**
+  - `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
+  - HttpOnly, SameSite=Lax session cookie; CSRF token returned by `/me` and
+    required on cookie mutations.
+  - `Secure` cookie when the public URL is HTTPS.
+  - _Requirements: R2.1–R2.5, R13.1–R13.3_
+
+- [x] **1.3 Device pairing, hashed keys, and revocation**
+  - Short-lived six-digit one-time code; `POST /api/devices/pair`.
+  - Random `st_…` key returned once; SHA-256 stored; prefix for display.
+  - `DELETE /api/devices/{id}` revocation; immediate next-request rejection.
+  - Bearer keys take precedence over the dashboard cookie; invalid bearer does
+    not fall back to the cookie. Covered by a test.
+  - _Requirements: R2.5–R2.10, R13.3, R13.4_
+
+- [x] **1.4 Curated schema and API**
+  - `folders`, `bookmarks`, `bookmark_tags`, `sync_changes`.
+  - Folder counts, bookmark list/search/create, tags, Inbox default.
+  - _Requirements: R3.1–R3.6_
+
+- [x] **1.5 Snapshot endpoint**
+  - `GET /api/sync/snapshot` returns folders, bookmarks, cursor, server time.
+  - _Requirements: R4.1, R5.3_
+
+- [x] **1.6 URL normalization and share dedupe**
+  - HTTP(S) only; cap lengths; lowercase host, default ports, fragment removed,
+    trailing slash normalized.
+  - Partial unique index on owner + normalized URL; duplicate returns `200`
+    with `created:false`.
+  - _Requirements: R3.5, R10.3, R10.4, R10.7_
+
+- [x] **1.7 Integration tests**
+  - Login/CSRF, duplicate share, pairing, bearer access, pairing-code reuse,
+    history dedupe, complete tab replacement, validation/search.
+  - _Requirements: R14.5, R16.7_
+
+### M3 — Extension Foundation
+
+- [x] **3.1 Capability-aware browser adapter**
+  - Feature-detects `bookmarks`, `history`, and `tabs`; missing APIs produce a
+    warning rather than a crash.
+  - _Requirements: R12.4, R12.5_
+
+- [x] **3.2 Managed bookmark folder**
+  - Creates/reuses **AstralSync** under Other Bookmarks (or the first available
+    root); never touches personal folders.
+  - _Requirements: R4.6, R12.3_
+
+- [x] **3.3 Pairing and secure storage**
+  - Options status, pairing form, test connection, disconnect.
+  - Device key only in `storage.local`; server keeps only the hash.
+  - _Requirements: R2.5, R13.4_
+
+- [x] **3.4 Snapshot reconciliation and create push**
+  - Pull server bookmarks into the managed folder; push local-only URLs to the
+    server; server dedupe makes retries safe.
+  - Suppresses bookmark events caused by extension writes to avoid loops.
+  - _Requirements: R4.1, R4.2, R4.6, R4.8, R4.12_
+
+- [x] **3.5 Scheduler and status**
+  - One-minute alarm, event-triggered debounced sync, popup last-sync/error,
+    counts, badge.
+  - _Requirements: R4.11, R4.13_
+
+- [x] **3.6 Popup and options**
+  - Save this tab, Sync now, Options, dashboard link.
+  - Sync-scope toggles; tabs/history opt-in.
+  - _Requirements: R4.11, R12.8_
+
+- [x] **3.7 Extension tests and real-browser E2E**
+  - Vitest config invariants; Playwright persistent context with real MV3
+    service worker: pair, pull 8, push local, opt-in tabs/history, popup save,
+    revoke.
+  - _Requirements: R14.5, R16.7_
+
+### M4 — History and Tabs
+
+- [x] **4.1 History schema and ingest**
+  - `history_events` with normalized URL, visited time, device, title.
+  - `POST /api/sync/history`, max 200, invalid schemes skipped, dedupe by
+    `(device, normalized URL, visited time)`.
+  - _Requirements: R6.1–R6.4, R6.10_
+
+- [x] **4.2 Opt-in history collector**
+  - Default off; imports up to 7 days on first run, then a cursor window.
+  - _Requirements: R6.1, R6.9_
+
+- [x] **4.3 Tabs schema and complete snapshot**
+  - `POST /api/sync/tabs`; `complete:true` replaces only that device's set.
+  - HTTP(S) only; private tabs filtered client-side.
+  - _Requirements: R7.1–R7.4, R7.9_
+
+- [x] **4.4 Promote from history/tabs**
+  - Server creates an Inbox bookmark; source row stays read-only.
+  - _Requirements: R6.8, R8.1–R8.5_
+
+- [x] **4.5 Read-only UI**
+  - History timeline and Open tabs grouped by device, text filter, promote
+    action and pending state.
+  - _Requirements: R6.8, R7.6, R8_
+
+- [x] **4.6 Capability documentation**
+  - Browser matrix records PWA-only Chrome Android and no Safari/iOS extension.
+  - _Requirements: R12.1–R12.7_
+
+### M5 — Web Dashboard
+
+- [x] **5.1 Geist shell and navigation**
+  - Sidebar, topbar, mobile drawer, skip link, page header, stitched seam.
+  - _Requirements: R9.1, R15.1–R15.8_
+
+- [x] **5.2 Login and session guard**
+  - Owner token login, route guard, logout, `next` path handling.
+  - _Requirements: R2.1–R2.4_
+
+- [x] **5.3 Typed API and query layer**
+  - Single fetch layer, `ApiError`, CSRF-aware mutations, React Query caches.
+  - _Requirements: R9.2, R13.2_
+
+- [x] **5.4 Overview**
+  - Counts, recently saved, paired devices, recent activity, quick actions.
+  - _Requirements: R9.3_
+
+- [x] **5.5 Bookmarks and search**
+  - Folder rail, table, tags, keyword search, add dialog.
+  - _Requirements: R3.2, R9.4, R9.5 (keyword only)_
+
+- [x] **5.6 History and tabs pages**
+  - Timeline/list, filter, Promote to Inbox, read-only labeling.
+  - _Requirements: R6.8, R7.6, R8_
+
+- [x] **5.7 Devices**
+  - Device rows, heartbeat/online state, pairing modal with code copy, revoke.
+  - _Requirements: R2.6–R2.9, R7.11_
+
+- [x] **5.8 Settings and share fallbacks**
+  - Theme light/dark/system, Android guide, draggable bookmarklet, iOS Shortcut
+    guide/template, logout.
+  - _Requirements: R9.7, R10.8, R10.9, R15.9_
+
+- [x] **5.9 Responsive and accessibility pass**
+  - 390px layout with no overflow; labelled controls; focus visible; reduced
+    motion; dialogs trap and restore focus.
+  - _Requirements: R15.8, R15.10, R15.11_
+
+### M6 — PWA and Share Target
+
+- [x] **6.1 Manifest and icons**
+  - Name, short name, start URL, standalone, theme, 192/512/maskable/apple
+    icons, Share Target registration.
+  - _Requirements: R10.1, R10.2_
+
+- [x] **6.2 GET `/share-target`**
+  - Extracts first valid `http(s)` URL from `url` or `text`, strips trailing
+    prose punctuation/fragments, creates Inbox bookmark with cookie + CSRF,
+    reports saved/duplicate/unauthorized/invalid.
+  - Redirects to `/?shared=1`.
+  - _Requirements: R10.3–R10.7, R10.9_
+
+- [x] **6.3 Service worker and offline page**
+  - Precache shell/icons/offline page; network-first API, no authenticated API
+    cache. Offline route explains the state.
+  - _Requirements: R10.6_
+
+- [x] **6.4 Bookmarklet and iOS Shortcut**
+  - Real `javascript:` href set after mount; copy actions; iOS URL Encode +
+    Open URLs template using the existing PWA session.
+  - _Requirements: R10.8, R12.6, R12.7_
+
+- [x] **6.5 Share tests**
+  - URL extraction cases, punctuation, invalid schemes, duplicates, missing
+    session, mobile layout.
+  - _Requirements: R14.5, R10.7_
+
+### M7 — Verification and Hardening
+
+- [x] **7.1 Web Playwright smoke**
+  - 21 checks: login, overview, table, share save/duplicate, settings layout,
+    devices pairing, dark theme, accessible names, mobile overflow, console.
+  - _Requirements: R14.5, R15.10_
+
+- [x] **7.2 Extension Playwright E2E**
+  - 17 checks with real MV3 worker; see `docs/browser-matrix.md`.
+  - _Requirements: R14.5, R16.7_
+
+- [x] **7.3 Security pass**
+  - Bearer precedence, CSRF, origin allow-list, parameterized SQL, SPA
+    containment, data minimization, no secrets in logs.
+  - _Requirements: R13.1–R13.8, R13.10–R13.12_
+
+- [x] **7.4 Build and type gates**
+  - `go test ./...`, `go vet ./...`, web tests/typecheck/build, extension
+    tests/typecheck/build:chrome/build:firefox.
+  - _Requirements: R14.9_
+
+### M8 — Demo and Submission Materials
+
+- [x] **8.1 README and SUBMISSION**
+  - English quick start, architecture, feature list, security, limitations,
+    Kiro usage, third-party disclosures.
+  - _Requirements: R16.3, R16.4, R16.6_
+
+- [x] **8.2 Demo script and video script**
+  - `docs/demo.md`, `docs/video-script.md` (under 3 minutes).
+  - _Requirements: R16.5_
+
+- [x] **8.3 Screenshot evidence**
+  - `docs/screenshots/` with overview, bookmarks, share save/duplicate,
+    settings, devices, dark, mobile, extension popup/options.
+  - _Requirements: R15.10_
+
+- [x] **8.4 Repository audit**
+  - `.kiro/` not ignored; license present; no secrets; no unlicensed assets.
+  - _Requirements: R16.2, R16.6_
+
+- [ ] **8.5 Publish the public video**
+  - Script and local recording workflow are ready; a public URL must be added
+    before Devpost submission.
+  - _Requirements: R16.4_
+
+- [ ] **8.6 Push the public repository and submit**
+  - The working tree is complete but the remote URL and submission form are
+    operator actions.
+  - _Requirements: R16.1, R16.4_
+
+## Deferred by design
+
+These are not claimed as complete:
+
+- [ ] **Delta pull/push and cursor acknowledgement (R4.4, R4.9, R4.10).** The
+  MVP uses snapshots plus create dedupe.
+- [ ] **Tombstones, deletion propagation, and conflict diagnostics (R5).**
+  There is no web delete/edit UI, so the MVP does not claim this.
+- [ ] **Durable offline operation queue (R4.9)** and **offline share replay
+  (R10.5).** The service worker has an offline page, not a queued mutation log.
+- [ ] **History retention purge and settings (R6.6, R6.7).** Rows are stored;
+  no maintenance job runs.
+- [ ] **Tabs TTL cleanup (R7.5).** Complete snapshots replace rows; stale rows
+  are not purged on a timer.
+- [ ] **AI tagging, embeddings, and hybrid search (R11).** No provider is
+  configured; keyword search and manual tags are delivered.
+- [ ] **Rate limiting on login/pairing/sync/share (R13.9).** Documented as a
+  reverse-proxy deployment concern in `docs/security.md`.
+- [ ] **Backup/restore automation (R14.8).** The SQLite file and Docker volume
+  are the backup unit; no scheduler ships.
+- [ ] **Native iOS/Safari extension (R12.7).** Bookmarklet/Shortcut are the
+  supported paths.
+- [ ] **Multi-tenant accounts, public sharing, teams.** Out of scope.
+
+## Verification commands
+
+```bash
+make test
+make typecheck
+make build
+
+# Individual gates
+cd server && go test ./... && go vet ./...
+cd web && bun run test && bun run build
+cd extension && bun run test && bun run typecheck \
+  && bun run build:chrome && bun run build:firefox
+```
+
+Browser evidence for 2026-11-22:
+
+- Web Playwright: 21/21 pass, no unexpected console errors.
+- Extension Playwright: 17/17 pass with the real MV3 service worker.
+- `typescript` typecheck and production builds pass for web and both extension
+  targets.
+
+## Requirement coverage map
+
+| Area | Delivered | Deferred |
+|---|---|---|
+| Server/first run (R1) | Single binary, config, SQLite, health, seed | — |
+| Auth/pairing (R2) | Login, session, CSRF, hashed keys, revoke | Rate limits |
+| Curated data (R3) | Folders, bookmarks, tags, search, dedupe | Edit/delete UI |
+| Sync (R4) | Snapshot pull, create push, managed folder, events | Delta, tombstones, queue |
+| Deletion/conflict (R5) | — | All |
+| History (R6) | Ingest, dedupe, read-only UI, promote | Retention purge, date/device filters |
+| Tabs (R7) | Snapshot replace, private filter, promote | TTL purge, pinned/window detail |
+| Promote (R8) | History/tab → Inbox, idempotent | — |
+| Dashboard (R9) | Overview, bookmarks, history, tabs, devices, search, settings | Data export/delete |
+| PWA/share (R10) | Manifest, GET share target, dedupe, offline page, bookmarklet, iOS | Offline replay |
+| AI (R11) | — | All |
+| Browsers (R12) | Chrome/Firefox builds, PWA-only Android, Safari/iOS fallbacks | iOS extension |
+| Security (R13) | Token/cookie/CSRF, hashed keys, origins, validation | Rate limiting, encryption at rest |
+| Reliability (R14) | Tests, builds, request IDs, WAL, health | Backups, perf budget |
+| Geist (R15) | Tokens, themes, responsive, a11y, stitched seam | Full manual SR audit |
+| Kiro/submission (R16) | Spec, steering, hooks, seed, README, SUBMISSION, CI | Public video, public remote |
+
+## Kiro task protocol
+
+1. Update requirements and design before changing behavior.
+2. Check a task only when its command passes and evidence is in the repository.
+3. Add the verification command to the task when a new failure mode is found.
+4. Keep deferred requirements visible; do not delete them to make the plan look
+   complete.
+5. Update the traceability table when a requirement moves between delivered and
+   deferred.

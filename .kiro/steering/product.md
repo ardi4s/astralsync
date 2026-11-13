@@ -1,0 +1,59 @@
+# Product steering
+
+## One sentence
+
+AstralSync is a self-hosted seam between browsers: one vault for curated
+bookmarks plus read-only history and open tabs, with Android, Safari, and iOS
+paths that do not require a cloud account.
+
+## User
+
+One technical operator who runs a small server, uses more than one browser, and
+wants their own links without a SaaS. They care about privacy, a clean interface,
+and being able to revoke a browser. They do not need teams, sharing, or social
+features.
+
+## Two data planes
+
+1. **Curated**: folders and bookmarks. Durable, taggable, searchable, mirrored
+   into the extension’s dedicated `AstralSync` folder.
+2. **Ephemeral**: history events and active tabs. Read-only, time-bounded,
+   opt-in. The only bridge to the curated plane is **Promote to Bookmark**.
+
+Never let history or tabs mutate bookmarks implicitly. Never let a bookmark sync
+delete or rearrange personal browser folders.
+
+## Demo path
+
+Sign in with the owner token → overview → Android `/share-target` save →
+duplicate message → Settings bookmarklet/iOS fallback → Devices pairing →
+extension save/sync → promote history or tab → close. The deterministic script
+is `docs/demo.md`.
+
+## Browser support
+
+- Chrome and Firefox desktop: extension.
+- Chrome Android: installed PWA + Web Share Target only. Do not claim extension
+  support.
+- Safari macOS: PWA + bookmarklet.
+- iOS Safari: PWA + Shortcut.
+- No Safari/iOS extension; no Firefox Android extension claim.
+
+## Non-goals
+
+- Multi-tenant accounts, teams, public sharing.
+- Cloud hosting, telemetry, ads.
+- Reading page content, form data, cookies, or private windows.
+- AI features that block core sync. AI is optional and may be absent.
+- A second visual system. Geist only.
+
+## Kiroween constraints
+
+- Public repository, Apache-2.0.
+- `.kiro/` at the repository root, not ignored.
+- Working demo with seeded data.
+- English README and `SUBMISSION.md`.
+- Public video under 3 minutes.
+- Honest disclosure of tools, pre-existing code, and third-party assets.
+- The Frankenstein category is expressed by assembly and a restrained stitched
+  seam, not horror decoration.

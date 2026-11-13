@@ -1,0 +1,26 @@
+services:
+  astralsync:
+    build:
+      context: .
+    image: astralsync:local
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      ASTRALSYNC_ADDR: ":8080"
+      ASTRALSYNC_DB_PATH: /data/astralsync.db
+      ASTRALSYNC_WEB_DIST: /app/web/dist
+      ASTRALSYNC_PUBLIC_URL: ${ASTRALSYNC_PUBLIC_URL:-http://localhost:8080}
+    volumes:
+      - astralsync-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  astralsync-data:

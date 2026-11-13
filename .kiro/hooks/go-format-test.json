@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Go format and test",
+      "description": "Format a saved Go file and run the server test suite. No secrets and no destructive commands.",
+      "trigger": "PostFileSave",
+      "matcher": "server/.*\\.go$",
+      "action": {
+        "type": "command",
+        "command": "gofmt -w {{filePath}} && (cd server && go test ./...)"
+      },
+      "timeout": 120
+    }
+  ]
+}

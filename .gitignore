@@ -1,0 +1,35 @@
+# Environment — never commit secrets
+.env
+*.env.local
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Go build output
+server/astralsync
+server/tmp/
+
+# Node / Bun
+node_modules/
+bun.lock.old
+
+# Web build output
+web/dist/
+
+# Extension build output
+extension/.output/
+extension/.wxt/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Test artifacts
+coverage/
+*.lcov

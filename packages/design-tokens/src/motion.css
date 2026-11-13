@@ -1,0 +1,22 @@
+/* Motion clarifies state. Most interactions can be instant. */
+:root {
+  --ease-standard: cubic-bezier(0.175, 0.885, 0.32, 1.1);
+  --duration-state: 150ms;
+  --duration-popover: 200ms;
+  --duration-overlay: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  :focus-visible {
+    scroll-behavior: auto !important;
+  }
+}
