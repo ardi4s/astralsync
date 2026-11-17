@@ -1,0 +1,169 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState, type FormEvent } from "react";
+import { createBookmark, getFolders } from "../../lib/api";
+import { errorMessage } from "../../lib/format";
+import { useToast } from "../../lib/toast";
+import { Button } from "../ui/Button";
+import { Modal } from "../ui/Modal";
+
+type AddBookmarkDialogProps = {
+  open: boolean;
+  onClose: () => void;
+  initialUrl?: string;
+  initialTitle?: string;
+};
+
+export function AddBookmarkDialog({
+  open,
+  onClose,
+  initialUrl = "",
+  initialTitle = "",
+}: AddBookmarkDialogProps) {
+  const queryClient = useQueryClient();
+  const { notify } = useToast();
+  const [url, setUrl] = useState(initialUrl);
+  const [title, setTitle] = useState(initialTitle);
+  const [folderId, setFolderId] = useState("");
+  const [validation, setValidation] = useState("");
+
+  const foldersQuery = useQuery({
+    queryKey: ["folders"],
+    queryFn: getFolders,
+    enabled: open,
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    setUrl(initialUrl);
+    setTitle(initialTitle);
+    setFolderId("");
+    setValidation("");
+  }, [initialTitle, initialUrl, open]);
+
+  const mutation = useMutation({
+    mutationFn: createBookmark,
+    onSuccess: async (result) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+        queryClient.invalidateQueries({ queryKey: ["overview"] }),
+      ]);
+      notify(result.created ? "Bookmark saved." : "That bookmark already exists.", "success");
+      onClose();
+    },
+  });
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setValidation("");
+
+    let parsed: URL;
+    try {
+      parsed = new URL(url.trim());
+    } catch {
+      setValidation("Enter a complete URL, including https://");
+      return;
+    }
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      setValidation("Only http and https links can be saved.");
+      return;
+    }
+
+    mutation.mutate({
+      url: parsed.toString(),
+      title: title.trim() || undefined,
+      folderId: folderId || undefined,
+    });
+  }
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      title="Add bookmark"
+      description="Saved to Inbox unless you choose another folder."
+      footer={
+        <>
+          <Button variant="tertiary" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            type="submit"
+            form="add-bookmark-form"
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? "Saving…" : "Save bookmark"}
+          </Button>
+        </>
+      }
+    >
+      <form id="add-bookmark-form" className="as-stack" onSubmit={handleSubmit}>
+        <div className="as-field">
+          <label className="as-label" htmlFor="bookmark-url">
+            URL
+          </label>
+          <input
+            id="bookmark-url"
+            className="as-input"
+            type="url"
+            inputMode="url"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+            placeholder="https://example.com/article"
+            autoFocus
+            required
+            aria-invalid={validation ? "true" : undefined}
+            aria-describedby={validation ? "bookmark-url-error" : undefined}
+          />
+          {validation ? (
+            <p className="as-error" id="bookmark-url-error">
+              {validation}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="as-field">
+          <label className="as-label" htmlFor="bookmark-title">
+            Title <span className="as-muted">(optional)</span>
+          </label>
+          <input
+            id="bookmark-title"
+            className="as-input"
+            type="text"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="Leave blank to use the page title"
+            maxLength={200}
+          />
+        </div>
+
+        <div className="as-field">
+          <label className="as-label" htmlFor="bookmark-folder">
+            Folder
+          </label>
+          <select
+            id="bookmark-folder"
+            className="as-select"
+            value={folderId}
+            onChange={(event) => setFolderId(event.target.value)}
+          >
+            <option value="">Inbox</option>
+            {foldersQuery.data?.folders
+              .filter((folder) => folder.systemKind !== "inbox")
+              .map((folder) => (
+                <option key={folder.id} value={folder.id}>
+                  {folder.name}
+                </option>
+              ))}
+          </select>
+        </div>
+
+        {mutation.isError ? (
+          <p className="as-error" role="alert">
+            {errorMessage(mutation.error)}
+          </p>
+        ) : null}
+      </form>
+    </Modal>
+  );
+}
