@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Offline · AstralSync</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font-family: "Geist Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: #ffffff;
+        color: #171717;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          background: #000000;
+          color: #ededed;
+        }
+        .card {
+          border-color: #2e2e2e !important;
+          background: #0a0a0a !important;
+        }
+        .muted {
+          color: #a1a1a1 !important;
+        }
+        a {
+          color: #52a8ff !important;
+        }
+      }
+      body {
+        display: grid;
+        min-height: 100dvh;
+        margin: 0;
+        place-items: center;
+        padding: 24px;
+      }
+      .card {
+        width: min(460px, 100%);
+        border: 1px solid #e6e6e6;
+        border-radius: 12px;
+        background: #ffffff;
+        padding: 24px;
+      }
+      .mark {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+      }
+      h1 {
+        margin: 24px 0 8px;
+        font-size: 24px;
+        line-height: 32px;
+        letter-spacing: -0.96px;
+      }
+      p {
+        margin: 0;
+        color: #4d4d4d;
+        font-size: 14px;
+        line-height: 20px;
+      }
+      a {
+        display: inline-flex;
+        margin-top: 24px;
+        color: #006bff;
+        font-size: 14px;
+        font-weight: 500;
+        text-underline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="mark">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M7 4v16M17 4v16" />
+          <path d="M7 9h10M7 15h10" stroke-dasharray="2 3" />
+        </svg>
+        AstralSync
+      </div>
+      <h1>You are offline</h1>
+      <p>
+        The app shell is available, but the server cannot be reached. Reconnect and retry. Links
+        shared while offline are not silently dropped by this page; share again once you are online.
+      </p>
+      <a href="/">Try the dashboard</a>
+    </main>
+  </body>
+</html>
