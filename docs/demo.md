@@ -1,0 +1,117 @@
+# Deterministic demo
+
+This is the five-minute walkthrough used for the submission video and for manual
+review. The seed data is created on the first server start when the database is
+empty.
+
+## Setup
+
+```bash
+cp .env.example .env
+# Replace ASTRALSYNC_ADMIN_TOKEN with a local demo token, for example:
+#   ASTRALSYNC_ADMIN_TOKEN=demo-owner-token
+docker compose up --build
+```
+
+Open <http://localhost:8080>. If running without Docker, use:
+
+```bash
+bun install
+make build
+set -a; source .env; set +a
+cd server && go run ./cmd/astralsync
+```
+
+## Demo beats
+
+### 1. Sign in (10s)
+
+Use the token from `.env`. The login page exchanges it for an HttpOnly session.
+No account is created and the token is not stored in the browser.
+
+### 2. Overview (15s)
+
+Point out the four counts and the two devices:
+
+- 8 seeded bookmarks
+- 8 history events
+- 4 open tabs
+- 2 paired browsers
+
+The dashed seam under the logo and the small notch in the wordmark are the only
+Kiroween motif. Everything else is Geist: gray-1000 primary buttons, hairline
+borders, Geist Sans, Geist Mono timestamps.
+
+### 3. Android share target (25s)
+
+Open this URL in the address bar to simulate the Android share sheet:
+
+```text
+http://localhost:8080/share-target?url=https%3A%2F%2Fexample.com%2Fastralsync-demo%3Ffrom%3Dandroid&title=AstralSync%20from%20Android
+```
+
+The page validates the URL, saves it to Inbox, and shows **Saved to Inbox**. It
+redirects to the overview after 1.8 seconds. Open **Bookmarks → Inbox** and show
+the new row.
+
+### 4. Duplicate protection (10s)
+
+Open the same share URL again. The status reads **Already in your vault** and
+the total does not change. The server deduplicates on normalized URL.
+
+### 5. Safari and iOS fallbacks (20s)
+
+Go to **Settings**:
+
+- Drag **Save to AstralSync** to the bookmarks bar. The anchor is a real
+  `javascript:` URL set after mount (React 19 would otherwise neutralize it).
+- Show the **iOS Shortcut fallback** steps and the template:
+  `http://localhost:8080/share-target?url=[URL-encoded page link]&title=[Page title]`
+
+Explain that iOS has no Web Share Target API, so the Shortcut reuses the PWA
+session.
+
+### 6. Extension pairing (35s)
+
+1. **Devices → Pair a browser** creates a six-digit one-time code.
+2. Load `.output/chrome-mv3` as an unpacked extension.
+3. Open the extension's **Options**, paste the code, and pair.
+4. Open the popup. Press **Save this tab**; the popup reports the bookmark.
+5. Press **Sync now**. The status shows vault bookmarks, tabs, and history.
+6. Open the browser's **Other bookmarks → AstralSync** folder. The seeded
+   bookmarks have been pulled into a dedicated folder; personal folders were not
+   touched.
+
+If demonstrating tabs/history, enable them in Options first. They are opt-in and
+private windows are excluded.
+
+### 7. Promote (20s)
+
+- **History** → pick a row → **Promote**. Toast: “Promoted to Inbox.”
+- **Open tabs** → pick a tab → **Promote**. Toast: “Tab promoted to Inbox.”
+- Open **Bookmarks → Inbox** to show both.
+
+The original history/tab rows remain read-only; promotion never mutates them.
+
+### 8. Close (10s)
+
+Show the README, `.kiro/specs/astral-sync/`, and `SUBMISSION.md`. Mention:
+
+- self-hosted single binary + SQLite,
+- Geist-only visual system,
+- Apache-2.0,
+- Android share target plus Safari/iOS fallbacks,
+- extension built for Chrome/Firefox.
+
+## Reset the demo
+
+```bash
+docker compose down -v
+docker compose up --build
+```
+
+Or delete the local database and restart:
+
+```bash
+rm -f astralsync.db astralsync.db-shm astralsync.db-wal
+```
