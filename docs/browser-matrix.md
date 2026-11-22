@@ -156,3 +156,9 @@ audit pass uses Chromium device emulation (iPhone 14 profile, 375px, light and
 dark, and 1280px for desktop). Chromium emulation is not a real iPhone: safe-area
 insets, `navigator.vibrate` (unsupported on iOS Safari), the standalone PWA
 status bar and real touch swipes remain manual.
+
+## Mobile iOS glass (2026-11-22)
+
+Automated only: typecheck, unit tests, token audit and build. Not yet verified
+on a real device or in Playwright: glass blur, view-transition push/pop,
+scroll-driven large titles, sheet springs and haptics. These remain manual.

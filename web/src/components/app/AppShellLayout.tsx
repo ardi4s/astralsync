@@ -1,7 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Outlet } from "react-router-dom";
 import { COARSE_QUERY, MOBILE_SHELL_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
+import { AmbientBackdrop } from "./AmbientBackdrop";
 import { BottomNav } from "./BottomNav";
+import { NavTransitionHost } from "./NavTransitionHost";
 import { OfflineBanner } from "./OfflineBanner";
 import { PullToRefresh } from "./PullToRefresh";
 import { Sidebar } from "./Sidebar";
@@ -14,6 +16,8 @@ export function AppShellLayout() {
 
   return (
     <>
+      {mobile ? <AmbientBackdrop /> : null}
+      <NavTransitionHost />
       <a className="as-skip-link" href="#main">
         Skip to content
       </a>

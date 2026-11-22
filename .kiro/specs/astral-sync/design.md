@@ -1614,3 +1614,11 @@ unchanged. Mobile rendering is chosen in JS with `useMediaQuery(MOBILE_SHELL_QUE
   (local only, max 8).
 - `SwipeRow` takes `rightLabel`, `rightIcon`, `leftLabel`, `rightEnabled`, `leftEnabled`.
 - `haptic()` is a guarded `navigator.vibrate` wrapper.
+
+## Mobile iOS glass system (≤960px)
+
+Styles live in `web/src/styles/ios/` (theme, shell, components, library,
+ephemeral, home, settings, auth, glass, motion; motion loads last). Glass uses
+`--material-glass-*` tokens with solid fallbacks. Navigation uses
+`document.startViewTransition` via `PushLink`/`useTransitionNavigate`; springs
+are CSS `linear()` curves. Desktop is unchanged.

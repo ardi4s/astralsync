@@ -2176,23 +2176,24 @@ summary {
   min-width: 600px;
 }
 
-.as-table--library th:nth-child(1) {
+/* Widths by column class: the select column only exists in select mode. */
+.as-table--library .as-col-select {
   width: 40px;
 }
 
-.as-table--library th:nth-child(3) {
+.as-table--library .as-col-folder {
   width: 110px;
 }
 
-.as-table--library th:nth-child(4) {
+.as-table--library .as-col-tags {
   width: 150px;
 }
 
-.as-table--library th:nth-child(5) {
+.as-table--library .as-col-saved {
   width: 88px;
 }
 
-.as-table--library th:nth-child(6) {
+.as-table--library .as-col-actions {
   width: 52px;
 }
 

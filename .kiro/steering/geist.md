@@ -35,13 +35,16 @@
 - Spacing uses `--space-*`; no arbitrary gaps when a token exists.
 - Radii use `--radius-sm/md/lg/full`; controls are 6–8px, cards 10–12px.
 - Cards are flat with a 1px border. Shadows only for dialogs/popovers.
-- **Exception (owner-approved 2026-11-22):** the floating mobile chrome (≤960px)
-  uses an iOS-style glass material: the capsule tab bar and round Search button,
-  navigation-bar control capsules, the selection toolbar, and a soft blur at the
-  top scroll edge. Use only `--material-glass-*` and `--shadow-glass` from
-  `materials.css`, keep a solid fallback for no `backdrop-filter` and
-  `prefers-reduced-transparency`, and never apply glass to cards, lists,
-  dialogs or content.
+- **Mobile (≤960px) uses the iOS glass system (owner-approved 2026-11-22);
+  desktop (≥961px) stays Geist and flat.** On mobile: iOS system colors
+  (systemBlue tint, systemGreen/Red for actions), glass on cards, grouped lists,
+  chips, sheets, navigation bar and tab bar, and a soft ambient cover backdrop
+  behind content. Use only `--material-glass-*`, `--glass-*` and `--shadow-glass`
+  tokens from `materials.css`/`ios/theme.css`; no raw colors. Every glass rule
+  needs a solid fallback for no `backdrop-filter` and
+  `prefers-reduced-transparency`, and `html.as-glass-lite` must downgrade blur.
+  Motion is spring-based (`ios/motion.css`), uses view-transition push/pop and
+  only animates `transform` and `opacity`; reduced motion becomes a crossfade.
 - Tables use 1px separators, generous row height, and no zebra stripes.
 
 ## The stitched seam

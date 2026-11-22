@@ -152,7 +152,7 @@
     position: absolute;
     inset: 0 0 calc(-1 * var(--space-4));
     z-index: -1;
-    background: var(--material-glass-fill-strong);
+    background: var(--material-glass-thick);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
@@ -209,6 +209,136 @@
   }
 }
 
+/*
+ * Material utilities and glass primitives (<=960px).
+ *
+ * Reference for page stylesheets:
+ *   .as-glass          regular: cards, tiles, grouped lists (blur = --glass-blur-card)
+ *   .as-glass--thick   sheets, menus, dialogs
+ *   .as-glass--thin    chips, small pills
+ *   .as-glass--chrome  bars and toolbars (blur = --glass-blur-chrome)
+ * Radius is not set here; add border-radius from --radius-lg (cards) or
+ * --radius-full (pills). Do not nest glass: a child with backdrop-filter inside
+ * a glass parent cannot see the page behind it, so rows inside a glass group
+ * stay transparent.
+ */
+@media (max-width: 960px) {
+  .as-glass,
+  .as-glass--thick,
+  .as-glass--thin,
+  .as-glass--chrome {
+    border: 1px solid var(--material-glass-edge);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  .as-glass--thick {
+    background: var(--material-glass-thick);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--glass-blur-thick);
+    backdrop-filter: var(--glass-blur-thick);
+  }
+
+  .as-glass--thin {
+    background: var(--material-glass-thin);
+    box-shadow: var(--glass-rim);
+  }
+
+  .as-glass--chrome {
+    background: var(--material-glass-chrome);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--glass-blur-chrome);
+    backdrop-filter: var(--glass-blur-chrome);
+  }
+
+  /* InsetList group: one glass surface, transparent rows. */
+  .as-inset__list {
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  /* Sheet / dialog panel and menu: thick glass. */
+  .as-dialog__panel,
+  .as-menu {
+    border: 1px solid var(--material-glass-edge);
+    background: var(--material-glass-thick);
+    box-shadow: var(--shadow-glass-sheet);
+    -webkit-backdrop-filter: var(--glass-blur-thick);
+    backdrop-filter: var(--glass-blur-thick);
+  }
+
+  .as-dialog__panel {
+    border-radius: var(--radius-lg);
+  }
+
+  .as-menu {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-glass);
+  }
+
+  .as-dialog__backdrop {
+    background: var(--color-overlay);
+  }
+
+  .as-sheet-action {
+    border-top-color: var(--color-border);
+  }
+
+  /* Toasts */
+  .as-toast {
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--material-glass-thick);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--glass-blur-thick);
+    backdrop-filter: var(--glass-blur-thick);
+  }
+
+  /* Page search field: iOS search pill. */
+  .as-page-search .as-input {
+    height: 40px;
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-full);
+    background-color: var(--material-glass-thin);
+    box-shadow: var(--glass-rim);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+    padding-right: var(--space-3);
+  }
+
+  .as-page-search .as-input:hover {
+    background-color: var(--material-glass-thin);
+  }
+
+  .as-page-search .as-input:focus-visible {
+    outline: none;
+    box-shadow: var(--glass-rim), var(--focus-ring);
+  }
+
+  .as-page-search .as-input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  /* Clear button: ✕ glyph in place of the browser default. */
+  .as-page-search input[type="search"]::-webkit-search-cancel-button {
+    width: 18px;
+    height: 18px;
+    margin-left: var(--space-2);
+    background: var(--color-text-muted);
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 6 12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 6 12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    cursor: pointer;
+  }
+}
+
 /* No backdrop blur, or the user asked for less transparency: solid surfaces. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media (max-width: 960px) {
@@ -216,8 +346,20 @@
     .as-tabbar__search,
     .as-navbar__side:not(:empty),
     .as-select-toolbar,
-    .as-navbar::before {
-      background: var(--color-bg-subtle);
+    .as-navbar::before,
+    .as-glass,
+    .as-glass--thick,
+    .as-glass--thin,
+    .as-glass--chrome,
+    .as-inset__list,
+    .as-dialog__panel,
+    .as-menu,
+    .as-toast,
+    .as-page-search .as-input,
+    .as-segmented,
+    .as-button--secondary,
+    .as-badge:not([class*="as-badge--"]) {
+      background: var(--color-surface);
     }
   }
 }
@@ -227,8 +369,20 @@
   .as-tabbar__search,
   .as-navbar__side:not(:empty),
   .as-select-toolbar,
-  .as-navbar::before {
-    background: var(--color-bg-subtle);
+  .as-navbar::before,
+  .as-glass,
+  .as-glass--thick,
+  .as-glass--thin,
+  .as-glass--chrome,
+  .as-inset__list,
+  .as-dialog__panel,
+  .as-menu,
+  .as-toast,
+  .as-page-search .as-input,
+  .as-segmented,
+  .as-button--secondary,
+  .as-badge:not([class*="as-badge--"]) {
+    background: var(--color-surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
@@ -239,5 +393,69 @@
   .as-tabbar__search,
   .as-navbar::before {
     transition: none;
+  }
+}
+
+/*
+ * AmbientBackdrop: fixed layer behind the app, built from recent covers.
+ * Layers: neutral gradient, blurred cover canvas, theme scrim. The scrim keeps
+ * label text on glass at >= 4.5:1 over any cover: light mode lays a 72% white
+ * veil, dark mode a 66% black veil (ios-backdrop-scrim), and the glass fills add
+ * their own tint on top.
+ */
+.as-ambient {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .as-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    overflow: hidden;
+    background: linear-gradient(
+      to bottom,
+      var(--geist-ios-system-gray-5),
+      var(--geist-ios-system-gray-6)
+    );
+    pointer-events: none;
+  }
+
+  .as-ambient__layer {
+    position: absolute;
+    inset: calc(-1 * var(--space-6));
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    filter: blur(14px) saturate(1.5);
+    animation: as-ambient-in 700ms var(--as-ease-out) both;
+  }
+
+  .as-ambient::after {
+    position: absolute;
+    inset: 0;
+    background: var(--geist-ios-backdrop-scrim);
+    content: "";
+  }
+}
+
+@keyframes as-ambient-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-ambient__layer {
+    animation-duration: 1ms;
+  }
+}
+
+/* The page search magnifier is set inline to the muted color for desktop;
+   on glass that tertiary label is too faint, so use the secondary label. */
+@media (max-width: 960px) {
+  .as-page-search svg {
+    color: var(--color-text-secondary) !important;
   }
 }

@@ -35,7 +35,18 @@
   }
 
   .as-devices__row .as-swipe__content {
-    background: var(--color-surface);
+    background: transparent;
+  }
+
+  /* While a swipe is open the action layer is behind the row: cover it. */
+  .as-devices__row .as-swipe:not([data-state="idle"]) .as-swipe__content {
+    background: var(--color-bg-subtle);
+  }
+
+  /* Revoke: systemRed. */
+  .as-devices__row .as-swipe__bg--delete {
+    background: var(--ios-red);
+    color: var(--color-on-primary);
   }
 
   .as-devices__item {
@@ -53,5 +64,46 @@
 
   .as-devices__status[data-online="true"] {
     color: var(--color-success);
+  }
+
+  /* ---- Glass groups for settings content ---- */
+  .as-settings__section > .as-alert,
+  .as-settings .as-code-block,
+  .as-settings .as-steps {
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  .as-settings .as-steps {
+    padding: var(--space-4);
+  }
+
+  .as-settings .as-toolbar {
+    border-radius: var(--radius-full);
+  }
+}
+
+/* No backdrop blur, or reduced transparency: solid surfaces. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 960px) {
+    .as-settings__section > .as-alert,
+    .as-settings .as-code-block,
+    .as-settings .as-steps {
+      background: var(--color-surface);
+    }
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+  .as-settings__section > .as-alert,
+  .as-settings .as-code-block,
+  .as-settings .as-steps {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

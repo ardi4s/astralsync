@@ -354,3 +354,181 @@ button.as-inset__main {
     transition: none;
   }
 }
+
+/*
+ * iOS look for shared controls (<=960px). Colors come from theme.css (iOS
+ * system colors) and glass.css (materials). Desktop keeps Geist.
+ */
+@media (max-width: 960px) {
+  /* ---- InsetList: separators and header in iOS roles ---- */
+  .as-inset__row:not(:last-child)::after {
+    background: var(--color-border);
+  }
+
+  .as-inset__header,
+  .as-inset__footer {
+    color: var(--color-text-secondary);
+  }
+
+  .as-inset__header {
+    font-size: 13px;
+    text-transform: none;
+  }
+
+  .as-inset__row:has(a.as-inset__main:active, button.as-inset__main:active) {
+    background: var(--ios-fill-tertiary);
+  }
+
+  .as-inset__chevron {
+    color: var(--ios-fill);
+  }
+
+  /* ---- SegmentedControl: tertiary fill track, glass thumb ---- */
+  .as-segmented {
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--ios-fill-tertiary);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  .as-segmented__item {
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  .as-segmented__item[aria-checked="true"] {
+    border-color: var(--material-glass-edge);
+    background: var(--material-glass-thick);
+    box-shadow: var(--shadow-glass-card);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  /* ---- Buttons: pills. Primary = systemBlue fill, secondary = glass ---- */
+  .as-button {
+    min-height: 44px;
+    border-radius: var(--radius-full);
+    padding-inline: var(--space-5);
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .as-button--sm {
+    min-height: 36px;
+    padding-inline: var(--space-4);
+    font-size: 15px;
+  }
+
+  .as-button--lg {
+    min-height: 50px;
+  }
+
+  .as-button--primary,
+  .as-button--primary:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+
+  .as-button--primary:active:not(:disabled) {
+    border-color: transparent;
+    background: var(--color-primary);
+    filter: brightness(0.92);
+  }
+
+  .as-button--secondary,
+  .as-button--secondary:hover:not(:disabled) {
+    border-color: var(--material-glass-edge);
+    background: var(--material-glass-thin);
+    box-shadow: var(--glass-rim);
+    color: var(--ios-tint-text);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  .as-button--secondary:active:not(:disabled) {
+    background: var(--ios-fill-tertiary);
+  }
+
+  .as-button--tertiary,
+  .as-button--tertiary:hover:not(:disabled) {
+    background: transparent;
+    color: var(--ios-tint-text);
+  }
+
+  .as-button--tertiary:active:not(:disabled) {
+    background: var(--ios-fill-quaternary);
+  }
+
+  .as-button--danger,
+  .as-button--danger:hover:not(:disabled) {
+    border-color: transparent;
+    background: var(--color-danger);
+    color: var(--color-on-danger);
+    filter: none;
+  }
+
+  .as-button:disabled,
+  .as-button[aria-disabled="true"] {
+    border-color: transparent;
+    background: var(--ios-fill-tertiary);
+    box-shadow: none;
+    color: var(--color-text-disabled);
+  }
+
+  .as-icon-button {
+    border-radius: var(--radius-full);
+  }
+
+  .as-icon-button:hover {
+    background: var(--ios-fill-quaternary);
+  }
+
+  .as-icon-button--secondary {
+    border-color: var(--material-glass-edge);
+    background: var(--material-glass-thin);
+  }
+
+  /* ---- Badges and chips: glass pills; status variants keep a tint ---- */
+  .as-badge {
+    border-radius: var(--radius-full);
+    padding-inline: var(--space-3);
+  }
+
+  .as-badge:not([class*="as-badge--"]) {
+    border-color: var(--material-glass-edge);
+    background: var(--material-glass-thin);
+    box-shadow: var(--glass-rim);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+    color: var(--color-text-secondary);
+  }
+
+  .as-badge--info {
+    border-color: transparent;
+    background: var(--color-info-bg);
+    color: var(--color-info-text);
+  }
+
+  .as-badge--success {
+    border-color: transparent;
+    background: var(--color-success-bg);
+    color: var(--color-success-text);
+  }
+
+  .as-badge--warning {
+    border-color: transparent;
+    background: var(--color-warning-bg);
+    color: var(--color-warning-text);
+  }
+
+  .as-badge--danger {
+    border-color: transparent;
+    background: var(--color-danger-bg);
+    color: var(--color-danger-text);
+  }
+}

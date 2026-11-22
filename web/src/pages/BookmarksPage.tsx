@@ -675,7 +675,7 @@ export function BookmarksPage() {
                 <thead>
                   <tr>
                     {selectMode && (
-                      <th scope="col" style={{ width: 36 }}>
+                      <th scope="col" className="as-col-select">
                         <input
                           ref={selectAllRef}
                           type="checkbox"
@@ -687,10 +687,10 @@ export function BookmarksPage() {
                       </th>
                     )}
                     <th scope="col">Bookmark</th>
-                    <th scope="col">Folder</th>
-                    <th scope="col">Tags</th>
-                    <th scope="col">Saved</th>
-                    <th scope="col">
+                    <th scope="col" className="as-col-folder">Folder</th>
+                    <th scope="col" className="as-col-tags">Tags</th>
+                    <th scope="col" className="as-col-saved">Saved</th>
+                    <th scope="col" className="as-col-actions">
                       <span className="as-visually-hidden">Actions</span>
                     </th>
                   </tr>

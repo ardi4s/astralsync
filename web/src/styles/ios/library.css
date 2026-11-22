@@ -19,9 +19,12 @@
   .as-folder-rail .as-folder-link {
     position: relative;
     min-height: 32px;
-    border: 0;
+    border: 1px solid var(--material-glass-edge);
     border-radius: var(--radius-full);
-    background: var(--color-bg-subtle);
+    background: var(--material-glass-thin);
+    box-shadow: var(--glass-rim);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
     padding: 0 var(--space-3);
     color: var(--color-text-secondary);
     font-size: 13px;
@@ -52,8 +55,9 @@
   }
 
   .as-folder-rail .as-folder-link[aria-current="true"] {
-    background: var(--color-text);
-    color: var(--color-bg);
+    border-color: transparent;
+    background: var(--ios-tint-fill);
+    color: var(--color-on-primary);
   }
 
   .as-folder-rail .as-folder-link[aria-current="true"] .as-folder-link__count {
@@ -63,8 +67,27 @@
 
   /* ---- List rows: edge to edge, whole row is the tap target ---- */
   .as-bm-list {
-    margin-inline: calc(-1 * var(--as-gutter-start)) calc(-1 * var(--as-gutter-end));
+    overflow: hidden;
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  /* Rows stay transparent inside the glass group (no nested blur). */
+  .as-bm-list .as-swipe__content {
+    background: transparent;
+  }
+
+  .as-bm-list .as-swipe + .as-swipe {
     border-top: 1px solid var(--color-border-subtle);
+  }
+
+  /* While a swipe is open the action layer is behind the row: cover it. */
+  .as-bm-list .as-swipe:not([data-state="idle"]) .as-swipe__content {
+    background: var(--color-bg-subtle);
   }
 
   .as-bm-list .as-bm-list__item {
@@ -72,12 +95,12 @@
     align-items: center;
     min-height: 56px;
     margin-inline: 0;
-    padding: var(--space-3) var(--as-gutter-end) var(--space-3) var(--as-gutter-start);
-    background: var(--color-bg);
+    padding: var(--space-3) var(--space-4);
+    background: transparent;
   }
 
   .as-bm-list .as-bm-list__item[data-selected="true"] {
-    background: var(--color-bg-subtle);
+    background: var(--ios-fill-tertiary);
   }
 
   .as-bm-list .as-bm-list__item:active {
@@ -112,6 +135,86 @@
   .as-card--mobile .as-card__actions,
   .as-tile--mobile .as-card__actions {
     z-index: 2;
+  }
+
+  /* Glass cards: cover on top, edge highlight, --radius-lg. */
+  .as-card--mobile,
+  .as-tile--mobile {
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  .as-card--mobile .as-card__cover,
+  .as-tile--mobile .as-card__cover {
+    border-bottom-color: var(--color-border-subtle);
+  }
+
+  .as-card--mobile[data-selected="true"],
+  .as-tile--mobile[data-selected="true"] {
+    outline: 2px solid var(--ios-tint);
+    outline-offset: -2px;
+  }
+
+  /* ---- Select controls: iOS round checkmarks, systemBlue ---- */
+  .as-select-hit .as-checkbox,
+  .as-bm-list .as-checkbox,
+  .as-card--mobile .as-checkbox,
+  .as-tile--mobile .as-checkbox {
+    position: relative;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    place-items: center;
+    margin: 0;
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+    transition:
+      background-color 120ms var(--as-ease-out),
+      border-color 120ms var(--as-ease-out);
+  }
+
+  .as-select-hit .as-checkbox::after {
+    width: 6px;
+    height: 11px;
+    margin-top: -2px;
+    border: solid var(--color-on-primary);
+    border-width: 0 2px 2px 0;
+    content: "";
+    opacity: 0;
+    transform: rotate(45deg);
+    transition: opacity 120ms var(--as-ease-out);
+  }
+
+  .as-select-hit .as-checkbox:checked {
+    border-color: var(--ios-tint-fill);
+    background: var(--ios-tint-fill);
+  }
+
+  .as-select-hit .as-checkbox:checked::after {
+    opacity: 1;
+  }
+
+  .as-select-hit .as-checkbox:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* Chip over a cover: round glass. */
+  .as-card__select-wrap.as-select-hit {
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-full);
+    background: var(--material-glass-thin);
+    box-shadow: var(--glass-rim);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
   }
 
   /* No cover: no empty 16:10 area, just the favicon and domain block. */
@@ -158,7 +261,7 @@
     border-radius: var(--radius-md);
     background: transparent;
     padding: 0 var(--space-4);
-    color: var(--color-danger);
+    color: var(--color-danger-text);
     font: inherit;
     font-size: 15px;
     font-weight: 500;
@@ -182,5 +285,30 @@
   /* The on-screen keyboard shrinks the viewport; do not let the bar ride up. */
   body:has(input:focus, textarea:focus, select:focus) .as-select-toolbar {
     display: none;
+  }
+}
+
+/* No backdrop blur, or reduced transparency: solid surfaces. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 960px) {
+    .as-bm-list,
+    .as-card--mobile,
+    .as-tile--mobile,
+    .as-folder-rail .as-folder-link,
+    .as-card__select-wrap.as-select-hit {
+      background: var(--color-surface);
+    }
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+  .as-bm-list,
+  .as-card--mobile,
+  .as-tile--mobile,
+  .as-folder-rail .as-folder-link,
+  .as-card__select-wrap.as-select-hit {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

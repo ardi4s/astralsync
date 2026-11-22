@@ -1,0 +1,67 @@
+/*
+ * Login and share-target on the mobile shell (<= 960px): a glass card over a
+ * soft tinted backdrop. These screens render outside AppShellLayout, so they
+ * have no cover backdrop of their own. Tokens only.
+ */
+@media (max-width: 960px) {
+  .as-standalone {
+    background:
+      radial-gradient(
+        120% 60% at 50% 0%,
+        color-mix(in srgb, var(--ios-tint) 22%, transparent),
+        transparent 70%
+      ),
+      var(--color-bg-subtle);
+    padding: max(var(--space-4), env(safe-area-inset-top)) max(var(--space-4), env(safe-area-inset-right))
+      max(var(--space-4), env(safe-area-inset-bottom)) max(var(--space-4), env(safe-area-inset-left));
+  }
+
+  .as-login__panel,
+  .as-share__panel {
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--material-glass-thick);
+    box-shadow: var(--shadow-glass-sheet);
+    -webkit-backdrop-filter: var(--glass-blur-thick);
+    backdrop-filter: var(--glass-blur-thick);
+  }
+
+  html.as-glass-lite .as-login__panel,
+  html.as-glass-lite .as-share__panel {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .as-share__url {
+    border-color: var(--material-glass-edge);
+    border-radius: var(--radius-md);
+    background: var(--ios-fill-tertiary);
+  }
+
+  .as-share__status {
+    border-radius: var(--radius-full);
+  }
+
+  .as-share__actions .as-button,
+  .as-login__form .as-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+  .as-login__panel,
+  .as-share__panel {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 960px) {
+    .as-login__panel,
+    .as-share__panel {
+      background: var(--color-surface);
+    }
+  }
+}

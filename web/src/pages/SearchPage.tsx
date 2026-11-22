@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Bookmark, Clock3, Search } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { PushLink } from "../components/ui/PushLink";
 import { PageHeader } from "../components/app/PageHeader";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
@@ -154,12 +155,12 @@ export function SearchPage() {
                 <InsetList
                   header="Bookmarks"
                   headerAction={
-                    <Link
+                    <PushLink
                       className="as-link as-link--quiet"
                       to={`/bookmarks?q=${encodeURIComponent(query)}`}
                     >
                       See All
-                    </Link>
+                    </PushLink>
                   }
                 >
                   {bookmarks.data?.bookmarks.map((bookmark) => (
@@ -177,9 +178,9 @@ export function SearchPage() {
                 <InsetList
                   header="History"
                   headerAction={
-                    <Link className="as-link as-link--quiet" to="/history">
+                    <PushLink className="as-link as-link--quiet" to="/history">
                       See All
-                    </Link>
+                    </PushLink>
                   }
                 >
                   {historyResults.map((event) => (
@@ -253,9 +254,9 @@ export function SearchPage() {
                 Keyword search is always available. If AI is configured, semantic ranking is layered
                 on top, with keyword results as the fallback.
               </p>
-              <Link className="as-button as-button--secondary" to="/bookmarks">
+              <PushLink className="as-button as-button--secondary" to="/bookmarks">
                 Browse bookmarks
-              </Link>
+              </PushLink>
             </div>
           </div>
         ) : null}
@@ -284,9 +285,9 @@ export function SearchPage() {
                     {bookmarks.isLoading ? "Searching…" : `${bookmarkCount} curated matches`}
                   </p>
                 </div>
-                <Link className="as-link as-link--quiet" to={`/bookmarks?q=${encodeURIComponent(query)}`}>
+                <PushLink className="as-link as-link--quiet" to={`/bookmarks?q=${encodeURIComponent(query)}`}>
                   Open in bookmarks
-                </Link>
+                </PushLink>
               </div>
 
               {bookmarks.isLoading ? <LoadingRows rows={4} /> : null}
@@ -329,9 +330,9 @@ export function SearchPage() {
                     {history.isLoading ? "Searching…" : `${historyResults.length} recent matches`}
                   </p>
                 </div>
-                <Link className="as-link as-link--quiet" to="/history">
+                <PushLink className="as-link as-link--quiet" to="/history">
                   Open history <ArrowUpRight size={14} aria-hidden="true" />
-                </Link>
+                </PushLink>
               </div>
 
               {history.isLoading ? <LoadingRows rows={4} /> : null}

@@ -9,6 +9,8 @@ import {
 import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
 import { PHONE_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
+import { haptic } from "../../lib/haptics";
+import { sheetDismissDuration, translateYFromMatrix } from "../../lib/motion";
 import { useTransientBack } from "../../lib/useTransientBack";
 import { flickVelocity, sheetOffset, shouldDismissSheet, type DragSample } from "./sheetDrag";
 
@@ -51,7 +53,8 @@ if (typeof document !== "undefined") {
   );
 }
 
-const SETTLE_MS = 220;
+/** Spring-back after a cancelled drag. Matches `--as-spring-snappy` in motion.css. */
+const SPRING_BACK = "var(--as-spring-smooth-duration, 400ms) var(--as-spring-smooth, var(--as-ease-out))";
 
 export function Modal({
   open,
@@ -104,16 +107,32 @@ export function Modal({
     }
   }
 
-  function settle(transform: string, opacity: string) {
+  /** Cancelled drag: the sheet springs back from where the finger left it. */
+  function springBack(moved: boolean) {
     const panel = panelRef.current;
     if (!panel) return;
-    const transition = `transform ${SETTLE_MS}ms var(--as-ease-out)`;
-    panel.style.transition = transition;
-    panel.style.transform = transform;
+    panel.style.transition = `transform ${SPRING_BACK}`;
+    panel.style.transform = "translateY(0)";
     if (backdropRef.current) {
-      backdropRef.current.style.transition = `opacity ${SETTLE_MS}ms var(--as-ease-out)`;
-      backdropRef.current.style.opacity = opacity;
+      backdropRef.current.style.transition = "opacity 200ms var(--as-ease-out)";
+      backdropRef.current.style.opacity = "1";
     }
+    if (moved) haptic("light");
+  }
+
+  /** Committed dismiss: leaves at the finger's speed, never slower than the flick. */
+  function flyAway(remaining: number, velocity: number) {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const duration = sheetDismissDuration(remaining, velocity);
+    panel.style.transition = `transform ${duration}ms cubic-bezier(0.32, 0.72, 0, 1)`;
+    panel.style.transform = "translateY(100%)";
+    if (backdropRef.current) {
+      backdropRef.current.style.transition = `opacity ${duration}ms var(--as-ease-out)`;
+      backdropRef.current.style.opacity = "0";
+    }
+    haptic("light");
+    window.setTimeout(onClose, Math.max(0, duration - 20));
   }
 
   function onDragStart(event: PointerEvent<HTMLDivElement>) {
@@ -124,12 +143,15 @@ export function Modal({
     const panel = panelRef.current;
     if (!panel) return;
     event.currentTarget.setPointerCapture(event.pointerId);
+    // Grabbing a sheet mid-spring: start from where it is on screen, not from its target.
+    const live = translateYFromMatrix(window.getComputedStyle(panel).transform);
     panel.style.transition = "none";
     panel.style.animation = "none";
+    panel.style.transform = live > 0 ? `translateY(${live}px)` : "";
     if (backdropRef.current) backdropRef.current.style.transition = "none";
     drag.current = {
       pointerId: event.pointerId,
-      startY: event.clientY,
+      startY: event.clientY - live,
       offset: 0,
       samples: [{ t: event.timeStamp, y: event.clientY }],
     };
@@ -152,10 +174,9 @@ export function Modal({
     if (!panel) return;
     const velocity = event.type === "pointercancel" ? 0 : flickVelocity(current.samples);
     if (event.type !== "pointercancel" && shouldDismissSheet(current.offset, panel.offsetHeight, velocity)) {
-      settle("translateY(100%)", "0");
-      window.setTimeout(onClose, SETTLE_MS - 20);
+      flyAway(Math.max(0, panel.offsetHeight - current.offset), velocity);
     } else {
-      settle("translateY(0)", "1");
+      springBack(current.offset > 0);
     }
   }
 

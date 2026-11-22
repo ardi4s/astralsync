@@ -390,3 +390,7 @@ Browser evidence for 2026-11-22:
 - [x] **Settings and Devices**: inset settings with subpages, device rows with swipe to revoke.
 - [x] **Integration**: `SwipeRow` label and direction props replace CSS workarounds.
 - [ ] Real-device check on an iPhone and an Android phone.
+
+- [x] Fluid iOS-glass mobile PWA (theme, glass pages, spring motion, push/pop
+  transitions, ambient backdrop). Plan: `docs/plans/fluid-glass-pwa.md`.
+- [ ] Verify on a real phone: transitions, scroll-driven titles, glass blur.

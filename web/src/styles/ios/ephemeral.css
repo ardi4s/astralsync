@@ -109,3 +109,77 @@
 .as-ephemeral__skeleton-line--short {
   width: 60%;
 }
+
+/* ---- Glass pass (<= 960px) ---- */
+@media (max-width: 960px) {
+  /* Rows sit transparent inside the glass .as-inset__list group. */
+  .as-ephemeral .as-swipe__content {
+    background: transparent;
+  }
+
+  /* While a swipe is open the action layer is behind the row: cover it. */
+  .as-ephemeral .as-swipe:not([data-state="idle"]) .as-swipe__content {
+    background: var(--color-bg-subtle);
+  }
+
+  /* Device section headers: footnote style, aligned with the row text. */
+  .as-ephemeral .as-inset__header {
+    padding-inline: var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+  }
+
+  /* Swipe right = Promote, in systemGreen. */
+  .as-ephemeral .as-swipe__bg--edit {
+    background: var(--ios-green);
+    color: var(--color-on-primary);
+  }
+
+  .as-ephemeral__avatar {
+    border-color: var(--material-glass-edge);
+    border-radius: var(--radius-full);
+    background: var(--material-glass-thin);
+    box-shadow: var(--glass-rim);
+  }
+
+  .as-ephemeral__empty {
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  .as-ephemeral__skeleton {
+    border-color: var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+}
+
+/* No backdrop blur, or reduced transparency: solid surfaces. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 960px) {
+    .as-ephemeral__empty,
+    .as-ephemeral__skeleton,
+    .as-ephemeral__avatar {
+      background: var(--color-surface);
+    }
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+  .as-ephemeral__empty,
+  .as-ephemeral__skeleton,
+  .as-ephemeral__avatar {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

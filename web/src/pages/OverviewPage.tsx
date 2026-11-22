@@ -9,7 +9,7 @@ import {
   Plus,
 } from "lucide-react";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { PushLink } from "../components/ui/PushLink";
 import { getOverview } from "../lib/api";
 import { errorMessage, formatNumber, formatRelativeTime, hostname } from "../lib/format";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
@@ -66,9 +66,9 @@ export function OverviewPage() {
             <InsetList
               header="Recently saved"
               headerAction={
-                <Link className="as-link as-link--quiet" to="/bookmarks">
+                <PushLink className="as-link as-link--quiet" to="/bookmarks">
                   See All
-                </Link>
+                </PushLink>
               }
             >
               {overview.data.recentBookmarks.map((bookmark) => (
@@ -94,9 +94,9 @@ export function OverviewPage() {
           <InsetList
             header="Paired devices"
             headerAction={
-              <Link className="as-link as-link--quiet" to="/devices">
+              <PushLink className="as-link as-link--quiet" to="/devices">
                 See All
-              </Link>
+              </PushLink>
             }
           >
             {overview.data?.devices.length ? (
@@ -119,9 +119,9 @@ export function OverviewPage() {
           <InsetList
             header="Recent activity"
             headerAction={
-              <Link className="as-link as-link--quiet" to="/history">
+              <PushLink className="as-link as-link--quiet" to="/history">
                 See All
-              </Link>
+              </PushLink>
             }
           >
             {overview.data?.recentHistory.length ? (
@@ -154,10 +154,10 @@ export function OverviewPage() {
         description="Your curated bookmarks, recent history, and open tabs across paired browsers."
         actions={
           <>
-            <Link className="as-button as-button--secondary" to="/bookmarks?folder=inbox">
+            <PushLink className="as-button as-button--secondary" to="/bookmarks?folder=inbox">
               <Inbox size={16} aria-hidden="true" />
               Open inbox
-            </Link>
+            </PushLink>
             <Button variant="primary" onClick={() => setAdding(true)}>
               <Plus size={16} aria-hidden="true" />
               Add bookmark
@@ -201,9 +201,9 @@ export function OverviewPage() {
                 <h2 className="as-section__title">Recently saved</h2>
                 <p className="as-section__description">Latest bookmarks across every folder.</p>
               </div>
-              <Link className="as-link as-link--quiet" to="/bookmarks">
+              <PushLink className="as-link as-link--quiet" to="/bookmarks">
                 View all <ArrowUpRight size={14} aria-hidden="true" />
-              </Link>
+              </PushLink>
             </div>
 
             {overview.isLoading ? (
@@ -252,9 +252,9 @@ export function OverviewPage() {
                   <h2 className="as-section__title">Paired devices</h2>
                   <p className="as-section__description">Last heartbeat per browser.</p>
                 </div>
-                <Link className="as-link as-link--quiet" to="/devices">
+                <PushLink className="as-link as-link--quiet" to="/devices">
                   Manage
-                </Link>
+                </PushLink>
               </div>
 
               <div className="as-device-mini">
@@ -318,15 +318,15 @@ export function OverviewPage() {
                 <PanelsTopLeft size={16} className="as-muted" aria-hidden="true" />
               </div>
               <div className="as-stack as-stack--tight" style={{ marginTop: 12 }}>
-                <Link className="as-link as-link--quiet" to="/tabs">
+                <PushLink className="as-link as-link--quiet" to="/tabs">
                   <PanelsTopLeft size={14} aria-hidden="true" /> Review open tabs
-                </Link>
-                <Link className="as-link as-link--quiet" to="/history">
+                </PushLink>
+                <PushLink className="as-link as-link--quiet" to="/history">
                   <Clock3 size={14} aria-hidden="true" /> Search history
-                </Link>
-                <Link className="as-link as-link--quiet" to="/settings">
+                </PushLink>
+                <PushLink className="as-link as-link--quiet" to="/settings">
                   <Inbox size={14} aria-hidden="true" /> Set up share shortcuts
-                </Link>
+                </PushLink>
               </div>
             </section>
           </aside>

@@ -15,9 +15,12 @@
   .as-home__stat {
     min-width: 0;
     padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
   }
 
   .as-home__stat-value {
@@ -62,8 +65,18 @@
     width: 100%;
     min-height: 44px;
     padding-left: 38px;
-    border-radius: var(--radius-md);
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-full);
+    background: var(--material-glass-thin);
+    box-shadow: var(--glass-rim);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
     font-size: 16px; /* avoids iOS focus zoom */
+  }
+
+  .as-searchbar__input:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
   }
 
   .as-searchbar__cancel {
@@ -72,9 +85,9 @@
     padding: 0 var(--space-1);
     border: 0;
     background: none;
-    color: var(--color-text);
+    color: var(--ios-tint-text);
     font: inherit;
-    font-size: 15px;
+    font-size: 17px;
     cursor: pointer;
     transition: opacity 120ms var(--as-ease-out);
   }
@@ -95,5 +108,24 @@
     font-size: 15px;
     line-height: 22px;
     text-align: center;
+  }
+}
+
+/* No backdrop blur, or reduced transparency: solid surfaces. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 960px) {
+    .as-home__stat,
+    .as-searchbar__input {
+      background: var(--color-surface);
+    }
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+  .as-home__stat,
+  .as-searchbar__input {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }

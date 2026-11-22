@@ -1,0 +1,68 @@
+/*
+ * iOS system colors for the mobile shell (<=960px). Desktop keeps Geist.
+ *
+ * The --geist-ios-* variables are generated in raw.css and flip with the same
+ * selectors as every other token (:root, [data-theme="dark"], and
+ * prefers-color-scheme unless data-theme="light"), so the in-app theme switch
+ * keeps working. The remap below therefore only references those active
+ * variables. `:root:root` (0,2,0) matches the specificity of semantic.css's
+ * prefers-color-scheme block, so this file wins in every theme state because
+ * it loads later.
+ *
+ * Text roles use accessible alphas (ios-text-secondary / ios-text-muted) and
+ * the *-text / *-fill variants of tint colors: plain systemBlue, systemRed
+ * are below 4.5:1 for small text on white.
+ */
+@media (max-width: 960px) {
+  :root:root {
+    --color-bg: var(--geist-ios-system-background);
+    --color-bg-subtle: var(--geist-ios-secondary-system-background);
+    --color-surface: var(--geist-ios-tertiary-system-background);
+    --color-surface-raised: var(--geist-ios-tertiary-system-background);
+    --color-surface-overlay: var(--geist-ios-tertiary-system-background);
+    --color-text: var(--geist-ios-label);
+    --color-text-secondary: var(--geist-ios-text-secondary);
+    --color-text-muted: var(--geist-ios-text-muted);
+    --color-text-disabled: var(--geist-ios-tertiary-label);
+    --color-border: var(--geist-ios-separator);
+    --color-border-subtle: var(--geist-ios-quaternary-system-fill);
+    --color-border-strong: var(--geist-ios-system-gray-3);
+    --color-hover: var(--geist-ios-quaternary-system-fill);
+    --color-active: var(--geist-ios-tertiary-system-fill);
+    --color-selected: var(--geist-ios-secondary-system-fill);
+    --color-primary: var(--geist-ios-system-blue-fill);
+    --color-on-primary: var(--geist-ios-on-tint);
+    --color-link: var(--geist-ios-system-blue-text);
+    --color-focus: var(--geist-ios-system-blue);
+    --color-info: var(--geist-ios-system-blue-text);
+    --color-success: var(--geist-ios-system-green-text);
+    --color-warning: var(--geist-ios-system-orange-text);
+    --color-danger: var(--geist-ios-system-red-fill);
+    --color-on-danger: var(--geist-ios-on-tint);
+    --color-info-text: var(--geist-ios-system-blue-text);
+    --color-success-text: var(--geist-ios-system-green-text);
+    --color-warning-text: var(--geist-ios-system-orange-text);
+    --color-danger-text: var(--geist-ios-system-red-text);
+    --color-info-bg: color-mix(in srgb, var(--geist-ios-system-blue) 14%, transparent);
+    --color-success-bg: color-mix(in srgb, var(--geist-ios-system-green) 16%, transparent);
+    --color-warning-bg: color-mix(in srgb, var(--geist-ios-system-orange) 16%, transparent);
+    --color-danger-bg: color-mix(in srgb, var(--geist-ios-system-red) 14%, transparent);
+    --color-code-bg: var(--geist-ios-tertiary-system-fill);
+    --color-overlay: var(--geist-ios-scrim);
+
+    /* Names for the pages that need an iOS role directly. */
+    --ios-tint: var(--geist-ios-system-blue);
+    --ios-tint-text: var(--geist-ios-system-blue-text);
+    --ios-tint-fill: var(--geist-ios-system-blue-fill);
+    --ios-red: var(--geist-ios-system-red);
+    --ios-green: var(--geist-ios-system-green);
+    --ios-orange: var(--geist-ios-system-orange);
+    --ios-yellow: var(--geist-ios-system-yellow);
+    --ios-fill: var(--geist-ios-system-fill);
+    --ios-fill-secondary: var(--geist-ios-secondary-system-fill);
+    --ios-fill-tertiary: var(--geist-ios-tertiary-system-fill);
+    --ios-fill-quaternary: var(--geist-ios-quaternary-system-fill);
+    --ios-separator: var(--geist-ios-separator);
+    --ios-separator-opaque: var(--geist-ios-opaque-separator);
+  }
+}

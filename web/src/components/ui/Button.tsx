@@ -14,6 +14,7 @@ export function Button({
 }: ButtonProps) {
   const classes = [
     "as-button",
+    "as-press",
     `as-button--${variant}`,
     size !== "md" ? `as-button--${size}` : "",
     className,

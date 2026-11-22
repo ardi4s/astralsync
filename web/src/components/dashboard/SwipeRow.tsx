@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { useRef, useState, type ReactNode, type TouchEvent } from "react";
+import { useRef, useState, type CSSProperties, type ReactNode, type TouchEvent } from "react";
+import { haptic } from "../../lib/haptics";
 import {
   SWIPE_COMMIT,
   classifyAxis,
@@ -94,7 +95,7 @@ export function SwipeRow({
     setOffset(swipeOffset(dx));
 
     const nowArmed = Math.abs(dx) >= SWIPE_COMMIT;
-    if (nowArmed && !armed.current) navigator.vibrate?.(8);
+    if (nowArmed && !armed.current) haptic("light");
     armed.current = nowArmed;
   }
 
@@ -118,7 +119,12 @@ export function SwipeRow({
   const state = offset > 0 ? "edit" : offset < 0 ? "delete" : "idle";
 
   return (
-    <div className="as-swipe" data-state={state} data-armed={armed.current ? "true" : undefined}>
+    <div
+      className="as-swipe"
+      data-state={state}
+      data-armed={armed.current ? "true" : undefined}
+      style={{ "--as-swipe-progress": Math.min(1, Math.abs(offset) / SWIPE_COMMIT) } as CSSProperties}
+    >
       <div className="as-swipe__bg as-swipe__bg--edit" aria-hidden="true">
         {rightIcon ?? <Pencil size={18} />}
         {rightLabel}

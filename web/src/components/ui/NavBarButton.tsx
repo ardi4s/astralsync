@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { PushLink } from "./PushLink";
 
 type NavBarButtonProps = {
   /** Visible text, for example "Done". Omit for an icon-only button. */
@@ -16,6 +16,8 @@ type NavBarButtonProps = {
   /** Danger colour for destructive actions. */
   destructive?: boolean;
   className?: string;
+  /** Direction of the page transition for `to`. Nav-bar links are Back links, so "back" by default. */
+  transition?: "forward" | "back";
 };
 
 /**
@@ -31,10 +33,12 @@ export function NavBarButton({
   strong,
   destructive,
   className = "",
+  transition = "back",
   "aria-label": ariaLabel,
 }: NavBarButtonProps) {
   const classes = [
     "as-navbtn",
+    "as-press--bar",
     icon && !children ? "as-navbtn--icon" : "",
     strong ? "as-navbtn--strong" : "",
     destructive ? "as-navbtn--danger" : "",
@@ -51,9 +55,9 @@ export function NavBarButton({
 
   if (to && !disabled) {
     return (
-      <Link className={classes} to={to} aria-label={ariaLabel}>
+      <PushLink className={classes} to={to} direction={transition} aria-label={ariaLabel}>
         {content}
-      </Link>
+      </PushLink>
     );
   }
   return (

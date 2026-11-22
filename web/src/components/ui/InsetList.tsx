@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { PushLink } from "./PushLink";
 
 type InsetListProps = {
   /** Small heading above the group. */
@@ -104,14 +104,14 @@ export function InsetListRow({
     main = children;
   } else if (to) {
     main = (
-      <Link className="as-inset__main" to={to} aria-label={ariaLabel}>
+      <PushLink className="as-inset__main as-press--row" to={to} aria-label={ariaLabel}>
         {body}
-      </Link>
+      </PushLink>
     );
   } else if (href) {
     main = (
       <a
-        className="as-inset__main"
+        className="as-inset__main as-press--row"
         href={href}
         target="_blank"
         rel="noreferrer"
@@ -122,7 +122,7 @@ export function InsetListRow({
     );
   } else if (onClick) {
     main = (
-      <button type="button" className="as-inset__main" onClick={onClick} aria-label={ariaLabel}>
+      <button type="button" className="as-inset__main as-press--row" onClick={onClick} aria-label={ariaLabel}>
         {body}
       </button>
     );
