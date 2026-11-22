@@ -380,3 +380,13 @@ Browser evidence for 2026-11-22:
 - [x] **Row menu and confirmation**: one "⋯" menu per row in every view, confirm before delete and bulk delete, bulk select in every view.
 - [x] **Gestures**: swipe right to edit / left to delete (via confirmation) on phone list rows; pull to refresh.
 - [x] **Mobile shell**: bottom tab bar, safe areas, bottom sheets, action sheet, FAB, offline banner, install button, manifest shortcuts and screenshots.
+
+## Mobile (iOS grammar)
+
+- [x] **Foundation**: per-screen nav bar, no top bar on mobile, iOS tab bar, `/more`, inset list, segmented control, action menu trigger, draggable sheets, `useTransientBack`, `haptic`.
+- [x] **Library**: View menu, Select mode with bottom toolbar, default list layout.
+- [x] **History and Tabs**: inset lists, swipe right to Promote.
+- [x] **Home and Search**: compact stats, See All lists, Cancel button, recent searches.
+- [x] **Settings and Devices**: inset settings with subpages, device rows with swipe to revoke.
+- [x] **Integration**: `SwipeRow` label and direction props replace CSS workarounds.
+- [ ] Real-device check on an iPhone and an Android phone.

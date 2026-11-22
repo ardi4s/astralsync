@@ -34,3 +34,28 @@
       0 1px 1px rgb(0 0 0 / 0.02), 0 4px 8px -4px rgb(0 0 0 / 0.04);
   }
 }
+
+/*
+ * Glass material for the floating mobile chrome only: tab bar, navigation-bar
+ * controls and the selection toolbar. Built from semantic colors so both
+ * themes follow automatically. Owner-approved exception to "no glass"
+ * (2026-11-22); not for cards, dialogs or content.
+ */
+:root {
+  --material-glass-fill: color-mix(in srgb, var(--color-bg) 62%, transparent);
+  --material-glass-fill-strong: color-mix(in srgb, var(--color-bg) 78%, transparent);
+  --material-glass-edge: color-mix(in srgb, var(--color-text) 14%, transparent);
+  --material-glass-selected: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --material-glass-filter: blur(20px) saturate(180%);
+  --shadow-glass: 0 8px 24px -6px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+[data-theme="dark"] {
+  --shadow-glass: 0 8px 28px -6px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --shadow-glass: 0 8px 28px -6px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4);
+  }
+}

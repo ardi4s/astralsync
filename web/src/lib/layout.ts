@@ -30,8 +30,11 @@ export function clampGridColumns(value: unknown): number {
 /**
  * Phones get a list instead of a table: a table cannot show its columns at that
  * width. The stored preference is untouched, so it returns on a wider screen.
+ * With no stored preference (`null`), a phone starts on the list and a wider
+ * screen on the table.
  */
-export function effectiveLayout(layout: Layout, narrow: boolean): Layout {
+export function effectiveLayout(layout: Layout | null, narrow: boolean): Layout {
+  if (layout === null) return narrow ? "list" : DEFAULT_LAYOUT;
   return narrow && layout === "table" ? "list" : layout;
 }
 
@@ -62,6 +65,12 @@ function write(key: string, value: string, storage: StorageLike | null): void {
 
 export function readLayout(storage: StorageLike | null = defaultStorage()): Layout {
   return parseLayout(read(LAYOUT_KEY, storage));
+}
+
+/** The layout the user chose, or `null` when they never did. */
+export function readStoredLayout(storage: StorageLike | null = defaultStorage()): Layout | null {
+  const value = read(LAYOUT_KEY, storage);
+  return LAYOUTS.find((layout) => layout === value) ?? null;
 }
 
 export function writeLayout(layout: Layout, storage: StorageLike | null = defaultStorage()): void {

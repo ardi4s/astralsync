@@ -1,0 +1,99 @@
+/* Home (Overview) on mobile. Geist tokens only. */
+@media (max-width: 960px) {
+  .as-home {
+    display: grid;
+    gap: var(--space-6);
+    padding-bottom: var(--space-6);
+  }
+
+  .as-home__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .as-home__stat {
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .as-home__stat-value {
+    margin: 0;
+    font-size: 22px;
+    line-height: 28px;
+    font-weight: 600;
+    letter-spacing: -0.88px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .as-home__stat-label {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  /* Search screen */
+  .as-searchbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .as-searchbar__field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .as-searchbar__icon {
+    position: absolute;
+    top: 50%;
+    left: var(--space-3);
+    color: var(--color-text-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .as-searchbar__input {
+    width: 100%;
+    min-height: 44px;
+    padding-left: 38px;
+    border-radius: var(--radius-md);
+    font-size: 16px; /* avoids iOS focus zoom */
+  }
+
+  .as-searchbar__cancel {
+    flex: none;
+    min-height: 44px;
+    padding: 0 var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--color-text);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    transition: opacity 120ms var(--as-ease-out);
+  }
+
+  .as-searchbar__cancel:active {
+    opacity: 0.5;
+  }
+
+  .as-search-results {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .as-search-plain {
+    margin: 0;
+    padding: var(--space-8) var(--space-4);
+    color: var(--color-text-secondary);
+    font-size: 15px;
+    line-height: 22px;
+    text-align: center;
+  }
+}

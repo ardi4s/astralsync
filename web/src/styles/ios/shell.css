@@ -1,0 +1,201 @@
+/*
+ * iOS-style mobile shell (Phase A). Overrides app.css; imported after it.
+ * Everything that changes layout is scoped to MOBILE_SHELL_QUERY (max-width: 960px),
+ * so desktop is untouched. Tokens only.
+ */
+
+:root {
+  /* Strong ease-out for sheets and drags. Never ease-in on an entrance. */
+  --as-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Press feedback utility. Row = background, card = scale, bar = opacity. */
+.as-pressable {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 120ms var(--as-ease-out),
+    opacity 120ms var(--as-ease-out),
+    transform 120ms var(--as-ease-out);
+}
+
+.as-pressable:active {
+  background-color: var(--color-hover);
+}
+
+.as-pressable--card:active {
+  background-color: transparent;
+  transform: scale(0.97);
+}
+
+.as-pressable--bar:active {
+  background-color: transparent;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-pressable--card:active {
+    transform: none;
+    opacity: 0.7;
+  }
+}
+
+@media (max-width: 960px) {
+  /* The brand mark and global search move to the navigation bar and More. */
+  .as-topbar {
+    display: none;
+  }
+
+  /* Page gutters; the navigation bar reuses them to run edge to edge. */
+  .as-page {
+    --as-gutter-start: max(var(--page-gutter-tablet), env(safe-area-inset-left));
+    --as-gutter-end: max(var(--page-gutter-tablet), env(safe-area-inset-right));
+    padding-top: 0;
+    padding-left: var(--as-gutter-start);
+    padding-right: var(--as-gutter-end);
+  }
+
+  /* No navigation bar on this screen: still clear the status bar. */
+  .as-page:not(:has(.as-navbar)) {
+    padding-top: calc(var(--space-4) + env(safe-area-inset-top));
+  }
+
+  .as-offline {
+    padding-top: calc(var(--space-2) + env(safe-area-inset-top));
+  }
+
+  .as-standalone {
+    padding-top: calc(var(--space-6) + env(safe-area-inset-top));
+    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+
+  .as-ptr {
+    top: env(safe-area-inset-top);
+  }
+
+  /* Navigation bar */
+  .as-navbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    min-height: calc(44px + env(safe-area-inset-top));
+    margin-inline: calc(-1 * var(--as-gutter-start)) calc(-1 * var(--as-gutter-end));
+    border-bottom: 1px solid transparent;
+    background: var(--color-bg);
+    padding: env(safe-area-inset-top) calc(var(--as-gutter-end) - var(--space-2)) 0
+      calc(var(--as-gutter-start) - var(--space-2));
+    transition: border-color var(--duration-state) var(--as-ease-out);
+  }
+
+  .as-navbar[data-collapsed="true"] {
+    border-bottom-color: var(--color-border);
+  }
+
+  .as-navbar__side {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .as-navbar__side--end {
+    justify-content: flex-end;
+  }
+
+  .as-navbar__title {
+    max-width: 50vw;
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: var(--type-heading-16-font-size);
+    line-height: var(--type-heading-16-line-height);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--duration-state) var(--as-ease-out);
+  }
+
+  .as-navbar[data-collapsed="true"] .as-navbar__title {
+    opacity: 1;
+  }
+
+  /* Large title */
+  .as-page-header.as-page-header--large {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+    padding-top: var(--space-1);
+    padding-bottom: var(--space-3);
+  }
+
+  .as-page-header--large .as-page-title {
+    font-size: var(--type-heading-32-font-size);
+    line-height: var(--type-heading-32-line-height);
+    font-weight: var(--type-heading-32-font-weight);
+    letter-spacing: var(--type-heading-32-letter-spacing);
+  }
+
+  .as-page-subtitle {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .as-page-search {
+    margin-top: var(--space-2);
+  }
+
+  .as-page-search .as-input,
+  .as-page-search .as-search {
+    width: 100%;
+  }
+
+  /* Tab bar: no indicator line; the active tab is darker with a heavier stroke. */
+  .as-tabbar__item {
+    min-height: 44px;
+    font-weight: 500;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 100ms var(--as-ease-out);
+  }
+
+  .as-tabbar__item:active {
+    background: transparent;
+    opacity: 0.5;
+  }
+
+  .as-tabbar__item[aria-current="page"]::before {
+    content: none;
+  }
+
+  .as-tabbar__item:focus-visible {
+    outline: none;
+    box-shadow: inset var(--focus-ring);
+  }
+
+  .as-more {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  /* Sheet entrance: slides from the bottom edge with a strong ease-out. */
+  .as-dialog__backdrop {
+    animation: as-fade-in var(--duration-overlay) var(--as-ease-out);
+  }
+}
+
+@keyframes as-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-navbar,
+  .as-navbar__title,
+  .as-tabbar__item {
+    transition: none;
+  }
+}

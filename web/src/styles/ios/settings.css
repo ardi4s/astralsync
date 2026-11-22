@@ -1,0 +1,57 @@
+/* Settings and Devices on the mobile shell (<= 960px). */
+@media (max-width: 960px) {
+  .as-settings--root {
+    gap: var(--space-6);
+  }
+
+  /* The nav bar already names the subpage. */
+  .as-settings--sub {
+    gap: var(--space-6);
+  }
+
+  .as-settings--sub .as-settings__title {
+    display: none;
+  }
+
+  .as-settings__segment-row {
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .as-settings__segment-row .as-segmented {
+    width: 100%;
+  }
+
+  /* Devices */
+  .as-devices__vault {
+    display: none;
+  }
+
+  .as-devices__row {
+    overflow: hidden;
+  }
+
+  .as-devices__row .as-swipe {
+    width: 100%;
+  }
+
+  .as-devices__row .as-swipe__content {
+    background: var(--color-surface);
+  }
+
+  .as-devices__item {
+    display: flex;
+    min-height: 48px;
+    align-items: center;
+  }
+
+  .as-devices__status {
+    flex: 0 0 auto;
+    color: var(--color-text-muted);
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .as-devices__status[data-online="true"] {
+    color: var(--color-success);
+  }
+}

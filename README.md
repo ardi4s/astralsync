@@ -26,9 +26,11 @@ yourself. No cloud account, no telemetry, no page content.
   tags, notes, bulk select (via a Select button), and one plain "⋯" menu per bookmark. Deleting always asks
   first. Covers and icons are fetched once by your server and served from it, so
   viewing the library never contacts the saved sites.
-- **Phone app feel** when installed: bottom tab bar, bottom sheets, swipe a row
-  right to edit or left to delete (with confirmation), and pull down to refresh.
-  Every gesture has a menu equivalent.
+- **Phone app feel** when installed: a navigation bar per screen with a large
+  title, a bottom tab bar whose More tab opens a More screen, bottom sheets you
+  can drag down to dismiss, swipe a row right to edit (or promote, in History
+  and Tabs) or left to delete (with confirmation), and pull down to refresh.
+  Every gesture has a menu equivalent. Desktop layout is unchanged.
 - **Device management**, live/offline heartbeats, and revocation.
 - **Geist design system** with light, dark, and system themes, semantic tokens,
   keyboard-visible focus, reduced-motion support, and a restrained stitched-seam

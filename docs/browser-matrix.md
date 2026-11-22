@@ -146,3 +146,13 @@ finger on a real touch screen.
 The manifest screenshots show seed bookmarks with cover images fetched from the
 linked sites (MDN, WXT, Vite, Geist). Those images belong to their owners and are
 disclosed in SUBMISSION.md under third-party assets.
+
+## Mobile redesign (iOS grammar), 2026-11-22
+
+Checked by command only: `bun run typecheck`, `bun run test` (65 tests),
+`bun run build`, `bun run audit:tokens`, `go test ./...`. Layout and gestures
+have not yet been looked at in a browser by the integrator; the independent
+audit pass uses Chromium device emulation (iPhone 14 profile, 375px, light and
+dark, and 1280px for desktop). Chromium emulation is not a real iPhone: safe-area
+insets, `navigator.vibrate` (unsupported on iOS Safari), the standalone PWA
+status bar and real touch swipes remain manual.

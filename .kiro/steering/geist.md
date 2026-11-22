@@ -35,6 +35,13 @@
 - Spacing uses `--space-*`; no arbitrary gaps when a token exists.
 - Radii use `--radius-sm/md/lg/full`; controls are 6–8px, cards 10–12px.
 - Cards are flat with a 1px border. Shadows only for dialogs/popovers.
+- **Exception (owner-approved 2026-11-22):** the floating mobile chrome (≤960px)
+  uses an iOS-style glass material: the capsule tab bar and round Search button,
+  navigation-bar control capsules, the selection toolbar, and a soft blur at the
+  top scroll edge. Use only `--material-glass-*` and `--shadow-glass` from
+  `materials.css`, keep a solid fallback for no `backdrop-filter` and
+  `prefers-reduced-transparency`, and never apply glass to cards, lists,
+  dialogs or content.
 - Tables use 1px separators, generous row height, and no zebra stripes.
 
 ## The stitched seam

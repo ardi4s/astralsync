@@ -1,19 +1,119 @@
-import type { ReactNode } from "react";
+import { ChevronLeft } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
+import { NavBarButton } from "../ui/NavBarButton";
 
 type PageHeaderProps = {
   title: string;
   description?: string;
   actions?: ReactNode;
+  /** Mobile only. Short line under the large title, such as a count. */
+  subtitle?: string;
+  /** Mobile only. Left slot of the navigation bar. Overrides the back button. */
+  navLeading?: ReactNode;
+  /** Mobile only. Right slot of the navigation bar. Use `NavBarButton` / `ActionMenu` with `trigger`. */
+  navTrailing?: ReactNode;
+  /** Mobile only. Search field rendered under the large title. */
+  search?: ReactNode;
+  /** Mobile only. Shows a back button in the navigation bar that links here. */
+  backTo?: string;
+  /** Mobile only. Text next to the back chevron. Defaults to "Back". */
+  backLabel?: string;
 };
 
-export function PageHeader({ title, description, actions }: PageHeaderProps) {
+/**
+ * Desktop: title, description and actions, as before.
+ * Mobile (≤960px): a sticky navigation bar whose small title appears once the large title
+ * has scrolled away. `description` and `actions` are not shown on mobile.
+ */
+export function PageHeader({
+  title,
+  description,
+  actions,
+  subtitle,
+  navLeading,
+  navTrailing,
+  search,
+  backTo,
+  backLabel,
+}: PageHeaderProps) {
+  const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
+
+  if (!mobile) {
+    return (
+      <header className="as-page-header">
+        <div className="as-page-header__copy">
+          <h1 className="as-page-title">{title}</h1>
+          {description ? <p className="as-page-description">{description}</p> : null}
+        </div>
+        {actions ? <div className="as-page-actions">{actions}</div> : null}
+      </header>
+    );
+  }
+
   return (
-    <header className="as-page-header">
-      <div className="as-page-header__copy">
-        <h1 className="as-page-title">{title}</h1>
-        {description ? <p className="as-page-description">{description}</p> : null}
+    <MobileHeader
+      title={title}
+      subtitle={subtitle}
+      search={search}
+      leading={
+        navLeading ??
+        (backTo ? (
+          <NavBarButton to={backTo} aria-label={backLabel ? `Back to ${backLabel}` : "Back"}>
+            <ChevronLeft size={22} aria-hidden="true" />
+            {backLabel ?? "Back"}
+          </NavBarButton>
+        ) : null)
+      }
+      trailing={navTrailing}
+    />
+  );
+}
+
+type MobileHeaderProps = {
+  title: string;
+  subtitle?: string;
+  search?: ReactNode;
+  leading: ReactNode;
+  trailing: ReactNode;
+};
+
+function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHeaderProps) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const [collapsed, setCollapsed] = useState(false);
+
+  // The small title shows only once the large one has scrolled under the bar.
+  useEffect(() => {
+    const heading = titleRef.current;
+    const bar = barRef.current;
+    if (!heading || !bar || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setCollapsed(!entry.isIntersecting && entry.boundingClientRect.top < bar.offsetHeight);
+      },
+      { rootMargin: `-${bar.offsetHeight}px 0px 0px 0px`, threshold: 0 },
+    );
+    observer.observe(heading);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <div ref={barRef} className="as-navbar" data-collapsed={collapsed ? "true" : "false"}>
+        <div className="as-navbar__side as-navbar__side--start">{leading}</div>
+        <span className="as-navbar__title" aria-hidden="true">
+          {title}
+        </span>
+        <div className="as-navbar__side as-navbar__side--end">{trailing}</div>
       </div>
-      {actions ? <div className="as-page-actions">{actions}</div> : null}
-    </header>
+      <header className="as-page-header as-page-header--large">
+        <h1 ref={titleRef} className="as-page-title">
+          {title}
+        </h1>
+        {subtitle ? <p className="as-page-subtitle">{subtitle}</p> : null}
+        {search ? <div className="as-page-search">{search}</div> : null}
+      </header>
+    </>
   );
 }

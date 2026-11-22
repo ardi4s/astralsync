@@ -12,14 +12,26 @@ import { useState } from "react";
 import { PageHeader } from "../components/app/PageHeader";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { SwipeRow } from "../components/dashboard/SwipeRow";
+import { ActionMenu } from "../components/ui/ActionMenu";
+import { InsetList, InsetListRow } from "../components/ui/InsetList";
 import { Modal } from "../components/ui/Modal";
+import { NavBarButton } from "../components/ui/NavBarButton";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { createPairingCode, getDevices, revokeDevice } from "../lib/api";
 import { errorMessage, formatDateTime, formatRelativeTime } from "../lib/format";
 import { useToast } from "../lib/toast";
+import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import type { Device } from "../lib/types";
 
+function deviceSubtitle(device: Device) {
+  const meta = [device.browser, device.platform].filter(Boolean).join(" · ");
+  const seen = device.online ? "Online now" : `Last seen ${formatRelativeTime(device.lastSeenAt)}`;
+  return meta ? `${meta} · ${seen}` : seen;
+}
+
 export function DevicesPage() {
+  const isMobile = useMediaQuery(MOBILE_SHELL_QUERY);
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const [pairingOpen, setPairingOpen] = useState(false);
@@ -61,10 +73,23 @@ export function DevicesPage() {
     pairing.reset();
   }
 
+  function startPairing() {
+    setPairingOpen(true);
+    pairing.mutate();
+  }
+
   return (
     <>
       <PageHeader
         title="Devices"
+        navTrailing={
+          <NavBarButton
+            aria-label="Pair a browser"
+            icon={<Plus size={22} aria-hidden="true" />}
+            onClick={startPairing}
+            disabled={pairing.isPending}
+          />
+        }
         description="Every paired browser gets a scoped key. Revoke one without touching the rest."
         actions={
           <Button
@@ -82,7 +107,7 @@ export function DevicesPage() {
       />
 
       <div className="as-stack">
-        <section className="as-detail-panel">
+        <section className="as-detail-panel as-devices__vault">
           <div className="as-inline" style={{ justifyContent: "space-between", gap: 16 }}>
             <div className="as-inline">
               <ShieldCheck size={18} aria-hidden="true" />
@@ -130,7 +155,60 @@ export function DevicesPage() {
           </div>
         ) : null}
 
-        {devices.data?.devices.length ? (
+        {isMobile && devices.data?.devices.length ? (
+          <InsetList
+            className="as-devices__list"
+            header="Paired browsers"
+            footer="Swipe left on a browser or use its menu to revoke it."
+          >
+            {devices.data.devices.map((device) => (
+              <InsetListRow key={device.id} className="as-devices__row">
+                <SwipeRow
+                  enabled
+                  rightEnabled={false}
+                  leftLabel="Revoke"
+                  onSwipeRight={() => undefined}
+                  onSwipeLeft={() => setRevoking(device)}
+                >
+                  <div className="as-devices__item">
+                    <div className="as-inset__main">
+                      <span className="as-inset__leading">
+                        <Laptop size={18} aria-hidden="true" />
+                      </span>
+                      <span className="as-inset__text">
+                        <span className="as-inset__title">{device.name}</span>
+                        <span className="as-inset__subtitle">{deviceSubtitle(device)}</span>
+                      </span>
+                      <span
+                        className="as-devices__status"
+                        data-online={device.online ? "true" : undefined}
+                      >
+                        {device.online ? "Online" : "Offline"}
+                      </span>
+                    </div>
+                    <div className="as-inset__accessory">
+                      <ActionMenu
+                        label={`Actions for ${device.name}`}
+                        title={device.name}
+                        items={[
+                          {
+                            id: "revoke",
+                            label: "Revoke",
+                            icon: <Trash2 size={16} aria-hidden="true" />,
+                            danger: true,
+                            onSelect: () => setRevoking(device),
+                          },
+                        ]}
+                      />
+                    </div>
+                  </div>
+                </SwipeRow>
+              </InsetListRow>
+            ))}
+          </InsetList>
+        ) : null}
+
+        {!isMobile && devices.data?.devices.length ? (
           <section className="as-section" aria-label="Paired browsers">
             <div className="as-section__header">
               <div>

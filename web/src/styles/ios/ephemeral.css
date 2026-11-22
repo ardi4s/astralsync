@@ -1,0 +1,111 @@
+/* History and Open tabs on mobile: inset grouped lists. Scoped to .as-ephemeral. */
+.as-ephemeral {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.as-ephemeral .as-inset__row {
+  --inset-sep: calc(var(--space-4) + 32px + var(--space-3));
+  display: block;
+}
+
+.as-ephemeral .as-swipe__content {
+  background: var(--color-surface);
+}
+
+.as-ephemeral__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.as-ephemeral__row:has(a.as-ephemeral__main:active) {
+  background: var(--color-hover);
+}
+
+.as-ephemeral__main {
+  min-height: 56px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.as-ephemeral__avatar {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.as-ephemeral .as-inset__subtitle .as-status__dot {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Empty state, shaped like a list section. */
+.as-ephemeral__empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-6);
+  text-align: center;
+}
+
+.as-ephemeral__empty-title {
+  margin: 0;
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.as-ephemeral__empty-text {
+  max-width: 28ch;
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+/* Loading skeleton with the same rows as the list. */
+.as-ephemeral__skeleton {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.as-ephemeral__skeleton-row {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+}
+
+.as-ephemeral__skeleton-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: var(--radius-md);
+}
+
+.as-ephemeral__skeleton-text {
+  display: grid;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.as-ephemeral__skeleton-line {
+  display: block;
+  height: 12px;
+  border-radius: var(--radius-sm);
+}
+
+.as-ephemeral__skeleton-line--short {
+  width: 60%;
+}

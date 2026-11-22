@@ -6,6 +6,7 @@ import { BookmarksPage } from "./pages/BookmarksPage";
 import { DevicesPage } from "./pages/DevicesPage";
 import { HistoryPage } from "./pages/HistoryPage";
 import { LoginPage } from "./pages/LoginPage";
+import { MorePage } from "./pages/MorePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { SearchPage } from "./pages/SearchPage";
@@ -66,6 +67,8 @@ export function App() {
           <Route path="tabs" element={<TabsPage />} />
           <Route path="devices" element={<DevicesPage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="settings/:section" element={<SettingsPage />} />
+          <Route path="more" element={<MorePage />} />
           <Route path="search" element={<SearchPage />} />
         </Route>
       </Route>

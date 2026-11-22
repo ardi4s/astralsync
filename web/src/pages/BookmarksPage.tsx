@@ -12,9 +12,17 @@ import {
   Plus,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Trash2,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
@@ -23,6 +31,7 @@ import { SwipeRow } from "../components/dashboard/SwipeRow";
 import { ActionMenu, type MenuItem } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { NavBarButton } from "../components/ui/NavBarButton";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { bulkDeleteBookmarks, fetchBookmarkMetadata, getBookmarks } from "../lib/api";
@@ -33,14 +42,16 @@ import {
   clampGridColumns,
   effectiveLayout,
   readGridColumns,
-  readLayout,
+  readStoredLayout,
   writeGridColumns,
   writeLayout,
   type Layout,
 } from "../lib/layout";
+import { haptic } from "../lib/haptics";
 import { useToast } from "../lib/toast";
 import type { Bookmark as BookmarkType } from "../lib/types";
-import { PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
+import { MOBILE_SHELL_QUERY, PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
+import { useTransientBack } from "../lib/useTransientBack";
 
 type SortKey = "newest" | "oldest" | "title_asc" | "title_desc" | "domain";
 
@@ -52,8 +63,24 @@ const SORT_LABELS: Record<SortKey, string> = {
   domain: "Domain",
 };
 
-function useLayout(): [Layout, (layout: Layout) => void] {
-  const [layout, setLayoutState] = useState<Layout>(() => readLayout());
+const SORT_MENU_LABELS: Record<SortKey, string> = {
+  newest: "Newest first",
+  oldest: "Oldest first",
+  title_asc: "Title A–Z",
+  title_desc: "Title Z–A",
+  domain: "Domain",
+};
+
+const LAYOUT_MENU_LABELS: Record<Layout, string> = {
+  table: "As Table",
+  list: "As List",
+  card: "As Cards",
+  grid: "As Grid",
+};
+
+/** `null` until the user picks a layout, so a phone can default to the list. */
+function useLayout(): [Layout | null, (layout: Layout) => void] {
+  const [layout, setLayoutState] = useState<Layout | null>(() => readStoredLayout());
   function setLayout(next: Layout) {
     writeLayout(next);
     setLayoutState(next);
@@ -94,9 +121,19 @@ function Favicon({ url, size = 16 }: { url: string; size?: number }) {
   );
 }
 
-function CoverImage({ url, title }: { url: string; title: string }) {
+function CoverImage({
+  url,
+  title,
+  compact = false,
+}: {
+  url: string;
+  title: string;
+  /** Mobile: no cover means no empty cover area. */
+  compact?: boolean;
+}) {
   const [failed, setFailed] = useState(false);
   if (!url || failed) {
+    if (compact) return null;
     return (
       <div className="as-card__cover as-card__cover--empty" aria-hidden="true">
         <Bookmark size={20} />
@@ -149,6 +186,7 @@ export function BookmarksPage() {
   const [query, setQuery] = useState(params.get("q") ?? "");
   const [storedLayout, setLayout] = useLayout();
   const phone = useMediaQuery(PHONE_QUERY);
+  const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
   const layout = effectiveLayout(storedLayout, phone);
   const [gridColumns, setGridColumns] = useGridColumns();
   const [sort, setSort] = useState<SortKey>("newest");
@@ -271,6 +309,84 @@ export function BookmarksPage() {
     setSelectMode(!selectMode);
   }
 
+  function exitSelectMode() {
+    setSelected(new Set());
+    setSelectMode(false);
+  }
+
+  // Back leaves select mode instead of leaving the page.
+  useTransientBack(mobile && selectMode, exitSelectMode);
+
+  // A tap anywhere on a row, card or tile toggles it while selecting, including
+  // on its title link. Buttons and the checkbox keep their own behaviour.
+  function selectOnTap(event: MouseEvent<HTMLElement>, id: string) {
+    if (!mobile || !selectMode) return;
+    const target = event.target as HTMLElement;
+    // React events also bubble out of the portalled menu; ignore those.
+    if (!event.currentTarget.contains(target)) return;
+    if (target.closest("button, label, input")) return;
+    event.preventDefault();
+    toggleSelect(id);
+  }
+
+  function pressClass(base: string) {
+    return mobile ? `${base} as-pressable` : base;
+  }
+
+  const viewItems: MenuItem[] = [
+    ...(Object.keys(SORT_MENU_LABELS) as SortKey[]).map((key) => ({
+      id: `sort-${key}`,
+      label: SORT_MENU_LABELS[key],
+      checked: sort === key,
+      onSelect: () => setSort(key),
+    })),
+    ...(["table", "list", "card", "grid"] as Layout[])
+      .filter((key) => key !== "table" || !phone)
+      .map((key, index) => ({
+        id: `layout-${key}`,
+        label: LAYOUT_MENU_LABELS[key],
+        checked: layout === key,
+        separatorBefore: index === 0,
+        onSelect: () => setLayout(key),
+      })),
+  ];
+
+  const searchForm = (
+    <form className="as-library-toolbar__search" onSubmit={handleSearch} role="search">
+      <label className="as-visually-hidden" htmlFor="bookmark-search">
+        Search bookmarks
+      </label>
+      <div style={{ position: "relative" }}>
+        <Search
+          size={16}
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            left: 12,
+            top: "50%",
+            transform: "translateY(-50%)",
+            color: "var(--color-text-muted)",
+            pointerEvents: "none",
+          }}
+        />
+        <input
+          id="bookmark-search"
+          className="as-input"
+          type="search"
+          enterKeyHint="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Filter by title, URL, or tag"
+          style={{ paddingLeft: 36 }}
+        />
+      </div>
+    </form>
+  );
+
+  const countText = bookmarksQuery.data
+    ? `${total} ${total === 1 ? "bookmark" : "bookmarks"}`
+    : "";
+
   function toggleSelectAll() {
     setSelected(allSelected ? new Set() : new Set(bookmarks.map((b) => b.id)));
   }
@@ -313,16 +429,47 @@ export function BookmarksPage() {
   return (
     <>
       <PageHeader
-        title="Bookmarks"
+        title={mobile ? (selectMode ? (selected.size ? `${selected.size} Selected` : "Select Items") : "Library") : "Bookmarks"}
+        subtitle={mobile && !selectMode && countText ? countText : undefined}
         description="Curated links sync both ways. History and tabs stay read-only until you promote them."
         actions={
-          phone ? null : (
-            <Button variant="primary" onClick={() => setAdding(true)}>
-              <Plus size={16} aria-hidden="true" />
-              Add bookmark
-            </Button>
+          <Button variant="primary" onClick={() => setAdding(true)}>
+            <Plus size={16} aria-hidden="true" />
+            Add bookmark
+          </Button>
+        }
+        navLeading={
+          selectMode ? (
+            <NavBarButton onClick={toggleSelectAll} disabled={bookmarks.length === 0}>
+              {allSelected ? "Deselect All" : "Select All"}
+            </NavBarButton>
+          ) : null
+        }
+        navTrailing={
+          selectMode ? (
+            <NavBarButton onClick={exitSelectMode} strong>
+              Done
+            </NavBarButton>
+          ) : (
+            <>
+              <NavBarButton onClick={toggleSelectMode} disabled={bookmarks.length === 0}>
+                Select
+              </NavBarButton>
+              <ActionMenu
+                label="View options"
+                title="View"
+                items={viewItems}
+                trigger={{ icon: <SlidersHorizontal size={20} aria-hidden="true" /> }}
+              />
+              <NavBarButton
+                aria-label="Add bookmark"
+                icon={<Plus size={22} aria-hidden="true" />}
+                onClick={() => setAdding(true)}
+              />
+            </>
           )
         }
+        search={searchForm}
       />
 
       <div className="as-library">
@@ -355,35 +502,9 @@ export function BookmarksPage() {
         </nav>
 
         <section className="as-library__main" aria-label="Bookmark list">
+          {mobile ? null : (
           <div className="as-library-toolbar">
-            <form className="as-library-toolbar__search" onSubmit={handleSearch} role="search">
-              <label className="as-visually-hidden" htmlFor="bookmark-search">
-                Search bookmarks
-              </label>
-              <div style={{ position: "relative" }}>
-                <Search
-                  size={16}
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    left: 12,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "var(--color-text-muted)",
-                    pointerEvents: "none",
-                  }}
-                />
-                <input
-                  id="bookmark-search"
-                  className="as-input"
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Filter by title, URL, or tag"
-                  style={{ paddingLeft: 36 }}
-                />
-              </div>
-            </form>
+            {searchForm}
 
             <div className="as-library-toolbar__controls">
               <label className="as-visually-hidden" htmlFor="bookmark-sort">
@@ -477,13 +598,12 @@ export function BookmarksPage() {
                 {selectMode ? "Done" : "Select"}
               </Button>
 
-              <span className="as-library-toolbar__meta">
-                {bookmarksQuery.data ? `${total} ${total === 1 ? "bookmark" : "bookmarks"}` : ""}
-              </span>
+              <span className="as-library-toolbar__meta">{countText}</span>
             </div>
           </div>
+          )}
 
-          {selectMode && selected.size > 0 && (
+          {!mobile && selectMode && selected.size > 0 && (
             <div className="as-bulk-bar" role="status">
               <span className="as-bulk-bar__count">{selected.size} selected</span>
               <div className="as-bulk-bar__actions">
@@ -651,8 +771,10 @@ export function BookmarksPage() {
                   onSwipeLeft={() => setDeleting(bookmark)}
                 >
                   <div
-                    className="as-bm-list__item"
+                    className={pressClass("as-bm-list__item")}
                     data-selected={selected.has(bookmark.id) ? "true" : undefined}
+                    data-select-mode={selectMode ? "true" : undefined}
+                    onClick={(event) => selectOnTap(event, bookmark.id)}
                   >
                     {selectMode && (
                       <SelectBox
@@ -705,8 +827,10 @@ export function BookmarksPage() {
               {bookmarks.map((bookmark) => (
                 <article
                   key={bookmark.id}
-                  className="as-card"
+                  className={mobile ? "as-card as-card--mobile as-pressable as-pressable--card" : "as-card"}
                   data-selected={selected.has(bookmark.id) ? "true" : undefined}
+                  data-select-mode={selectMode ? "true" : undefined}
+                  onClick={(event) => selectOnTap(event, bookmark.id)}
                 >
                   {selectMode && (
                     <SelectBox
@@ -716,16 +840,18 @@ export function BookmarksPage() {
                       onChange={() => toggleSelect(bookmark.id)}
                     />
                   )}
-                  <a
-                    href={bookmark.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="as-card__cover-link"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  >
-                    <CoverImage url={bookmark.coverUrl} title={bookmark.title} />
-                  </a>
+                  {mobile && !bookmark.coverUrl ? null : (
+                    <a
+                      href={bookmark.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="as-card__cover-link"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    >
+                      <CoverImage url={bookmark.coverUrl} title={bookmark.title} compact={mobile} />
+                    </a>
+                  )}
                   <div className="as-card__body">
                     <div className="as-card__header">
                       <Favicon url={bookmark.faviconUrl} size={14} />
@@ -768,8 +894,10 @@ export function BookmarksPage() {
               {bookmarks.map((bookmark) => (
                 <article
                   key={bookmark.id}
-                  className="as-tile"
+                  className={mobile ? "as-tile as-tile--mobile as-pressable as-pressable--card" : "as-tile"}
                   data-selected={selected.has(bookmark.id) ? "true" : undefined}
+                  data-select-mode={selectMode ? "true" : undefined}
+                  onClick={(event) => selectOnTap(event, bookmark.id)}
                 >
                   {selectMode && (
                     <SelectBox
@@ -779,16 +907,18 @@ export function BookmarksPage() {
                       onChange={() => toggleSelect(bookmark.id)}
                     />
                   )}
-                  <a
-                    href={bookmark.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="as-card__cover-link"
-                    tabIndex={-1}
-                    aria-hidden="true"
-                  >
-                    <CoverImage url={bookmark.coverUrl} title={bookmark.title} />
-                  </a>
+                  {mobile && !bookmark.coverUrl ? null : (
+                    <a
+                      href={bookmark.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="as-card__cover-link"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    >
+                      <CoverImage url={bookmark.coverUrl} title={bookmark.title} compact={mobile} />
+                    </a>
+                  )}
                   <div className="as-tile__body">
                     <a
                       className="as-tile__title"
@@ -815,15 +945,18 @@ export function BookmarksPage() {
         </section>
       </div>
 
-      {phone ? (
-        <button
-          type="button"
-          className="as-fab"
-          onClick={() => setAdding(true)}
-          aria-label="Add bookmark"
-        >
-          <Plus size={22} aria-hidden="true" />
-        </button>
+      {mobile && selectMode ? (
+        <div className="as-select-toolbar" role="toolbar" aria-label="Selection actions">
+          <button
+            type="button"
+            className="as-select-toolbar__button as-pressable as-pressable--bar"
+            disabled={selected.size === 0 || bulkDeleteMutation.isPending}
+            onClick={() => setConfirmingBulk(true)}
+          >
+            <Trash2 size={20} aria-hidden="true" />
+            Delete{selected.size > 0 ? ` ${selected.size}` : ""}
+          </button>
+        </div>
       ) : null}
 
       <ConfirmDialog
@@ -832,7 +965,11 @@ export function BookmarksPage() {
         confirmLabel="Delete"
         pendingLabel="Deleting…"
         pending={deleteMutation.isPending}
-        onConfirm={() => deleting && deleteMutation.mutate(deleting.id)}
+        onConfirm={() => {
+          if (!deleting) return;
+          haptic("warning");
+          deleteMutation.mutate(deleting.id);
+        }}
         onCancel={() => setDeleting(null)}
       >
         <p>
@@ -847,7 +984,10 @@ export function BookmarksPage() {
         confirmLabel={`Delete ${selected.size}`}
         pendingLabel="Deleting…"
         pending={bulkDeleteMutation.isPending}
-        onConfirm={() => bulkDeleteMutation.mutate(Array.from(selected))}
+        onConfirm={() => {
+          haptic("warning");
+          bulkDeleteMutation.mutate(Array.from(selected));
+        }}
         onCancel={() => setConfirmingBulk(false)}
       >
         <p>

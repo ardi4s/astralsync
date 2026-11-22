@@ -58,7 +58,9 @@ func (h *Handler) serveFile(w http.ResponseWriter, r *http.Request, target, urlP
 	switch {
 	case strings.HasPrefix(urlPath, "/assets/"):
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	case urlPath == "/" || urlPath == "/index.html" || strings.HasSuffix(urlPath, ".html"):
+	// SPA routes such as /bookmarks are served index.html too; a cached copy
+	// would pin the old hashed bundle after a deploy.
+	case target == h.index || urlPath == "/" || strings.HasSuffix(urlPath, ".html"):
 		w.Header().Set("Cache-Control", "no-cache")
 	case strings.HasSuffix(urlPath, "sw.js") || strings.HasSuffix(urlPath, "manifest.webmanifest"):
 		w.Header().Set("Cache-Control", "no-cache")

@@ -1,4 +1,4 @@
-const CACHE = "astralsync-shell-v2";
+const CACHE = "astralsync-shell-v3";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -36,7 +36,8 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      // Revalidate with the server: an HTTP-cached page would pin an old bundle.
+      fetch(request.url, { cache: "no-cache", credentials: "same-origin" })
         .then((response) => {
           const copy = response.clone();
           caches.open(CACHE).then((cache) => cache.put(request, copy)).catch(() => {});

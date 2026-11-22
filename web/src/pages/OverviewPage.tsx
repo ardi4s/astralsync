@@ -15,6 +15,9 @@ import { errorMessage, formatNumber, formatRelativeTime, hostname } from "../lib
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { PageHeader } from "../components/app/PageHeader";
 import { Button } from "../components/ui/Button";
+import { InsetList, InsetListRow } from "../components/ui/InsetList";
+import { NavBarButton } from "../components/ui/NavBarButton";
+import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 
 export function OverviewPage() {
@@ -22,6 +25,127 @@ export function OverviewPage() {
   const overview = useQuery({ queryKey: ["overview"], queryFn: getOverview });
 
   const counts = overview.data?.counts;
+  const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
+
+  if (mobile) {
+    return (
+      <>
+        <PageHeader
+          title="Overview"
+          navTrailing={
+            <NavBarButton
+              aria-label="Add bookmark"
+              icon={<Plus size={22} aria-hidden="true" />}
+              onClick={() => setAdding(true)}
+            />
+          }
+        />
+        {overview.isError ? (
+          <ErrorState message={errorMessage(overview.error)} onRetry={() => overview.refetch()} />
+        ) : null}
+        <div className="as-home">
+          <section className="as-home__stats" aria-label="Vault summary">
+            {[
+              ["Bookmarks", counts?.bookmarks],
+              ["History", counts?.history],
+              ["Open tabs", counts?.tabs],
+              ["Devices", counts?.devices],
+            ].map(([label, value]) => (
+              <div className="as-home__stat" key={label}>
+                <p className="as-home__stat-value">
+                  {typeof value === "number" ? formatNumber(value) : "—"}
+                </p>
+                <p className="as-home__stat-label">{label}</p>
+              </div>
+            ))}
+          </section>
+
+          {overview.isLoading ? (
+            <LoadingRows rows={4} />
+          ) : overview.data?.recentBookmarks.length ? (
+            <InsetList
+              header="Recently saved"
+              headerAction={
+                <Link className="as-link as-link--quiet" to="/bookmarks">
+                  See All
+                </Link>
+              }
+            >
+              {overview.data.recentBookmarks.map((bookmark) => (
+                <InsetListRow
+                  key={bookmark.id}
+                  leading={<Bookmark size={18} aria-hidden="true" />}
+                  title={bookmark.title}
+                  subtitle={`${hostname(bookmark.url)} · ${formatRelativeTime(bookmark.createdAt)}`}
+                  href={bookmark.url}
+                />
+              ))}
+            </InsetList>
+          ) : (
+            <InsetList header="Recently saved">
+              <InsetListRow
+                title="Nothing saved yet"
+                subtitle="Add a link, promote history, or share a page."
+                onClick={() => setAdding(true)}
+              />
+            </InsetList>
+          )}
+
+          <InsetList
+            header="Paired devices"
+            headerAction={
+              <Link className="as-link as-link--quiet" to="/devices">
+                See All
+              </Link>
+            }
+          >
+            {overview.data?.devices.length ? (
+              overview.data.devices.map((device) => (
+                <InsetListRow
+                  key={device.id}
+                  leading={<MonitorSmartphone size={18} aria-hidden="true" />}
+                  title={device.name}
+                  trailing={`${device.online ? "Online" : "Offline"} · ${formatRelativeTime(device.lastSeenAt)}`}
+                  to="/devices"
+                />
+              ))
+            ) : (
+              <InsetListRow
+                title={overview.isLoading ? "Loading…" : "No devices paired yet"}
+              />
+            )}
+          </InsetList>
+
+          <InsetList
+            header="Recent activity"
+            headerAction={
+              <Link className="as-link as-link--quiet" to="/history">
+                See All
+              </Link>
+            }
+          >
+            {overview.data?.recentHistory.length ? (
+              overview.data.recentHistory.slice(0, 5).map((event) => (
+                <InsetListRow
+                  key={event.id}
+                  leading={<Clock3 size={18} aria-hidden="true" />}
+                  title={event.title}
+                  subtitle={`${event.deviceName} · ${formatRelativeTime(event.visitedAt)}`}
+                  to="/history"
+                />
+              ))
+            ) : (
+              <InsetListRow
+                title={overview.isLoading ? "Loading…" : "No history yet"}
+                subtitle={overview.isLoading ? undefined : "History appears after a browser syncs."}
+              />
+            )}
+          </InsetList>
+        </div>
+        <AddBookmarkDialog open={adding} onClose={() => setAdding(false)} />
+      </>
+    );
+  }
 
   return (
     <>

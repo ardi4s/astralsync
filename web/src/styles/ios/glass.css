@@ -1,0 +1,243 @@
+/*
+ * Floating glass chrome for the mobile shell (≤960px), after iOS 26:
+ * a capsule tab bar with a separate round Search button, navigation-bar
+ * controls in glass capsules, a soft blur at the top scroll edge, and the
+ * selection toolbar in the same material. Tokens only (materials.css).
+ * Falls back to a solid surface without backdrop-filter or when the user
+ * asks for reduced transparency.
+ */
+
+@media (max-width: 960px) {
+  :root {
+    --as-glass-bar: 62px;
+    --as-glass-gap: max(var(--space-3), calc(env(safe-area-inset-bottom) - var(--space-1)));
+    --as-glass-inset: max(var(--space-4), env(safe-area-inset-left));
+    --as-glass-inset-end: max(var(--space-4), env(safe-area-inset-right));
+  }
+
+  /* Shared material */
+  .as-tabbar__capsule,
+  .as-tabbar__search,
+  .as-navbar__side:not(:empty),
+  .as-select-toolbar {
+    border: 1px solid var(--material-glass-edge);
+    background: var(--material-glass-fill);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--material-glass-filter);
+    backdrop-filter: var(--material-glass-filter);
+  }
+
+  /* ---- Tab bar: floating capsule + round search ---- */
+  .as-tabbar {
+    position: fixed;
+    right: var(--as-glass-inset-end);
+    bottom: var(--as-glass-gap);
+    left: var(--as-glass-inset);
+    z-index: var(--z-sticky);
+    display: flex;
+    height: var(--as-glass-bar);
+    align-items: stretch;
+    gap: var(--space-2);
+    border: 0;
+    background: transparent;
+    padding: 0;
+    pointer-events: none;
+  }
+
+  .as-tabbar__capsule,
+  .as-tabbar__search {
+    pointer-events: auto;
+  }
+
+  .as-tabbar__capsule {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-radius: var(--radius-full);
+    padding: var(--space-1);
+  }
+
+  .as-tabbar__item {
+    min-width: 0;
+    min-height: 0;
+    gap: 1px;
+    border-radius: var(--radius-full);
+    color: var(--color-text-secondary);
+    font-size: 10px;
+    line-height: 12px;
+    font-weight: 500;
+    transition:
+      background-color 160ms var(--as-ease-out),
+      opacity 100ms var(--as-ease-out);
+  }
+
+  .as-tabbar__label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .as-tabbar__item[aria-current="page"] {
+    background: var(--material-glass-selected);
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .as-tabbar__item:active {
+    background: var(--material-glass-selected);
+    opacity: 0.7;
+  }
+
+  .as-tabbar__search {
+    display: grid;
+    width: var(--as-glass-bar);
+    flex: 0 0 var(--as-glass-bar);
+    place-items: center;
+    border-radius: var(--radius-full);
+    color: var(--color-text-secondary);
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 100ms var(--as-ease-out);
+  }
+
+  .as-tabbar__search[aria-current="page"] {
+    color: var(--color-text);
+  }
+
+  .as-tabbar__search:active {
+    opacity: 0.6;
+  }
+
+  .as-tabbar__search:focus-visible,
+  .as-tabbar__item:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* Content scrolls behind the floating bar; the last row stays reachable. */
+  .as-page {
+    padding-bottom: calc(var(--as-glass-bar) + var(--as-glass-gap) + var(--space-6));
+  }
+
+  .as-toast-region {
+    bottom: calc(var(--as-glass-bar) + var(--as-glass-gap) + var(--space-3));
+  }
+
+  /* ---- Navigation bar: transparent, blurred top edge, glass controls ---- */
+  .as-navbar {
+    isolation: isolate;
+    /* Side columns size to their capsules so the small title can't run under them. */
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    gap: var(--space-2);
+    min-height: calc(44px + var(--space-2) + env(safe-area-inset-top));
+    border-bottom: 0;
+    background: transparent;
+    padding-top: calc(env(safe-area-inset-top) + var(--space-1));
+    padding-bottom: var(--space-1);
+  }
+
+  .as-navbar__title {
+    max-width: 100%;
+    justify-self: center;
+    text-align: center;
+  }
+
+  .as-navbar[data-collapsed="true"] {
+    border-bottom-color: transparent;
+  }
+
+  /* Scroll-edge effect: content softens as it passes under the status bar. */
+  .as-navbar::before {
+    position: absolute;
+    inset: 0 0 calc(-1 * var(--space-4));
+    z-index: -1;
+    background: var(--material-glass-fill-strong);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
+    mask-image: linear-gradient(to bottom, black 55%, transparent);
+    opacity: 0;
+    transition: opacity var(--duration-state) var(--as-ease-out);
+    content: "";
+    pointer-events: none;
+  }
+
+  .as-navbar[data-collapsed="true"]::before {
+    opacity: 1;
+  }
+
+  .as-navbar__side {
+    width: max-content;
+    max-width: 100%;
+  }
+
+  .as-navbar__side--start {
+    justify-self: start;
+  }
+
+  .as-navbar__side--end {
+    justify-self: end;
+  }
+
+  .as-navbar__side:not(:empty) {
+    gap: 0;
+    min-height: 44px;
+    border-radius: var(--radius-full);
+    padding: 0 var(--space-1);
+  }
+
+  .as-navbar__side .as-navbtn {
+    min-height: 42px;
+    padding: 0 var(--space-3);
+    font-size: 15px;
+  }
+
+  .as-navbar__side .as-navbtn--icon {
+    min-width: 42px;
+    padding: 0;
+  }
+
+  /* ---- Selection toolbar: same capsule as the tab bar ---- */
+  .as-select-toolbar {
+    right: var(--as-glass-inset-end);
+    bottom: var(--as-glass-gap);
+    left: var(--as-glass-inset);
+    height: var(--as-glass-bar);
+    border-radius: var(--radius-full);
+    padding: 0 var(--space-2);
+  }
+}
+
+/* No backdrop blur, or the user asked for less transparency: solid surfaces. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 960px) {
+    .as-tabbar__capsule,
+    .as-tabbar__search,
+    .as-navbar__side:not(:empty),
+    .as-select-toolbar,
+    .as-navbar::before {
+      background: var(--color-bg-subtle);
+    }
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+  .as-tabbar__capsule,
+  .as-tabbar__search,
+  .as-navbar__side:not(:empty),
+  .as-select-toolbar,
+  .as-navbar::before {
+    background: var(--color-bg-subtle);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-tabbar__item,
+  .as-tabbar__search,
+  .as-navbar::before {
+    transition: none;
+  }
+}

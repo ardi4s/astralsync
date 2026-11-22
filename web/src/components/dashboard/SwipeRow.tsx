@@ -14,6 +14,14 @@ type SwipeRowProps = {
   enabled: boolean;
   onSwipeRight: () => void;
   onSwipeLeft: () => void;
+  /** Label and icon shown behind a right swipe. Defaults to "Edit" with a pencil. */
+  rightLabel?: string;
+  rightIcon?: ReactNode;
+  /** Label shown behind a left swipe. Defaults to "Delete". */
+  leftLabel?: string;
+  /** Set false when a direction has no action; the row then does not move that way. */
+  rightEnabled?: boolean;
+  leftEnabled?: boolean;
   children: ReactNode;
 };
 
@@ -24,7 +32,17 @@ type Touch = { x: number; y: number; axis: Axis; dx: number };
  * never deletes on release. Every action is also in the row's "⋯" menu, so the
  * gesture is a shortcut and not the only way in.
  */
-export function SwipeRow({ enabled, onSwipeRight, onSwipeLeft, children }: SwipeRowProps) {
+export function SwipeRow({
+  enabled,
+  onSwipeRight,
+  onSwipeLeft,
+  rightLabel = "Edit",
+  rightIcon,
+  leftLabel = "Delete",
+  rightEnabled = true,
+  leftEnabled = true,
+  children,
+}: SwipeRowProps) {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
   const touch = useRef<Touch | null>(null);
@@ -66,6 +84,11 @@ export function SwipeRow({ enabled, onSwipeRight, onSwipeLeft, children }: Swipe
     }
     if (current.axis !== "horizontal") return;
 
+    if ((dx > 0 && !rightEnabled) || (dx < 0 && !leftEnabled)) {
+      current.dx = 0;
+      setOffset(0);
+      return;
+    }
     current.dx = dx;
     swiped.current = true;
     setOffset(swipeOffset(dx));
@@ -97,11 +120,11 @@ export function SwipeRow({ enabled, onSwipeRight, onSwipeLeft, children }: Swipe
   return (
     <div className="as-swipe" data-state={state} data-armed={armed.current ? "true" : undefined}>
       <div className="as-swipe__bg as-swipe__bg--edit" aria-hidden="true">
-        <Pencil size={18} />
-        Edit
+        {rightIcon ?? <Pencil size={18} />}
+        {rightLabel}
       </div>
       <div className="as-swipe__bg as-swipe__bg--delete" aria-hidden="true">
-        Delete
+        {leftLabel}
         <Trash2 size={18} />
       </div>
       <div

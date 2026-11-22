@@ -1,18 +1,29 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Bookmark, Clock3, Search } from "lucide-react";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { getBookmarks, getHistory } from "../lib/api";
+import { InsetList, InsetListRow } from "../components/ui/InsetList";
+import {
+  addRecentSearch,
+  clearRecentSearches,
+  readRecentSearches,
+} from "../lib/recentSearches";
+import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { errorMessage, formatRelativeTime, hostname, normalizeHttpUrl } from "../lib/format";
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q") ?? "";
   const [draft, setDraft] = useState(query);
+  const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
+  const [focused, setFocused] = useState(false);
+  const [recent, setRecent] = useState<string[]>(() => readRecentSearches());
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const bookmarks = useQuery({
     queryKey: ["bookmarks", "search", query],
@@ -42,10 +53,152 @@ export function SearchPage() {
     const next = new URLSearchParams();
     if (draft.trim()) next.set("q", draft.trim());
     setParams(next, { replace: true });
+    if (mobile && draft.trim()) setRecent(addRecentSearch(draft));
+    if (mobile) inputRef.current?.blur();
+  }
+
+  function runRecent(value: string) {
+    setDraft(value);
+    setParams(new URLSearchParams({ q: value }), { replace: true });
+    setRecent(addRecentSearch(value));
+  }
+
+  function cancel() {
+    setDraft("");
+    setParams(new URLSearchParams(), { replace: true });
+    inputRef.current?.blur();
   }
 
   const bookmarkCount = bookmarks.data?.bookmarks.length ?? 0;
   const resultCount = bookmarkCount + historyResults.length;
+
+  if (mobile) {
+    const searchField = (
+      <form className="as-searchbar" onSubmit={submit} role="search">
+        <div className="as-searchbar__field">
+          <label className="as-visually-hidden" htmlFor="search-page-input">
+            Search the vault
+          </label>
+          <Search size={18} className="as-searchbar__icon" aria-hidden="true" />
+          <input
+            id="search-page-input"
+            ref={inputRef}
+            className="as-input as-searchbar__input"
+            type="search"
+            enterKeyHint="search"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            placeholder="Search titles, URLs, and tags"
+          />
+        </div>
+        {focused ? (
+          <button
+            type="button"
+            className="as-searchbar__cancel"
+            // Keep focus until the click lands, otherwise the button unmounts first.
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={cancel}
+          >
+            Cancel
+          </button>
+        ) : null}
+      </form>
+    );
+
+    return (
+      <>
+        <PageHeader title="Search" search={searchField} />
+        <div className="as-search-results">
+          {!query ? (
+            recent.length ? (
+              <InsetList
+                header="Recent searches"
+                headerAction={
+                  <button
+                    type="button"
+                    className="as-link as-link--quiet"
+                    onClick={() => setRecent(clearRecentSearches())}
+                  >
+                    Clear
+                  </button>
+                }
+              >
+                {recent.map((item) => (
+                  <InsetListRow
+                    key={item}
+                    leading={<Clock3 size={18} aria-hidden="true" />}
+                    title={item}
+                    onClick={() => runRecent(item)}
+                    chevron={false}
+                  />
+                ))}
+              </InsetList>
+            ) : (
+              <p className="as-search-plain">Search your bookmarks and recent history.</p>
+            )
+          ) : (
+            <>
+              {bookmarks.isError ? (
+                <ErrorState
+                  message={errorMessage(bookmarks.error)}
+                  onRetry={() => bookmarks.refetch()}
+                />
+              ) : null}
+              {bookmarks.isLoading || history.isLoading ? <LoadingRows rows={4} /> : null}
+              {!bookmarks.isLoading && !history.isLoading && resultCount === 0 ? (
+                <p className="as-search-plain">No results for “{query}”.</p>
+              ) : null}
+              {bookmarkCount ? (
+                <InsetList
+                  header="Bookmarks"
+                  headerAction={
+                    <Link
+                      className="as-link as-link--quiet"
+                      to={`/bookmarks?q=${encodeURIComponent(query)}`}
+                    >
+                      See All
+                    </Link>
+                  }
+                >
+                  {bookmarks.data?.bookmarks.map((bookmark) => (
+                    <InsetListRow
+                      key={bookmark.id}
+                      leading={<Bookmark size={18} aria-hidden="true" />}
+                      title={bookmark.title}
+                      subtitle={`${bookmark.folderName} · ${hostname(bookmark.url)}`}
+                      href={normalizeHttpUrl(bookmark.url) ?? bookmark.url}
+                    />
+                  ))}
+                </InsetList>
+              ) : null}
+              {historyResults.length ? (
+                <InsetList
+                  header="History"
+                  headerAction={
+                    <Link className="as-link as-link--quiet" to="/history">
+                      See All
+                    </Link>
+                  }
+                >
+                  {historyResults.map((event) => (
+                    <InsetListRow
+                      key={event.id}
+                      leading={<Clock3 size={18} aria-hidden="true" />}
+                      title={event.title}
+                      subtitle={`${event.deviceName} · ${hostname(event.url)}`}
+                      href={normalizeHttpUrl(event.url) ?? event.url}
+                    />
+                  ))}
+                </InsetList>
+              ) : null}
+            </>
+          )}
+        </div>
+      </>
+    );
+  }
 
   return (
     <>

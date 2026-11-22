@@ -10,6 +10,7 @@ import {
   parseLayout,
   readGridColumns,
   readLayout,
+  readStoredLayout,
   writeGridColumns,
   writeLayout,
 } from "./layout";
@@ -127,5 +128,24 @@ describe("effectiveLayout", () => {
       expect(effectiveLayout(layout, true)).toBe(layout);
       expect(effectiveLayout(layout, false)).toBe(layout);
     }
+  });
+});
+
+describe("default layout without a stored choice", () => {
+  it("starts a phone on the list and a wide screen on the table", () => {
+    expect(effectiveLayout(null, true)).toBe("list");
+    expect(effectiveLayout(null, false)).toBe("table");
+  });
+
+  it("reports no stored layout when none, or junk, is stored", () => {
+    expect(readStoredLayout(fakeStorage())).toBeNull();
+    expect(readStoredLayout(fakeStorage({ [LAYOUT_KEY]: "masonry" }))).toBeNull();
+    expect(readStoredLayout(throwing)).toBeNull();
+    expect(readStoredLayout(null)).toBeNull();
+  });
+
+  it("returns an explicit choice, including table", () => {
+    expect(readStoredLayout(fakeStorage({ [LAYOUT_KEY]: "table" }))).toBe("table");
+    expect(readStoredLayout(fakeStorage({ [LAYOUT_KEY]: "grid" }))).toBe("grid");
   });
 });

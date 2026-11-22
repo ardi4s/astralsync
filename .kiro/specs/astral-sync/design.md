@@ -1591,3 +1591,26 @@ Hooks must not print secrets or run destructive commands. The final repository d
   sheets at 640px and below. Safe-area insets, 44px touch targets and 16px form
   fields apply on touch screens. An unreachable server shows a retry screen
   instead of the sign-in page.
+
+## Mobile (iOS grammar)
+
+At 960px and below the shell borrows iOS interaction and layout grammar while
+keeping the Geist look (tokens only, no iOS blue, no SF fonts). Desktop is
+unchanged. Mobile rendering is chosen in JS with `useMediaQuery(MOBILE_SHELL_QUERY)`.
+
+- The global top bar is hidden. Each screen has a `PageHeader` nav bar with
+  leading/trailing slots, a large title, subtitle and a `search` slot; the
+  compact title fades in once the large title scrolls out.
+- The tab bar is Home, Library, History, Tabs, More. More is the `/more` route
+  (Search, Devices, Settings, sync status). Re-tapping the active tab scrolls to top.
+- Primitives: `NavBarButton`, `InsetList`/`InsetListRow`, `SegmentedControl`,
+  `ActionMenu` with custom trigger and checked items, `.as-pressable` press feedback.
+- Sheets drag down to dismiss (30% or a flick) and can use a Cancel / title /
+  confirm header. Back closes a sheet or leaves select mode (`useTransientBack`).
+- Library: View menu (sort and layout), Select mode with a bottom Delete toolbar,
+  list as the default layout. History and Tabs: inset lists, swipe right to
+  Promote. Devices: swipe left to revoke with confirmation. Settings: inset list
+  with `/settings/:section` subpages. Search: Cancel button and recent searches
+  (local only, max 8).
+- `SwipeRow` takes `rightLabel`, `rightIcon`, `leftLabel`, `rightEnabled`, `leftEnabled`.
+- `haptic()` is a guarded `navigator.vibrate` wrapper.

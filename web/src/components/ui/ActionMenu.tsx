@@ -1,4 +1,4 @@
-import { MoreHorizontal } from "lucide-react";
+import { Check, MoreHorizontal } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -22,6 +22,16 @@ export type MenuItem = {
   href?: string;
   danger?: boolean;
   separatorBefore?: boolean;
+  /** Marks the current choice in a group of options (sort order, layout). Shows a check. */
+  checked?: boolean;
+};
+
+/** A custom trigger, for example a "View" button in the navigation bar. */
+export type MenuTrigger = {
+  icon?: ReactNode;
+  /** Visible text next to the icon. The accessible name stays the menu's `label`. */
+  text?: string;
+  className?: string;
 };
 
 type ActionMenuProps = {
@@ -31,9 +41,16 @@ type ActionMenuProps = {
   title: string;
   description?: string;
   items: MenuItem[];
+  /** Replaces the default "⋯" button. */
+  trigger?: MenuTrigger;
 };
 
 const GAP = 4;
+
+function itemRole(item: MenuItem) {
+  return item.checked === undefined ? "menuitem" : "menuitemradio";
+}
+
 const MARGIN = 8;
 
 /**
@@ -41,7 +58,7 @@ const MARGIN = 8;
  * a phone. The popover is portalled to the body so table and card containers
  * cannot clip it.
  */
-export function ActionMenu({ label, title, description, items }: ActionMenuProps) {
+export function ActionMenu({ label, title, description, items, trigger: custom }: ActionMenuProps) {
   const phone = useMediaQuery(PHONE_QUERY);
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
@@ -87,7 +104,7 @@ export function ActionMenu({ label, title, description, items }: ActionMenuProps
   useEffect(() => {
     if (open && position) {
       menuRef.current
-        ?.querySelector<HTMLElement>('[role="menuitem"]')
+        ?.querySelector<HTMLElement>('[role^="menuitem"]')
         ?.focus({ preventScroll: true });
     }
   }, [open, position]);
@@ -122,7 +139,7 @@ export function ActionMenu({ label, title, description, items }: ActionMenuProps
 
   function onMenuKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const entries = Array.from(
-      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [],
+      menuRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [],
     );
     const index = entries.indexOf(document.activeElement as HTMLElement);
     const focusAt = (next: number) => entries[(next + entries.length) % entries.length]?.focus();
@@ -160,13 +177,24 @@ export function ActionMenu({ label, title, description, items }: ActionMenuProps
     <button
       ref={triggerRef}
       type="button"
-      className="as-row-menu"
+      className={
+        custom
+          ? `as-navbtn as-navbtn--menu${custom.text ? "" : " as-navbtn--icon"} ${custom.className ?? ""}`.trim()
+          : "as-row-menu"
+      }
       aria-label={label}
       aria-haspopup={phone ? "dialog" : "menu"}
       aria-expanded={open}
       onClick={() => setOpen((value) => !value)}
     >
-      <MoreHorizontal size={18} aria-hidden="true" />
+      {custom ? (
+        <>
+          {custom.icon}
+          {custom.text}
+        </>
+      ) : (
+        <MoreHorizontal size={18} aria-hidden="true" />
+      )}
     </button>
   );
 
@@ -193,10 +221,14 @@ export function ActionMenu({ label, title, description, items }: ActionMenuProps
                   <button
                     type="button"
                     className={`as-sheet-action${item.danger ? " as-sheet-action--danger" : ""}`}
+                    aria-pressed={item.checked}
                     onClick={() => choose(item)}
                   >
                     {item.icon}
                     {item.label}
+                    {item.checked ? (
+                      <Check className="as-sheet-action__check" size={16} aria-hidden="true" />
+                    ) : null}
                   </button>
                 )}
               </li>
@@ -243,13 +275,17 @@ export function ActionMenu({ label, title, description, items }: ActionMenuProps
                   ) : (
                     <button
                       type="button"
-                      role="menuitem"
+                      role={itemRole(item)}
+                      aria-checked={item.checked}
                       tabIndex={-1}
                       className={`as-menu__item${item.danger ? " as-menu__item--danger" : ""}`}
                       onClick={() => choose(item)}
                     >
                       {item.icon}
                       {item.label}
+                      {item.checked ? (
+                        <Check className="as-menu__check" size={14} aria-hidden="true" />
+                      ) : null}
                     </button>
                   )}
                 </div>

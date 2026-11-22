@@ -1,17 +1,31 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Inbox, MonitorSmartphone, PanelsTopLeft, Search } from "lucide-react";
+import {
+  ArrowUpRight,
+  ExternalLink,
+  Inbox,
+  Link2,
+  MonitorSmartphone,
+  PanelsTopLeft,
+  Search,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { PageHeader } from "../components/app/PageHeader";
+import { SwipeRow } from "../components/dashboard/SwipeRow";
+import { ActionMenu } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { InsetList, InsetListRow } from "../components/ui/InsetList";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { getTabs, promoteTab } from "../lib/api";
 import { errorMessage, formatRelativeTime, hostname, normalizeHttpUrl } from "../lib/format";
+import { haptic } from "../lib/haptics";
 import { useToast } from "../lib/toast";
+import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 
 export function TabsPage() {
   const queryClient = useQueryClient();
   const { notify } = useToast();
+  const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
   const [query, setQuery] = useState("");
   const tabs = useQuery({ queryKey: ["tabs"], queryFn: getTabs });
 
@@ -24,6 +38,7 @@ export function TabsPage() {
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
       notify("Tab promoted to Inbox.", "success");
+      haptic("success");
     },
     onError: (error) => notify(errorMessage(error), "danger"),
   });
@@ -39,6 +54,162 @@ export function TabsPage() {
         tab.deviceName.toLowerCase().includes(needle),
     );
   }, [query, tabs.data?.tabs]);
+
+  const groups = useMemo(() => {
+    const byDevice = new Map<string, { name: string; tabs: typeof filtered }>();
+    for (const tab of filtered) {
+      const group = byDevice.get(tab.deviceId) ?? { name: tab.deviceName, tabs: [] };
+      group.tabs.push(tab);
+      byDevice.set(tab.deviceId, group);
+    }
+    return [...byDevice.entries()];
+  }, [filtered]);
+
+  async function copyLink(url: string) {
+    try {
+      await navigator.clipboard.writeText(url);
+      notify("Link copied.", "success");
+    } catch {
+      notify("Could not copy the link.", "danger");
+    }
+  }
+
+  if (mobile) {
+    return (
+      <div className="as-ephemeral">
+        <PageHeader
+          title="Open tabs"
+          subtitle={
+            tabs.data
+              ? `${filtered.length} ${query ? "matching" : filtered.length === 1 ? "tab" : "tabs"}`
+              : undefined
+          }
+          search={
+            <input
+              className="as-input"
+              type="search"
+              aria-label="Search open tabs"
+              enterKeyHint="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search"
+            />
+          }
+        />
+
+        {tabs.isError ? (
+          <ErrorState message={errorMessage(tabs.error)} onRetry={() => tabs.refetch()} />
+        ) : null}
+
+        {tabs.isLoading ? (
+          <div className="as-ephemeral__skeleton" aria-busy="true" aria-label="Loading">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div className="as-ephemeral__skeleton-row" key={index}>
+                <span className="as-skeleton as-ephemeral__skeleton-icon" />
+                <span className="as-ephemeral__skeleton-text">
+                  <span className="as-skeleton as-ephemeral__skeleton-line" />
+                  <span className="as-skeleton as-ephemeral__skeleton-line as-ephemeral__skeleton-line--short" />
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {!tabs.isLoading && !tabs.isError && filtered.length === 0 ? (
+          <div className="as-ephemeral__empty">
+            <p className="as-ephemeral__empty-title">
+              {query ? "No matching tabs" : "No open tabs reported"}
+            </p>
+            <p className="as-ephemeral__empty-text">
+              {query
+                ? "Try a shorter query or a device name."
+                : "Paired browsers send a tab snapshot while the extension is connected. Snapshots expire."}
+            </p>
+            {query ? (
+              <Button variant="secondary" onClick={() => setQuery("")}>
+                Clear search
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {groups.map(([deviceId, group]) => (
+          <InsetList key={deviceId} header={group.name}>
+            {group.tabs.map((tab) => {
+              const safeUrl = normalizeHttpUrl(tab.url) ?? tab.url;
+              const title = tab.title || hostname(tab.url);
+              return (
+                <InsetListRow key={tab.id}>
+                  <SwipeRow
+                    enabled
+                    leftEnabled={false}
+                    rightLabel="Promote to Inbox"
+                    rightIcon={<Inbox size={18} />}
+                    onSwipeRight={() => promote.mutate(tab.id)}
+                    onSwipeLeft={() => undefined}
+                  >
+                    <div className="as-ephemeral__row">
+                      <a
+                        className="as-inset__main as-ephemeral__main"
+                        href={safeUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <span className="as-inset__leading" aria-hidden="true">
+                          <span className="as-ephemeral__avatar">
+                            {hostname(tab.url).replace(/^www\./, "").charAt(0).toUpperCase()}
+                          </span>
+                        </span>
+                        <span className="as-inset__text">
+                          <span className="as-inset__title">{title}</span>
+                          <span className="as-inset__subtitle">
+                            {tab.active ? (
+                              <>
+                                <span className="as-status__dot as-status__dot--success" />{" "}
+                                Active ·{" "}
+                              </>
+                            ) : null}
+                            {hostname(tab.url)} · {formatRelativeTime(tab.lastSeenAt)}
+                          </span>
+                        </span>
+                      </a>
+                      <div className="as-inset__accessory">
+                        <ActionMenu
+                          label={`Actions for ${title}`}
+                          title={title}
+                          description={hostname(tab.url)}
+                          items={[
+                            {
+                              id: "open",
+                              label: "Open",
+                              icon: <ExternalLink size={16} aria-hidden="true" />,
+                              href: safeUrl,
+                            },
+                            {
+                              id: "copy",
+                              label: "Copy link",
+                              icon: <Link2 size={16} aria-hidden="true" />,
+                              onSelect: () => void copyLink(safeUrl),
+                            },
+                            {
+                              id: "promote",
+                              label: "Promote to Inbox",
+                              icon: <Inbox size={16} aria-hidden="true" />,
+                              onSelect: () => promote.mutate(tab.id),
+                            },
+                          ]}
+                        />
+                      </div>
+                    </div>
+                  </SwipeRow>
+                </InsetListRow>
+              );
+            })}
+          </InsetList>
+        ))}
+      </div>
+    );
+  }
 
   return (
     <>
