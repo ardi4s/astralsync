@@ -9,6 +9,8 @@ require (
 
 require golang.org/x/net v0.33.0
 
+require golang.org/x/image v0.24.0
+
 require (
 	github.com/dustin/go-humanize v1.0.1 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect

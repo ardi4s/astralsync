@@ -338,3 +338,51 @@ func TestCleanTrimsAndCapsOnRuneBoundary(t *testing.T) {
 		t.Error("clean cut a multibyte rune in half")
 	}
 }
+
+func TestFaviconPrefersLargestDeclaredSize(t *testing.T) {
+	page := parseString(t, `<head>
+		<link rel="icon" href="/16.png" sizes="16x16">
+		<link rel="icon" href="/icon-192x192.png">
+		<link rel="icon" href="/32.png" sizes="32x32">
+		<link rel="apple-touch-icon" href="/apple.png"></head>`, "https://example.com/")
+	if page.FaviconURL != "https://example.com/icon-192x192.png" {
+		t.Errorf("favicon = %q, want size from the file name", page.FaviconURL)
+	}
+}
+
+func TestCoverIconIsLargestRasterIcon(t *testing.T) {
+	page := parseString(t, `<head>
+		<link rel="icon" href="/logo.svg" type="image/svg+xml" sizes="any">
+		<link rel="icon" href="/32.png" sizes="32x32">
+		<link rel="apple-touch-icon" href="/apple.png">
+		<meta name="msapplication-TileImage" content="/tile-310x310.png"></head>`, "https://example.com/")
+	if page.IconURL != "https://example.com/tile-310x310.png" {
+		t.Errorf("icon = %q, want the 310px tile", page.IconURL)
+	}
+	if page.FaviconURL != "https://example.com/logo.svg" {
+		t.Errorf("favicon = %q, want the scalable icon", page.FaviconURL)
+	}
+	if page.CoverURL != "" {
+		t.Errorf("cover = %q, icons must not become the cover URL", page.CoverURL)
+	}
+}
+
+func TestCoverIconSkipsDeclaredTinyIcons(t *testing.T) {
+	page := parseString(t, `<head><link rel="icon" href="/32.png" sizes="32x32"><link rel="icon" href="/16.png" sizes="16x16"></head>`,
+		"https://example.com/")
+	if page.IconURL != "" {
+		t.Errorf("icon = %q, want none for declared tiny icons", page.IconURL)
+	}
+}
+
+func TestCoverIconFallsBackToUndeclaredSize(t *testing.T) {
+	// reactrouter.com: two PNG icons without sizes. The real size is checked later.
+	page := parseString(t, `<head>
+		<link rel="icon" href="/32.png" sizes="32x32">
+		<link rel="icon" href="/favicon-light.png" type="image/png" media="(prefers-color-scheme: light)">
+		<link rel="icon" href="/favicon-dark.png" type="image/png" media="(prefers-color-scheme: dark)"></head>`,
+		"https://example.com/")
+	if page.IconURL != "https://example.com/favicon-light.png" {
+		t.Errorf("icon = %q", page.IconURL)
+	}
+}

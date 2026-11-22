@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"image"
+	"image/png"
 	"io"
 	"log/slog"
 	"net/http"
@@ -39,12 +41,19 @@ func stubFetcher(_ context.Context, rawURL string) (meta.Page, error) {
 	}, nil
 }
 
-// tinyPNG is a valid 1x1 PNG served by the stub image fetcher.
-var tinyPNG = []byte{
-	0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 'I', 'H', 'D', 'R', 0, 0, 0, 1, 0, 0, 0, 1,
-	8, 6, 0, 0, 0, 0x1f, 0x15, 0xc4, 0x89, 0, 0, 0, 0x0d, 'I', 'D', 'A', 'T', 0x78, 0x9c, 0x63, 0xf8, 0xff,
-	0xff, 0x3f, 0, 0x05, 0xfe, 0x02, 0xfe, 0xa7, 0x35, 0x81, 0x84, 0, 0, 0, 0, 'I', 'E', 'N', 'D', 0xae, 0x42, 0x60, 0x82,
-}
+// tinyPNG is a real 2x2 PNG served by the stub image fetcher. Covers are
+// decoded and re-encoded, so it must be a genuine image.
+var tinyPNG = func() []byte {
+	img := image.NewNRGBA(image.Rect(0, 0, 2, 2))
+	for i := range img.Pix {
+		img.Pix[i] = 0xcc
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		panic(err)
+	}
+	return buf.Bytes()
+}()
 
 func stubImageFetcher(_ context.Context, rawURL string, _ int64) (meta.Image, error) {
 	return meta.Image{Data: tinyPNG, MIME: "image/png"}, nil

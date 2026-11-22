@@ -2,7 +2,10 @@
 //
 // Cover images are looked up in this order: og:image, twitter:image, JSON-LD
 // "image", <link rel="image_src">, then the first content-sized <img> in the
-// body. A partial result is normal; callers keep whatever was found.
+// body. Icons are ranked by declared size: the favicon is the largest regular
+// icon, and IconURL (the cover fallback, as in Shiori) is the largest raster
+// icon of at least 96px, apple-touch and Windows tile images included.
+// A partial result is normal; callers keep whatever was found.
 package meta
 
 import (
@@ -13,6 +16,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -27,6 +31,9 @@ type Page struct {
 	Description string
 	FaviconURL  string
 	CoverURL    string
+	// IconURL is the largest raster site icon, used as a cover card when the
+	// page has no cover image (as Shiori does). Empty if no icon is big enough.
+	IconURL string
 }
 
 // ErrBlocked means the site answered with an error status or a bot-check page.
@@ -147,8 +154,7 @@ func parse(r io.Reader, pageURL *url.URL) Page {
 		ogImage, twImage           string
 		ldImage, linkImage         string
 		bodyImage                  string
-		iconPrimary, iconApple     string
-		tileImage                  string
+		icons                      []icon
 
 		base       = pageURL
 		inHead     = true
@@ -232,7 +238,15 @@ func parse(r io.Reader, pageURL *url.URL) Page {
 				case "twitter:image", "twitter:image:src":
 					twImage = firstNonEmpty(twImage, resolve(content, base))
 				case "msapplication-tileimage":
-					tileImage = firstNonEmpty(tileImage, resolve(content, base))
+					if u := resolve(content, base); u != "" {
+						// Windows tiles are 144px unless the file name says otherwise.
+						tile := newIcon(u, "", "", false)
+						tile.tile = true
+						if tile.size == 0 {
+							tile.size = 144
+						}
+						icons = append(icons, tile)
+					}
 				}
 			case "link":
 				href := strings.TrimSpace(attrs["href"])
@@ -244,9 +258,13 @@ func parse(r io.Reader, pageURL *url.URL) Page {
 				case hasToken(rels, "image_src"):
 					linkImage = firstNonEmpty(linkImage, resolve(href, base))
 				case hasToken(rels, "apple-touch-icon"), hasToken(rels, "apple-touch-icon-precomposed"):
-					iconApple = firstNonEmpty(iconApple, resolve(href, base))
+					if u := resolve(href, base); u != "" {
+						icons = append(icons, newIcon(u, attrs["type"], attrs["sizes"], true))
+					}
 				case hasToken(rels, "icon"):
-					iconPrimary = firstNonEmpty(iconPrimary, resolve(href, base))
+					if u := resolve(href, base); u != "" {
+						icons = append(icons, newIcon(u, attrs["type"], attrs["sizes"], false))
+					}
 				}
 			case "img":
 				if bodyImage != "" || imagesSeen >= maxImagesSeen {
@@ -263,9 +281,105 @@ done:
 	return Page{
 		Title:       firstNonEmpty(ogTitle, twTitle, docTitle),
 		Description: firstNonEmpty(ogDesc, twDesc, metaDesc),
-		CoverURL:    firstNonEmpty(ogImage, twImage, ldImage, linkImage, bodyImage, tileImage),
-		FaviconURL:  firstNonEmpty(iconPrimary, iconApple),
+		CoverURL:    firstNonEmpty(ogImage, twImage, ldImage, linkImage, bodyImage),
+		FaviconURL:  pickFavicon(icons),
+		IconURL:     pickCoverIcon(icons),
 	}
+}
+
+// icon is one <link rel="icon">-like declaration.
+type icon struct {
+	url    string
+	size   int // longest declared edge in px; 0 if unknown
+	vector bool
+	apple  bool
+	tile   bool
+}
+
+var sizePattern = regexp.MustCompile(`(?i)(\d+)x(\d+)`)
+
+// minCoverIcon is the smallest icon worth turning into a cover card.
+const minCoverIcon = 96
+
+// appleTouchDefault is the size iOS expects when apple-touch-icon has no sizes.
+const appleTouchDefault = 180
+
+func newIcon(rawURL, typ, sizes string, apple bool) icon {
+	ic := icon{url: rawURL, apple: apple}
+	path := strings.ToLower(rawURL)
+	if i := strings.IndexAny(path, "?#"); i >= 0 {
+		path = path[:i]
+	}
+	ic.vector = strings.Contains(strings.ToLower(typ), "svg") || strings.HasSuffix(path, ".svg")
+	// Size from sizes="", then from the file name (icon-192x192.png).
+	for _, field := range append(strings.Fields(sizes), path) {
+		if strings.EqualFold(field, "any") {
+			ic.size = max(ic.size, 512)
+			continue
+		}
+		for _, m := range sizePattern.FindAllStringSubmatch(field, -1) {
+			w, _ := strconv.Atoi(m[1])
+			h, _ := strconv.Atoi(m[2])
+			ic.size = max(ic.size, max(w, h))
+		}
+	}
+	if apple && ic.size == 0 {
+		ic.size = appleTouchDefault
+	}
+	return ic
+}
+
+// pickFavicon prefers regular icons and, among them, the largest declared
+// size; declaration order breaks ties, so a page without sizes keeps its first
+// icon. An apple-touch icon is the fallback.
+func pickFavicon(icons []icon) string {
+	best := -1
+	for i, ic := range icons {
+		if ic.apple || ic.tile {
+			continue
+		}
+		if best < 0 || ic.size > icons[best].size {
+			best = i
+		}
+	}
+	if best >= 0 {
+		return icons[best].url
+	}
+	for _, ic := range icons {
+		if ic.apple {
+			return ic.url
+		}
+	}
+	return ""
+}
+
+// pickCoverIcon returns the best raster icon for a cover card: the largest
+// declared one of at least minCoverIcon px, otherwise the first raster icon
+// with no declared size (its real size is checked after download). Vector
+// icons are skipped because the cover pipeline cannot rasterise them.
+func pickCoverIcon(icons []icon) string {
+	best, unknown := -1, -1
+	for i, ic := range icons {
+		if ic.vector {
+			continue
+		}
+		if ic.size == 0 {
+			if unknown < 0 {
+				unknown = i
+			}
+			continue
+		}
+		if ic.size >= minCoverIcon && (best < 0 || ic.size > icons[best].size) {
+			best = i
+		}
+	}
+	switch {
+	case best >= 0:
+		return icons[best].url
+	case unknown >= 0:
+		return icons[unknown].url
+	}
+	return ""
 }
 
 // contentImage returns an <img> source only if it looks like article content

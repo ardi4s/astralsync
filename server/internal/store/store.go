@@ -207,6 +207,8 @@ CREATE INDEX IF NOT EXISTS sync_changes_owner_cursor_idx ON sync_changes(owner_i
 		{"cover_mime", "TEXT NOT NULL DEFAULT ''"},
 		{"favicon_mime", "TEXT NOT NULL DEFAULT ''"},
 		{"meta_checked_at", "TEXT NOT NULL DEFAULT ''"},
+		// Pipeline version that produced the cached images; see MediaVersion.
+		{"media_version", "INTEGER NOT NULL DEFAULT 0"},
 	} {
 		if err := s.ensureColumn(ctx, "bookmarks", col.name, col.def); err != nil {
 			return err
@@ -723,13 +725,23 @@ func (s *Store) BookmarkMediaMIME(ctx context.Context, ownerID, id, kind string)
 	return mime, err
 }
 
+// MediaVersion is the current image pipeline. Bookmarks processed by an older
+// one are picked up again by the startup backfill.
+//
+//	1: Shiori-style covers (re-encoded JPEG, cards for small images, largest
+//	   declared icon as fallback).
+//	2: icons without declared sizes, root /apple-touch-icon.png and
+//	   /favicon.ico (ICO decoded) also become cover cards when ≥64px.
+//	3: card backgrounds blurred properly (box blur before upscaling).
+const MediaVersion = 3
+
 // MarkMetaChecked stamps the bookmark as processed by the metadata pipeline,
 // whatever the outcome, so the startup backfill does not retry it forever. The
 // stamp also versions the image URLs for browser caching.
 func (s *Store) MarkMetaChecked(ctx context.Context, ownerID, id string) error {
 	_, err := s.db.ExecContext(ctx,
-		`UPDATE bookmarks SET meta_checked_at = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
-		model.Now(), id, ownerID)
+		`UPDATE bookmarks SET meta_checked_at = ?, media_version = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+		model.Now(), MediaVersion, id, ownerID)
 	return err
 }
 
@@ -740,12 +752,13 @@ type MetaTarget struct {
 	URL     string
 }
 
-// BookmarksNeedingMeta lists live bookmarks the pipeline has never processed.
+// BookmarksNeedingMeta lists live bookmarks the pipeline has never processed,
+// or processed with an older MediaVersion.
 func (s *Store) BookmarksNeedingMeta(ctx context.Context, limit int) ([]MetaTarget, error) {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT id, owner_id, url FROM bookmarks
-		WHERE deleted_at IS NULL AND meta_checked_at = ''
-		ORDER BY created_at DESC LIMIT ?`, limit)
+		WHERE deleted_at IS NULL AND (meta_checked_at = '' OR media_version < ?)
+		ORDER BY created_at DESC LIMIT ?`, MediaVersion, limit)
 	if err != nil {
 		return nil, err
 	}

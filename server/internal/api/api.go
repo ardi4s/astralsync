@@ -20,6 +20,7 @@ import (
 	"github.com/astralsync/astralsync/server/internal/meta"
 	"github.com/astralsync/astralsync/server/internal/model"
 	"github.com/astralsync/astralsync/server/internal/store"
+	"github.com/astralsync/astralsync/server/internal/thumb"
 )
 
 // Fetcher retrieves page metadata for a URL. It is injectable so tests do not
@@ -560,7 +561,14 @@ func (s *Server) enrichBookmark(id, ownerID, rawURL string) {
 		s.logger.Info("metadata store failed", "id", id, "error", err)
 	}
 
-	s.cacheImage(ctx, ownerID, id, media.Cover, []string{page.CoverURL}, maxCoverBytes)
+	// Like Shiori: the page's cover first, then its icon as a card. Icons a
+	// site serves without declaring them are tried last; thumb.Cover rejects
+	// ones too small to make a card.
+	covers := []imageCandidate{{url: page.CoverURL}, {url: page.IconURL, fromIcon: true}}
+	for _, guess := range originIcons(rawURL) {
+		covers = append(covers, imageCandidate{url: guess, fromIcon: true})
+	}
+	s.cacheImage(ctx, ownerID, id, media.Cover, covers, maxCoverBytes)
 	s.cacheImage(ctx, ownerID, id, media.Favicon, faviconCandidates(rawURL, page.FaviconURL), maxFaviconBytes)
 
 	if err := s.store.MarkMetaChecked(ctx, ownerID, id); err != nil {
@@ -568,38 +576,64 @@ func (s *Server) enrichBookmark(id, ownerID, rawURL string) {
 	}
 }
 
+// imageCandidate is one URL to try for a cached image.
+type imageCandidate struct {
+	url string
+	// fromIcon marks a site icon standing in for a missing cover.
+	fromIcon bool
+}
+
+// originIcons are the icon paths browsers look for at a site's root.
+func originIcons(pageURL string) []string {
+	u, err := neturl.Parse(pageURL)
+	if err != nil || u.Host == "" {
+		return nil
+	}
+	root := func(path string) string { return (&neturl.URL{Scheme: u.Scheme, Host: u.Host, Path: path}).String() }
+	return []string{root("/apple-touch-icon.png"), root("/favicon.ico")}
+}
+
 // faviconCandidates tries the page's declared icon first, then the site root.
-func faviconCandidates(pageURL, declared string) []string {
-	candidates := []string{declared}
+func faviconCandidates(pageURL, declared string) []imageCandidate {
+	candidates := []imageCandidate{{url: declared}}
 	if u, err := neturl.Parse(pageURL); err == nil && u.Host != "" {
-		candidates = append(candidates, (&neturl.URL{Scheme: u.Scheme, Host: u.Host, Path: "/favicon.ico"}).String())
+		candidates = append(candidates, imageCandidate{url: (&neturl.URL{Scheme: u.Scheme, Host: u.Host, Path: "/favicon.ico"}).String()})
 	}
 	return candidates
 }
 
-// cacheImage downloads the first candidate that is a valid image. If the
+// cacheImage downloads the first candidate that is a valid image. Covers go
+// through thumb.Cover (re-encoded, capped, or turned into a card). If the
 // bookmark vanished while downloading, the file is removed again.
-func (s *Server) cacheImage(ctx context.Context, ownerID, id string, kind media.Kind, candidates []string, maxBytes int64) {
+func (s *Server) cacheImage(ctx context.Context, ownerID, id string, kind media.Kind, candidates []imageCandidate, maxBytes int64) {
 	if s.media == nil {
 		return
 	}
 	tried := map[string]bool{}
 	for _, candidate := range candidates {
-		if candidate == "" || tried[candidate] {
+		if candidate.url == "" || tried[candidate.url] {
 			continue
 		}
-		tried[candidate] = true
+		tried[candidate.url] = true
 
-		img, err := s.fetchImage(ctx, candidate, maxBytes)
+		img, err := s.fetchImage(ctx, candidate.url, maxBytes)
 		if err != nil {
 			s.logger.Debug("image download failed", "id", id, "kind", string(kind), "error", err)
 			continue
 		}
-		if err := s.media.Save(id, kind, img.Data); err != nil {
+		data, mime := img.Data, img.MIME
+		if kind == media.Cover {
+			data, mime, err = thumb.Cover(img.Data, img.MIME, candidate.fromIcon)
+			if err != nil {
+				s.logger.Debug("cover processing failed", "id", id, "error", err)
+				continue
+			}
+		}
+		if err := s.media.Save(id, kind, data); err != nil {
 			s.logger.Info("image save failed", "id", id, "kind", string(kind), "error", err)
 			return
 		}
-		if err := s.store.SetBookmarkMedia(ctx, ownerID, id, string(kind), img.MIME); err != nil {
+		if err := s.store.SetBookmarkMedia(ctx, ownerID, id, string(kind), mime); err != nil {
 			if errors.Is(err, store.ErrNotFound) {
 				s.media.Remove(id)
 			} else {

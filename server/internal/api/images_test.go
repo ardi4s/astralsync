@@ -4,17 +4,23 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"image"
+	"image/jpeg"
+	"image/png"
 	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 
 	"github.com/astralsync/astralsync/server/internal/api"
 	"github.com/astralsync/astralsync/server/internal/media"
 	"github.com/astralsync/astralsync/server/internal/meta"
+	"github.com/astralsync/astralsync/server/internal/thumb"
 )
 
 func newMediaEnv(t *testing.T, opts api.Options) (*testEnv, string) {
@@ -63,11 +69,19 @@ func TestCachedImageIsServedWithSafeHeaders(t *testing.T) {
 	defer response.Body.Close()
 	body, _ := io.ReadAll(response.Body)
 
-	if response.StatusCode != http.StatusOK || !bytes.Equal(body, tinyPNG) {
+	if response.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d, %d bytes", response.StatusCode, len(body))
 	}
+	// A 2x2 image is far below 600x400, so it is stored as a JPEG card.
+	cover, err := jpeg.Decode(bytes.NewReader(body))
+	if err != nil {
+		t.Fatalf("cover is not a JPEG: %v", err)
+	}
+	if b := cover.Bounds(); b.Dx() != thumb.CardWidth || b.Dy() != thumb.CardHeight {
+		t.Fatalf("cover size = %v, want a card", b)
+	}
 	checks := map[string]string{
-		"Content-Type":            "image/png",
+		"Content-Type":            "image/jpeg",
 		"X-Content-Type-Options":  "nosniff",
 		"Cache-Control":           "private, max-age=86400",
 		"Content-Security-Policy": "sandbox; default-src 'none'; style-src 'unsafe-inline'",
@@ -79,11 +93,13 @@ func TestCachedImageIsServedWithSafeHeaders(t *testing.T) {
 	}
 
 	// The favicon route works the same way.
+	// Favicons are stored as downloaded.
 	favicon := env.request(t, http.MethodGet, bm.FaviconURL, nil, false)
-	if favicon.StatusCode != http.StatusOK {
-		t.Fatalf("favicon status = %d", favicon.StatusCode)
-	}
+	faviconBody, _ := io.ReadAll(favicon.Body)
 	favicon.Body.Close()
+	if favicon.StatusCode != http.StatusOK || !bytes.Equal(faviconBody, tinyPNG) {
+		t.Fatalf("favicon status = %d, %d bytes", favicon.StatusCode, len(faviconBody))
+	}
 }
 
 func TestCachedImageRequiresSignIn(t *testing.T) {
@@ -258,5 +274,91 @@ func TestBackfillStopsWhenContextIsCancelled(t *testing.T) {
 	env.api.BackfillMedia(ctx)
 	if calls.Load() != 0 {
 		t.Fatalf("fetched %d pages after cancel", calls.Load())
+	}
+}
+
+// iconPNG is a 128px icon, large enough to become a cover card.
+var iconPNG = func() []byte {
+	img := image.NewNRGBA(image.Rect(0, 0, 128, 128))
+	for i := range img.Pix {
+		img.Pix[i] = 0x80
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, img); err != nil {
+		panic(err)
+	}
+	return buf.Bytes()
+}()
+
+func TestLargestIconBecomesCoverCardWhenPageHasNoCover(t *testing.T) {
+	var fetched []string
+	var mu sync.Mutex
+	env, _ := newMediaEnv(t, api.Options{
+		Fetch: func(context.Context, string) (meta.Page, error) {
+			return meta.Page{Title: "No cover", IconURL: "https://stub.test/apple.png", FaviconURL: "https://stub.test/f.png"}, nil
+		},
+		FetchImage: func(_ context.Context, url string, _ int64) (meta.Image, error) {
+			mu.Lock()
+			fetched = append(fetched, url)
+			mu.Unlock()
+			if strings.HasSuffix(url, "apple.png") {
+				return meta.Image{Data: iconPNG, MIME: "image/png"}, nil
+			}
+			return meta.Image{Data: tinyPNG, MIME: "image/png"}, nil
+		},
+	})
+	bm := env.createCached(t, "https://nocover.example/", "No cover")
+
+	response := env.request(t, http.MethodGet, bm.CoverURL, nil, false)
+	body, _ := io.ReadAll(response.Body)
+	response.Body.Close()
+	cover, err := jpeg.Decode(bytes.NewReader(body))
+	if err != nil {
+		t.Fatalf("cover is not a JPEG card: %v", err)
+	}
+	if b := cover.Bounds(); b.Dx() != thumb.CardWidth || b.Dy() != thumb.CardHeight {
+		t.Fatalf("cover size = %v", b)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if !slices.Contains(fetched, "https://stub.test/apple.png") {
+		t.Fatalf("icon was not downloaded: %v", fetched)
+	}
+}
+
+func TestUndecodableCoverFallsBackToIcon(t *testing.T) {
+	env, _ := newMediaEnv(t, api.Options{
+		Fetch: func(context.Context, string) (meta.Page, error) {
+			return meta.Page{CoverURL: "https://stub.test/broken.png", IconURL: "https://stub.test/icon.png"}, nil
+		},
+		FetchImage: func(_ context.Context, url string, _ int64) (meta.Image, error) {
+			if strings.HasSuffix(url, "broken.png") {
+				// Sniffs as PNG but cannot be decoded.
+				return meta.Image{Data: append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, 32)...), MIME: "image/png"}, nil
+			}
+			return meta.Image{Data: iconPNG, MIME: "image/png"}, nil
+		},
+	})
+	created := env.createBookmark(t, "https://broken.example/", "Broken")
+	waitFor(t, "cover from icon", func() bool {
+		_, b := env.get(t, created.ID)
+		return b.CoverURL != ""
+	})
+}
+
+func TestTinyIconsLeaveNoCover(t *testing.T) {
+	env, _ := newMediaEnv(t, api.Options{
+		Fetch: func(context.Context, string) (meta.Page, error) {
+			return meta.Page{IconURL: "https://stub.test/16.png", FaviconURL: "https://stub.test/16.png"}, nil
+		},
+		// Every URL, including the /apple-touch-icon.png and /favicon.ico guesses, is 2x2.
+	})
+	created := env.createBookmark(t, "https://tiny.example/", "Tiny")
+	waitFor(t, "favicon", func() bool {
+		_, b := env.get(t, created.ID)
+		return b.FaviconURL != ""
+	})
+	if _, b := env.get(t, created.ID); b.CoverURL != "" {
+		t.Fatalf("cover = %q, want none from a 2x2 icon", b.CoverURL)
 	}
 }
