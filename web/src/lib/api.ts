@@ -4,12 +4,14 @@ import type {
   CreateBookmarkResponse,
   DevicesResponse,
   Folder,
+  GetBookmarksParams,
   HistoryResponse,
   MeResponse,
   OverviewResponse,
   PairingCodeResponse,
   PromoteResponse,
   TabsResponse,
+  UpdateBookmarkInput,
 } from "./types";
 
 let csrfToken: string | null = null;
@@ -80,10 +82,10 @@ export async function getMe(): Promise<MeResponse> {
   return me;
 }
 
-export async function login(token: string): Promise<MeResponse> {
+export async function login(email: string, password: string): Promise<MeResponse> {
   const me = await request<MeResponse>("/api/auth/login", {
     method: "POST",
-    body: JSON.stringify({ token }),
+    body: JSON.stringify({ email, password }),
   });
   csrfToken = me.csrfToken;
   return me;
@@ -98,15 +100,38 @@ export async function getOverview(): Promise<OverviewResponse> {
   return request<OverviewResponse>("/api/overview");
 }
 
-export async function getBookmarks(params: {
-  q?: string;
-  folderId?: string;
-}): Promise<BookmarkListResponse> {
+export async function getBookmarks(params: GetBookmarksParams): Promise<BookmarkListResponse> {
   const search = new URLSearchParams();
   if (params.q?.trim()) search.set("q", params.q.trim());
   if (params.folderId) search.set("folder", params.folderId);
+  if (params.sort) search.set("sort", params.sort);
   const suffix = search.size > 0 ? `?${search.toString()}` : "";
   return request<BookmarkListResponse>(`/api/bookmarks${suffix}`);
+}
+
+export async function updateBookmark(id: string, input: UpdateBookmarkInput): Promise<{ bookmark: import("./types").Bookmark }> {
+  return mutation<{ bookmark: import("./types").Bookmark }>(`/api/bookmarks/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteBookmark(id: string): Promise<void> {
+  await mutation(`/api/bookmarks/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export async function bulkDeleteBookmarks(ids: string[]): Promise<{ deleted: number }> {
+  return mutation<{ deleted: number }>("/api/bookmarks/bulk-delete", {
+    method: "POST",
+    body: JSON.stringify({ ids }),
+  });
+}
+
+export async function fetchBookmarkMetadata(id: string): Promise<void> {
+  await mutation(`/api/bookmarks/${encodeURIComponent(id)}/fetch-metadata`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
 }
 
 export async function getFolders(): Promise<{ folders: Folder[] }> {

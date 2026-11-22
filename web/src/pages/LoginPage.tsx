@@ -15,7 +15,8 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = safeNext(params.get("next"));
-  const [token, setToken] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -24,18 +25,22 @@ export function LoginPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (!token.trim()) {
-      setError("Enter the owner bootstrap token.");
+    if (!email.trim()) {
+      setError("Enter your email address.");
+      return;
+    }
+    if (!password) {
+      setError("Enter your password.");
       return;
     }
 
     setSubmitting(true);
     try {
-      await login(token.trim());
+      await login(email.trim(), password);
       navigate(next, { replace: true });
     } catch (caught) {
       if (caught instanceof ApiError && caught.status === 401) {
-        setError("That token did not match. Check ASTRALSYNC_ADMIN_TOKEN on the server.");
+        setError("Email or password is incorrect.");
       } else {
         setError(caught instanceof Error ? caught.message : "Login failed. Try again.");
       }
@@ -54,34 +59,52 @@ export function LoginPage() {
 
         <div className="as-login__panel">
           <p className="as-kicker">Self-hosted vault</p>
-          <h1 className="as-login__title">Sign in to your library</h1>
+          <h1 className="as-login__title">Sign in</h1>
           <p className="as-login__description">
-            Use the bootstrap token from your server configuration. It is exchanged for an HttpOnly
-            session cookie.
+            Your credentials are exchanged for an HttpOnly session cookie and never stored in the
+            browser.
           </p>
 
           <form className="as-login__form" onSubmit={handleSubmit}>
             <div className="as-field">
-              <label className="as-label" htmlFor="owner-token">
-                Owner token
+              <label className="as-label" htmlFor="login-email">
+                Email
               </label>
               <input
-                id="owner-token"
+                id="login-email"
+                className="as-input"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                autoFocus
+                required
+                aria-invalid={error ? "true" : undefined}
+              />
+            </div>
+
+            <div className="as-field">
+              <label className="as-label" htmlFor="login-password">
+                Password
+              </label>
+              <input
+                id="login-password"
                 className="as-input"
                 type="password"
-                value={token}
-                onChange={(event) => setToken(event.target.value)}
-                placeholder="ASTRALSYNC_ADMIN_TOKEN"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
                 autoComplete="current-password"
-                autoFocus
+                required
                 aria-invalid={error ? "true" : undefined}
                 aria-describedby={error ? "login-error" : undefined}
               />
-              {error ? (
+              {error && (
                 <p className="as-error" id="login-error" role="alert">
                   {error}
                 </p>
-              ) : null}
+              )}
             </div>
 
             <Button variant="primary" type="submit" disabled={submitting || loading}>
@@ -89,9 +112,7 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <p className="as-login__footer">
-            One operator. No cloud account. The token is never stored in the browser.
-          </p>
+          <p className="as-login__footer">One operator. No cloud account.</p>
         </div>
       </div>
     </div>

@@ -8,11 +8,17 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "categories": ["productivity", "utilities"],
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192.png",
@@ -44,6 +50,17 @@
   },
   "shortcuts": [
     {
+      "name": "Add bookmark",
+      "short_name": "Add",
+      "url": "/bookmarks?new=1",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Open Inbox",
       "short_name": "Inbox",
       "url": "/bookmarks?folder=inbox",
@@ -64,6 +81,36 @@
           "sizes": "192x192"
         }
       ]
+    }
+  ],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": [
+      "navigate-existing",
+      "auto"
+    ]
+  },
+  "screenshots": [
+    {
+      "src": "/screenshots/mobile-library.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Library on a phone"
+    },
+    {
+      "src": "/screenshots/mobile-grid.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Grid view with adjustable columns"
+    },
+    {
+      "src": "/screenshots/desktop-library.png",
+      "sizes": "1280x800",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Library on a desktop"
     }
   ]
 }

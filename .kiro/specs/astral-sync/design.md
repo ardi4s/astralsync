@@ -561,7 +561,7 @@ All app routes are canonical under `/api`; the same handlers are registered unde
 |---|---|---|---|
 | GET | `/healthz` | none | Liveness |
 | GET | `/readyz` | none | DB readiness |
-| POST | `/api/auth/login` | bootstrap token | Create web session |
+| POST | `/api/auth/login` | owner email + password | Create web session |
 | POST | `/api/auth/logout` | web + CSRF | Revoke session |
 | GET | `/api/auth/me` | web | Owner + CSRF token |
 | POST | `/api/devices/pairing-code` | web + CSRF | Create one-time pairing code |
@@ -1313,7 +1313,8 @@ For 10,000 embeddings, brute-force cosine in Go is acceptable. If the deployment
 
 ### 10.2 Authentication Details
 
-- Admin/bootstrap token: high-entropy env var; constant-time comparison; exchanged for a session.
+- Owner credentials: email and password from env; bcrypt hash stored in `owners`; exchanged for a session.
+- Login throttling: in-memory counters of failed sign-ins, 5 per client address and 20 per email within 15 minutes, then `429` with `Retry-After`. Behind a reverse proxy, `ASTRALSYNC_TRUST_PROXY=true` makes the client address the last `X-Forwarded-For` entry; otherwise the header is ignored. A restart clears the counters.
 - Session token: 32 random bytes, base64url, stored as SHA-256 hash; cookie value never logged.
 - CSRF token: 32 random bytes, returned by `/v1/auth/me`, required on cookie-authenticated non-GET requests.
 - Device key: `st_` prefix + 32 random bytes; Argon2id hash (64 MiB, 3 iterations, 2 lanes); prefix stored for display.
@@ -1358,7 +1359,9 @@ The Dockerfile uses three stages: Node build, Go build, distroless runtime. `web
 | `ASTRALSYNC_ADDR` | no | `:8080` | Listen address |
 | `ASTRALSYNC_DB_PATH` | no | `/data/astralsync.db` | SQLite path |
 | `ASTRALSYNC_PUBLIC_URL` | yes in prod | — | Used for cookies/CORS |
-| `ASTRALSYNC_ADMIN_TOKEN` | yes at first run | — | Bootstrap only; rotate by restarting with a new value |
+| `ASTRALSYNC_OWNER_EMAIL` | yes | — | Owner sign-in; applied on every start |
+| `ASTRALSYNC_OWNER_PASSWORD` | yes | — | At least 8 characters; hashed with bcrypt on every start |
+| `ASTRALSYNC_MEDIA_DIR` | no | `<db dir>/media` | Cached covers and icons |
 | `ASTRALSYNC_TRUST_PROXY` | no | `false` | Trust `X-Forwarded-For` only behind proxy |
 | `ASTRALSYNC_HISTORY_RETENTION_DAYS` | no | `30` | 1–365 |
 | `ASTRALSYNC_TAB_TTL_SECONDS` | no | `120` | Active tab TTL |
@@ -1405,7 +1408,7 @@ A Caddy/Traefik example terminates TLS and forwards to `:8080`. Backups use `sql
 A reference deployment with 10,000 bookmarks and 100,000 history events is expected to fit in **1 vCPU, 512 MiB RAM, and 1–2 GiB disk**, excluding AI provider usage. SQLite WAL may temporarily double disk usage during a large delete; the operator should leave headroom. This is a documented expectation, not a hard limit.
 
 - Public demo runs one container + Caddy with seeded data and demo credentials supplied to judges.
-- Demo disables destructive “delete all data” or protects it behind a separate admin token.
+- Demo disables destructive “delete all data” or protects it behind a separate confirmation step.
 - Demo AI can be enabled with a hard daily cap; otherwise semantic mode shows the keyword fallback.
 - The 3-minute video records: desktop bookmark creation → dashboard appearance → Android share → desktop bookmark → history promote → semantic search.
 
@@ -1558,3 +1561,33 @@ Hooks must not print secrets or run destructive commands. The final repository d
 | Timebox overrun | Medium | High | Must-ship path in tasks; cut AI depth and Firefox Android parity first |
 | Judges cannot test self-hosted app | Medium | High | Hosted demo + Docker compose + seeded credentials |
 | Privacy claim overreach | Medium | High | Explicit no-E2EE statement; AI consent and minimal fields |
+
+## Addendum 2026-11-22: library, media cache, mobile shell
+
+- `bookmarks` gained `description`, `cover_url`/`favicon_url` (remote source, never
+  returned), `cover_mime`/`favicon_mime` (a cached copy exists) and
+  `meta_checked_at` (the metadata pipeline has run; also versions image URLs).
+- Page metadata comes from a tokenizer-based parser: og/twitter tags (read from
+  `property` or `name`), JSON-LD, `image_src`, then the first content-sized image.
+  Bot-check pages are discarded.
+- Cover and icon bytes are downloaded, verified by content, stored in the media
+  directory and served by `GET /api/bookmarks/{id}/cover|favicon`. A startup
+  backfill processes bookmarks with an empty `meta_checked_at`.
+- Library views: table, list, card, and grid with a 2 to 8 column slider. On a
+  phone the table becomes a list and the slider is hidden.
+- Row actions live behind one "⋯" button in every view: a popover on a pointer
+  device (keyboard navigable, portalled so tables cannot clip it, follows its
+  button while the page scrolls) and a bottom sheet on a phone. Deleting a
+  bookmark, one or many, always asks first.
+- Touch gestures: on a phone, list rows swipe right to edit and left to open the
+  delete confirmation (never an immediate delete); swipes that start at a screen
+  edge are left to the system back gesture. Pulling down from the top of the page
+  refetches the active queries and replaces the browser's own pull-to-reload.
+  Both are shortcuts; every action remains in the "⋯" menu.
+- Bulk select is available in every view, with Select all and a confirmation
+  before deleting.
+- At 960px and below the shell uses a bottom tab bar (Home, Library, History,
+  Tabs, More); the sidebar becomes the More drawer. Dialogs become bottom
+  sheets at 640px and below. Safe-area insets, 44px touch targets and 16px form
+  fields apply on touch screens. An unreachable server shows a retry screen
+  instead of the sign-in page.

@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -66,6 +67,8 @@ func (s *Store) Migrate(ctx context.Context) error {
 CREATE TABLE IF NOT EXISTS owners (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
+  email TEXT NOT NULL DEFAULT '',
+  password_hash TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL
 );
 
@@ -194,6 +197,32 @@ CREATE INDEX IF NOT EXISTS sync_changes_owner_cursor_idx ON sync_changes(owner_i
 	`); err != nil {
 		return err
 	}
+
+	// Upgrade bookmarks table with rich-metadata columns.
+	for _, col := range []struct{ name, def string }{
+		{"description", "TEXT NOT NULL DEFAULT ''"},
+		{"favicon_url", "TEXT NOT NULL DEFAULT ''"},
+		{"cover_url", "TEXT NOT NULL DEFAULT ''"},
+		// Locally cached copies. cover_url/favicon_url stay as the remote source.
+		{"cover_mime", "TEXT NOT NULL DEFAULT ''"},
+		{"favicon_mime", "TEXT NOT NULL DEFAULT ''"},
+		{"meta_checked_at", "TEXT NOT NULL DEFAULT ''"},
+	} {
+		if err := s.ensureColumn(ctx, "bookmarks", col.name, col.def); err != nil {
+			return err
+		}
+	}
+
+	// Upgrade owners table with credential columns.
+	for _, col := range []struct{ name, def string }{
+		{"email", "TEXT NOT NULL DEFAULT ''"},
+		{"password_hash", "TEXT NOT NULL DEFAULT ''"},
+	} {
+		if err := s.ensureColumn(ctx, "owners", col.name, col.def); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -225,12 +254,47 @@ func (s *Store) ensureColumn(ctx context.Context, table, column, definition stri
 
 func (s *Store) Owner(ctx context.Context) (model.Owner, error) {
 	var owner model.Owner
-	err := s.db.QueryRowContext(ctx, `SELECT id, name FROM owners ORDER BY created_at LIMIT 1`).
-		Scan(&owner.ID, &owner.Name)
+	err := s.db.QueryRowContext(ctx, `SELECT id, name, email FROM owners ORDER BY created_at LIMIT 1`).
+		Scan(&owner.ID, &owner.Name, &owner.Email)
 	if errors.Is(err, sql.ErrNoRows) {
 		return model.Owner{}, ErrNotFound
 	}
 	return owner, err
+}
+
+// EnsureOwnerCredentials creates the owner row if it doesn't exist, or updates
+// the email and password hash on an existing owner. Called at startup so the
+// server always reflects the credentials in the environment.
+func (s *Store) EnsureOwnerCredentials(ctx context.Context, email, passwordHash string) error {
+	var count int
+	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM owners`).Scan(&count); err != nil {
+		return err
+	}
+
+	if count == 0 {
+		_, err := s.db.ExecContext(ctx,
+			`INSERT INTO owners (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)`,
+			newID(), "Owner", email, passwordHash, model.Now())
+		return err
+	}
+
+	_, err := s.db.ExecContext(ctx,
+		`UPDATE owners SET email = ?, password_hash = ? WHERE rowid = (SELECT rowid FROM owners ORDER BY created_at LIMIT 1)`,
+		email, passwordHash)
+	return err
+}
+
+// OwnerByEmail returns the owner with the given email and their password hash.
+func (s *Store) OwnerByEmail(ctx context.Context, email string) (model.Owner, string, error) {
+	var owner model.Owner
+	var hash string
+	err := s.db.QueryRowContext(ctx,
+		`SELECT id, name, email, password_hash FROM owners WHERE email = ? LIMIT 1`, email).
+		Scan(&owner.ID, &owner.Name, &owner.Email, &hash)
+	if errors.Is(err, sql.ErrNoRows) {
+		return model.Owner{}, "", ErrNotFound
+	}
+	return owner, hash, err
 }
 
 func (s *Store) CreateSession(ctx context.Context, ownerID, tokenHash, csrf string, expiresAt time.Time) (string, error) {
@@ -247,10 +311,10 @@ func (s *Store) SessionByHash(ctx context.Context, hash string) (model.Session, 
 	var session model.Session
 	var expires string
 	err := s.db.QueryRowContext(ctx, `
-		SELECT s.id, s.owner_id, o.name, s.csrf_token, s.expires_at
+		SELECT s.id, s.owner_id, o.name, o.email, s.csrf_token, s.expires_at
 		FROM sessions s JOIN owners o ON o.id = s.owner_id
 		WHERE s.token_hash = ?`, hash).
-		Scan(&session.ID, &session.OwnerID, &session.Owner.Name, &session.CSRFToken, &expires)
+		Scan(&session.ID, &session.OwnerID, &session.Owner.Name, &session.Owner.Email, &session.CSRFToken, &expires)
 	if errors.Is(err, sql.ErrNoRows) {
 		return model.Session{}, ErrNotFound
 	}
@@ -280,10 +344,10 @@ func (s *Store) DeviceByAPIKeyHash(ctx context.Context, hash string) (model.Devi
 	var principal model.DevicePrincipal
 	var lastSeen sql.NullString
 	err := s.db.QueryRowContext(ctx, `
-		SELECT d.id, d.owner_id, o.name, d.name, d.browser, d.platform, d.last_seen_at
+		SELECT d.id, d.owner_id, o.name, o.email, d.name, d.browser, d.platform, d.last_seen_at
 		FROM devices d JOIN owners o ON o.id = d.owner_id
 		WHERE d.api_key_hash = ? AND d.revoked_at IS NULL`, hash).
-		Scan(&principal.Device.ID, &principal.Owner.ID, &principal.Owner.Name,
+		Scan(&principal.Device.ID, &principal.Owner.ID, &principal.Owner.Name, &principal.Owner.Email,
 			&principal.Device.Name, &principal.Device.Browser, &principal.Device.Platform, &lastSeen)
 	if errors.Is(err, sql.ErrNoRows) {
 		return model.DevicePrincipal{}, ErrNotFound
@@ -355,7 +419,7 @@ func (s *Store) resolveFolder(ctx context.Context, ownerID, folderID string) (st
 	return id, err
 }
 
-func (s *Store) ListBookmarks(ctx context.Context, ownerID, query, folderID string) ([]model.Bookmark, error) {
+func (s *Store) ListBookmarks(ctx context.Context, ownerID, query, folderID, sort string) ([]model.Bookmark, error) {
 	folderFilter := ""
 	args := []any{ownerID}
 	if folderID != "" {
@@ -370,19 +434,32 @@ func (s *Store) ListBookmarks(ctx context.Context, ownerID, query, folderID stri
 	search := ""
 	if trimmed := strings.TrimSpace(query); trimmed != "" {
 		like := "%" + strings.ToLower(trimmed) + "%"
-		search = ` AND (LOWER(b.title) LIKE ? OR LOWER(b.url) LIKE ? OR EXISTS (
+		search = ` AND (LOWER(b.title) LIKE ? OR LOWER(b.url) LIKE ? OR LOWER(b.description) LIKE ? OR EXISTS (
 			SELECT 1 FROM bookmark_tags t
 			WHERE t.bookmark_id = b.id AND LOWER(t.name) LIKE ?
 		))`
-		args = append(args, like, like, like)
+		args = append(args, like, like, like, like)
+	}
+
+	orderBy := "b.updated_at DESC, b.created_at DESC"
+	switch sort {
+	case "oldest":
+		orderBy = "b.created_at ASC"
+	case "title_asc":
+		orderBy = "LOWER(b.title) ASC"
+	case "title_desc":
+		orderBy = "LOWER(b.title) DESC"
+	case "domain":
+		orderBy = "LOWER(b.url) ASC"
 	}
 	args = append(args, 500)
 
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT b.id, b.title, b.url, b.folder_id, f.name, b.created_at, b.updated_at, b.version
+		SELECT b.id, b.title, b.url, b.description, b.favicon_mime, b.cover_mime, b.meta_checked_at,
+		       b.folder_id, f.name, b.created_at, b.updated_at, b.version
 		FROM bookmarks b JOIN folders f ON f.id = b.folder_id
 		WHERE b.owner_id = ? AND b.deleted_at IS NULL`+folderFilter+search+`
-		ORDER BY b.updated_at DESC, b.created_at DESC
+		ORDER BY `+orderBy+`
 		LIMIT ?`, args...)
 	if err != nil {
 		return nil, err
@@ -412,7 +489,8 @@ func (s *Store) ListBookmarks(ctx context.Context, ownerID, query, folderID stri
 
 func (s *Store) GetBookmark(ctx context.Context, ownerID, id string) (model.Bookmark, error) {
 	row := s.db.QueryRowContext(ctx, `
-		SELECT b.id, b.title, b.url, b.folder_id, f.name, b.created_at, b.updated_at, b.version
+		SELECT b.id, b.title, b.url, b.description, b.favicon_mime, b.cover_mime, b.meta_checked_at,
+		       b.folder_id, f.name, b.created_at, b.updated_at, b.version
 		FROM bookmarks b JOIN folders f ON f.id = b.folder_id
 		WHERE b.id = ? AND b.owner_id = ? AND b.deleted_at IS NULL`, id, ownerID)
 	bookmark, err := scanBookmark(row)
@@ -498,6 +576,232 @@ func (s *Store) GetBookmarkByNormalized(ctx context.Context, ownerID, normalized
 	return s.GetBookmark(ctx, ownerID, id)
 }
 
+// UpdateBookmark patches title, description, folder and tags of an existing bookmark.
+func (s *Store) UpdateBookmark(ctx context.Context, ownerID, id, title, description, folderID string, tags []model.Tag) (model.Bookmark, error) {
+	title = strings.TrimSpace(title)
+	description = strings.TrimSpace(description)
+
+	resolvedFolder, err := s.resolveFolder(ctx, ownerID, folderID)
+	if err != nil {
+		return model.Bookmark{}, err
+	}
+
+	now := model.Now()
+	res, err := s.db.ExecContext(ctx, `
+		UPDATE bookmarks
+		SET title = ?, description = ?, folder_id = ?, updated_at = ?, version = version + 1
+		WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+		title, description, resolvedFolder, now, id, ownerID)
+	if err != nil {
+		return model.Bookmark{}, err
+	}
+	affected, _ := res.RowsAffected()
+	if affected == 0 {
+		return model.Bookmark{}, ErrNotFound
+	}
+
+	// Replace tags.
+	if _, err := s.db.ExecContext(ctx, `DELETE FROM bookmark_tags WHERE bookmark_id = ?`, id); err != nil {
+		return model.Bookmark{}, err
+	}
+	for _, tag := range tags {
+		name := strings.TrimSpace(tag.Name)
+		if name == "" {
+			continue
+		}
+		source := tag.Source
+		if source == "" {
+			source = "manual"
+		}
+		if _, err := s.db.ExecContext(ctx,
+			`INSERT OR IGNORE INTO bookmark_tags (bookmark_id, owner_id, name, source) VALUES (?, ?, ?, ?)`,
+			id, ownerID, name, source); err != nil {
+			return model.Bookmark{}, err
+		}
+	}
+
+	_, _ = s.db.ExecContext(ctx, `
+		INSERT INTO sync_changes (owner_id, entity_type, entity_id, operation, version, created_at)
+		SELECT ?, 'bookmark', id, 'update', version, ?
+		FROM bookmarks WHERE id = ?`, ownerID, now, id)
+
+	return s.GetBookmark(ctx, ownerID, id)
+}
+
+// SetBookmarkMeta records fetched page details. Source URLs are kept for
+// re-downloading; they are not shown to clients. updated_at, version and the
+// sync log only move when the visible title changes, so refreshing metadata
+// does not reorder the library.
+func (s *Store) SetBookmarkMeta(ctx context.Context, ownerID, id, faviconSrc, coverSrc, description, title string) error {
+	updates := []string{}
+	args := []any{}
+
+	if faviconSrc != "" {
+		updates = append(updates, "favicon_url = ?")
+		args = append(args, faviconSrc)
+	}
+	if coverSrc != "" {
+		updates = append(updates, "cover_url = ?")
+		args = append(args, coverSrc)
+	}
+	if description != "" {
+		updates = append(updates, "description = ?")
+		args = append(args, description)
+	}
+	now := model.Now()
+	if title != "" {
+		updates = append(updates, "title = ?", "updated_at = ?", "version = version + 1")
+		args = append(args, title, now)
+	}
+	if len(updates) == 0 {
+		return nil
+	}
+	args = append(args, id, ownerID)
+
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE bookmarks SET `+strings.Join(updates, ", ")+
+			` WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+		args...)
+	if err != nil {
+		return err
+	}
+	if title != "" {
+		if affected, _ := res.RowsAffected(); affected > 0 {
+			_, _ = s.db.ExecContext(ctx, `
+				INSERT INTO sync_changes (owner_id, entity_type, entity_id, operation, version, created_at)
+				SELECT ?, 'bookmark', id, 'update', version, ? FROM bookmarks WHERE id = ?`,
+				ownerID, now, id)
+		}
+	}
+	return nil
+}
+
+// SetBookmarkMedia records that a cached image of the given kind ("cover" or
+// "favicon") now exists for the bookmark. It returns ErrNotFound if the
+// bookmark was deleted in the meantime, so the caller can drop the file.
+func (s *Store) SetBookmarkMedia(ctx context.Context, ownerID, id, kind, mime string) error {
+	column := ""
+	switch kind {
+	case "cover":
+		column = "cover_mime"
+	case "favicon":
+		column = "favicon_mime"
+	default:
+		return fmt.Errorf("unknown media kind %q", kind)
+	}
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE bookmarks SET `+column+` = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+		mime, id, ownerID)
+	if err != nil {
+		return err
+	}
+	if affected, _ := res.RowsAffected(); affected == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+// BookmarkMediaMIME returns the stored MIME type for a cached image, or
+// ErrNotFound if the bookmark does not exist or has no image of that kind.
+func (s *Store) BookmarkMediaMIME(ctx context.Context, ownerID, id, kind string) (string, error) {
+	column := ""
+	switch kind {
+	case "cover":
+		column = "cover_mime"
+	case "favicon":
+		column = "favicon_mime"
+	default:
+		return "", ErrNotFound
+	}
+	var mime string
+	err := s.db.QueryRowContext(ctx,
+		`SELECT `+column+` FROM bookmarks WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+		id, ownerID).Scan(&mime)
+	if errors.Is(err, sql.ErrNoRows) || (err == nil && mime == "") {
+		return "", ErrNotFound
+	}
+	return mime, err
+}
+
+// MarkMetaChecked stamps the bookmark as processed by the metadata pipeline,
+// whatever the outcome, so the startup backfill does not retry it forever. The
+// stamp also versions the image URLs for browser caching.
+func (s *Store) MarkMetaChecked(ctx context.Context, ownerID, id string) error {
+	_, err := s.db.ExecContext(ctx,
+		`UPDATE bookmarks SET meta_checked_at = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+		model.Now(), id, ownerID)
+	return err
+}
+
+// MetaTarget identifies a bookmark that still needs its metadata fetched.
+type MetaTarget struct {
+	ID      string
+	OwnerID string
+	URL     string
+}
+
+// BookmarksNeedingMeta lists live bookmarks the pipeline has never processed.
+func (s *Store) BookmarksNeedingMeta(ctx context.Context, limit int) ([]MetaTarget, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT id, owner_id, url FROM bookmarks
+		WHERE deleted_at IS NULL AND meta_checked_at = ''
+		ORDER BY created_at DESC LIMIT ?`, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var targets []MetaTarget
+	for rows.Next() {
+		var t MetaTarget
+		if err := rows.Scan(&t.ID, &t.OwnerID, &t.URL); err != nil {
+			return nil, err
+		}
+		targets = append(targets, t)
+	}
+	return targets, rows.Err()
+}
+
+// DeleteBookmark soft-deletes a bookmark.
+func (s *Store) DeleteBookmark(ctx context.Context, ownerID, id string) error {
+	now := model.Now()
+	res, err := s.db.ExecContext(ctx,
+		`UPDATE bookmarks SET deleted_at = ?, updated_at = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+		now, now, id, ownerID)
+	if err != nil {
+		return err
+	}
+	affected, _ := res.RowsAffected()
+	if affected == 0 {
+		return ErrNotFound
+	}
+	_, _ = s.db.ExecContext(ctx, `
+		INSERT INTO sync_changes (owner_id, entity_type, entity_id, operation, version, created_at)
+		VALUES (?, 'bookmark', ?, 'delete', 1, ?)`, ownerID, id, now)
+	return nil
+}
+
+// BulkDeleteBookmarks soft-deletes the given bookmarks and returns the IDs that
+// were actually deleted. Unknown, foreign, and already-deleted IDs are skipped.
+func (s *Store) BulkDeleteBookmarks(ctx context.Context, ownerID string, ids []string) ([]string, error) {
+	now := model.Now()
+	deleted := make([]string, 0, len(ids))
+	for _, id := range ids {
+		res, err := s.db.ExecContext(ctx,
+			`UPDATE bookmarks SET deleted_at = ?, updated_at = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+			now, now, id, ownerID)
+		if err != nil {
+			return deleted, err
+		}
+		if affected, _ := res.RowsAffected(); affected > 0 {
+			deleted = append(deleted, id)
+			_, _ = s.db.ExecContext(ctx, `
+				INSERT INTO sync_changes (owner_id, entity_type, entity_id, operation, version, created_at)
+				VALUES (?, 'bookmark', ?, 'delete', 1, ?)`, ownerID, id, now)
+		}
+	}
+	return deleted, nil
+}
+
 func (s *Store) tags(ctx context.Context, bookmarkID string) ([]model.Tag, error) {
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT name, source FROM bookmark_tags WHERE bookmark_id = ? ORDER BY name`, bookmarkID)
@@ -541,7 +845,7 @@ func (s *Store) Overview(ctx context.Context, ownerID string) (model.Overview, e
 		return overview, err
 	}
 
-	bookmarks, err := s.ListBookmarks(ctx, ownerID, "", "")
+	bookmarks, err := s.ListBookmarks(ctx, ownerID, "", "", "")
 	if err != nil {
 		return overview, err
 	}
@@ -928,7 +1232,7 @@ func (s *Store) Seed(ctx context.Context) error {
 }
 
 func (s *Store) SyncSnapshot(ctx context.Context, ownerID string) (model.SyncSnapshot, error) {
-	bookmarks, err := s.ListBookmarks(ctx, ownerID, "", "")
+	bookmarks, err := s.ListBookmarks(ctx, ownerID, "", "", "")
 	if err != nil {
 		return model.SyncSnapshot{}, err
 	}
@@ -1040,10 +1344,25 @@ type rowScanner interface {
 
 func scanBookmark(row rowScanner) (model.Bookmark, error) {
 	var bookmark model.Bookmark
-	err := row.Scan(&bookmark.ID, &bookmark.Title, &bookmark.URL, &bookmark.FolderID,
-		&bookmark.FolderName, &bookmark.CreatedAt, &bookmark.UpdatedAt, &bookmark.Version)
+	var description, faviconMime, coverMime, checkedAt sql.NullString
+	err := row.Scan(
+		&bookmark.ID, &bookmark.Title, &bookmark.URL,
+		&description, &faviconMime, &coverMime, &checkedAt,
+		&bookmark.FolderID, &bookmark.FolderName,
+		&bookmark.CreatedAt, &bookmark.UpdatedAt, &bookmark.Version,
+	)
 	if err != nil {
 		return model.Bookmark{}, err
+	}
+	bookmark.Description = description.String
+	// Images are served from this server only. A remote URL is never exposed,
+	// so rendering the library does not contact the bookmarked sites.
+	version := url.QueryEscape(checkedAt.String)
+	if coverMime.String != "" {
+		bookmark.CoverURL = "/api/bookmarks/" + bookmark.ID + "/cover?v=" + version
+	}
+	if faviconMime.String != "" {
+		bookmark.FaviconURL = "/api/bookmarks/" + bookmark.ID + "/favicon?v=" + version
 	}
 	bookmark.Tags = []model.Tag{}
 	return bookmark, nil

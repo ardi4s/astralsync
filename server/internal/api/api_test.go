@@ -17,16 +17,85 @@ import (
 	"github.com/astralsync/astralsync/server/internal/api"
 	"github.com/astralsync/astralsync/server/internal/auth"
 	"github.com/astralsync/astralsync/server/internal/config"
+	"github.com/astralsync/astralsync/server/internal/media"
+	"github.com/astralsync/astralsync/server/internal/meta"
 	"github.com/astralsync/astralsync/server/internal/store"
 )
 
 type testEnv struct {
+	api    *api.Server
 	server *httptest.Server
 	client *http.Client
 	csrf   string
 }
 
+// stubFetcher returns canned metadata and never touches the network.
+func stubFetcher(_ context.Context, rawURL string) (meta.Page, error) {
+	return meta.Page{
+		Title:       "Fetched title",
+		Description: "Fetched description",
+		FaviconURL:  "https://stub.test/favicon.ico",
+		CoverURL:    "https://stub.test/cover.png",
+	}, nil
+}
+
+// tinyPNG is a valid 1x1 PNG served by the stub image fetcher.
+var tinyPNG = []byte{
+	0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0x0d, 'I', 'H', 'D', 'R', 0, 0, 0, 1, 0, 0, 0, 1,
+	8, 6, 0, 0, 0, 0x1f, 0x15, 0xc4, 0x89, 0, 0, 0, 0x0d, 'I', 'D', 'A', 'T', 0x78, 0x9c, 0x63, 0xf8, 0xff,
+	0xff, 0x3f, 0, 0x05, 0xfe, 0x02, 0xfe, 0xa7, 0x35, 0x81, 0x84, 0, 0, 0, 0, 'I', 'E', 'N', 'D', 0xae, 0x42, 0x60, 0x82,
+}
+
+func stubImageFetcher(_ context.Context, rawURL string, _ int64) (meta.Image, error) {
+	return meta.Image{Data: tinyPNG, MIME: "image/png"}, nil
+}
+
 func newEnv(t *testing.T) *testEnv {
+	t.Helper()
+	return newEnvWithOptions(t, api.Options{})
+}
+
+func newEnvWithFetcher(t *testing.T, fetch api.Fetcher) *testEnv {
+	t.Helper()
+	return newEnvWithOptions(t, api.Options{Fetch: fetch})
+}
+
+// newEnvWithOptions fills in offline defaults: a stub page fetcher, a stub
+// image fetcher, and a media directory inside the test's temp dir.
+func newEnvWithOptions(t *testing.T, opts api.Options) *testEnv {
+	t.Helper()
+	if opts.Fetch == nil {
+		opts.Fetch = stubFetcher
+	}
+	if opts.FetchImage == nil {
+		opts.FetchImage = stubImageFetcher
+	}
+	if opts.BackfillPause == 0 {
+		opts.BackfillPause = time.Nanosecond
+	}
+	if opts.Media == nil {
+		cache, err := media.New(filepath.Join(t.TempDir(), "media"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		opts.Media = cache
+	}
+	return buildEnv(t, opts)
+}
+
+// newEnvWithConfig is newEnv with changes applied to the server config.
+func newEnvWithConfig(t *testing.T, change func(*config.Config)) *testEnv {
+	t.Helper()
+	cache, err := media.New(filepath.Join(t.TempDir(), "media"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return buildEnv(t, api.Options{
+		Fetch: stubFetcher, FetchImage: stubImageFetcher, Media: cache, BackfillPause: time.Nanosecond,
+	}, change)
+}
+
+func buildEnv(t *testing.T, opts api.Options, tweak ...func(*config.Config)) *testEnv {
 	t.Helper()
 	st, err := store.Open(filepath.Join(t.TempDir(), "test.db"))
 	if err != nil {
@@ -41,29 +110,42 @@ func newEnv(t *testing.T) *testEnv {
 		t.Fatal(err)
 	}
 
+	passwordHash, err := auth.HashPassword("test-password")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.EnsureOwnerCredentials(context.Background(), "test@example.com", passwordHash); err != nil {
+		t.Fatal(err)
+	}
+
 	cfg := config.Config{
-		AdminToken:           "test-owner-token",
+		OwnerEmail:           "test@example.com",
+		OwnerPassword:        "test-password",
 		PublicURL:            "http://example.com",
 		HistoryRetentionDays: 30,
 		CORSOrigins:          []string{"http://localhost:4321"},
 	}
-	manager := auth.NewManager(st, cfg.AdminToken, false)
+	for _, change := range tweak {
+		change(&cfg)
+	}
+	manager := auth.NewManager(st, false)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	server := httptest.NewServer(api.New(cfg, st, manager, logger, nil))
+	apiServer := api.NewServer(cfg, st, manager, logger, nil, opts)
+	server := httptest.NewServer(apiServer.Handler())
 	t.Cleanup(server.Close)
 
 	jar, err := cookiejar.New(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	env := &testEnv{server: server, client: &http.Client{Jar: jar}}
+	env := &testEnv{api: apiServer, server: server, client: &http.Client{Jar: jar}}
 	env.login(t)
 	return env
 }
 
 func (e *testEnv) login(t *testing.T) {
 	t.Helper()
-	body, _ := json.Marshal(map[string]string{"token": "test-owner-token"})
+	body, _ := json.Marshal(map[string]string{"email": "test@example.com", "password": "test-password"})
 	response, err := e.client.Post(e.server.URL+"/api/auth/login", "application/json", bytes.NewReader(body))
 	if err != nil {
 		t.Fatal(err)

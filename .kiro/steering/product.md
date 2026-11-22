@@ -25,7 +25,7 @@ delete or rearrange personal browser folders.
 
 ## Demo path
 
-Sign in with the owner token → overview → Android `/share-target` save →
+Sign in with the owner email and password → overview → Android `/share-target` save →
 duplicate message → Settings bookmarklet/iOS fallback → Devices pairing →
 extension save/sync → promote history or tab → close. The deterministic script
 is `docs/demo.md`.

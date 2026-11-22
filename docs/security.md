@@ -5,9 +5,19 @@ that shape, not for multi-tenant SaaS.
 
 ## Credentials
 
-- **Owner bootstrap token**: `ASTRALSYNC_ADMIN_TOKEN`. The server refuses to
-  start when it is empty. No default is compiled in. Generate at least 32 random
-  bytes (`openssl rand -hex 32`).
+- **Owner sign-in**: `ASTRALSYNC_OWNER_EMAIL` and `ASTRALSYNC_OWNER_PASSWORD`.
+  The server refuses to start when either is empty or the password is shorter
+  than 8 characters. No default is compiled in. The password is bcrypt-hashed
+  into the database on each start; the environment file keeps it in plain text.
+  Login compares against a dummy hash for unknown emails to keep timing similar.
+- **Login throttling**: failed sign-ins are counted in memory. After 5 failures
+  from one client address, or 20 for one email, within 15 minutes, login answers
+  `429` with `Retry-After`, even for the correct password. The per-email limit is
+  higher so a stranger cannot easily lock the owner out. A restart clears the
+  counters. Behind a reverse proxy set `ASTRALSYNC_TRUST_PROXY=true`, otherwise
+  every visitor shares the proxy's address; the client address is then the last
+  `X-Forwarded-For` entry, which the proxy appended. With it unset, that header is
+  ignored so it cannot be forged to dodge the limit.
 - **Web session**: random 256-bit token in an HttpOnly, SameSite=Lax cookie.
   `Secure` is set when `ASTRALSYNC_PUBLIC_URL` starts with `https://`.
 - **CSRF**: a second random token is returned by `/api/auth/me` and must be sent
@@ -68,3 +78,22 @@ These are deliberate MVP boundaries, documented rather than hidden:
 For a public repository, open a private security advisory or contact the
 maintainer listed on the repository profile. Do not include live tokens or
 personal bookmark data in an issue.
+
+## Fetching and caching remote pages
+
+- Saving a bookmark makes the server request that page to read its title,
+  description, cover image and icon. The request has a 10 second timeout, reads
+  at most 512 KiB of HTML, and follows at most five redirects. It does not block
+  private or loopback addresses, so bookmarking an internal tool works. Only the
+  owner or a paired device can trigger it.
+- Pages that answer with a bot-check or error page ("Just a moment...", 403) are
+  discarded, so their text never becomes a bookmark title.
+- Images are limited to 4 MiB (icons 256 KiB), and their type is decided from
+  the downloaded bytes. HTML or script served as an image is rejected. SVG is
+  accepted only when it is declared and looks like SVG, and every cached image
+  is served with `Content-Security-Policy: sandbox`, `nosniff` and
+  `Cache-Control: private`.
+- File names come from bookmark IDs, validated against a strict pattern, never
+  from remote data. Deleting a bookmark deletes its cached files.
+- The API never returns the remote image URL, so the browser does not contact the
+  bookmarked sites to render the library.

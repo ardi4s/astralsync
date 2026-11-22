@@ -111,9 +111,9 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 
 ### Acceptance Criteria
 
-1. **R2.1** WHEN the server starts for the first time, THE SYSTEM SHALL require an owner bootstrap credential supplied through configuration and SHALL NOT ship a default credential.
-2. **R2.2** WHEN the owner submits the correct bootstrap credential to the web login endpoint, THE SYSTEM SHALL create a server-side web session and set an `HttpOnly`, `Secure` (when HTTPS), `SameSite=Lax` cookie.
-3. **R2.3** WHEN the owner submits an invalid credential, THE SYSTEM SHALL return `401` and SHALL apply rate limiting to repeated failures.
+1. **R2.1** WHEN the server starts, THE SYSTEM SHALL require an owner email and a password of at least 8 characters supplied through configuration, SHALL store only a bcrypt hash of the password, and SHALL NOT ship a default credential.
+2. **R2.2** WHEN the owner submits the correct email and password to the web login endpoint, THE SYSTEM SHALL create a server-side web session and set an `HttpOnly`, `Secure` (when HTTPS), `SameSite=Lax` cookie.
+3. **R2.3** WHEN the owner submits an incorrect email or password, THE SYSTEM SHALL return `401` without saying which of the two was wrong, and SHALL return `429` with `Retry-After` once a client address has failed 5 times, or an email 20 times, within 15 minutes.
 4. **R2.4** WHEN a web session expires or is revoked, THE SYSTEM SHALL reject subsequent authenticated requests with `401` and require login.
 5. **R2.5** WHEN the owner requests a device pairing code, THE SYSTEM SHALL generate a one-time code with a maximum 10-minute lifetime and display it only to the authenticated owner.
 6. **R2.6** WHEN an extension exchanges a valid unused pairing code with its name, browser, platform, and capability set, THE SYSTEM SHALL create a device and return a new device API key exactly once.

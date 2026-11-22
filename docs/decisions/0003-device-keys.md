@@ -6,7 +6,7 @@
 ## Context
 
 An extension cannot use the HttpOnly web session. It needs a durable credential.
-Shipping the owner bootstrap token to the extension would make revocation
+Shipping the owner password to the extension would make revocation
 impossible and expose the owner credential to every browser profile.
 
 ## Decision

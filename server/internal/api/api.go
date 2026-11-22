@@ -9,29 +9,84 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	neturl "net/url"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/astralsync/astralsync/server/internal/auth"
 	"github.com/astralsync/astralsync/server/internal/config"
+	"github.com/astralsync/astralsync/server/internal/media"
+	"github.com/astralsync/astralsync/server/internal/meta"
 	"github.com/astralsync/astralsync/server/internal/model"
 	"github.com/astralsync/astralsync/server/internal/store"
 )
 
+// Fetcher retrieves page metadata for a URL. It is injectable so tests do not
+// touch the network.
+type Fetcher func(ctx context.Context, rawURL string) (meta.Page, error)
+
+// ImageFetcher downloads and verifies one image.
+type ImageFetcher func(ctx context.Context, rawURL string, maxBytes int64) (meta.Image, error)
+
+// Options replaces the network and disk dependencies. Zero values use the
+// real implementations; a nil Media disables image caching.
+type Options struct {
+	Fetch      Fetcher
+	FetchImage ImageFetcher
+	Media      *media.Store
+	// BackfillPause is the wait between bookmarks during BackfillMedia.
+	// Zero means 250ms, which keeps a large backlog polite to remote sites.
+	BackfillPause time.Duration
+}
+
+const (
+	maxCoverBytes   = 4 << 20
+	maxFaviconBytes = 256 << 10
+)
+
 type Server struct {
-	cfg    config.Config
-	store  *store.Store
-	auth   *auth.Manager
-	logger *slog.Logger
-	web    http.Handler
+	cfg        config.Config
+	store      *store.Store
+	auth       *auth.Manager
+	logger     *slog.Logger
+	web        http.Handler
+	fetch      Fetcher
+	fetchImage ImageFetcher
+	media      *media.Store
+	pause      time.Duration
+	handler    http.Handler
 }
 
 func New(cfg config.Config, st *store.Store, manager *auth.Manager, logger *slog.Logger, web http.Handler) http.Handler {
+	opts := Options{}
+	if cfg.MediaDir != "" {
+		if cache, err := media.New(cfg.MediaDir); err == nil {
+			opts.Media = cache
+		} else if logger != nil {
+			logger.Warn("image cache disabled", "error", err)
+		}
+	}
+	return NewServer(cfg, st, manager, logger, web, opts).Handler()
+}
+
+func NewServer(cfg config.Config, st *store.Store, manager *auth.Manager, logger *slog.Logger, web http.Handler, opts Options) *Server {
 	if logger == nil {
 		logger = slog.Default()
 	}
-	server := &Server{cfg: cfg, store: st, auth: manager, logger: logger, web: web}
+	if opts.Fetch == nil {
+		opts.Fetch = meta.Fetch
+	}
+	if opts.FetchImage == nil {
+		opts.FetchImage = meta.FetchImage
+	}
+	if opts.BackfillPause == 0 {
+		opts.BackfillPause = 250 * time.Millisecond
+	}
+	server := &Server{
+		cfg: cfg, store: st, auth: manager, logger: logger, web: web,
+		fetch: opts.Fetch, fetchImage: opts.FetchImage, media: opts.Media, pause: opts.BackfillPause,
+	}
 
 	root := http.NewServeMux()
 	root.HandleFunc("GET /healthz", server.health)
@@ -45,8 +100,11 @@ func New(cfg config.Config, st *store.Store, manager *auth.Manager, logger *slog
 	} else {
 		root.HandleFunc("/", server.notFound)
 	}
-	return server.middleware(root)
+	server.handler = server.middleware(root)
+	return server
 }
+
+func (s *Server) Handler() http.Handler { return s.handler }
 
 func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("POST "+prefix+"/auth/login", s.login)
@@ -56,6 +114,13 @@ func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("GET "+prefix+"/overview", s.overview)
 	mux.HandleFunc("GET "+prefix+"/bookmarks", s.listBookmarks)
 	mux.HandleFunc("POST "+prefix+"/bookmarks", s.createBookmark)
+	mux.HandleFunc("POST "+prefix+"/bookmarks/bulk-delete", s.bulkDeleteBookmarks)
+	mux.HandleFunc("GET "+prefix+"/bookmarks/{id}", s.getBookmark)
+	mux.HandleFunc("PATCH "+prefix+"/bookmarks/{id}", s.updateBookmark)
+	mux.HandleFunc("DELETE "+prefix+"/bookmarks/{id}", s.deleteBookmark)
+	mux.HandleFunc("POST "+prefix+"/bookmarks/{id}/fetch-metadata", s.fetchBookmarkMetadata)
+	mux.HandleFunc("GET "+prefix+"/bookmarks/{id}/cover", s.bookmarkImage(media.Cover))
+	mux.HandleFunc("GET "+prefix+"/bookmarks/{id}/favicon", s.bookmarkImage(media.Favicon))
 	mux.HandleFunc("GET "+prefix+"/folders", s.listFolders)
 	mux.HandleFunc("GET "+prefix+"/history", s.listHistory)
 	mux.HandleFunc("POST "+prefix+"/history/{id}/promote", s.promoteHistory)
@@ -100,6 +165,17 @@ type bookmarkInput struct {
 	URL      string `json:"url"`
 	Title    string `json:"title"`
 	FolderID string `json:"folderId"`
+}
+
+type bookmarkUpdateInput struct {
+	Title       string      `json:"title"`
+	Description string      `json:"description"`
+	FolderID    string      `json:"folderId"`
+	Tags        []model.Tag `json:"tags"`
+}
+
+type bulkDeleteInput struct {
+	IDs []string `json:"ids"`
 }
 
 type bookmarkResponse struct {
@@ -165,25 +241,41 @@ func (s *Server) ready(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	var input struct {
-		Token string `json:"token"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 	if !decodeJSON(w, r, &input) {
 		return
 	}
-	if strings.TrimSpace(input.Token) == "" {
-		writeError(w, r, http.StatusBadRequest, "validation_error", "token is required")
+	if strings.TrimSpace(input.Email) == "" {
+		writeError(w, r, http.StatusBadRequest, "validation_error", "email is required")
+		return
+	}
+	if strings.TrimSpace(input.Password) == "" {
+		writeError(w, r, http.StatusBadRequest, "validation_error", "password is required")
 		return
 	}
 
-	session, raw, err := s.auth.Login(r.Context(), input.Token)
+	client := auth.ClientAddress(r, s.cfg.TrustProxy)
+	if blocked, wait := s.auth.Limiter.Blocked(client, input.Email); blocked {
+		minutes := int(wait.Minutes()) + 1
+		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+		writeError(w, r, http.StatusTooManyRequests, "rate_limited",
+			"Too many failed sign-in attempts. Try again in "+strconv.Itoa(minutes)+" min.")
+		return
+	}
+
+	session, raw, err := s.auth.Login(r.Context(), input.Email, input.Password)
 	if err != nil {
 		if errors.Is(err, auth.ErrUnauthorized) {
-			writeError(w, r, http.StatusUnauthorized, "unauthorized", "That token did not match.")
+			s.auth.Limiter.Fail(client, input.Email)
+			writeError(w, r, http.StatusUnauthorized, "unauthorized", "Email or password is incorrect.")
 			return
 		}
 		s.internalError(w, r, err)
 		return
 	}
+	s.auth.Limiter.Reset(client)
 	s.auth.SetCookie(w, raw)
 	writeJSON(w, http.StatusOK, meResponse{
 		Owner:     session.Owner,
@@ -231,11 +323,13 @@ func (s *Server) listBookmarks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	sort := r.URL.Query().Get("sort")
 	bookmarks, err := s.store.ListBookmarks(
 		r.Context(),
 		principal.Owner.ID,
 		r.URL.Query().Get("q"),
 		r.URL.Query().Get("folder"),
+		sort,
 	)
 	if err != nil {
 		if errors.Is(err, store.ErrNotFound) {
@@ -303,6 +397,280 @@ func (s *Server) createBookmark(w http.ResponseWriter, r *http.Request) {
 		status = http.StatusCreated
 	}
 	writeJSON(w, status, bookmarkResponse{Bookmark: bookmark, Created: created})
+
+	// Kick off background metadata fetch for new bookmarks.
+	if created {
+		go s.enrichBookmark(bookmark.ID, principal.Owner.ID, rawURL)
+	}
+}
+
+func (s *Server) getBookmark(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.principal(w, r)
+	if !ok {
+		return
+	}
+	bookmark, err := s.store.GetBookmark(r.Context(), principal.Owner.ID, r.PathValue("id"))
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, r, http.StatusNotFound, "not_found", "Bookmark not found.")
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, bookmarkResponse{Bookmark: bookmark, Created: false})
+}
+
+func (s *Server) updateBookmark(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.principal(w, r)
+	if !ok || !s.mutationAllowed(w, r, principal) {
+		return
+	}
+
+	var input bookmarkUpdateInput
+	if !decodeJSON(w, r, &input) {
+		return
+	}
+	title := strings.TrimSpace(input.Title)
+	if title == "" {
+		writeError(w, r, http.StatusBadRequest, "validation_error", "title is required")
+		return
+	}
+	if len(title) > 1024 {
+		writeError(w, r, http.StatusBadRequest, "validation_error", "title is too long")
+		return
+	}
+	if len(input.Description) > 4096 {
+		writeError(w, r, http.StatusBadRequest, "validation_error", "description is too long")
+		return
+	}
+	if len(input.Tags) > 50 {
+		writeError(w, r, http.StatusBadRequest, "validation_error", "too many tags")
+		return
+	}
+
+	bookmark, err := s.store.UpdateBookmark(
+		r.Context(),
+		principal.Owner.ID,
+		r.PathValue("id"),
+		title,
+		input.Description,
+		input.FolderID,
+		input.Tags,
+	)
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, r, http.StatusNotFound, "not_found", "Bookmark not found.")
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, bookmarkResponse{Bookmark: bookmark, Created: false})
+}
+
+func (s *Server) deleteBookmark(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.principal(w, r)
+	if !ok || !s.mutationAllowed(w, r, principal) {
+		return
+	}
+	id := r.PathValue("id")
+	if err := s.store.DeleteBookmark(r.Context(), principal.Owner.ID, id); err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, r, http.StatusNotFound, "not_found", "Bookmark not found.")
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	if s.media != nil {
+		s.media.Remove(id)
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Server) bulkDeleteBookmarks(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.principal(w, r)
+	if !ok || !s.mutationAllowed(w, r, principal) {
+		return
+	}
+	var input bulkDeleteInput
+	if !decodeJSON(w, r, &input) {
+		return
+	}
+	if len(input.IDs) == 0 {
+		writeError(w, r, http.StatusBadRequest, "validation_error", "ids must not be empty")
+		return
+	}
+	if len(input.IDs) > 200 {
+		writeError(w, r, http.StatusBadRequest, "validation_error", "at most 200 bookmarks per bulk operation")
+		return
+	}
+	deleted, err := s.store.BulkDeleteBookmarks(r.Context(), principal.Owner.ID, input.IDs)
+	if s.media != nil {
+		for _, id := range deleted {
+			s.media.Remove(id)
+		}
+	}
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"deleted": len(deleted)})
+}
+
+func (s *Server) fetchBookmarkMetadata(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.principal(w, r)
+	if !ok || !s.mutationAllowed(w, r, principal) {
+		return
+	}
+	bookmark, err := s.store.GetBookmark(r.Context(), principal.Owner.ID, r.PathValue("id"))
+	if err != nil {
+		if errors.Is(err, store.ErrNotFound) {
+			writeError(w, r, http.StatusNotFound, "not_found", "Bookmark not found.")
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	go s.enrichBookmark(bookmark.ID, principal.Owner.ID, bookmark.URL)
+	writeJSON(w, http.StatusAccepted, map[string]string{"status": "queued"})
+}
+
+// enrichBookmark fetches page metadata, caches its images locally, and records
+// that the bookmark has been processed. Partial results are kept.
+func (s *Server) enrichBookmark(id, ownerID, rawURL string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+
+	// A blocked or failed fetch can still return a favicon guess.
+	page, err := s.fetch(ctx, rawURL)
+	if err != nil {
+		s.logger.Info("metadata fetch incomplete", "id", id, "error", err)
+	}
+
+	updateTitle := ""
+	if page.Title != "" {
+		// Only replace the title if it is still the auto-generated one.
+		if bm, getErr := s.store.GetBookmark(ctx, ownerID, id); getErr == nil && bm.Title == model.TitleFromURL(rawURL) {
+			updateTitle = page.Title
+		}
+	}
+	if err := s.store.SetBookmarkMeta(ctx, ownerID, id, page.FaviconURL, page.CoverURL, page.Description, updateTitle); err != nil {
+		s.logger.Info("metadata store failed", "id", id, "error", err)
+	}
+
+	s.cacheImage(ctx, ownerID, id, media.Cover, []string{page.CoverURL}, maxCoverBytes)
+	s.cacheImage(ctx, ownerID, id, media.Favicon, faviconCandidates(rawURL, page.FaviconURL), maxFaviconBytes)
+
+	if err := s.store.MarkMetaChecked(ctx, ownerID, id); err != nil {
+		s.logger.Info("metadata stamp failed", "id", id, "error", err)
+	}
+}
+
+// faviconCandidates tries the page's declared icon first, then the site root.
+func faviconCandidates(pageURL, declared string) []string {
+	candidates := []string{declared}
+	if u, err := neturl.Parse(pageURL); err == nil && u.Host != "" {
+		candidates = append(candidates, (&neturl.URL{Scheme: u.Scheme, Host: u.Host, Path: "/favicon.ico"}).String())
+	}
+	return candidates
+}
+
+// cacheImage downloads the first candidate that is a valid image. If the
+// bookmark vanished while downloading, the file is removed again.
+func (s *Server) cacheImage(ctx context.Context, ownerID, id string, kind media.Kind, candidates []string, maxBytes int64) {
+	if s.media == nil {
+		return
+	}
+	tried := map[string]bool{}
+	for _, candidate := range candidates {
+		if candidate == "" || tried[candidate] {
+			continue
+		}
+		tried[candidate] = true
+
+		img, err := s.fetchImage(ctx, candidate, maxBytes)
+		if err != nil {
+			s.logger.Debug("image download failed", "id", id, "kind", string(kind), "error", err)
+			continue
+		}
+		if err := s.media.Save(id, kind, img.Data); err != nil {
+			s.logger.Info("image save failed", "id", id, "kind", string(kind), "error", err)
+			return
+		}
+		if err := s.store.SetBookmarkMedia(ctx, ownerID, id, string(kind), img.MIME); err != nil {
+			if errors.Is(err, store.ErrNotFound) {
+				s.media.Remove(id)
+			} else {
+				s.logger.Info("image record failed", "id", id, "kind", string(kind), "error", err)
+			}
+		}
+		return
+	}
+}
+
+// BackfillMedia processes bookmarks the metadata pipeline has never seen, such
+// as ones saved before image caching existed. It runs one at a time and stops
+// when ctx is cancelled.
+func (s *Server) BackfillMedia(ctx context.Context) {
+	targets, err := s.store.BookmarksNeedingMeta(ctx, 1000)
+	if err != nil {
+		s.logger.Info("media backfill skipped", "error", err)
+		return
+	}
+	if len(targets) > 0 {
+		s.logger.Info("media backfill started", "bookmarks", len(targets))
+	}
+	for _, target := range targets {
+		if ctx.Err() != nil {
+			return
+		}
+		s.enrichBookmark(target.ID, target.OwnerID, target.URL)
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(s.pause):
+		}
+	}
+}
+
+// bookmarkImage serves a cached cover or favicon to a signed-in browser or a
+// paired device. The type was verified from the bytes when it was stored.
+func (s *Server) bookmarkImage(kind media.Kind) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		principal, ok := s.principal(w, r)
+		if !ok {
+			return
+		}
+		if s.media == nil {
+			writeError(w, r, http.StatusNotFound, "not_found", "Image not found.")
+			return
+		}
+		id := r.PathValue("id")
+		mime, err := s.store.BookmarkMediaMIME(r.Context(), principal.Owner.ID, id, string(kind))
+		if err != nil {
+			if errors.Is(err, store.ErrNotFound) {
+				writeError(w, r, http.StatusNotFound, "not_found", "Image not found.")
+				return
+			}
+			s.internalError(w, r, err)
+			return
+		}
+		file, info, err := s.media.Open(id, kind)
+		if err != nil {
+			writeError(w, r, http.StatusNotFound, "not_found", "Image not found.")
+			return
+		}
+		defer file.Close()
+
+		w.Header().Set("Content-Type", mime)
+		w.Header().Set("Cache-Control", "private, max-age=86400")
+		// Even if opened directly, a stored SVG cannot run script or load anything.
+		w.Header().Set("Content-Security-Policy", "sandbox; default-src 'none'; style-src 'unsafe-inline'")
+		w.Header().Set("Content-Disposition", "inline")
+		http.ServeContent(w, r, "", info.ModTime(), file)
+	}
 }
 
 func (s *Server) listFolders(w http.ResponseWriter, r *http.Request) {

@@ -137,7 +137,7 @@ export function TabsPage() {
 
           {filtered.length ? (
             <div className="as-table-wrap">
-              <table className="as-table">
+              <table className="as-table as-table--stack">
                 <caption>Live tab snapshots by device</caption>
                 <thead>
                   <tr>

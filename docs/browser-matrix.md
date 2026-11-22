@@ -97,3 +97,52 @@ automated above. The remaining manual checks are:
 - Firefox Android (documented as PWA-only; no extension claim).
 - Safari/iOS physical devices.
 - A production TLS reverse proxy.
+
+## Mobile shell, menus and gestures (2026-11-22)
+
+Run with Playwright 1.49.0 and bundled Chromium against a fresh container holding
+only the seed data. The phone runs emulate a 390x844 screen at 2x with touch and
+an iPhone Safari user agent, and gestures are sent as real touch input through the
+Chrome DevTools protocol, so they go through the browser's own gesture handling.
+This is emulation. It is not WebKit and not a physical device: safe-area insets
+evaluate to 0, and the install prompt and standalone window were not exercised.
+
+**Phone, 54 checks**
+
+- No horizontal overflow on login, overview, library, settings, history, tabs,
+  devices and search at 390px.
+- Form fields are 16px. Tab bar items are at least 78x55px. The "⋯" button is 36px
+  but its tap area reaches about 44px in every direction.
+- A row has no loose edit, copy or delete buttons. The "⋯" opens a bottom sheet
+  with Open, Copy link, Edit, Refresh and Delete; Delete opens a confirmation and
+  Cancel keeps the bookmark.
+- Bulk select is off until the toolbar Select button is tapped (then it becomes Done). It works in table, list, card and grid, with Select all and a confirmation. Not browser-tested in this change (build, typecheck and unit tests only).
+- Swipe: a short swipe snaps back with no action; a long swipe left opens the
+  delete confirmation and deletes nothing; a long swipe right opens Edit; swipes
+  that begin at the screen edge are ignored; a vertical drag scrolls and never
+  moves a row; a swipe does not follow the link under the finger.
+- Pull to refresh: a short pull does nothing; a long pull arms the indicator and
+  releasing refetches the list exactly once without reloading the page; nothing
+  happens when the page is scrolled down or while a sheet is open.
+- Drawer, offline banner, and "Can't reach your server" instead of the sign-in
+  page when launched offline.
+
+**Desktop, 33 checks (1280px, mouse and keyboard)**
+
+- Each row has exactly one action button; the menu lists the five actions in
+  order, takes focus, moves with the arrow keys, Home and End, closes on Escape,
+  outside click and Tab, and returns focus to its button.
+- The menu on the last row stays inside the window, follows its button while the
+  page scrolls, and survives the page re-rendering underneath it.
+- Delete and bulk delete ask first; Cancel and Escape delete nothing.
+- Focus returns to the row's button after the Edit dialog closes.
+- In list, card and grid the button appears on hover and opens from the keyboard.
+- The library table no longer scrolls sideways at 1280px.
+
+Still manual: the share sheet on a physical Android device, Add to Home Screen on
+iOS, safe-area insets on a notched phone, the Chrome install prompt, and a real
+finger on a real touch screen.
+
+The manifest screenshots show seed bookmarks with cover images fetched from the
+linked sites (MDN, WXT, Vite, Geist). Those images belong to their owners and are
+disclosed in SUBMISSION.md under third-party assets.

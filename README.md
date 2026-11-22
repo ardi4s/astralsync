@@ -22,6 +22,13 @@ yourself. No cloud account, no telemetry, no page content.
 - **Opt-in tab snapshots** and **opt-in history import**, both read-only in the
   dashboard and excluded from private windows.
 - **Promote to Bookmark** from history and open tabs.
+- **Library** in table, list, card or grid (2 to 8 columns) with sorting, search,
+  tags, notes, bulk select (via a Select button), and one plain "⋯" menu per bookmark. Deleting always asks
+  first. Covers and icons are fetched once by your server and served from it, so
+  viewing the library never contacts the saved sites.
+- **Phone app feel** when installed: bottom tab bar, bottom sheets, swipe a row
+  right to edit or left to delete (with confirmation), and pull down to refresh.
+  Every gesture has a menu equivalent.
 - **Device management**, live/offline heartbeats, and revocation.
 - **Geist design system** with light, dark, and system themes, semantic tokens,
   keyboard-visible focus, reduced-motion support, and a restrained stitched-seam
@@ -72,7 +79,7 @@ git clone https://github.com/your-name/astralsync.git
 cd astralsync
 
 cp .env.example .env
-# Replace ASTRALSYNC_ADMIN_TOKEN with: openssl rand -hex 32
+# Set ASTRALSYNC_OWNER_EMAIL and ASTRALSYNC_OWNER_PASSWORD
 
 bun install
 make build                 # tokens, web, Chrome and Firefox extension
@@ -82,7 +89,7 @@ cd server
 go run ./cmd/astralsync
 ```
 
-Open <http://localhost:8080> and sign in with the token from `.env`. The first
+Open <http://localhost:8080> and sign in with the email and password from `.env`. The first
 run creates `astralsync.db` and seeds a small, deterministic demo vault.
 
 ### Development
@@ -102,7 +109,7 @@ server once and keep Vite's HMR.
 
 ```bash
 cp .env.example .env
-# set ASTRALSYNC_ADMIN_TOKEN and ASTRALSYNC_PUBLIC_URL
+# set ASTRALSYNC_OWNER_EMAIL, ASTRALSYNC_OWNER_PASSWORD and ASTRALSYNC_PUBLIC_URL
 
 docker compose up --build
 ```
@@ -168,10 +175,14 @@ original spec contract. Key endpoints:
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| `POST` | `/api/auth/login` | bootstrap token | Exchange for session + CSRF |
+| `POST` | `/api/auth/login` | email + password | Exchange for session + CSRF |
 | `GET` | `/api/auth/me` | cookie | Owner and CSRF token |
 | `GET` | `/api/overview` | cookie/device | Counts and recent activity |
-| `GET`/`POST` | `/api/bookmarks` | cookie+CSRF/device | List/search or create |
+| `GET`/`POST` | `/api/bookmarks` | cookie+CSRF/device | List/search/sort or create |
+| `GET`/`PATCH`/`DELETE` | `/api/bookmarks/{id}` | cookie+CSRF/device | Read, edit title/notes/folder/tags, delete |
+| `POST` | `/api/bookmarks/bulk-delete` | cookie+CSRF/device | Delete up to 200 |
+| `POST` | `/api/bookmarks/{id}/fetch-metadata` | cookie+CSRF/device | Refresh cover, icon, description |
+| `GET` | `/api/bookmarks/{id}/cover`, `/favicon` | cookie/device | Cached image served by this server |
 | `GET` | `/api/folders` | cookie/device | Folder tree with counts |
 | `GET` | `/api/history` | cookie/device | Read-only timeline |
 | `POST` | `/api/history/{id}/promote` | cookie+CSRF/device | Promote to Inbox |
@@ -191,9 +202,19 @@ original spec contract. Key endpoints:
 ## Security model
 
 - No default credential ships. The server refuses to start without
-  `ASTRALSYNC_ADMIN_TOKEN`.
-- Owner login exchanges the bootstrap token for a 7-day HttpOnly, SameSite=Lax
+  `ASTRALSYNC_OWNER_EMAIL` and `ASTRALSYNC_OWNER_PASSWORD`. The password is
+  stored as a bcrypt hash; the `.env` file itself holds it in plain text, so
+  keep that file private.
+- Owner login exchanges email and password for a 7-day HttpOnly, SameSite=Lax
   session cookie. Mutations also require `X-CSRF-Token`.
+- Failed sign-ins are rate limited: 5 per client address or 20 per email in 15
+  minutes, then `429`. Set `ASTRALSYNC_TRUST_PROXY=true` behind a reverse proxy so
+  the limit applies per visitor.
+- Cover images and favicons are downloaded by the server, checked by their bytes
+  (not the remote Content-Type), stored under the media directory, and served
+  from this origin only. Opening your library does not contact the saved sites.
+- The server fetches the pages you save, including private addresses. Only the
+  signed-in owner and paired devices can trigger it.
 - Device API keys are random 256-bit values, returned once and stored hashed.
 - Extension hosts are allowed through CORS; arbitrary web origins are rejected.
 - SQL uses parameters; the SPA fallback resolves inside `web/dist`.

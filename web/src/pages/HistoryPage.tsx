@@ -140,7 +140,7 @@ export function HistoryPage() {
 
           {filtered.length ? (
             <div className="as-table-wrap">
-              <table className="as-table">
+              <table className="as-table as-table--stack">
                 <caption>Read-only history events</caption>
                 <thead>
                   <tr>

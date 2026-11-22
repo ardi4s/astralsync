@@ -19,7 +19,7 @@ and extension are clients of the same `/api` surface.
 
 ### Web session
 
-1. `POST /api/auth/login` receives the owner bootstrap token.
+1. `POST /api/auth/login` receives the owner email and password.
 2. The server creates a session row with a random token hash and CSRF token.
 3. The browser gets `astralsync_session` as HttpOnly, SameSite=Lax; the CSRF
    token is returned in JSON and kept in memory by the SPA.

@@ -1,12 +1,9 @@
-import { Menu, Search, User } from "lucide-react";
+import { Search, User } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { BrandMark } from "./BrandMark";
 
-type TopbarProps = {
-  onMenu: () => void;
-};
-
-export function Topbar({ onMenu }: TopbarProps) {
+export function Topbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [query, setQuery] = useState(
@@ -27,14 +24,9 @@ export function Topbar({ onMenu }: TopbarProps) {
   return (
     <header className="as-topbar">
       <div className="as-topbar__left">
-        <button
-          className="as-icon-button as-mobile-menu"
-          type="button"
-          onClick={onMenu}
-          aria-label="Open navigation"
-        >
-          <Menu size={18} aria-hidden="true" />
-        </button>
+        <Link className="as-topbar__brand" to="/" aria-label="AstralSync home">
+          <BrandMark size={22} />
+        </Link>
 
         <form className="as-search" onSubmit={handleSubmit} role="search">
           <label className="as-visually-hidden" htmlFor="global-search">

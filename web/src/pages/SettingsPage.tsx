@@ -16,6 +16,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { useAuth, useTheme, type Theme } from "../lib/auth";
 import { useToast } from "../lib/toast";
+import { InstallControl } from "../components/app/InstallControl";
 
 const THEMES: Array<{ id: Theme; label: string; icon: typeof Sun }> = [
   { id: "light", label: "Light", icon: Sun },
@@ -114,6 +115,8 @@ export function SettingsPage() {
               <span className="as-mono">GET</span>
             </div>
           </div>
+
+          <InstallControl />
 
           <ol className="as-steps">
             <li>

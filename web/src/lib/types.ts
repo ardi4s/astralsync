@@ -22,6 +22,9 @@ export type Bookmark = {
   id: string;
   title: string;
   url: string;
+  description: string;
+  faviconUrl: string;
+  coverUrl: string;
   folderId: string;
   folderName: string;
   tags: BookmarkTag[];
@@ -102,6 +105,13 @@ export type CreateBookmarkInput = {
   folderId?: string;
 };
 
+export type UpdateBookmarkInput = {
+  title: string;
+  description: string;
+  folderId: string;
+  tags: { name: string; source: string }[];
+};
+
 export type CreateBookmarkResponse = {
   bookmark: Bookmark;
   created: boolean;
@@ -115,4 +125,10 @@ export type PromoteResponse = {
 export type PairingCodeResponse = {
   code: string;
   expiresAt: string;
+};
+
+export type GetBookmarksParams = {
+  q?: string;
+  folderId?: string;
+  sort?: string;
 };

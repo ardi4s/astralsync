@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { AppShellLayout } from "./components/app/AppShellLayout";
+import { Button } from "./components/ui/Button";
 import { useAuth } from "./lib/auth";
 import { BookmarksPage } from "./pages/BookmarksPage";
 import { DevicesPage } from "./pages/DevicesPage";
@@ -13,7 +14,7 @@ import { ShareTargetPage } from "./pages/ShareTargetPage";
 import { TabsPage } from "./pages/TabsPage";
 
 function RequireAuth() {
-  const { me, loading } = useAuth();
+  const { me, loading, unreachable, retry } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -22,6 +23,22 @@ function RequireAuth() {
         <div className="as-empty" aria-busy="true">
           <div className="as-skeleton as-skeleton--title" style={{ width: 180 }} />
           <div className="as-skeleton as-skeleton--line" style={{ width: 260 }} />
+        </div>
+      </div>
+    );
+  }
+
+  if (!me && unreachable) {
+    return (
+      <div className="as-standalone">
+        <div className="as-empty" role="alert">
+          <h1 className="as-empty__title">Can&apos;t reach your server</h1>
+          <p className="as-empty__description">
+            You are still signed in. Check the connection and try again.
+          </p>
+          <Button variant="primary" onClick={retry}>
+            Try again
+          </Button>
         </div>
       </div>
     );

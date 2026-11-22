@@ -32,11 +32,14 @@ Pings SQLite. Returns `503` when the database is unavailable.
 ```bash
 curl -i -c cookies.txt \
   -H 'content-type: application/json' \
-  -d '{"token":"YOUR_OWNER_TOKEN"}' \
+  -d '{"email":"you@example.com","password":"YOUR_PASSWORD"}' \
   http://localhost:8080/api/auth/login
 ```
 
-Returns the owner and CSRF token, sets the session cookie.
+Returns the owner and CSRF token, sets the session cookie. Wrong credentials give
+`401`. After repeated failures the endpoint gives `429` with a `Retry-After`
+header (seconds) and code `rate_limited`, until the oldest counted failure is
+15 minutes old.
 
 ### `POST /api/devices/pair`
 
@@ -187,3 +190,22 @@ incomplete one only upserts. Private windows are filtered client-side.
 ## Rate limiting
 
 Not implemented in this MVP. Put a proxy in front for public deployments.
+
+## Bookmark management
+
+All mutations need `X-CSRF-Token` for a web session; a paired device uses its
+bearer key instead.
+
+| Request | Body | Result |
+|---|---|---|
+| `GET /api/bookmarks?q=&folder=&sort=` | | `sort` is `newest` (default), `oldest`, `title_asc`, `title_desc` or `domain`. Unknown values fall back to `newest`. `q` also matches descriptions. |
+| `GET /api/bookmarks/{id}` | | One bookmark. |
+| `PATCH /api/bookmarks/{id}` | `{"title","description","folderId","tags":[{"name","source"}]}` | Replaces the editable fields and tag set. Title is required, at most 1024 characters; description at most 4096; at most 50 tags. |
+| `DELETE /api/bookmarks/{id}` | | `204`. Also deletes cached images. |
+| `POST /api/bookmarks/bulk-delete` | `{"ids":[...]}` | 1 to 200 ids. Returns `{"deleted": n}`; unknown or already deleted ids are skipped. |
+| `POST /api/bookmarks/{id}/fetch-metadata` | `{}` | `202`. Refreshes description, cover and icon in the background. |
+| `GET /api/bookmarks/{id}/cover` | | Cached cover image, or `404`. |
+| `GET /api/bookmarks/{id}/favicon` | | Cached icon, or `404`. |
+
+A bookmark's `coverUrl` and `faviconUrl` are same-origin paths to the two image
+routes above, or empty when no image could be cached. They are never remote URLs.

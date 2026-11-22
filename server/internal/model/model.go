@@ -7,8 +7,9 @@ import (
 )
 
 type Owner struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
+	ID    string `json:"id"`
+	Name  string `json:"name"`
+	Email string `json:"email,omitempty"`
 }
 
 type Folder struct {
@@ -25,15 +26,18 @@ type Tag struct {
 }
 
 type Bookmark struct {
-	ID         string `json:"id"`
-	Title      string `json:"title"`
-	URL        string `json:"url"`
-	FolderID   string `json:"folderId"`
-	FolderName string `json:"folderName"`
-	Tags       []Tag  `json:"tags"`
-	CreatedAt  string `json:"createdAt"`
-	UpdatedAt  string `json:"updatedAt"`
-	Version    int    `json:"version"`
+	ID          string `json:"id"`
+	Title       string `json:"title"`
+	URL         string `json:"url"`
+	Description string `json:"description"`
+	FaviconURL  string `json:"faviconUrl"`
+	CoverURL    string `json:"coverUrl"`
+	FolderID    string `json:"folderId"`
+	FolderName  string `json:"folderName"`
+	Tags        []Tag  `json:"tags"`
+	CreatedAt   string `json:"createdAt"`
+	UpdatedAt   string `json:"updatedAt"`
+	Version     int    `json:"version"`
 }
 
 type HistoryEvent struct {

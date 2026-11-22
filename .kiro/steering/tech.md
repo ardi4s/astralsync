@@ -22,8 +22,10 @@
 - Owner auth: HttpOnly cookie + CSRF. Device auth: `Authorization: Bearer`.
 - Mutations from a web session require `X-CSRF-Token`; bearer device requests do
   not.
-- Do not log tokens, cookies, pairing codes, URLs, or request bodies.
-- `ASTRALSYNC_ADMIN_TOKEN` is required. Never ship a default.
+- Do not log passwords, tokens, cookies, pairing codes, URLs, or request bodies.
+- `ASTRALSYNC_OWNER_EMAIL` and `ASTRALSYNC_OWNER_PASSWORD` are required (password at
+  least 8 characters, stored only as a bcrypt hash). Never ship a default.
+- Failed sign-ins are rate limited per client address and per email.
 - Tests use `httptest`, a temporary SQLite file, and real login/pairing flows.
 
 ## Web

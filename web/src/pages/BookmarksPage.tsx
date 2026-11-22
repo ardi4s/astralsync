@@ -1,23 +1,161 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bookmark, Copy, ExternalLink, Folder, Plus, Search } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import {
+  Bookmark,
+  Copy,
+  ExternalLink,
+  Folder,
+  LayoutGrid,
+  LayoutList,
+  LayoutPanelTop,
+  List,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+} from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { PageHeader } from "../components/app/PageHeader";
-import { Button } from "../components/ui/Button";
+import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
+import { EditBookmarkDialog } from "../components/dashboard/EditBookmarkDialog";
+import { SwipeRow } from "../components/dashboard/SwipeRow";
+import { ActionMenu, type MenuItem } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
+import { Button } from "../components/ui/Button";
+import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
-import { createBookmark, getBookmarks } from "../lib/api";
+import { bulkDeleteBookmarks, fetchBookmarkMetadata, getBookmarks } from "../lib/api";
 import { errorMessage, formatRelativeTime, hostname } from "../lib/format";
+import {
+  GRID_MAX,
+  GRID_MIN,
+  clampGridColumns,
+  effectiveLayout,
+  readGridColumns,
+  readLayout,
+  writeGridColumns,
+  writeLayout,
+  type Layout,
+} from "../lib/layout";
 import { useToast } from "../lib/toast";
 import type { Bookmark as BookmarkType } from "../lib/types";
+import { PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
+
+type SortKey = "newest" | "oldest" | "title_asc" | "title_desc" | "domain";
+
+const SORT_LABELS: Record<SortKey, string> = {
+  newest: "Newest",
+  oldest: "Oldest",
+  title_asc: "Title A–Z",
+  title_desc: "Title Z–A",
+  domain: "Domain",
+};
+
+function useLayout(): [Layout, (layout: Layout) => void] {
+  const [layout, setLayoutState] = useState<Layout>(() => readLayout());
+  function setLayout(next: Layout) {
+    writeLayout(next);
+    setLayoutState(next);
+  }
+  return [layout, setLayout];
+}
+
+function useGridColumns(): [number, (columns: number) => void] {
+  const [columns, setColumnsState] = useState<number>(() => readGridColumns());
+  function setColumns(next: number) {
+    const clamped = clampGridColumns(next);
+    writeGridColumns(clamped);
+    setColumnsState(clamped);
+  }
+  return [columns, setColumns];
+}
+
+function Favicon({ url, size = 16 }: { url: string; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  if (!url || failed) {
+    return (
+      <span
+        className="as-favicon as-favicon--placeholder"
+        style={{ width: size, height: size }}
+        aria-hidden="true"
+      />
+    );
+  }
+  return (
+    <img
+      src={url}
+      alt=""
+      aria-hidden="true"
+      className="as-favicon"
+      style={{ width: size, height: size }}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function CoverImage({ url, title }: { url: string; title: string }) {
+  const [failed, setFailed] = useState(false);
+  if (!url || failed) {
+    return (
+      <div className="as-card__cover as-card__cover--empty" aria-hidden="true">
+        <Bookmark size={20} />
+      </div>
+    );
+  }
+  return (
+    <img
+      src={url}
+      alt={`Cover for ${title}`}
+      className="as-card__cover"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+/** The whole padded square is the tap target, not just the 22px box. */
+function SelectBox({
+  checked,
+  title,
+  onChange,
+  className = "",
+}: {
+  checked: boolean;
+  title: string;
+  onChange: () => void;
+  className?: string;
+}) {
+  return (
+    <label className={`as-select-hit ${className}`.trim()}>
+      <input
+        type="checkbox"
+        className="as-checkbox"
+        checked={checked}
+        onChange={onChange}
+        aria-label={`Select ${title}`}
+      />
+    </label>
+  );
+}
 
 export function BookmarksPage() {
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const [adding, setAdding] = useState(params.get("new") === "1");
+  const [editing, setEditing] = useState<BookmarkType | null>(null);
+  const [deleting, setDeleting] = useState<BookmarkType | null>(null);
+  const [confirmingBulk, setConfirmingBulk] = useState(false);
   const [query, setQuery] = useState(params.get("q") ?? "");
+  const [storedLayout, setLayout] = useLayout();
+  const phone = useMediaQuery(PHONE_QUERY);
+  const layout = effectiveLayout(storedLayout, phone);
+  const [gridColumns, setGridColumns] = useGridColumns();
+  const [sort, setSort] = useState<SortKey>("newest");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [selectMode, setSelectMode] = useState(false);
+  const selectAllRef = useRef<HTMLInputElement>(null);
+
   const folderId = params.get("folder") ?? "";
   const search = params.get("q") ?? "";
 
@@ -25,24 +163,55 @@ export function BookmarksPage() {
     setQuery(params.get("q") ?? "");
   }, [params]);
 
-  const bookmarks = useQuery({
-    queryKey: ["bookmarks", search, folderId],
+  // Clear selection when the list changes.
+  useEffect(() => {
+    setSelected(new Set());
+  }, [search, folderId, sort]);
+
+  const bookmarksQuery = useQuery({
+    queryKey: ["bookmarks", search, folderId, sort],
     queryFn: () =>
       getBookmarks({
         q: search || undefined,
         folderId: folderId || undefined,
+        sort: sort !== "newest" ? sort : undefined,
       }),
   });
 
-  const saveAgain = useMutation({
-    mutationFn: (bookmark: BookmarkType) =>
-      createBookmark({ url: bookmark.url, title: bookmark.title }),
+  async function refreshLists() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+      queryClient.invalidateQueries({ queryKey: ["overview"] }),
+    ]);
+  }
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => bulkDeleteBookmarks([id]),
+    onSuccess: async () => {
+      await refreshLists();
+      notify("Bookmark deleted.", "success");
+    },
+    onError: (error) => notify(errorMessage(error), "danger"),
+    onSettled: () => setDeleting(null),
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: string[]) => bulkDeleteBookmarks(ids),
     onSuccess: async (result) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
-        queryClient.invalidateQueries({ queryKey: ["overview"] }),
-      ]);
-      notify(result.created ? "Saved to Inbox." : "Already saved in your vault.", "success");
+      setSelected(new Set());
+      await refreshLists();
+      notify(`${result.deleted} bookmark${result.deleted !== 1 ? "s" : ""} deleted.`, "success");
+    },
+    onError: (error) => notify(errorMessage(error), "danger"),
+    onSettled: () => setConfirmingBulk(false),
+  });
+
+  const refetchMetaMutation = useMutation({
+    mutationFn: (id: string) => fetchBookmarkMetadata(id),
+    onSuccess: () => {
+      // The refresh runs in the background on the server.
+      setTimeout(() => void queryClient.invalidateQueries({ queryKey: ["bookmarks"] }), 2000);
+      notify("Fetching metadata…", "success");
     },
     onError: (error) => notify(errorMessage(error), "danger"),
   });
@@ -78,8 +247,68 @@ export function BookmarksPage() {
     }
   }
 
-  const folders = bookmarks.data?.folders ?? [];
-  const total = bookmarks.data?.total ?? 0;
+  function toggleSelect(id: string) {
+    setSelected((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  const bookmarks = bookmarksQuery.data?.bookmarks ?? [];
+  const folders = bookmarksQuery.data?.folders ?? [];
+  const total = bookmarksQuery.data?.total ?? 0;
+  const allSelected = bookmarks.length > 0 && selected.size === bookmarks.length;
+  const someSelected = selected.size > 0 && !allSelected;
+
+  useEffect(() => {
+    if (selectAllRef.current) selectAllRef.current.indeterminate = someSelected;
+  }, [someSelected]);
+
+  function toggleSelectMode() {
+    if (selectMode) setSelected(new Set());
+    setSelectMode(!selectMode);
+  }
+
+  function toggleSelectAll() {
+    setSelected(allSelected ? new Set() : new Set(bookmarks.map((b) => b.id)));
+  }
+
+  function menuItems(bookmark: BookmarkType): MenuItem[] {
+    return [
+      { id: "open", label: "Open in new tab", icon: <ExternalLink size={16} aria-hidden="true" />, href: bookmark.url },
+      { id: "copy", label: "Copy link", icon: <Copy size={16} aria-hidden="true" />, onSelect: () => void copyUrl(bookmark.url) },
+      { id: "edit", label: "Edit", icon: <Pencil size={16} aria-hidden="true" />, onSelect: () => setEditing(bookmark) },
+      {
+        id: "refresh",
+        label: "Refresh cover and details",
+        icon: <RefreshCw size={16} aria-hidden="true" />,
+        onSelect: () => refetchMetaMutation.mutate(bookmark.id),
+      },
+      {
+        id: "delete",
+        label: "Delete",
+        icon: <Trash2 size={16} aria-hidden="true" />,
+        danger: true,
+        separatorBefore: true,
+        onSelect: () => setDeleting(bookmark),
+      },
+    ];
+  }
+
+  // A function returning an element, not a nested component: a component type
+  // created during render would remount the menu, and close it, on every render.
+  function rowMenu(bookmark: BookmarkType) {
+    return (
+      <ActionMenu
+        label={`Actions for ${bookmark.title}`}
+        title={bookmark.title}
+        description={hostname(bookmark.url)}
+        items={menuItems(bookmark)}
+      />
+    );
+  }
 
   return (
     <>
@@ -87,10 +316,12 @@ export function BookmarksPage() {
         title="Bookmarks"
         description="Curated links sync both ways. History and tabs stay read-only until you promote them."
         actions={
-          <Button variant="primary" onClick={() => setAdding(true)}>
-            <Plus size={16} aria-hidden="true" />
-            Add bookmark
-          </Button>
+          phone ? null : (
+            <Button variant="primary" onClick={() => setAdding(true)}>
+              <Plus size={16} aria-hidden="true" />
+              Add bookmark
+            </Button>
+          )
         }
       />
 
@@ -104,7 +335,7 @@ export function BookmarksPage() {
             onClick={() => updateParams({ folder: "" })}
           >
             <span className="as-folder-link__name">All bookmarks</span>
-            <span className="as-folder-link__count">{bookmarks.data ? total : ""}</span>
+            <span className="as-folder-link__count">{bookmarksQuery.data ? total : ""}</span>
           </button>
           {folders.map((folder) => (
             <button
@@ -139,6 +370,7 @@ export function BookmarksPage() {
                     top: "50%",
                     transform: "translateY(-50%)",
                     color: "var(--color-text-muted)",
+                    pointerEvents: "none",
                   }}
                 />
                 <input
@@ -152,21 +384,139 @@ export function BookmarksPage() {
                 />
               </div>
             </form>
-            <span className="as-library-toolbar__meta">
-              {bookmarks.data ? `${total} ${total === 1 ? "bookmark" : "bookmarks"}` : "Loading…"}
-            </span>
+
+            <div className="as-library-toolbar__controls">
+              <label className="as-visually-hidden" htmlFor="bookmark-sort">
+                Sort by
+              </label>
+              <select
+                id="bookmark-sort"
+                className="as-select as-select--sm"
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SortKey)}
+              >
+                {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
+                  <option key={key} value={key}>
+                    {SORT_LABELS[key]}
+                  </option>
+                ))}
+              </select>
+
+              <div className="as-layout-toggle" role="group" aria-label="View layout">
+                {phone ? null : (
+                  <button
+                    type="button"
+                    className="as-layout-toggle__btn"
+                    aria-pressed={layout === "table"}
+                    aria-label="Table view"
+                    title="Table view"
+                    onClick={() => setLayout("table")}
+                  >
+                    <List size={15} />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="as-layout-toggle__btn"
+                  aria-pressed={layout === "list"}
+                  aria-label="List view"
+                  title="List view"
+                  onClick={() => setLayout("list")}
+                >
+                  <LayoutList size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="as-layout-toggle__btn"
+                  aria-pressed={layout === "card"}
+                  aria-label="Card view"
+                  title="Card view"
+                  onClick={() => setLayout("card")}
+                >
+                  <LayoutPanelTop size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="as-layout-toggle__btn"
+                  aria-pressed={layout === "grid"}
+                  aria-label="Grid view"
+                  title="Grid view"
+                  onClick={() => setLayout("grid")}
+                >
+                  <LayoutGrid size={15} />
+                </button>
+              </div>
+
+              {layout === "grid" && !phone && (
+                <div className="as-grid-size">
+                  <label className="as-grid-size__label" htmlFor="bookmark-grid-columns">
+                    Columns
+                  </label>
+                  <input
+                    id="bookmark-grid-columns"
+                    className="as-grid-size__slider"
+                    type="range"
+                    min={GRID_MIN}
+                    max={GRID_MAX}
+                    step={1}
+                    value={gridColumns}
+                    onChange={(event) => setGridColumns(Number(event.target.value))}
+                    aria-valuetext={`${gridColumns} columns`}
+                  />
+                  <output className="as-grid-size__value" htmlFor="bookmark-grid-columns">
+                    {gridColumns}
+                  </output>
+                </div>
+              )}
+
+              <Button
+                variant={selectMode ? "primary" : "secondary"}
+                aria-pressed={selectMode}
+                onClick={toggleSelectMode}
+              >
+                {selectMode ? "Done" : "Select"}
+              </Button>
+
+              <span className="as-library-toolbar__meta">
+                {bookmarksQuery.data ? `${total} ${total === 1 ? "bookmark" : "bookmarks"}` : ""}
+              </span>
+            </div>
           </div>
 
-          {bookmarks.isError ? (
+          {selectMode && selected.size > 0 && (
+            <div className="as-bulk-bar" role="status">
+              <span className="as-bulk-bar__count">{selected.size} selected</span>
+              <div className="as-bulk-bar__actions">
+                {!allSelected && (
+                  <Button variant="tertiary" onClick={toggleSelectAll}>
+                    Select all
+                  </Button>
+                )}
+                <Button variant="secondary" onClick={() => setSelected(new Set())}>
+                  Clear
+                </Button>
+                <Button
+                  variant="danger"
+                  onClick={() => setConfirmingBulk(true)}
+                  disabled={bulkDeleteMutation.isPending}
+                >
+                  <Trash2 size={14} aria-hidden="true" />
+                  Delete
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {bookmarksQuery.isError ? (
             <ErrorState
-              message={errorMessage(bookmarks.error)}
-              onRetry={() => bookmarks.refetch()}
+              message={errorMessage(bookmarksQuery.error)}
+              onRetry={() => bookmarksQuery.refetch()}
             />
           ) : null}
 
-          {bookmarks.isLoading ? <LoadingRows rows={8} /> : null}
+          {bookmarksQuery.isLoading ? <LoadingRows rows={8} /> : null}
 
-          {!bookmarks.isLoading && !bookmarks.isError && bookmarks.data?.bookmarks.length === 0 ? (
+          {!bookmarksQuery.isLoading && !bookmarksQuery.isError && bookmarks.length === 0 ? (
             <div className="as-empty-panel">
               <div className="as-empty">
                 <span className="as-device-row__icon" aria-hidden="true">
@@ -195,12 +545,27 @@ export function BookmarksPage() {
             </div>
           ) : null}
 
-          {bookmarks.data?.bookmarks.length ? (
+          {/* Table layout */}
+          {layout === "table" && bookmarks.length > 0 && (
             <div className="as-table-wrap">
-              <table className="as-table">
-                <caption>{search ? `Results for “${search}”` : "All curated bookmarks"}</caption>
+              <table className="as-table as-table--library">
+                <caption className="as-visually-hidden">
+                  {search ? `Results for "${search}"` : "All curated bookmarks"}
+                </caption>
                 <thead>
                   <tr>
+                    {selectMode && (
+                      <th scope="col" style={{ width: 36 }}>
+                        <input
+                          ref={selectAllRef}
+                          type="checkbox"
+                          className="as-checkbox"
+                          checked={allSelected}
+                          onChange={toggleSelectAll}
+                          aria-label="Select all bookmarks"
+                        />
+                      </th>
+                    )}
                     <th scope="col">Bookmark</th>
                     <th scope="col">Folder</th>
                     <th scope="col">Tags</th>
@@ -211,18 +576,37 @@ export function BookmarksPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {bookmarks.data.bookmarks.map((bookmark) => (
-                    <tr key={bookmark.id}>
+                  {bookmarks.map((bookmark) => (
+                    <tr key={bookmark.id} data-selected={selected.has(bookmark.id) ? "true" : undefined}>
+                      {selectMode && (
+                        <td>
+                          <input
+                            type="checkbox"
+                            className="as-checkbox"
+                            checked={selected.has(bookmark.id)}
+                            onChange={() => toggleSelect(bookmark.id)}
+                            aria-label={`Select ${bookmark.title}`}
+                          />
+                        </td>
+                      )}
                       <td>
-                        <a
-                          className="as-table__title"
-                          href={bookmark.url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {bookmark.title}
-                        </a>
-                        <span className="as-table__url">{hostname(bookmark.url)}</span>
+                        <div className="as-table__title-cell">
+                          <Favicon url={bookmark.faviconUrl} size={16} />
+                          <div>
+                            <a
+                              className="as-table__title"
+                              href={bookmark.url}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {bookmark.title}
+                            </a>
+                            {bookmark.description && (
+                              <p className="as-table__desc">{bookmark.description}</p>
+                            )}
+                            <span className="as-table__url">{hostname(bookmark.url)}</span>
+                          </div>
+                        </div>
                       </td>
                       <td>
                         <Badge variant={bookmark.folderName === "Inbox" ? "info" : "neutral"}>
@@ -232,7 +616,7 @@ export function BookmarksPage() {
                       <td>
                         <span className="as-tag-list">
                           {bookmark.tags.slice(0, 3).map((tag) => (
-                            <Badge key={`${tag.name}-${tag.source}`} variant="ai">
+                            <Badge key={`${tag.name}-${tag.source}`} variant="neutral">
                               {tag.name}
                             </Badge>
                           ))}
@@ -246,34 +630,7 @@ export function BookmarksPage() {
                       </td>
                       <td>
                         <div className="as-table__actions">
-                          <button
-                            type="button"
-                            className="as-table__link-action"
-                            onClick={() => saveAgain.mutate(bookmark)}
-                            aria-label={`Save ${bookmark.title} to Inbox`}
-                            title="Save a copy to Inbox"
-                          >
-                            <Bookmark size={15} aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            className="as-table__link-action"
-                            onClick={() => copyUrl(bookmark.url)}
-                            aria-label={`Copy link to ${bookmark.title}`}
-                            title="Copy link"
-                          >
-                            <Copy size={15} aria-hidden="true" />
-                          </button>
-                          <a
-                            className="as-table__link-action"
-                            href={bookmark.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            aria-label={`Open ${bookmark.title} in a new tab`}
-                            title="Open"
-                          >
-                            <ExternalLink size={15} aria-hidden="true" />
-                          </a>
+                          {rowMenu(bookmark)}
                         </div>
                       </td>
                     </tr>
@@ -281,9 +638,223 @@ export function BookmarksPage() {
                 </tbody>
               </table>
             </div>
-          ) : null}
+          )}
+
+          {/* List layout. On a phone, rows swipe: right edits, left deletes. */}
+          {layout === "list" && bookmarks.length > 0 && (
+            <div className="as-bm-list">
+              {bookmarks.map((bookmark) => (
+                <SwipeRow
+                  key={bookmark.id}
+                  enabled={phone && !selectMode}
+                  onSwipeRight={() => setEditing(bookmark)}
+                  onSwipeLeft={() => setDeleting(bookmark)}
+                >
+                  <div
+                    className="as-bm-list__item"
+                    data-selected={selected.has(bookmark.id) ? "true" : undefined}
+                  >
+                    {selectMode && (
+                      <SelectBox
+                        checked={selected.has(bookmark.id)}
+                        title={bookmark.title}
+                        onChange={() => toggleSelect(bookmark.id)}
+                      />
+                    )}
+                    <Favicon url={bookmark.faviconUrl} size={18} />
+                    <div className="as-bm-list__body">
+                      <a
+                        className="as-bm-list__title"
+                        href={bookmark.url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {bookmark.title}
+                      </a>
+                      {bookmark.description && (
+                        <p className="as-bm-list__desc">{bookmark.description}</p>
+                      )}
+                      <div className="as-bm-list__meta">
+                        <span className="as-muted as-mono" style={{ fontSize: 12 }}>
+                          {hostname(bookmark.url)}
+                        </span>
+                        <span className="as-tag-list">
+                          {bookmark.tags.slice(0, 3).map((tag) => (
+                            <Badge key={`${tag.name}-${tag.source}`} variant="neutral">
+                              {tag.name}
+                            </Badge>
+                          ))}
+                        </span>
+                        <time className="as-muted" dateTime={bookmark.createdAt} style={{ fontSize: 12 }}>
+                          {formatRelativeTime(bookmark.createdAt)}
+                        </time>
+                      </div>
+                    </div>
+                    <div className="as-table__actions">
+                      {rowMenu(bookmark)}
+                    </div>
+                  </div>
+                </SwipeRow>
+              ))}
+            </div>
+          )}
+
+          {/* Card layout */}
+          {layout === "card" && bookmarks.length > 0 && (
+            <div className="as-bm-cards">
+              {bookmarks.map((bookmark) => (
+                <article
+                  key={bookmark.id}
+                  className="as-card"
+                  data-selected={selected.has(bookmark.id) ? "true" : undefined}
+                >
+                  {selectMode && (
+                    <SelectBox
+                      className="as-card__select-wrap"
+                      checked={selected.has(bookmark.id)}
+                      title={bookmark.title}
+                      onChange={() => toggleSelect(bookmark.id)}
+                    />
+                  )}
+                  <a
+                    href={bookmark.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="as-card__cover-link"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    <CoverImage url={bookmark.coverUrl} title={bookmark.title} />
+                  </a>
+                  <div className="as-card__body">
+                    <div className="as-card__header">
+                      <Favicon url={bookmark.faviconUrl} size={14} />
+                      <span className="as-card__domain">{hostname(bookmark.url)}</span>
+                    </div>
+                    <a
+                      className="as-card__title"
+                      href={bookmark.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {bookmark.title}
+                    </a>
+                    {bookmark.description && <p className="as-card__desc">{bookmark.description}</p>}
+                    <div className="as-card__footer">
+                      <span className="as-tag-list">
+                        {bookmark.tags.slice(0, 2).map((tag) => (
+                          <Badge key={`${tag.name}-${tag.source}`} variant="neutral">
+                            {tag.name}
+                          </Badge>
+                        ))}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="as-card__actions">
+                    {rowMenu(bookmark)}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+
+          {/* Grid layout */}
+          {layout === "grid" && bookmarks.length > 0 && (
+            <div
+              className="as-bm-grid"
+              style={{ "--as-grid-cols": gridColumns } as CSSProperties}
+              data-columns={gridColumns}
+            >
+              {bookmarks.map((bookmark) => (
+                <article
+                  key={bookmark.id}
+                  className="as-tile"
+                  data-selected={selected.has(bookmark.id) ? "true" : undefined}
+                >
+                  {selectMode && (
+                    <SelectBox
+                      className="as-card__select-wrap"
+                      checked={selected.has(bookmark.id)}
+                      title={bookmark.title}
+                      onChange={() => toggleSelect(bookmark.id)}
+                    />
+                  )}
+                  <a
+                    href={bookmark.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="as-card__cover-link"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                  >
+                    <CoverImage url={bookmark.coverUrl} title={bookmark.title} />
+                  </a>
+                  <div className="as-tile__body">
+                    <a
+                      className="as-tile__title"
+                      href={bookmark.url}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {bookmark.title}
+                    </a>
+                    <div className="as-tile__footer">
+                      <span className="as-tile__domain">
+                        <Favicon url={bookmark.faviconUrl} size={12} />
+                        <span className="as-truncate">{hostname(bookmark.url)}</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div className="as-card__actions">
+                    {rowMenu(bookmark)}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       </div>
+
+      {phone ? (
+        <button
+          type="button"
+          className="as-fab"
+          onClick={() => setAdding(true)}
+          aria-label="Add bookmark"
+        >
+          <Plus size={22} aria-hidden="true" />
+        </button>
+      ) : null}
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this bookmark?"
+        confirmLabel="Delete"
+        pendingLabel="Deleting…"
+        pending={deleteMutation.isPending}
+        onConfirm={() => deleting && deleteMutation.mutate(deleting.id)}
+        onCancel={() => setDeleting(null)}
+      >
+        <p>
+          <strong>{deleting?.title}</strong> is removed from your library, and its cached cover and
+          icon are deleted. This cannot be undone.
+        </p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirmingBulk}
+        title={`Delete ${selected.size} bookmark${selected.size === 1 ? "" : "s"}?`}
+        confirmLabel={`Delete ${selected.size}`}
+        pendingLabel="Deleting…"
+        pending={bulkDeleteMutation.isPending}
+        onConfirm={() => bulkDeleteMutation.mutate(Array.from(selected))}
+        onCancel={() => setConfirmingBulk(false)}
+      >
+        <p>
+          The selected bookmarks are removed from your library, along with their cached covers and
+          icons. This cannot be undone.
+        </p>
+      </ConfirmDialog>
 
       <AddBookmarkDialog
         open={adding}
@@ -292,6 +863,8 @@ export function BookmarksPage() {
           updateParams({ new: false });
         }}
       />
+
+      <EditBookmarkDialog bookmark={editing} onClose={() => setEditing(null)} />
     </>
   );
 }

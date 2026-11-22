@@ -12,6 +12,8 @@ import { BrandMark } from "./BrandMark";
 
 type SidebarProps = {
   open: boolean;
+  /** True while the sidebar is an off-screen drawer: keep it out of tab order and the accessibility tree. */
+  hidden: boolean;
   onClose: () => void;
 };
 
@@ -27,13 +29,14 @@ const system = [
   { id: "settings", label: "Settings", href: "/settings", icon: Settings, end: false },
 ];
 
-export function Sidebar({ open, onClose }: SidebarProps) {
+export function Sidebar({ open, hidden, onClose }: SidebarProps) {
   return (
     <aside
       id="app-sidebar"
       className="as-sidebar"
       data-open={open ? "true" : "false"}
       aria-label="Primary"
+      inert={hidden}
     >
       <NavLink className="as-brand" to="/" onClick={onClose}>
         <span className="as-brand__mark">

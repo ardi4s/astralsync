@@ -8,13 +8,16 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { getMe, login as loginRequest, logout as logoutRequest } from "./api";
+import { ApiError, getMe, login as loginRequest, logout as logoutRequest } from "./api";
 import type { MeResponse } from "./types";
 
 type AuthContextValue = {
   me: MeResponse | null;
   loading: boolean;
-  login: (token: string) => Promise<void>;
+  /** The session check failed for a network reason, not because the user is signed out. */
+  unreachable: boolean;
+  retry: () => void;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
 };
 
@@ -30,8 +33,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const login = useCallback(
-    async (token: string) => {
-      const me = await loginRequest(token);
+    async (email: string, password: string) => {
+      const me = await loginRequest(email, password);
       queryClient.setQueryData(["me"], me);
       await queryClient.invalidateQueries();
     },
@@ -51,10 +54,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       me: meQuery.data ?? null,
       loading: meQuery.isLoading,
+      // fetch() rejects with a plain error when the network is down; a signed-out
+      // server answers with an ApiError (401).
+      unreachable: meQuery.isError && !(meQuery.error instanceof ApiError),
+      retry: () => void meQuery.refetch(),
       login,
       logout,
     }),
-    [login, logout, meQuery.data, meQuery.isLoading],
+    [login, logout, meQuery],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -119,6 +126,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       document.documentElement.dataset.theme = theme;
     }
   }, [theme]);
+
+  // Keep the installed app's status bar the same colour as the page, including
+  // when the user overrides the system theme.
+  useEffect(() => {
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--color-bg").trim();
+    if (!color) return;
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((meta) => meta.setAttribute("content", color));
+  }, [resolved]);
 
   const value = useMemo(() => ({ theme, setTheme, resolved }), [resolved, setTheme, theme]);
 

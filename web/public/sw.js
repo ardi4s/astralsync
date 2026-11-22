@@ -1,4 +1,4 @@
-const CACHE = "astralsync-shell-v1";
+const CACHE = "astralsync-shell-v2";
 const SHELL = [
   "/",
   "/manifest.webmanifest",

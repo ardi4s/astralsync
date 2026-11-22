@@ -19,13 +19,28 @@ type ModalProps = {
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
 
+// A field inside the dialog can take focus with `autoFocus` before this
+// component's effect runs, so document.activeElement is already the wrong
+// element by then. Track the last element focused outside any dialog instead.
+let lastFocusedOutside: HTMLElement | null = null;
+if (typeof document !== "undefined") {
+  document.addEventListener(
+    "focusin",
+    (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target && !target.closest('[role="dialog"]')) lastFocusedOutside = target;
+    },
+    true,
+  );
+}
+
 export function Modal({ open, title, description, children, footer, onClose }: ModalProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
+    const previous = lastFocusedOutside ?? (document.activeElement as HTMLElement | null);
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 

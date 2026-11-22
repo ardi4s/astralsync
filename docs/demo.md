@@ -8,8 +8,9 @@ empty.
 
 ```bash
 cp .env.example .env
-# Replace ASTRALSYNC_ADMIN_TOKEN with a local demo token, for example:
-#   ASTRALSYNC_ADMIN_TOKEN=demo-owner-token
+# Set a local demo sign-in, for example:
+#   ASTRALSYNC_OWNER_EMAIL=demo@example.com
+#   ASTRALSYNC_OWNER_PASSWORD=demo-password-1
 docker compose up --build
 ```
 
@@ -26,8 +27,8 @@ cd server && go run ./cmd/astralsync
 
 ### 1. Sign in (10s)
 
-Use the token from `.env`. The login page exchanges it for an HttpOnly session.
-No account is created and the token is not stored in the browser.
+Sign in with the email and password from `.env`. The login page exchanges them for an
+HttpOnly session. No account is created and the password is not stored in the browser.
 
 ### 2. Overview (15s)
 

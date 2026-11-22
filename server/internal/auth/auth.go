@@ -12,6 +12,8 @@ import (
 	"strings"
 	"time"
 
+	"golang.org/x/crypto/bcrypt"
+
 	"github.com/astralsync/astralsync/server/internal/model"
 	"github.com/astralsync/astralsync/server/internal/store"
 )
@@ -31,23 +33,34 @@ func (p Principal) IsWeb() bool {
 }
 
 type Manager struct {
-	Store      *store.Store
-	AdminToken string
-	Secure     bool
+	Store   *store.Store
+	Secure  bool
+	Limiter *LoginLimiter
 }
 
-func NewManager(st *store.Store, adminToken string, secure bool) *Manager {
-	return &Manager{Store: st, AdminToken: adminToken, Secure: secure}
+func NewManager(st *store.Store, secure bool) *Manager {
+	return &Manager{Store: st, Secure: secure, Limiter: NewLoginLimiter()}
 }
 
-func (m *Manager) Login(ctx context.Context, token string) (model.Session, string, error) {
-	if subtle.ConstantTimeCompare([]byte(token), []byte(m.AdminToken)) != 1 {
+// HashPassword returns a bcrypt hash of the given password.
+func HashPassword(password string) (string, error) {
+	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+	if err != nil {
+		return "", err
+	}
+	return string(hash), nil
+}
+
+func (m *Manager) Login(ctx context.Context, email, password string) (model.Session, string, error) {
+	owner, hash, err := m.Store.OwnerByEmail(ctx, strings.ToLower(strings.TrimSpace(email)))
+	if err != nil {
+		// Use a dummy compare to avoid timing oracle on unknown email.
+		_ = bcrypt.CompareHashAndPassword([]byte("$2a$10$dummyhashforunknownemail000000000000000000000000000000"), []byte(password))
 		return model.Session{}, "", ErrUnauthorized
 	}
 
-	owner, err := m.Store.Owner(ctx)
-	if err != nil {
-		return model.Session{}, "", err
+	if err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)); err != nil {
+		return model.Session{}, "", ErrUnauthorized
 	}
 
 	raw, err := randomSecret("as_")
@@ -101,11 +114,7 @@ func (m *Manager) ClearCookie(w http.ResponseWriter) {
 }
 
 func (m *Manager) Authenticate(r *http.Request) (Principal, error) {
-	// A device key takes precedence over a browser cookie. Extension requests can
-	// carry the dashboard cookie for the same host; treating that as a web
-	// session would force CSRF on a correctly bearer-authenticated sync request.
-	// An explicitly supplied but invalid bearer must not silently fall back to
-	// the cookie: a revoked device stays revoked even in a signed-in browser.
+	// A device key takes precedence over a browser cookie.
 	header := r.Header.Get("Authorization")
 	if strings.HasPrefix(header, "Bearer ") {
 		token := strings.TrimSpace(strings.TrimPrefix(header, "Bearer "))
@@ -142,13 +151,6 @@ func (m *Manager) ValidCSRF(r *http.Request, session model.Session) bool {
 		return false
 	}
 	return subtle.ConstantTimeCompare([]byte(header), []byte(session.CSRFToken)) == 1
-}
-
-func (m *Manager) Logout(ctx context.Context, r *http.Request) error {
-	if cookie, err := r.Cookie(CookieName); err == nil && cookie.Value != "" {
-		return m.Store.DeleteSessionByHash(ctx, HashToken(cookie.Value))
-	}
-	return nil
 }
 
 func HashToken(token string) string {

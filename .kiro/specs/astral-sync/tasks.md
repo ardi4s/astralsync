@@ -32,7 +32,7 @@ requirements note.
 - [x] **0.3 Scaffold the Go server**
   - `cmd/astralsync`, config loader, structured logger, request ID, graceful
     shutdown, `GET /healthz`, `GET /readyz`.
-  - Fail-fast when `ASTRALSYNC_ADMIN_TOKEN` is empty.
+  - Fail-fast when `ASTRALSYNC_OWNER_EMAIL` or `ASTRALSYNC_OWNER_PASSWORD` is empty.
   - _Requirements: R1.1, R1.4, R14.7_
 
 - [x] **0.4 Design tokens and the React PWA**
@@ -67,8 +67,11 @@ requirements note.
     runner, idempotent `ensureColumn` upgrades.
   - _Requirements: R1.2, R1.3, R14.6_
 
-- [x] **1.2 Owner bootstrap, session, and CSRF**
-  - `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`.
+- [x] **1.2 Owner sign-in, session, and CSRF**
+  - `POST /api/auth/login` (owner email and password, bcrypt hash), `POST
+    /api/auth/logout`, `GET /api/auth/me`.
+  - Failed sign-ins are throttled: `429` with `Retry-After` after 5 failures per
+    client address or 20 per email within 15 minutes (R2.3).
   - HttpOnly, SameSite=Lax session cookie; CSRF token returned by `/me` and
     required on cookie mutations.
   - `Secure` cookie when the public URL is HTTPS.
@@ -179,7 +182,7 @@ requirements note.
   - _Requirements: R9.1, R15.1–R15.8_
 
 - [x] **5.2 Login and session guard**
-  - Owner token login, route guard, logout, `next` path handling.
+  - Owner email and password login, route guard, logout, `next` path handling.
   - _Requirements: R2.1–R2.4_
 
 - [x] **5.3 Typed API and query layer**
@@ -367,3 +370,13 @@ Browser evidence for 2026-11-22:
    complete.
 5. Update the traceability table when a requirement moves between delivered and
    deferred.
+
+## 2026-11-22 follow-up
+
+- [x] **Library views**: table, list, card, grid with column slider; sort; bulk delete; edit dialog.
+- [x] **Metadata**: tokenizer parser, bot-check detection, cover/icon cache served same-origin, startup backfill.
+- [x] **Auth**: owner email and password replace the bootstrap token.
+- [x] **Login throttling** (R2.3): per-client and per-email failure limits, `429` with `Retry-After`, proxy-aware client address.
+- [x] **Row menu and confirmation**: one "⋯" menu per row in every view, confirm before delete and bulk delete, bulk select in every view.
+- [x] **Gestures**: swipe right to edit / left to delete (via confirmation) on phone list rows; pull to refresh.
+- [x] **Mobile shell**: bottom tab bar, safe areas, bottom sheets, action sheet, FAB, offline banner, install button, manifest shortcuts and screenshots.

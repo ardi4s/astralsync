@@ -7,12 +7,14 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
 	"github.com/astralsync/astralsync/server/internal/api"
 	"github.com/astralsync/astralsync/server/internal/auth"
 	"github.com/astralsync/astralsync/server/internal/config"
+	"github.com/astralsync/astralsync/server/internal/media"
 	"github.com/astralsync/astralsync/server/internal/store"
 	"github.com/astralsync/astralsync/server/internal/webui"
 )
@@ -36,6 +38,7 @@ func main() {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
+
 	if err := st.Migrate(ctx); err != nil {
 		logger.Error("migration failed", "error", err)
 		os.Exit(1)
@@ -45,6 +48,20 @@ func main() {
 		os.Exit(1)
 	}
 
+	// Hash the password from env and upsert owner credentials.
+	// This runs every startup so changing the env immediately takes effect.
+	passwordHash, err := auth.HashPassword(cfg.OwnerPassword)
+	if err != nil {
+		logger.Error("failed to hash password", "error", err)
+		os.Exit(1)
+	}
+	email := strings.ToLower(strings.TrimSpace(cfg.OwnerEmail))
+	if err := st.EnsureOwnerCredentials(ctx, email, passwordHash); err != nil {
+		logger.Error("failed to set owner credentials", "error", err)
+		os.Exit(1)
+	}
+	logger.Info("owner credentials ready", "email", email)
+
 	var web http.Handler
 	if _, err := os.Stat(cfg.WebDist); err == nil {
 		web = webui.New(cfg.WebDist)
@@ -52,8 +69,16 @@ func main() {
 		logger.Warn("web build not found; serving API only", "path", cfg.WebDist)
 	}
 
-	manager := auth.NewManager(st, cfg.AdminToken, cfg.SecureCookies())
-	handler := api.New(cfg, st, manager, logger, web)
+	var imageCache *media.Store
+	if cache, err := media.New(cfg.MediaDir); err != nil {
+		logger.Warn("image cache disabled", "error", err)
+	} else {
+		imageCache = cache
+	}
+
+	manager := auth.NewManager(st, cfg.SecureCookies())
+	apiServer := api.NewServer(cfg, st, manager, logger, web, api.Options{Media: imageCache})
+	handler := apiServer.Handler()
 
 	server := &http.Server{
 		Addr:              cfg.Addr,
@@ -66,6 +91,9 @@ func main() {
 
 	stop, cancelStop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancelStop()
+
+	// Fetch covers for bookmarks saved before image caching existed.
+	go apiServer.BackfillMedia(stop)
 
 	go func() {
 		logger.Info("AstralSync listening", "addr", cfg.Addr, "db", cfg.DBPath, "public_url", cfg.PublicURL)

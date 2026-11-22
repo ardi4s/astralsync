@@ -8,7 +8,7 @@ three minutes.
 |---|---|---|
 | 0:00–0:12 | Title card: AstralSync, “Your browsers, stitched.” | “Every browser keeps its own memory. Bookmarks here, history there, tabs somewhere else. AstralSync is a small, self-hosted seam between them.” |
 | 0:12–0:28 | Architecture slide: Go + SQLite, React PWA, WXT extension | “One Go binary and one SQLite file. A React PWA for the vault, and a browser extension that contributes bookmarks, opt-in tabs, and opt-in history. No cloud account.” |
-| 0:28–0:42 | Login with the owner token; Overview loads | “Sign in with the server’s bootstrap token. It becomes an HttpOnly session. The seeded vault shows eight bookmarks, history, four tabs, and two browsers.” |
+| 0:28–0:42 | Login with the owner email and password; Overview loads | “Sign in with the owner email and password from the server config. It becomes an HttpOnly session. The seeded vault shows eight bookmarks, history, four tabs, and two browsers.” |
 | 0:42–1:05 | Paste `/share-target?url=…&title=…`; success state | “This is the Android Web Share Target. The PWA extracts the URL, validates it, saves it to Inbox, and returns to the dashboard. The manifest uses GET so the share route can read query parameters directly.” |
 | 1:05–1:18 | Share the same URL again; “Already in your vault” | “Same link again: the server deduplicates on the normalized URL and the page says it is already in the vault.” |
 | 1:18–1:38 | Settings; drag bookmarklet; iOS template | “Safari and iOS have no Web Share Target. Settings gives a real draggable bookmarklet and an iOS Shortcut template. Both use the same share route and the existing PWA session.” |
