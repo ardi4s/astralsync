@@ -122,3 +122,58 @@ a {
   color: var(--color-danger-text);
   font-size: 13px;
 }
+
+.review {
+  border-color: var(--color-warning);
+}
+
+.review__counts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.review__counts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.review__counts dt {
+  color: var(--color-text-secondary);
+}
+
+.review__counts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.review .actions .primary {
+  grid-column: auto;
+}
+
+.preview {
+  display: grid;
+  max-height: 220px;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 13px;
+}
+
+.preview li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--color-link);
+  text-decoration: underline;
+  cursor: pointer;
+}

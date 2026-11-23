@@ -1,11 +1,16 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CheckCircle2, Link2, RefreshCw, Unplug } from "lucide-react";
+import { CheckCircle2, FolderTree, Link2, RefreshCw, Unplug } from "lucide-react";
+import { rootChoices, warningText, type RootChoice, type TreeNode } from "../../src/lib/rootPicker";
+import { clearLog, readLog, type LogEntry } from "../../src/lib/syncLog";
 import {
   DEFAULT_CONFIG,
   getConfig,
+  getStatus,
   normalizeServerUrl,
   saveConfig,
   type ExtensionConfig,
+  type SyncStatus,
+  type SyncStrategy,
 } from "../../src/lib/config";
 
 type PairResponse = {
@@ -46,7 +51,89 @@ export function Options() {
       setConfig(next);
       setServerUrl(next.serverUrl);
     });
+    void loadRoots();
+    void refreshLog();
   }, []);
+
+  // ---- log ----
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const [lastStatus, setLastStatus] = useState<SyncStatus | null>(null);
+
+  async function refreshLog() {
+    const [entries, status] = await Promise.all([readLog(), getStatus()]);
+    setLog(entries.slice(-20).reverse());
+    setLastStatus(status);
+  }
+
+  function describeEntry(entry: LogEntry): string {
+    const when = new Date(entry.at).toLocaleString();
+    const pair = (counts?: { vault: number; browser: number }) =>
+      counts ? `${counts.vault} vault, ${counts.browser} browser` : "";
+    switch (entry.outcome) {
+      case "synced":
+        return `${when} · synced${entry.once ? ` (${entry.once === "upload" ? "push" : "pull"} once)` : ""} · changes ${pair(entry.changes)}${entry.conflicts ? ` · ${entry.conflicts} refused` : ""}${entry.firstRun ? " · first run" : ""}${entry.resumed ? " · resumed" : ""}`;
+      case "planned":
+        return `${when} · counted · waiting ${pair(entry.pending)}`;
+      case "review":
+        return `${when} · stopped for review (${entry.error}) · ${entry.pending?.vault ?? 0} deletions, ${entry.pending?.browser ?? 0} additions`;
+      case "paused":
+        return `${when} · paused after a cancelled review`;
+      case "failed":
+        return `${when} · failed (${entry.error ?? "unknown"})`;
+    }
+  }
+
+  // ---- sync folder ----
+  const [choices, setChoices] = useState<RootChoice[]>([]);
+  const [rootChosen, setRootChosen] = useState(false);
+  const [picking, setPicking] = useState(false);
+  const [pickedId, setPickedId] = useState("");
+  const [confirming, setConfirming] = useState<RootChoice | null>(null);
+
+  async function loadRoots() {
+    if (!browser.bookmarks?.getTree) return;
+    const stored = await browser.storage.local.get(["astralsync:bookmark-root", "astralsync:bookmark-root-chosen"]);
+    const current = typeof stored["astralsync:bookmark-root"] === "string" ? stored["astralsync:bookmark-root"] : null;
+    setRootChosen(stored["astralsync:bookmark-root-chosen"] === true);
+    const tree = (await browser.bookmarks.getTree()) as TreeNode[];
+    setChoices(rootChoices(tree, current));
+  }
+
+  const currentChoice = choices.find((choice) => choice.current) ?? null;
+
+  async function useRoot(choice: RootChoice) {
+    setBusy(true);
+    setMessage("");
+    try {
+      const reply = (await browser.runtime.sendMessage({ type: "choose-root", id: choice.id })) as {
+        ok: boolean;
+        message?: string;
+      };
+      if (!reply.ok) throw new Error(reply.message ?? "Could not use that folder.");
+      setOk(true);
+      setMessage(`Bookmarks now sync in “${choice.path}”.`);
+      setConfirming(null);
+      setPicking(false);
+      await loadRoots();
+    } catch (error) {
+      setOk(false);
+      setMessage(error instanceof Error ? error.message : "Could not use that folder.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function backToDefault() {
+    setBusy(true);
+    try {
+      await browser.runtime.sendMessage({ type: "reset-root" });
+      setOk(true);
+      setMessage("Bookmarks sync in the AstralSync folder again.");
+      await loadRoots();
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function pair(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -137,6 +224,29 @@ export function Options() {
     await saveConfig(next);
     setOk(true);
     setMessage(`${label} ${next[field] ? "enabled" : "disabled"}.`);
+    void browser.runtime.sendMessage({ type: "sync-now" });
+  }
+
+  async function setStrategy(strategy: SyncStrategy) {
+    const next = { ...config, syncStrategy: strategy };
+    setConfig(next);
+    await saveConfig(next);
+    setOk(true);
+    setMessage(
+      strategy === "merge"
+        ? "Bookmarks sync both ways."
+        : strategy === "upload"
+          ? "This browser now sends only: changes made elsewhere are undone in the vault."
+          : "This browser now receives only: changes made here are undone.",
+    );
+  }
+
+  async function setNotifyOnly(value: boolean) {
+    const next = { ...config, notifyOnly: value };
+    setConfig(next);
+    await saveConfig(next);
+    setOk(true);
+    setMessage(value ? "Automatic syncs now only count changes. Press Sync now to apply them." : "Automatic syncs apply changes again.");
     void browser.runtime.sendMessage({ type: "sync-now" });
   }
 
@@ -245,12 +355,146 @@ export function Options() {
         </div>
       </section>
 
+      <section className="panel" aria-labelledby="root-heading">
+        <h2 id="root-heading">Sync folder</h2>
+        <p className="muted">
+          Bookmark sync creates, changes, moves and deletes items only inside this folder. Nothing
+          outside it is read or touched.
+        </p>
+        <p className="mono" data-testid="current-root">
+          {currentChoice
+            ? `${currentChoice.path} · ${currentChoice.bookmarks} bookmarks, ${currentChoice.folders} folders`
+            : "Chosen on the first sync: AstralSync under Other bookmarks."}
+        </p>
+        {!picking ? (
+          <div className="row">
+            <button type="button" onClick={() => setPicking(true)} disabled={busy || choices.length === 0}>
+              <FolderTree size={16} aria-hidden="true" /> Choose another folder
+            </button>
+            {rootChosen ? (
+              <button type="button" onClick={() => void backToDefault()} disabled={busy}>
+                Use the AstralSync folder
+              </button>
+            ) : null}
+          </div>
+        ) : (
+          <div className="field">
+            <label htmlFor="root-folder">Folder to sync</label>
+            <select
+              id="root-folder"
+              value={pickedId}
+              onChange={(event) => {
+                setPickedId(event.target.value);
+                setConfirming(null);
+              }}
+            >
+              <option value="">Select a folder…</option>
+              {choices.map((choice) => (
+                <option key={choice.id} value={choice.id} disabled={choice.current}>
+                  {"\u00a0\u00a0".repeat(choice.depth)}
+                  {choice.path.split(" / ").at(-1)}
+                  {choice.current ? " (current)" : ""}
+                </option>
+              ))}
+            </select>
+            <div className="row">
+              <button
+                className="primary"
+                type="button"
+                disabled={!pickedId || busy}
+                onClick={() => setConfirming(choices.find((choice) => choice.id === pickedId) ?? null)}
+              >
+                Continue
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPicking(false);
+                  setConfirming(null);
+                  setPickedId("");
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+        {confirming ? (
+          <div className="root-confirm" role="alertdialog" aria-labelledby="root-confirm-title">
+            <p id="root-confirm-title" style={{ margin: 0, fontWeight: 600 }}>
+              Sync “{confirming.path}”?
+            </p>
+            <p className="muted" style={{ margin: 0 }}>
+              It holds {confirming.bookmarks} bookmarks in {confirming.folders} folders. The first sync
+              adds your vault's folders and bookmarks to it and sends what it holds to the vault.
+              Nothing is deleted on that first sync. After it, a bookmark you create, change, move or
+              delete in this folder does the same in your vault and in your other browsers.
+            </p>
+            {confirming.warnings.length > 0 ? (
+              <ul className="muted">
+                {confirming.warnings.map((warning) => (
+                  <li key={warning}>{warningText(warning)}</li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="muted" style={{ margin: 0 }}>
+              Your current sync folder stays in the browser as it is.
+            </p>
+            <div className="row">
+              <button className="primary" type="button" disabled={busy} onClick={() => void useRoot(confirming)}>
+                {busy ? "Switching…" : "Sync this folder"}
+              </button>
+              <button type="button" onClick={() => setConfirming(null)}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </section>
+
+      <section className="panel" aria-labelledby="strategy-heading">
+        <h2 id="strategy-heading">Sync direction</h2>
+        <div className="field">
+          <label htmlFor="sync-strategy">For this browser</label>
+          <select
+            id="sync-strategy"
+            value={config.syncStrategy}
+            onChange={(event) => void setStrategy(event.target.value as SyncStrategy)}
+          >
+            <option value="merge">Both ways: merge changes from here and elsewhere</option>
+            <option value="upload">Send only: this browser is the source, changes elsewhere are undone</option>
+            <option value="download">Receive only: the vault is the source, changes here are undone</option>
+          </select>
+        </div>
+        <p className="muted">
+          A one-way direction starts after the first sync, which always merges and deletes nothing.
+          Large changes still wait for your review.
+        </p>
+        <label className="check">
+          <input
+            type="checkbox"
+            role="switch"
+            className="as-switch"
+            checked={config.notifyOnly}
+            onChange={() => void setNotifyOnly(!config.notifyOnly)}
+          />
+          <span>
+            <strong>Only tell me about changes</strong>
+            <span className="muted">
+              {" "}
+              Automatic syncs count what is waiting and show it on the toolbar icon. Changes apply when
+              you press Sync now.
+            </span>
+          </span>
+        </label>
+      </section>
+
       <section className="panel" aria-labelledby="scope-heading">
         <h2 id="scope-heading">Sync scope</h2>
         <p className="muted">
-          Bookmarks use a dedicated <strong>AstralSync</strong> folder under Other Bookmarks and are
-          on by default. Tab and history collection are opt-in. The rest of your browser is never
-          rearranged.
+          Bookmarks sync inside the folder above, by default a dedicated <strong>AstralSync</strong>{" "}
+          folder, and are on by default. Tab and history collection are opt-in. Nothing outside the
+          sync folder is ever rearranged.
         </p>
         <label className="check">
           <input
@@ -262,7 +506,7 @@ export function Options() {
           />
           <span>
             <strong>Bookmarks</strong>
-            <span className="muted"> Pull the vault into the AstralSync folder and push local edits.</span>
+            <span className="muted"> Two-way sync of folders, order and deletions inside the sync folder.</span>
           </span>
         </label>
         <label className="check">
@@ -298,12 +542,53 @@ export function Options() {
         </p>
       </section>
 
+      <section className="panel" aria-labelledby="log-heading">
+        <h2 id="log-heading">Sync log</h2>
+        <p className="muted">
+          Kept in this browser only. It records counts and error kinds, never titles or addresses.
+        </p>
+        {lastStatus?.ignoredReasons?.length ? (
+          <div className="field" data-testid="ignored">
+            <strong>Not synced</strong>
+            <ul className="steps">
+              {lastStatus.ignoredReasons.map((line) => (
+                <li key={line.reason}>
+                  {line.count} {line.text}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {log.length === 0 ? (
+          <p className="mono muted">No runs recorded yet.</p>
+        ) : (
+          <ol className="steps mono" data-testid="sync-log">
+            {log.map((entry, index) => (
+              <li key={`${entry.at}-${index}`}>{describeEntry(entry)}</li>
+            ))}
+          </ol>
+        )}
+        <div className="row">
+          <button type="button" onClick={() => void refreshLog()}>
+            <RefreshCw size={16} aria-hidden="true" /> Refresh
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              void clearLog().then(refreshLog);
+            }}
+          >
+            Clear log
+          </button>
+        </div>
+      </section>
+
       <section className="panel" aria-labelledby="help-heading">
         <h2 id="help-heading">How syncing works</h2>
         <ol className="steps">
           <li>
-            The extension reconciles only the <strong>AstralSync</strong> bookmark folder both ways,
-            leaving personal folders untouched.
+            The extension syncs only the sync folder both ways, including deletions. A run that would
+            delete or add many items at once waits for you in the popup.
           </li>
           <li>History and open tabs are opt-in, read-only contributions. They never modify bookmarks.</li>
           <li>Promote or share lands in Inbox and appears in the AstralSync folder on every paired browser.</li>
