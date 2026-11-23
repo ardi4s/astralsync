@@ -233,26 +233,6 @@
 }
 
 /* ---- M6 Lists ---- */
-@media (max-width: 960px) {
-  /* Swipe rows: follow the finger, snap back on a spring. */
-  .as-swipe__content {
-    transition: transform var(--as-spring-smooth-duration) var(--as-spring-smooth);
-  }
-
-  .as-swipe__content[data-dragging="true"] {
-    transition: none;
-  }
-
-  .as-swipe[data-state="edit"] .as-swipe__bg--edit,
-  .as-swipe[data-state="delete"] .as-swipe__bg--delete {
-    opacity: var(--as-swipe-progress, 1);
-  }
-
-  .as-swipe__bg svg {
-    transition: transform var(--as-spring-snappy-duration) var(--as-spring-snappy);
-  }
-}
-
 /*
  * Rows appear once, when a page mounts (NavTransitionHost sets html[data-page-appear]
  * for 700ms). Rows that arrive later, or re-render, never animate.

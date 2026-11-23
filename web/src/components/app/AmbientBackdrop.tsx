@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { animate, useReducedMotion } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getBookmarks } from "../../lib/api";
 import { useTheme } from "../../lib/auth";
+import { holdEndFrame } from "../../lib/holdEndFrame";
+import { EASE_OUT } from "../../lib/motion";
 import { averageRgb, blend, parseHex, saturate, setStatusBarColor, toHex, type Rgb } from "../../lib/statusBar";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
 
@@ -12,6 +15,8 @@ const CANVAS_WIDTH = 32;
 const CANVAS_HEIGHT = 64;
 /** Time for the old layer to finish fading under the new one. */
 const CROSSFADE_MS = 800;
+/** How long a new cover layer takes to fade in, in seconds. */
+const FADE_IN = 0.7;
 
 /** Must match `.as-ambient__layer { filter: saturate() }` in glass.css. */
 const BACKDROP_SATURATION = 1.5;
@@ -176,12 +181,31 @@ export function AmbientBackdrop() {
   return (
     <div className="as-ambient" aria-hidden="true">
       {layers.map((layer) => (
-        <div
-          key={layer.key}
-          className="as-ambient__layer"
-          style={{ backgroundImage: `url(${layer.src})` }}
-        />
+        <AmbientLayer key={layer.key} src={layer.src} />
       ))}
     </div>
   );
+}
+
+/**
+ * One cover layer. It fades in over the previous one (700 ms ease-out; 1 ms
+ * under reduced motion), then holds its end frame like the CSS fill did.
+ */
+function AmbientLayer({ src }: { src: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const controls = animate(
+      element,
+      { opacity: [0, 1] },
+      { duration: reduced ? 0.001 : FADE_IN, ease: EASE_OUT },
+    );
+    controls.then(() => holdEndFrame(element, { opacity: 0 }));
+    return () => controls.stop();
+    // Plays once, when the layer arrives.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return <div ref={ref} className="as-ambient__layer" style={{ backgroundImage: `url(${src})` }} />;
 }

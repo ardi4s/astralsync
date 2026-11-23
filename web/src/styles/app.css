@@ -2156,11 +2156,6 @@ summary {
   position: relative;
   background: var(--color-bg);
   touch-action: pan-y;
-  transition: transform var(--duration-popover) var(--ease-standard);
-}
-
-.as-swipe__content[data-dragging="true"] {
-  transition: none;
 }
 
 .as-swipe__bg {
@@ -2192,19 +2187,6 @@ summary {
   color: var(--color-danger-text);
 }
 
-.as-swipe[data-state="edit"] .as-swipe__bg--edit,
-.as-swipe[data-state="delete"] .as-swipe__bg--delete {
-  opacity: 1;
-}
-
-.as-swipe__bg svg {
-  transition: transform var(--duration-state) var(--ease-standard);
-}
-
-.as-swipe[data-armed="true"] .as-swipe__bg svg {
-  transform: scale(1.25);
-}
-
 .as-ptr {
   position: fixed;
   top: calc(var(--topbar-height) + env(safe-area-inset-top) - 44px);
@@ -2214,14 +2196,6 @@ summary {
   display: flex;
   justify-content: center;
   pointer-events: none;
-  transition:
-    transform var(--duration-popover) var(--ease-standard),
-    opacity var(--duration-popover) var(--ease-standard);
-}
-
-/* While the finger is down the indicator follows it without easing. */
-.as-ptr[data-active="true"]:not([data-refreshing="true"]) {
-  transition: none;
 }
 
 .as-ptr__badge {
@@ -2235,22 +2209,6 @@ summary {
   color: var(--color-text-secondary);
 }
 
-.as-ptr__arrow {
-  transition: transform var(--duration-state) var(--ease-standard);
-}
-
-.as-ptr[data-armed="true"] .as-ptr__arrow {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-swipe__content,
-  .as-swipe__bg svg,
-  .as-ptr,
-  .as-ptr__arrow {
-    transition: none;
-  }
-}
 
 /* The library table has five short columns; it should fit the content area at
    a normal desktop width instead of scrolling a few pixels sideways. */

@@ -442,7 +442,6 @@
     background-repeat: no-repeat;
     background-size: cover;
     filter: blur(14px) saturate(1.5);
-    animation: as-ambient-in 700ms var(--as-ease-out) both;
   }
 
   .as-ambient::after {
@@ -450,18 +449,6 @@
     inset: 0;
     background: var(--geist-ios-backdrop-scrim);
     content: "";
-  }
-}
-
-@keyframes as-ambient-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-ambient__layer {
-    animation-duration: 1ms;
   }
 }
 

@@ -1,5 +1,6 @@
 import { Pencil, Trash2 } from "lucide-react";
-import { useRef, useState, type CSSProperties, type ReactNode, type TouchEvent } from "react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
 import { haptic } from "../../lib/haptics";
 import {
   SWIPE_COMMIT,
@@ -7,8 +8,11 @@ import {
   startsAtScreenEdge,
   swipeAction,
   swipeOffset,
+  swipeVelocity,
   type Axis,
+  type SwipeSample,
 } from "../../lib/gestures";
+import { PLAYED } from "../../lib/motion";
 
 type SwipeRowProps = {
   /** Gestures are only wired up for touch layouts; elsewhere the row is plain. */
@@ -26,12 +30,19 @@ type SwipeRowProps = {
   children: ReactNode;
 };
 
-type Touch = { x: number; y: number; axis: Axis; dx: number };
+type Touch = { x: number; y: number; axis: Axis; dx: number; samples: SwipeSample[] };
+type SwipeState = "idle" | "edit" | "delete";
+
+const stateFor = (offset: number): SwipeState => (offset > 0 ? "edit" : offset < 0 ? "delete" : "idle");
 
 /**
  * Swipe right to edit, left to delete. Delete only opens the confirmation, it
  * never deletes on release. Every action is also in the row's "⋯" menu, so the
  * gesture is a shortcut and not the only way in.
+ *
+ * The row follows the finger 1:1 through a motion value (no React render per
+ * move) and springs back on release, carrying the finger's speed. The action
+ * behind it fades in with the distance; its icon grows once the swipe is armed.
  */
 export function SwipeRow({
   enabled,
@@ -44,28 +55,56 @@ export function SwipeRow({
   leftEnabled = true,
   children,
 }: SwipeRowProps) {
-  const [offset, setOffset] = useState(0);
-  const [dragging, setDragging] = useState(false);
+  const x = useMotionValue(0);
+  const editOpacity = useTransform(x, [0, SWIPE_COMMIT], [0, 1]);
+  const deleteOpacity = useTransform(x, [-SWIPE_COMMIT, 0], [1, 0]);
+  const [state, setState] = useState<SwipeState>("idle");
+  const [armed, setArmed] = useState(false);
+  const reduced = useReducedMotion();
   const touch = useRef<Touch | null>(null);
   const swiped = useRef(false);
-  const armed = useRef(false);
+  const editBg = useRef<HTMLDivElement>(null);
+  const deleteBg = useRef<HTMLDivElement>(null);
+  const iconArmed = useRef(false);
+
+  useMotionValueEvent(x, "change", (value) => {
+    const next = stateFor(value);
+    setState((current) => (current === next ? current : next));
+  });
+
+  // The icon behind the row grows while the swipe is armed (snappy spring).
+  useEffect(() => {
+    if (iconArmed.current === armed) return;
+    iconArmed.current = armed;
+    if (reduced) return;
+    for (const bg of [editBg.current, deleteBg.current]) {
+      const icon = bg?.querySelector("svg");
+      if (icon) animate(icon, { scale: armed ? 1.25 : 1 }, PLAYED.snappy380);
+    }
+  }, [armed, reduced]);
 
   if (!enabled) return <>{children}</>;
 
-  function reset() {
+  function settle(velocity: number) {
     touch.current = null;
-    armed.current = false;
-    setDragging(false);
-    setOffset(0);
+    setArmed(false);
+    if (reduced) x.jump(0);
+    else animate(x, 0, { ...PLAYED.smooth400, velocity });
   }
 
   function onTouchStart(event: TouchEvent<HTMLDivElement>) {
     if (event.touches.length !== 1) return;
     const point = event.touches[0];
     if (startsAtScreenEdge(point.clientX, window.innerWidth)) return;
-    touch.current = { x: point.clientX, y: point.clientY, axis: "pending", dx: 0 };
+    x.stop();
+    touch.current = {
+      x: point.clientX - x.get(),
+      y: point.clientY,
+      axis: "pending",
+      dx: 0,
+      samples: [{ t: event.timeStamp, x: point.clientX }],
+    };
     swiped.current = false;
-    armed.current = false;
   }
 
   function onTouchMove(event: TouchEvent<HTMLDivElement>) {
@@ -81,28 +120,29 @@ export function SwipeRow({
         touch.current = null;
         return;
       }
-      if (current.axis === "horizontal") setDragging(true);
     }
     if (current.axis !== "horizontal") return;
 
+    current.samples.push({ t: event.timeStamp, x: point.clientX });
+    if (current.samples.length > 8) current.samples.shift();
     if ((dx > 0 && !rightEnabled) || (dx < 0 && !leftEnabled)) {
       current.dx = 0;
-      setOffset(0);
+      x.set(0);
       return;
     }
     current.dx = dx;
     swiped.current = true;
-    setOffset(swipeOffset(dx));
+    x.set(swipeOffset(dx));
 
     const nowArmed = Math.abs(dx) >= SWIPE_COMMIT;
-    if (nowArmed && !armed.current) haptic("light");
-    armed.current = nowArmed;
+    if (nowArmed && !armed) haptic("light");
+    if (nowArmed !== armed) setArmed(nowArmed);
   }
 
   function onTouchEnd() {
     const current = touch.current;
     const action = current?.axis === "horizontal" ? swipeAction(current.dx) : null;
-    reset();
+    settle(current ? swipeVelocity(current.samples) * 1000 : 0);
     if (action === "edit") onSwipeRight();
     if (action === "delete") onSwipeLeft();
   }
@@ -116,35 +156,37 @@ export function SwipeRow({
     }
   }
 
-  const state = offset > 0 ? "edit" : offset < 0 ? "delete" : "idle";
-
   return (
-    <div
-      className="as-swipe"
-      data-state={state}
-      data-armed={armed.current ? "true" : undefined}
-      style={{ "--as-swipe-progress": Math.min(1, Math.abs(offset) / SWIPE_COMMIT) } as CSSProperties}
-    >
-      <div className="as-swipe__bg as-swipe__bg--edit" aria-hidden="true">
+    <div className="as-swipe" data-state={state}>
+      <motion.div
+        ref={editBg}
+        className="as-swipe__bg as-swipe__bg--edit"
+        aria-hidden="true"
+        style={{ opacity: editOpacity }}
+      >
         {rightIcon ?? <Pencil size={18} />}
         {rightLabel}
-      </div>
-      <div className="as-swipe__bg as-swipe__bg--delete" aria-hidden="true">
+      </motion.div>
+      <motion.div
+        ref={deleteBg}
+        className="as-swipe__bg as-swipe__bg--delete"
+        aria-hidden="true"
+        style={{ opacity: deleteOpacity }}
+      >
         {leftLabel}
         <Trash2 size={18} />
-      </div>
-      <div
+      </motion.div>
+      <motion.div
         className="as-swipe__content"
-        data-dragging={dragging ? "true" : undefined}
-        style={{ transform: offset ? `translateX(${offset}px)` : undefined }}
+        style={{ x }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}
         onTouchEnd={onTouchEnd}
-        onTouchCancel={reset}
+        onTouchCancel={() => settle(0)}
         onClickCapture={onClickCapture}
       >
         {children}
-      </div>
+      </motion.div>
     </div>
   );
 }

@@ -11,8 +11,7 @@ import {
   shouldRefresh,
   startsAtScreenEdge,
   swipeAction,
-  swipeOffset,
-} from "./gestures";
+  swipeOffset, swipeVelocity } from "./gestures";
 
 describe("classifyAxis", () => {
   it("waits until the finger has moved past the slop", () => {
@@ -85,5 +84,18 @@ describe("row swipe", () => {
     expect(startsAtScreenEdge(390 - EDGE_GUARD + 1, 390)).toBe(true);
     expect(startsAtScreenEdge(EDGE_GUARD, 390)).toBe(false);
     expect(startsAtScreenEdge(195, 390)).toBe(false);
+  });
+});
+
+describe("swipeVelocity", () => {
+  it("measures px/ms over the last 100 ms", () => {
+    expect(swipeVelocity([{ t: 0, x: 0 }])).toBe(0);
+    expect(
+      swipeVelocity([
+        { t: 0, x: 0 },
+        { t: 500, x: 10 },
+        { t: 600, x: -90 },
+      ]),
+    ).toBeCloseTo(-1, 5);
   });
 });

@@ -51,3 +51,15 @@ export function swipeAction(dx: number): SwipeAction {
 export function startsAtScreenEdge(x: number, screenWidth: number): boolean {
   return x < EDGE_GUARD || x > screenWidth - EDGE_GUARD;
 }
+
+export type SwipeSample = { t: number; x: number };
+
+/** Horizontal speed in px/ms over the most recent samples (last 100 ms). */
+export function swipeVelocity(samples: SwipeSample[]): number {
+  if (samples.length < 2) return 0;
+  const last = samples[samples.length - 1];
+  const first = samples.find((sample) => last.t - sample.t <= 100) ?? last;
+  const elapsed = last.t - first.t;
+  if (elapsed <= 0) return 0;
+  return (last.x - first.x) / elapsed;
+}
