@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { EASE_OUT, EASE_STANDARD, INSTANT, PLAYED } from "./motion";
 
 export type IndicatorRect = { x: number; y: number; w: number; h: number };
 
 /** Box of `item` relative to its offset parent, or null when nothing is active. */
 export function measureIndicator(
   item: Pick<HTMLElement, "offsetLeft" | "offsetTop" | "offsetWidth" | "offsetHeight"> | null,
+  allowEmpty = false,
 ): IndicatorRect | null {
-  if (!item || item.offsetWidth === 0 || item.offsetHeight === 0) return null;
+  if (!item) return null;
+  if (!allowEmpty && (item.offsetWidth === 0 || item.offsetHeight === 0)) return null;
   return { x: item.offsetLeft, y: item.offsetTop, w: item.offsetWidth, h: item.offsetHeight };
 }
 
@@ -16,22 +19,43 @@ export function sameRect(a: IndicatorRect | null, b: IndicatorRect | null): bool
   return a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 }
 
-/** Inline style for the pill: size and transform only, hidden until measured. */
-export function indicatorStyle(rect: IndicatorRect | null): CSSProperties {
-  if (!rect) return { opacity: 0 };
-  return { width: rect.w, height: rect.h, transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`, opacity: 1 };
+/**
+ * `motion` target for the pill: position, size and opacity; hidden until
+ * measured. `keepCssUntilPlaced` leaves opacity to the stylesheet until the
+ * first measurement (the tab bar pill, which the web layout never measures).
+ */
+export function indicatorTarget(rect: IndicatorRect | null, keepCssUntilPlaced = false) {
+  if (!rect) return keepCssUntilPlaced ? {} : { opacity: 0 };
+  return { x: rect.x, y: rect.y, width: rect.w, height: rect.h, opacity: 1 };
+}
+
+export type PillSpeed = "web" | "tabbar";
+
+/**
+ * How the pill moves: the snappy spring as the CSS played it (360 ms on the web,
+ * 380 ms in the tab bar), opacity on a short tween. The first placement and
+ * reduced motion jump.
+ */
+export function indicatorTransition(speed: PillSpeed, animate: boolean, reduced: boolean | null) {
+  if (!animate || reduced) return INSTANT;
+  return speed === "tabbar"
+    ? { default: PLAYED.snappy380, opacity: { duration: 0.12, ease: EASE_OUT } }
+    : { default: PLAYED.snappy360, opacity: { duration: 0.15, ease: EASE_STANDARD } };
 }
 
 /**
- * One background pill that slides to the active item of a group (chips, layout
- * toggle, sidebar nav), like the phone tab bar. `selector` finds the active item
- * inside `container`; `key` changes when the selection changes. The first
+ * Measures the active item of a group (chips, layout toggle, sidebar nav, tab
+ * bar) for one background pill that slides to it. `selector` finds the active
+ * item inside `container`; `key` changes when the selection changes. The first
  * placement does not animate, so the pill never flies in from a corner.
+ * `allowEmpty` keeps a hidden item's empty box (the tab bar keeps its pill
+ * while the bar is hidden, so it does not fade back in).
  */
 export function useSlidingIndicator(
   container: RefObject<HTMLElement | null>,
   selector: string,
   key: unknown,
+  allowEmpty = false,
 ) {
   const [rect, setRect] = useState<IndicatorRect | null>(null);
   const [animate, setAnimate] = useState(false);
@@ -39,9 +63,9 @@ export function useSlidingIndicator(
 
   const measure = useCallback(() => {
     const item = container.current?.querySelector<HTMLElement>(selector) ?? null;
-    const next = measureIndicator(item);
+    const next = measureIndicator(item, allowEmpty);
     setRect((previous) => (sameRect(previous, next) ? previous : next));
-  }, [container, selector]);
+  }, [container, selector, allowEmpty]);
 
   useLayoutEffect(() => {
     measure();
@@ -60,5 +84,5 @@ export function useSlidingIndicator(
     return () => window.cancelAnimationFrame(frame);
   }, [rect]);
 
-  return { style: indicatorStyle(rect), animate, visible: rect !== null };
+  return { rect, animate };
 }

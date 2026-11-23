@@ -9,6 +9,7 @@ import {
 import { useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useSlidingIndicator } from "../../lib/useSlidingIndicator";
+import { SlidingPill } from "../ui/SlidingPill";
 import { BrandMark } from "./BrandMark";
 
 type SidebarProps = {
@@ -50,12 +51,7 @@ export function Sidebar({ open, hidden, onClose }: SidebarProps) {
       </NavLink>
 
       <nav className="as-nav" aria-label="Library" ref={navRef}>
-        <span
-          className="as-slide-pill as-nav__pill"
-          aria-hidden="true"
-          data-animate={pill.animate ? "true" : undefined}
-          style={pill.style}
-        />
+        <SlidingPill className="as-nav__pill" rect={pill.rect} animate={pill.animate} />
         {primary.map((item) => {
           const Icon = item.icon;
           return (

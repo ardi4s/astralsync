@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { cn } from "../../../lib/cn";
 import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
+import { SlidingPill } from "../SlidingPill";
 import { AnimatedCount } from "../AnimatedCount";
 import { filterBar, filterChip, filterChips, filterControls, filterCount, filterMeta, filterPill } from "./FilterBar.styles";
 
@@ -97,12 +97,7 @@ export function FilterBar({ label, chips, value, onChange, children, meta }: Fil
         data-fade-start={edges.start ? "true" : undefined}
         data-fade-end={edges.end ? "true" : undefined}
       >
-        <span
-          className={cn("as-slide-pill", filterPill())}
-          aria-hidden="true"
-          data-animate={pill.animate ? "true" : undefined}
-          style={pill.style}
-        />
+        <SlidingPill className={filterPill()} rect={pill.rect} animate={pill.animate} />
         {chips.map((chip) => {
           const active = chip.id === value;
           return (

@@ -3,10 +3,9 @@ import { cva } from "class-variance-authority";
 /**
  * FilterBar: chips on the left, controls and a count on the right.
  *
- * On the web a sliding pill (`as-slide-pill`, positioned and animated by
- * app.css until task 4) paints the selected chip, so the chips themselves are
- * transparent outlines and the label colour follows the pill. On the PWA the
- * chips fill and the pill is hidden by `as-slide-pill`.
+ * On the web a sliding pill (`SlidingPill`, moved by `motion`) paints the
+ * selected chip, so the chips themselves are transparent outlines and the label
+ * colour follows the pill. On the PWA the chips fill and the pill is hidden.
  *
  * Chips carry `data-chip`; the component finds them with that, not a class.
  */
@@ -21,7 +20,7 @@ export const filterChips = cva([
   "data-[fade-start=true]:data-[fade-end=true]:[mask-image:linear-gradient(to_right,transparent,black_40px,black_calc(100%_-_40px),transparent)]",
 ]);
 
-/** Added to `as-slide-pill`. */
+/** Colour of the `SlidingPill` behind the chips. */
 export const filterPill = cva("web:rounded-full web:bg-primary");
 
 export const filterChip = cva([

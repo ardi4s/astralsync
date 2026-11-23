@@ -2406,34 +2406,8 @@ summary {
   }
 }
 
-/*
- * Sliding selection pill (desktop, useSlidingIndicator). One element per group
- * sits behind the items and moves with transform on the shared snappy spring.
- * The active item keeps its text colour; the pill draws its background.
- */
-.as-slide-pill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 0;
-  display: none;
-  pointer-events: none;
-  will-change: transform;
-}
-
+/* Groups with a sliding selection pill (desktop, SlidingPill). */
 @media (min-width: 961px) {
-  .as-slide-pill {
-    display: block;
-  }
-
-  .as-slide-pill[data-animate="true"] {
-    transition:
-      transform var(--duration-slide) var(--as-spring-snappy),
-      width var(--duration-slide) var(--as-spring-snappy),
-      height var(--duration-slide) var(--as-spring-snappy),
-      opacity var(--duration-state) var(--ease-standard);
-  }
-
   /* Layout toggle */
   .as-layout-toggle {
     position: relative;
@@ -2469,12 +2443,6 @@ summary {
 
   .as-nav__link[aria-current="page"] {
     background: transparent;
-  }
-}
-
-@media (min-width: 961px) and (prefers-reduced-motion: reduce) {
-  .as-slide-pill[data-animate="true"] {
-    transition: none;
   }
 }
 

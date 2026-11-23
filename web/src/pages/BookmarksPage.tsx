@@ -56,6 +56,7 @@ import { haptic } from "../lib/haptics";
 import { morphName, runMorph } from "../lib/layoutMorph";
 import { useToast } from "../lib/toast";
 import { useSlidingIndicator } from "../lib/useSlidingIndicator";
+import { SlidingPill } from "../components/ui/SlidingPill";
 import type { Bookmark as BookmarkType } from "../lib/types";
 import { MOBILE_SHELL_QUERY, PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useTransientBack } from "../lib/useTransientBack";
@@ -570,12 +571,7 @@ export function BookmarksPage() {
               />
 
               <div className="as-layout-toggle" role="group" aria-label="View layout" ref={layoutToggleRef}>
-                <span
-                  className="as-slide-pill as-layout-toggle__pill"
-                  aria-hidden="true"
-                  data-animate={layoutPill.animate ? "true" : undefined}
-                  style={layoutPill.style}
-                />
+                <SlidingPill className="as-layout-toggle__pill" rect={layoutPill.rect} animate={layoutPill.animate} />
                 {phone ? null : (
                   <button
                     type="button"

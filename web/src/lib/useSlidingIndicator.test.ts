@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { indicatorStyle, measureIndicator, sameRect } from "./useSlidingIndicator";
+import { PLAYED } from "./motion";
+import { indicatorTarget, indicatorTransition, measureIndicator, sameRect } from "./useSlidingIndicator";
 
 const box = (offsetLeft: number, offsetTop: number, offsetWidth: number, offsetHeight: number) => ({
   offsetLeft,
@@ -16,6 +17,7 @@ describe("measureIndicator", () => {
   it("is null without an active or visible item", () => {
     expect(measureIndicator(null)).toBeNull();
     expect(measureIndicator(box(0, 0, 0, 28))).toBeNull();
+    expect(measureIndicator(box(0, 0, 0, 0), true)).toEqual({ x: 0, y: 0, w: 0, h: 0 });
   });
 });
 
@@ -27,13 +29,22 @@ describe("sameRect and indicatorStyle", () => {
     expect(sameRect(null, { x: 0, y: 0, w: 1, h: 1 })).toBe(false);
   });
 
-  it("positions with transform and hides when unmeasured", () => {
-    expect(indicatorStyle({ x: 10, y: 0, w: 50, h: 28 })).toEqual({
-      width: 50,
-      height: 28,
-      transform: "translate3d(10px, 0px, 0)",
-      opacity: 1,
-    });
-    expect(indicatorStyle(null)).toEqual({ opacity: 0 });
+  it("targets position and size, and hides when unmeasured", () => {
+    expect(indicatorTarget({ x: 10, y: 0, w: 50, h: 28 })).toEqual({ x: 10, y: 0, width: 50, height: 28, opacity: 1 });
+    expect(indicatorTarget(null)).toEqual({ opacity: 0 });
+    expect(indicatorTarget(null, true)).toEqual({});
+  });
+});
+
+describe("indicatorTransition", () => {
+  it("slides on the snappy spring as the CSS played it", () => {
+    expect(indicatorTransition("web", true, false)).toMatchObject({ default: PLAYED.snappy360 });
+    expect(indicatorTransition("tabbar", true, false)).toMatchObject({ default: PLAYED.snappy380 });
+  });
+
+  it("jumps on first placement and under reduced motion", () => {
+    expect(indicatorTransition("web", false, false)).toEqual({ duration: 0 });
+    expect(indicatorTransition("web", true, true)).toEqual({ duration: 0 });
+    expect(indicatorTransition("tabbar", true, true)).toEqual({ duration: 0 });
   });
 });

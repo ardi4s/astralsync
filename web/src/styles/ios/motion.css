@@ -92,44 +92,6 @@
     transition: opacity 200ms var(--as-ease-out);
   }
 
-  /* ---- M2 Tab bar: one selected pill slides between tabs ---- */
-  .as-tabbar__capsule {
-    position: relative;
-  }
-
-  .as-tabbar__pill {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 0;
-    display: block;
-    border-radius: var(--radius-full);
-    background: var(--material-glass-selected);
-    opacity: 0;
-    pointer-events: none;
-    will-change: transform;
-  }
-
-  .as-tabbar__pill[data-visible="true"] {
-    opacity: 1;
-  }
-
-  .as-tabbar__pill[data-animate="true"] {
-    transition:
-      transform var(--as-spring-snappy-duration) var(--as-spring-snappy),
-      opacity 120ms var(--as-ease-out);
-  }
-
-  .as-tabbar__item {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* The pill is the selection; the item itself stays clear. */
-  .as-tabbar__item[aria-current="page"] {
-    background: transparent;
-  }
-
   /* ---- M3 Push / pop between pages (View Transitions API) ---- */
   html[data-nav-dir] .as-navbar {
     view-transition-name: as-navbar;
@@ -421,7 +383,6 @@
   .as-icon-button,
   .as-tabbar__search,
   a.as-stat,
-  .as-tabbar__pill,
   .as-swipe__content,
   .as-swipe__bg svg {
     transition-property: opacity, background-color;
