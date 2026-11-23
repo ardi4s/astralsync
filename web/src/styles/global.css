@@ -17,6 +17,7 @@
 @import "./theme/space.css";
 @import "./theme/variants.css";
 @import "./theme/animation.css";
+@import "./theme/view-transition.css";
 
 @import "./pwa/glass.css";
 @import "./pwa/safe-area.css";

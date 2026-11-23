@@ -2388,74 +2388,6 @@ summary {
   }
 }
 
-/*
- * Layout morph (desktop, lib/layoutMorph.ts). Names exist only while
- * html[data-morph] is set, so these rules never touch the phone's page pushes.
- */
-:root[data-morph]::view-transition-group(*) {
-  animation-duration: var(--duration-morph);
-  animation-timing-function: var(--ease-nav);
-}
-
-:root[data-morph]::view-transition-old(root),
-:root[data-morph]::view-transition-new(root) {
-  animation-duration: var(--duration-morph);
-}
-
-/* Text keeps its size and slides instead of stretching with its box. */
-:root[data-morph]::view-transition-old(.bm-text),
-:root[data-morph]::view-transition-new(.bm-text) {
-  width: auto;
-  height: 100%;
-  object-fit: none;
-  object-position: left center;
-}
-
-/* Checkboxes slide in from the left when select mode starts, and back out. */
-:root[data-morph]::view-transition-new(.bm-check):only-child {
-  animation: as-check-in var(--duration-morph) var(--ease-nav) both;
-}
-
-:root[data-morph]::view-transition-old(.bm-check):only-child {
-  animation: as-check-out var(--duration-state) var(--ease-standard) both;
-}
-
-@keyframes as-check-in {
-  from {
-    opacity: 0;
-    transform: translateX(-10px) scale(0.85);
-  }
-}
-
-@keyframes as-check-out {
-  to {
-    opacity: 0;
-    transform: translateX(-10px) scale(0.85);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  /* No movement: everything jumps to its place and cross-fades. */
-  :root[data-morph]::view-transition-group(*) {
-    animation-duration: 0s;
-  }
-
-  :root[data-morph]::view-transition-old(*),
-  :root[data-morph]::view-transition-new(*),
-  :root[data-morph]::view-transition-old(root),
-  :root[data-morph]::view-transition-new(root) {
-    animation-duration: var(--duration-state);
-  }
-
-  :root[data-morph]::view-transition-new(.bm-check):only-child {
-    animation: as-morph-fade-in var(--duration-state) linear both;
-  }
-
-  :root[data-morph]::view-transition-old(.bm-check):only-child {
-    animation: as-morph-fade-out var(--duration-state) linear both;
-  }
-}
-
 /* Select mode on desktop: rows change colour smoothly (the bulk bar rises in with motion). */
 @media (min-width: 961px) {
   .as-table tbody tr,
@@ -2465,18 +2397,6 @@ summary {
     transition:
       background-color var(--duration-state) var(--ease-standard),
       border-color var(--duration-state) var(--ease-standard);
-  }
-}
-
-@keyframes as-morph-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes as-morph-fade-out {
-  to {
-    opacity: 0;
   }
 }
 

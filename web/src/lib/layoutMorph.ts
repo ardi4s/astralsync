@@ -8,7 +8,7 @@ import { flushSync } from "react-dom";
  * never clash with the phone's page transitions, and long lists stay cheap.
  *
  * No API, phones or a second morph in flight: the update runs at once. Reduced
- * motion keeps the cross-fade but drops movement (app.css).
+ * motion keeps the cross-fade but drops movement (styles/theme/view-transition.css).
  */
 
 export const MORPH_ATTRIBUTE = "morph";
