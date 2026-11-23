@@ -1,0 +1,30 @@
+import { cva, type VariantProps } from "class-variance-authority";
+
+/**
+ * Badge: a small outlined label. Status variants are tinted; the neutral one is
+ * a thin-glass pill on the PWA (≤960px). `ai` stays dashed and flat on both.
+ * A badge that starts with a folder dot (`.as-folder-dot`, still styled by
+ * app.css until the Library moves) uses a 6px gap.
+ */
+export const badge = cva(
+  [
+    "inline-flex min-h-6 items-center gap-1 border border-solid px-2 py-px whitespace-nowrap",
+    "text-[12px]/[16px] font-regular has-[>.as-folder-dot]:gap-1.5",
+    "web:rounded-sm pwa:rounded-full pwa:px-3",
+  ],
+  {
+    variants: {
+      variant: {
+        neutral: "border-border text-text-secondary pwa:border-glass-edge pwa:glass-thin pwa:shadow-glass-rim",
+        info: "border-transparent bg-info-bg text-info-text",
+        success: "border-transparent bg-success-bg text-success-text",
+        warning: "border-transparent bg-warning-bg text-warning-text",
+        danger: "border-transparent bg-danger-bg text-danger-text",
+        ai: "border-dashed border-border-strong bg-transparent text-text-secondary",
+      },
+    },
+    defaultVariants: { variant: "neutral" },
+  },
+);
+
+export type BadgeVariants = VariantProps<typeof badge>;

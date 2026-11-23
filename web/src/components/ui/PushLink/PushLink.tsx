@@ -1,7 +1,7 @@
 import { forwardRef, type MouseEvent } from "react";
 import { Link, type LinkProps } from "react-router-dom";
-import { isPlainLeftClick, type NavDir } from "../../lib/navTransition";
-import { useTransitionNavigate } from "../../lib/useTransitionNavigate";
+import { isPlainLeftClick, type NavDir } from "../../../lib/navTransition";
+import { useTransitionNavigate } from "../../../lib/useTransitionNavigate";
 
 type PushLinkProps = Omit<LinkProps, "viewTransition"> & {
   /** "forward" slides the new page in from the right, "back" reverses it. Default "forward". */

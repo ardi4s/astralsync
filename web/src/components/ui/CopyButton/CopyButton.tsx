@@ -1,7 +1,8 @@
 import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useToast } from "../../lib/toast";
-import { Button } from "./Button";
+import { useToast } from "../../../lib/toast";
+import { Button } from "../Button";
+import { copyButton, copyDone, copyIcons, copyIdle, copyLabel, copyLabels } from "./CopyButton.styles";
 
 type CopyButtonProps = {
   value: string | (() => string | undefined);
@@ -53,16 +54,16 @@ export function CopyButton({
   }
 
   return (
-    <Button variant={variant} size={size} className="as-copy-button" data-copied={copied ? "true" : undefined} onClick={copy}>
-      <span className="as-copy-button__icons" aria-hidden="true">
-        <span className="as-copy-button__idle">{icon}</span>
-        <span className="as-copy-button__done">
+    <Button variant={variant} size={size} className={copyButton()} data-copied={copied ? "true" : undefined} onClick={copy}>
+      <span className={copyIcons()} aria-hidden="true">
+        <span className={copyIdle()}>{icon}</span>
+        <span className={copyDone()}>
           <Check size={16} />
         </span>
       </span>
-      <span className="as-copy-button__labels">
-        <span className="as-copy-button__label">{label}</span>
-        <span className="as-copy-button__label as-copy-button__label--done" aria-hidden="true">
+      <span className={copyLabels()}>
+        <span className={copyLabel()}>{label}</span>
+        <span className={copyLabel({ done: true })} aria-hidden="true">
           {copiedLabel}
         </span>
       </span>

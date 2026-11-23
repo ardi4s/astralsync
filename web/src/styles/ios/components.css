@@ -507,28 +507,4 @@ button.as-inset__main {
     backdrop-filter: var(--glass-blur-card);
     color: var(--color-text-secondary);
   }
-
-  .as-badge--info {
-    border-color: transparent;
-    background: var(--color-info-bg);
-    color: var(--color-info-text);
-  }
-
-  .as-badge--success {
-    border-color: transparent;
-    background: var(--color-success-bg);
-    color: var(--color-success-text);
-  }
-
-  .as-badge--warning {
-    border-color: transparent;
-    background: var(--color-warning-bg);
-    color: var(--color-warning-text);
-  }
-
-  .as-badge--danger {
-    border-color: transparent;
-    background: var(--color-danger-bg);
-    color: var(--color-danger-text);
-  }
 }
