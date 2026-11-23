@@ -2,10 +2,13 @@
 
 ## Source of truth
 
-`packages/design-tokens/tokens.json` is the only visual source. Generate
-`raw.css`, `p3.css`, `typography.css`, `semantic.css`, `spacing.css`,
-`materials.css`, `motion.css`, `base.css`, `components.css`, and `index.css` with
-`bun run build` in that package. Never hand-edit generated CSS.
+`packages/design-tokens/tokens.json` is the only source of raw visual values.
+`bun run build` in that package generates `raw.css`, `p3.css` and
+`typography.css` from it; never hand-edit those three. The other files in
+`src/` (`semantic.css`, `spacing.css`, `materials.css`, `motion.css`,
+`base.css`, `components.css`, `index.css`) are written by hand and must only
+reference the generated variables, never raw values. `bun run audit:tokens`
+checks that no raw colors appear outside the token package.
 
 ## Palette
 

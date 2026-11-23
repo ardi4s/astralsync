@@ -1134,7 +1134,7 @@ the iOS Shortcut.
 3. **Component layer** (`components.css`): button heights, input heights, table density, dialog surfaces, badge shapes, and focus behavior, all derived from the raw layer.
 4. **App layer** (`web/src/styles/app.css`): shell widths, sidebar width, content gutters, and page-specific grid geometry only. It may not declare colors, type sizes, radii, or shadows.
 
-The complete machine-readable token set is `packages/design-tokens/tokens.json`. The CSS package is generated and checked against it.
+The complete machine-readable token set is `packages/design-tokens/tokens.json`. `raw.css`, `p3.css` and `typography.css` are generated from it; the semantic and component layers are hand-written on top of those variables, and `audit:tokens` checks that apps use no raw colors.
 
 #### 8.7.2 Color rules
 
