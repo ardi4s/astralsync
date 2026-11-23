@@ -24,7 +24,8 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 > a durable offline operation queue and cursor acknowledgement (R4.9, R4.10),
 > history and tab retention purges (R6.6–R6.7, R7.3), offline share replay
 > (R10.5), AI (R11), rate limiting beyond sign-in and pairing (R13.9), a CSP for the app
-> (R13.6), export/delete (R13.11), and backup automation (R14.8). This note
+> (R13.6), export/delete (R13.11), structured logs and diagnostics (R14.7,
+> R14.8), and backup automation (R14.9). This note
 > keeps the target contract from being mistaken for shipped behaviour.
 
 ## Hackathon Context and Constraints
@@ -378,7 +379,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 | Area | Requirements | Primary design sections | Primary task milestones |
 |---|---|---|---|
 | Server foundation, auth, deployment | R1, R2, R13, R14 | 4, 5, 6, 12, 13 | M0, M1, M7 |
-| Curated bookmarks and sync | R3, R4, R5, R17 | 5, 6, 7, 8, Addendum 2026-11-23 | M0, M1, M3, S1–S11 |
+| Curated bookmarks and sync | R3, R4, R5, R17 | 5, 6, 7, 8, Addendum 2026-11-23 | M0, M1, M3, S1–S13 |
 | History, tabs, promotion | R6, R7, R8 | 5, 7, 9 | M4 |
 | Dashboard, PWA, share | R9, R10, R15 | 8.1–8.7, 9 | M5, M6 |
 | AI tagging/search | R11 | 10, 11 | — (deferred in MVP) |

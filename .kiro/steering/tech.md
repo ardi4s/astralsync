@@ -38,7 +38,9 @@
 - Routes: `/login`, `/share-target`, and the authenticated shell. The share
   target must remain usable without a session and preserve the URL for login.
 - Use semantic HTML and labelled controls. Dialogs use the shared `Modal`.
-- Do not use raw hex colors, arbitrary font sizes, or one-off buttons. Use
+- Do not use raw hex colors, font sizes outside the Geist type scale, or one-off
+  buttons (CSS still writes many scale sizes as px literals; prefer the
+  `--type-*` tokens in new code; `audit:tokens` checks colors only). Use
   `components/ui` and CSS variables from `@astralsync/design-tokens`.
 - Tailwind is available, but app composition lives in `web/src/styles/app.css`
   with semantic classes and tokens.

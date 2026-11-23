@@ -226,8 +226,8 @@ original spec contract. Key endpoints:
 | `POST` | `/api/devices/pairing-code` | cookie+CSRF | One-time code |
 | `POST` | `/api/devices/pair` | code | Create device + API key |
 | `DELETE` | `/api/devices/{id}` | cookie+CSRF | Revoke |
-| `GET` | `/api/sync/snapshot` | device | Folders/bookmarks + cursor |
-| `GET` | `/api/sync/changes?since=` | device | Change feed with tombstones; `410 cursor_expired` past retention |
+| `GET` | `/api/sync/snapshot` | cookie/device | Folders/bookmarks + cursor |
+| `GET` | `/api/sync/changes?since=` | cookie/device | Change feed with tombstones; `410 cursor_expired` past retention |
 | `POST` | `/api/sync/ops` | device | Idempotent batch of folder/bookmark changes with `baseVersion`; deletion guard |
 | `POST` | `/api/sync/status` | device | Report sync direction and pending counts for Devices |
 | `POST` | `/api/sync/history` | device | Idempotent history batch |

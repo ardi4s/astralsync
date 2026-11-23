@@ -53,10 +53,10 @@ requirements note.
   - `Makefile`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`.
   - GitHub Actions runs Go tests/vet, web tests/typecheck/build, and extension
     tests/typecheck/builds.
-  - _Requirements: R14.9, R16.7_
+  - _Requirements: R16.7_
 
 - [x] **0.7 Deterministic seed**
-  - Six folders, 8 bookmarks, 8 history events, 4 open tabs, 2 devices.
+  - Four folders, 8 bookmarks, 8 history events, 4 open tabs, 2 devices.
   - Seed only runs on an empty database.
   - _Requirements: R16.5_
 
@@ -132,7 +132,7 @@ requirements note.
 - [x] **3.5 Scheduler and status**
   - One-minute alarm, event-triggered debounced sync, popup last-sync/error,
     counts, badge.
-  - _Requirements: R4.11, R4.13_
+  - _Requirements: R4.11_
 
 - [x] **3.6 Popup and options**
   - Save this tab, Sync now, Options, dashboard link.
@@ -142,7 +142,7 @@ requirements note.
 - [x] **3.7 Extension tests and real-browser E2E**
   - Vitest config invariants; Playwright persistent context with real MV3
     service worker: pair, pull 8, push local, opt-in tabs/history, popup save,
-    revoke.
+    revoke. (2026-11-22, local one-off script, not in the repository.)
   - _Requirements: R14.5, R16.7_
 
 ### M4 — History and Tabs
@@ -187,15 +187,15 @@ requirements note.
 
 - [x] **5.3 Typed API and query layer**
   - Single fetch layer, `ApiError`, CSRF-aware mutations, React Query caches.
-  - _Requirements: R9.2, R13.2_
+  - _Requirements: R9.2, R13.7_
 
 - [x] **5.4 Overview**
   - Counts, recently saved, paired devices, recent activity, quick actions.
-  - _Requirements: R9.3_
+  - _Requirements: R9.1_
 
 - [x] **5.5 Bookmarks and search**
   - Folder rail, table, tags, keyword search, add dialog.
-  - _Requirements: R3.2, R9.4, R9.5 (keyword only)_
+  - _Requirements: R3.2, R9.2, R9.6 (keyword only)_
 
 - [x] **5.6 History and tabs pages**
   - Timeline/list, filter, Promote to Inbox, read-only labeling.
@@ -203,7 +203,7 @@ requirements note.
 
 - [x] **5.7 Devices**
   - Device rows, heartbeat/online state, pairing modal with code copy, revoke.
-  - _Requirements: R2.6–R2.9, R7.11_
+  - _Requirements: R2.6–R2.10, R9.5_
 
 - [x] **5.8 Settings and share fallbacks**
   - Theme light/dark/system, Android guide, draggable bookmarklet, iOS Shortcut
@@ -264,13 +264,14 @@ requirements note.
 - [x] **7.4 Build and type gates**
   - `go test ./...`, `go vet ./...`, web tests/typecheck/build, extension
     tests/typecheck/build:chrome/build:firefox.
-  - _Requirements: R14.9_
+  - _Requirements: R16.7_
 
 ### M8 — Demo and Submission Materials
 
-- [x] **8.1 README and SUBMISSION**
-  - English quick start, architecture, feature list, security, limitations,
-    Kiro usage, third-party disclosures.
+- [x] **8.1 README and submission text**
+  - README: English quick start, architecture, feature list, security, tests,
+    Kiro artifact links, third-party disclosures. The Devpost description and
+    Kiro write-up are drafted locally (git-ignored `SUBMISSION.md`).
   - _Requirements: R16.3, R16.4, R16.6_
 
 - [x] **8.2 Demo script and video script**
@@ -289,7 +290,7 @@ requirements note.
 - [ ] **8.5 Publish the public video**
   - Script and local recording workflow are ready; a public URL must be added
     before Devpost submission.
-  - _Requirements: R16.4_
+  - _Requirements: R16.6_
 
 - [ ] **8.6 Push the public repository and submit**
   - The working tree is complete but the remote URL and submission form are
@@ -323,18 +324,21 @@ Still deferred:
 - [ ] **History retention purge and settings (R6.6, R6.7).** Rows are stored;
   no maintenance job runs. (The 90-day purge covers tombstones, the change log
   and sync operation results only.)
-- [ ] **Tabs TTL cleanup (R7.5).** Complete snapshots replace rows; stale rows
+- [ ] **Tabs TTL cleanup (R7.3, R7.8).** Complete snapshots replace rows; stale rows
   are not purged on a timer.
 - [ ] **AI tagging, embeddings, and hybrid search (R11).** No provider is
   configured; keyword search and manual tags are delivered.
 - [ ] **Rate limiting on sync/share (R13.9).** Sign-in and pairing are limited
   (see the 2026-11-22 follow-up and S12); the rest is a reverse-proxy concern in
   `docs/security.md`.
+- [ ] **Structured logs and diagnostics (R14.7, R14.8).** Request logs carry
+  method, path, duration and request ID, not route template, status or device;
+  there is no diagnostic status endpoint.
 - [ ] **CSP for the app (R13.6).** Only cached cover and icon responses carry a
   CSP.
-- [ ] **Backup/restore automation (R14.8).** The SQLite file and Docker volume
+- [ ] **Backup/restore automation (R14.9).** The SQLite file and Docker volume
   are the backup unit; no scheduler ships.
-- [ ] **Native iOS/Safari extension (R12.7).** Bookmarklet/Shortcut are the
+- [ ] **Native iOS/Safari extension (R12.9).** Bookmarklet/Shortcut are the
   supported paths.
 - [ ] **Multi-tenant accounts, public sharing, teams.** Out of scope.
 
@@ -352,7 +356,8 @@ cd extension && bun run test && bun run typecheck \
   && bun run build:chrome && bun run build:firefox
 ```
 
-Browser evidence for 2026-11-22:
+Browser evidence for 2026-11-22 (local one-off scripts, not in the repository;
+the reproducible checks are `scripts/e2e-*.mjs`, see S11):
 
 - Web Playwright: 21/21 pass, no unexpected console errors.
 - Extension Playwright: 17/17 pass with the real MV3 service worker.
@@ -428,7 +433,7 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **S8** Root picker and boundary guard (R17.8). `src/lib/rootPicker.ts` (top-level node never offered, warnings for browser folders and for a folder that contains the current one), Options "Sync folder" with an inline confirmation (name, counts, what happens), `choose-root`/`reset-root` messages; a chosen folder that disappears is an error, not a reason to create another. Every local write goes through `BrowserLocalTree`, which walks up to the root before writing. Switching folders is a first run: merge by URL, no deletions; the old folder is left as is. E2E 41/41. Found and fixed: a bookmark placed straight into the root moved into Inbox only on the second run.
 - [x] **S9** Strategies, push/pull once, notify-only, preview, device heartbeat (R17.13–R17.15). One-way strategies reuse the three-way merge with the losing side as base; a first run is always a merge without deletions. `planOnly` returns pending counts and a preview (titles stay in the browser). Options "Sync direction" + "Only tell me about changes"; popup Preview, Push once, Pull once (inline confirmation), count badge. `POST /api/sync/status` (counts only) shown on Devices. 87 extension tests, 187 web tests; E2E 52/52.
 - [x] **S10** Ignored-items report, sync log, backoff (R17.16, R17.17). `src/lib/syncLog.ts` (1000-entry ring buffer of counts and error kinds; a test runs real syncs with secret titles and URLs and asserts none reach an entry), reasons shown in popup and Options; `src/lib/schedule.ts` (1 min doubling to 1 h, reset on success; Sync now and a returning connection skip the wait). 95 extension tests; E2E 61/61.
-- [x] **S11** End-to-end verification and docs. Gates on 2026-11-23: `go vet` + `go test ./...` (124 tests), web 187/187 + build, extension 96/96 + Chrome and Firefox builds, token audit, convergence 400 seeds × 12 rounds, Playwright `e2e-extension-sync` 61/61, `e2e-folders` 15/15, `e2e-deleted` 8/8. README, SUBMISSION (Floccus disclosure), `docs/architecture.md`, `docs/api.md`, `docs/browser-matrix.md` (Firefox sync not run: manual checklist), `docs/demo.md` updated.
+- [x] **S11** End-to-end verification and docs. Gates on 2026-11-23: `go vet` + `go test ./...` (124 tests; 132 after S12), web 187/187 + build, extension 96/96 + Chrome and Firefox builds, token audit, convergence 400 seeds × 12 rounds, Playwright `e2e-extension-sync` 61/61, `e2e-folders` 15/15, `e2e-deleted` 8/8. README, SUBMISSION (Floccus disclosure), `docs/architecture.md`, `docs/api.md`, `docs/browser-matrix.md` (Firefox sync not run: manual checklist), `docs/demo.md` updated.
 - [x] **S12** Fixes found by the documentation audit (2026-11-23). Cached cover
   and icon files are removed on every delete path: sync `deleteBookmark`,
   cascading folder delete, and the retention purge (which also clears files left

@@ -1,11 +1,12 @@
 # Design Document — AstralSync
 
 > **How to read this document.** Sections 1–16 are the original target design.
-> Where they describe the delivered state they say so (for example 5.2 and 5.8).
-> Retention (4.5), the bookmark sync that shipped and the extension layout
-> differ from sections 4.5, 6 and 7 and is described
-> in the addendum "full two-way bookmark sync (R17)" near the end; the source of
-> truth for what is done is `tasks.md`.
+> Where they describe the delivered state they say so (5.2, 5.8 and the notes
+> marked "Delivered"). Retention (4.5), the sync engine (6), the extension (7),
+> AI (9), security details and data controls (10.2–10.4), the demo script (14.2)
+> and the traceability table (15) are target design and partly not built. The
+> bookmark sync that shipped is described in the addendum "full two-way bookmark
+> sync (R17)" near the end; the source of truth for what is done is `tasks.md`.
 
 ## 1. Overview
 
@@ -122,7 +123,8 @@ flowchart TB
 │   ├── steering/
 │   │   ├── product.md
 │   │   ├── tech.md
-│   │   └── structure.md
+│   │   ├── structure.md
+│   │   └── geist.md
 │   └── hooks/
 ├── server/
 │   ├── cmd/astralsync/main.go
@@ -130,8 +132,11 @@ flowchart TB
 │   │   ├── api/          # HTTP handlers, middleware, DTOs
 │   │   ├── auth/         # sessions, API keys, CSRF
 │   │   ├── config/       # environment
-│   │   ├── model/        # shared models, URL normalization
-│   │   ├── store/        # SQLite, migrations, seed, queries
+│   │   ├── meta/         # page metadata fetch
+│   │   ├── media/        # cached cover and icon files
+│   │   ├── model/        # shared models, sync operation types, URL normalization
+│   │   ├── store/        # SQLite, migrations, seed, queries, change feed, sync ops
+│   │   ├── thumb/        # cover cards
 │   │   └── webui/        # static files + SPA fallback
 │   └── go.mod
 ├── extension/
@@ -139,7 +144,8 @@ flowchart TB
 │   │   ├── background.ts
 │   │   ├── popup/
 │   │   └── options/
-│   ├── src/lib/          # config, sync, shared helpers
+│   ├── src/lib/          # config, sync orchestration, root picker, schedule, log
+│   ├── src/lib/sync/     # sync engine and the root-guarded bookmarks adapter
 │   ├── wxt.config.ts
 │   └── package.json
 ├── web/
@@ -498,12 +504,13 @@ CREATE VIRTUAL TABLE history_fts USING fts5(
 | History events | 30 days (1–365 configurable) | Target: `expires_at` + hourly purge. Not built: only new events older than retention are refused |
 | Active tabs | 2 minutes since last heartbeat | Target: TTL purge. Not built: a complete snapshot replaces the device's rows |
 | Web sessions | 7 days absolute (no idle timeout) | expired sessions are rejected; rows are not cleaned up |
-| AI jobs | 30 days after terminal state | cleanup |
-| Embeddings | Until content changes or AI disabled | content-hash replacement |
+| AI jobs | 30 days after terminal state | Target only; no AI tables are built |
+| Embeddings | Until content changes or AI disabled | Target only; not built |
 | Sync operation results (`clientOpId`) | 7 days | daily purge (delivered) |
-| Pairing codes | 10 minutes | expiry cleanup |
+| Pairing codes | 10 minutes | expired codes are refused; rows are not cleaned up |
 
-Maintenance runs in a single goroutine with a lease row in `settings` (or a `maintenance_lease` table) to avoid duplicate work if the process is temporarily scaled. For the MVP one replica is expected; the lease still makes restarts safe.
+Delivered: one goroutine purges tombstones, the change log and operation
+results at start and every 24 hours. Target: maintenance runs in a single goroutine with a lease row in `settings` (or a `maintenance_lease` table) to avoid duplicate work if the process is temporarily scaled. For the MVP one replica is expected; the lease still makes restarts safe.
 
 ### 4.6 Canonical Folder Roots
 
@@ -751,7 +758,7 @@ record payload.
 | Sync batch | 200 operations; results kept 7 days |
 | Tombstones and change log | 90 days |
 | History retention | 30 days configured; purge job deferred |
-| Tab TTL | 120 seconds configured; cleanup deferred |
+| Tab TTL | `ASTRALSYNC_TAB_TTL_SECONDS` is parsed but not used yet; cleanup deferred |
 | Login rate limit | 5 failures per client address, 20 per email, 15 minutes |
 | Pairing rate limit | 5 wrong or expired codes per client address, 20 in total, 15 minutes |
 | Sync rate limits | not built; use a reverse proxy |
@@ -1303,7 +1310,7 @@ For 10,000 embeddings, brute-force cosine in Go is acceptable. If the deployment
 | Asset | Adversary | Mitigation |
 |---|---|---|
 | Bookmark/history metadata | Network attacker | TLS, secure cookies, HSTS at proxy |
-| Device API key | Malicious website / XSS | Bearer header only, no URL params, CSP, no third-party scripts |
+| Device API key | Malicious website / XSS | Bearer header only, no URL params, no third-party scripts (an app-wide CSP is target, not built) |
 | Owner session | CSRF/XSS | HttpOnly cookie, SameSite, CSRF token, output escaping |
 | Pairing code | Guessing | Target: 8-char random, rate limited. Delivered: 6 digits, 10-minute TTL, one-time, wrong codes limited per address and in total (see `docs/security.md`) |
 | SQLite file | Local compromise | OS file permissions, volume access control, backups encrypted at rest by operator |
@@ -1316,8 +1323,8 @@ For 10,000 embeddings, brute-force cosine in Go is acceptable. If the deployment
 - Login throttling: in-memory counters of failed sign-ins, 5 per client address and 20 per email within 15 minutes, then `429` with `Retry-After`. Behind a reverse proxy, `ASTRALSYNC_TRUST_PROXY=true` makes the client address the last `X-Forwarded-For` entry; otherwise the header is ignored. A restart clears the counters.
 - Session token: 32 random bytes, base64url, stored as SHA-256 hash; cookie value never logged.
 - CSRF token: 32 random bytes, returned by `/v1/auth/me`, required on cookie-authenticated non-GET requests.
-- Device key: `st_` prefix + 32 random bytes; Argon2id hash (64 MiB, 3 iterations, 2 lanes); prefix stored for display.
-- Pairing code: Crockford base32, 8 characters, hashed at rest, single use.
+- Device key: `st_` prefix + 32 random bytes; stored as a SHA-256 hash (delivered; Argon2id was the original target and is unnecessary for a 256-bit random key); prefix stored for display.
+- Pairing code: delivered as 6 random digits, stored in plain text for its 10-minute life, single use, with wrong codes limited per address and in total. Target: Crockford base32, 8 characters, hashed at rest.
 - Rate limits are in-memory per process; document that a multi-replica deployment needs a shared limiter.
 
 ### 10.3 Input and Output Safety
@@ -1325,7 +1332,7 @@ For 10,000 embeddings, brute-force cosine in Go is acceptable. If the deployment
 - URL validation: parse, require `http`/`https`, reject credentials in URL? Allow but display safely; cap length.
 - Normalize URL for dedupe: lowercase scheme/host, remove default ports, strip fragment, preserve path/query, sort? Do not sort query to avoid changing semantics.
 - SQL: parameterized queries only; no string interpolation into FTS `MATCH` without escaping.
-- HTML: React escapes by default; any rich text is disallowed. CSP: `default-src 'self'`; images from `https:` and `data:` (for fallback icons); connect-src `'self'` plus configured AI? AI is server-side, so no.
+- HTML: React escapes by default; any rich text is disallowed. CSP (target, not built; R13.6 deferred): `default-src 'self'`, images from `'self'` and `data:`. Delivered: only cached cover and icon responses carry a sandbox CSP.
 - File uploads: none in MVP.
 - Server-side fetching (delivered, replacing the original "no fetch" plan): the
   server requests saved pages and their cover and icon images, including private
@@ -1334,6 +1341,9 @@ For 10,000 embeddings, brute-force cosine in Go is acceptable. If the deployment
 - Open redirects: `/share` redirect only to known internal paths.
 
 ### 10.4 Data Controls
+
+Not built (R13.11 deferred), except device revocation and the README statement
+that the server can read stored metadata:
 
 - Export: JSON containing bookmarks, folders, tags, history metadata, devices (no API keys or session tokens).
 - Delete all: transactional deletion of owner-scoped rows, then `VACUUM` outside the request path; API key/session invalidation.
@@ -1487,7 +1497,7 @@ At least one useful hook is committed, for example:
 - **Before task completion:** run `go vet ./...` and `npm run typecheck` in the touched workspace.
 - **On spec change:** run a Markdown link/structure check and remind the agent to update traceability.
 
-Hooks must not print secrets or run destructive commands. The final repository documents which hooks were used and their impact in `SUBMISSION.md`.
+Hooks must not print secrets or run destructive commands. `.kiro/hooks/README.md` lists the hooks; their impact is described in the Devpost write-up.
 
 ### 13.4 Property-Based Testing and Evidence
 
@@ -1548,6 +1558,7 @@ Hooks must not print secrets or run destructive commands. The final repository d
 | R14 | 6, 9, 11 | benchmarks, P1–P10, load smoke |
 | R15 | 8.7 | axe, contrast, keyboard, 360px, reduced motion |
 | R16 | 13, 14 | repo audit, `.kiro` check, video, submission checklist |
+| R17 | Addendum 2026-11-23 | `api/folders_test.go`, `changes_test.go`, `ops_test.go`, `cleanup_test.go`; extension `sync/*.test.ts` incl. convergence; `scripts/e2e-*.mjs` |
 
 ## 16. Risks and Mitigations
 
