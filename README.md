@@ -17,8 +17,19 @@ yourself. No cloud account, no telemetry, no page content.
 - **Safari and iOS fallbacks**: a draggable bookmarklet and a copyable iOS
   Shortcut template, both using the same share route.
 - **Browser extension pairing** with one-time codes and hashed device keys.
-- **Two-way bookmark creation** through a dedicated `AstralSync` folder, leaving
-  the rest of the browser tree untouched.
+- **Two-way bookmark sync** of nested folders, order, renames, moves and
+  deletions, inside one sync folder per browser (by default a dedicated
+  `AstralSync` folder; another can be picked after a confirmation). Nothing
+  outside that folder is read or touched. Safety: a run that would delete or add
+  more than 20% of the items (at least 5) waits for **Apply once** or **Cancel**
+  in the popup; an edit made elsewhere beats a deletion; deleted bookmarks stay
+  in **Recently deleted** for 90 days. Per browser you choose **Both ways**,
+  **Send only** or **Receive only**, can **Push once** / **Pull once**,
+  **Preview** the planned changes, or let automatic runs **only tell you** what
+  is waiting. The sync design is inspired by Floccus; the implementation is
+  written independently and copies no Floccus code.
+- **Folder management** in the dashboard: create, rename, move and delete
+  nested folders (deleting one moves its contents to Inbox).
 - **Opt-in tab snapshots** and **opt-in history import**, both read-only in the
   dashboard and excluded from private windows.
 - **Promote to Bookmark** from history and open tabs.
@@ -44,7 +55,6 @@ yourself. No cloud account, no telemetry, no page content.
 
 ### Deliberately out of scope for this MVP
 
-- Bookmark editing, deletion propagation, and folder CRUD in the web UI.
 - AI tagging or semantic search. The spec keeps them optional; this build keeps
   keyword search and manual tags working without a provider.
 - Safari/iOS extensions. Those platforms use the bookmarklet/Shortcut paths.
@@ -167,8 +177,20 @@ bun run build:firefox    # .output/firefox-mv2
 Load the unpacked build, open **Devices** in the dashboard, generate a one-time
 code, then paste it into the extension's Options page.
 
-- The extension reconciles a dedicated **AstralSync** folder under Other
-  Bookmarks. It never touches your personal folders.
+- Bookmark sync works inside one folder: the dedicated **AstralSync** folder
+  under Other Bookmarks, or another folder you pick in Options → Sync folder.
+  The browser's top-level node cannot be picked. Every write is checked against
+  that folder first.
+- The first sync with a folder merges it with the vault by address and deletes
+  nothing. After that, folders, order, renames, moves and deletions sync both
+  ways. The vault's top-level folders (Bookmarks bar, Other bookmarks, Inbox,
+  Mobile bookmarks and your own) appear inside the sync folder; a bookmark saved
+  straight into the sync folder goes to Inbox.
+- The popup offers Sync now, Preview, Push once and Pull once, and shows a
+  review with Apply once / Cancel when a run would delete or add a lot.
+- Options → Sync log keeps the last 1000 runs in the browser: counts and error
+  kinds only, never titles or addresses. Failed runs retry after 1, 2, 4… minutes,
+  up to an hour.
 - Tab snapshots and history are opt-in in Options. Private/incognito windows are
   excluded.
 - The popup can save the current tab, run a sync, and show last-sync/error state.
@@ -191,6 +213,10 @@ original spec contract. Key endpoints:
 | `POST` | `/api/bookmarks/{id}/fetch-metadata` | cookie+CSRF/device | Refresh cover, icon, description |
 | `GET` | `/api/bookmarks/{id}/cover`, `/favicon` | cookie/device | Cached image served by this server |
 | `GET` | `/api/folders` | cookie/device | Folder tree with counts |
+| `POST` | `/api/folders` | cookie+CSRF/device | Create a folder (nested, depth ≤ 8) |
+| `PATCH`/`DELETE` | `/api/folders/{id}` | cookie+CSRF/device | Rename or move; delete (contents go to Inbox, or `?cascade=true`) |
+| `GET` | `/api/bookmarks/deleted` | cookie/device | Recently deleted (90 days) |
+| `POST` | `/api/bookmarks/{id}/restore` | cookie+CSRF/device | Restore a deleted bookmark |
 | `GET` | `/api/history` | cookie/device | Read-only timeline |
 | `POST` | `/api/history/{id}/promote` | cookie+CSRF/device | Promote to Inbox |
 | `GET` | `/api/tabs` | cookie/device | Read-only open tabs |
@@ -200,6 +226,9 @@ original spec contract. Key endpoints:
 | `POST` | `/api/devices/pair` | code | Create device + API key |
 | `DELETE` | `/api/devices/{id}` | cookie+CSRF | Revoke |
 | `GET` | `/api/sync/snapshot` | device | Folders/bookmarks + cursor |
+| `GET` | `/api/sync/changes?since=` | device | Change feed with tombstones; `410 cursor_expired` past retention |
+| `POST` | `/api/sync/ops` | device | Idempotent batch of folder/bookmark changes with `baseVersion`; deletion guard |
+| `POST` | `/api/sync/status` | device | Report sync direction and pending counts for Devices |
 | `POST` | `/api/sync/history` | device | Idempotent history batch |
 | `POST` | `/api/sync/tabs` | device | Complete tab snapshot |
 
@@ -247,23 +276,31 @@ make typecheck
 make build
 ```
 
-Verified in this repository:
+Verified in this repository (2026-11-23):
 
-- `go test ./...` — 6 API tests, including duplicate share, CSRF, pairing,
-  revoked codes, history idempotency, complete tab replacement, and
-  bearer-over-cookie precedence.
-- `bun run test` in `web` — 10/10.
-- `bun run test` in `extension` — 3/3.
-- `bun run build` in `web`.
-- `bun run build:chrome` and `bun run build:firefox` in `extension`.
-- `bun run audit:tokens` — 96 color keys, component references, generated
-  variables, and no raw colors in app/extension source.
-- Playwright Chromium smoke run — 21 checks: login, overview, bookmark table,
-  share save, duplicate handling, settings layout, devices pairing, dark theme,
-  accessible names, mobile overflow, and console errors.
-- Playwright extension run — 17 checks with the real MV3 service worker:
-  pairing, managed-folder pull, local push, opt-in tabs/history, popup save,
-  and revocation. This run found and fixed cookie-vs-bearer auth precedence.
+- `go vet ./...` and `go test ./...` — 124 tests, including folder rules,
+  tombstones and the change feed, cursor expiry after a purge, idempotent sync
+  batches, edit-beats-delete conflicts, the deletion guard and the URL
+  re-normalization migration.
+- `bun run test` in `web` — 187/187.
+- `bun run test` in `extension` — 96/96, including a seeded simulation of two
+  browsers and the dashboard editing at random (160 scenarios by default;
+  `CONVERGENCE_SEEDS=800 CONVERGENCE_ROUNDS=14` was also run), fault injection
+  at every batch and browser write, and a check that no title or address can
+  reach the sync log.
+- `bun run build` in `web`; `bun run build:chrome` and `bun run build:firefox`
+  in `extension`.
+- `bun run audit:tokens` — no raw colors in app or extension source.
+- Playwright, real browsers:
+  - `scripts/e2e-extension-sync.mjs` — 61 checks with two Chrome profiles and the
+    real MV3 service worker: nested folders, moves and order both ways,
+    deletions and restore, edit beats delete, the failsafe with Apply once and
+    Cancel, picking another sync folder, notify-only, preview, Receive only,
+    Push once, the sync log, backoff, and that bookmarks outside the sync folder
+    are never touched.
+  - `scripts/e2e-folders.mjs` — 15 checks (folder manager, 390px phone layout).
+  - `scripts/e2e-deleted.mjs` — 8 checks (Recently deleted and restore).
+  - The earlier web smoke run (21 checks) and extension run (17 checks).
 
 See [`docs/browser-matrix.md`](docs/browser-matrix.md) for what was exercised in
 a real browser and what remains manual.

@@ -1,13 +1,16 @@
 # Browser matrix
 
-Tested on 2026-11-22 with the built PWA and the Chrome MV3 extension.
+Tested on 2026-11-22 with the built PWA and the Chrome MV3 extension, and on
+2026-11-23 for two-way bookmark sync, folders and Recently deleted.
 
 | Target | Build | Automated check | Result | Notes |
 |---|---|---|---|---|
 | Chromium (Playwright 1.65, Linux arm64) | `web/dist` | Login, overview counts, bookmark table, share save, duplicate, settings, devices pairing, dark theme, accessible names, mobile overflow | **Pass** | 21 checks, 9 screenshots. See `docs/screenshots/`. |
 | Chromium + Chrome MV3 extension (Playwright persistent context) | `extension/.output/chrome-mv3` | Pairing UI, key storage, managed folder pull, local push, opt-in tabs/history, popup save, device revocation | **Pass** | 17 checks. Real MV3 service worker, no mocked browser APIs. |
+| Two Chromium profiles + Chrome MV3 extension (Playwright persistent contexts) | `extension/.output/chrome-mv3`, fresh server | `scripts/e2e-extension-sync.mjs`: two-way sync of nested folders, moves, order, renames, deletions, restore, edit beats delete, failsafe with Apply once / Cancel, sync folder picker, notify-only, preview, receive only, push once, ignored items, sync log, backoff, outside-folder isolation | **Pass** | 61 checks, real MV3 service workers, real `chrome.bookmarks`. 2026-11-23. |
+| Chromium (Playwright) | `web/dist` | `scripts/e2e-folders.mjs` (folder manager, 390px) and `scripts/e2e-deleted.mjs` (Recently deleted, restore) | **Pass** | 15 + 8 checks. 2026-11-23. |
 | Chrome MV3 extension | `wxt build -b chrome` | `tsc --noEmit`, config tests, load manifest | **Build pass** | Full pairing/sync exercised as above. |
-| Firefox MV2 extension | `wxt build -b firefox` | `tsc --noEmit` | **Build pass** | Browser APIs are feature-detected; manual load remains. |
+| Firefox MV2 extension | `wxt build -b firefox` | `tsc --noEmit` | **Build pass** | Browser APIs are feature-detected. Bookmark sync was **not** run in Firefox (none on the test host); load it manually and follow the checklist below. Firefox Sync for bookmarks at the same time is discouraged: it can change bookmark IDs. |
 | Android Chrome PWA | `manifest.webmanifest` | Manifest contract, share route in mobile viewport | **Contract pass** | Physical-device share-sheet test remains manual. |
 | Safari macOS | PWA + bookmarklet | Settings renders a real `javascript:` href; share route | **Contract pass** | No Safari extension. |
 | iOS Safari | PWA + Shortcut | Template and guide render | **Contract pass** | No iOS extension. |
@@ -260,3 +263,21 @@ Backspace "leaving" then removed. No page errors. Reduced motion: palette and
 popover fade only, switch thumb ~0s. 390px: no palette, no layout change.
 Side effect of this run: one seeded history visit ("Go by Example: Slices") was
 promoted to Inbox in the dev database.
+
+## Two-way bookmark sync checklist (manual, per browser)
+
+Run on a fresh profile with a test vault.
+
+1. Pair, then Sync now: the sync folder shows Bookmarks bar, Other bookmarks,
+   Inbox and Mobile bookmarks with the vault's bookmarks.
+2. Create a folder with two bookmarks inside Other bookmarks; Sync now; the
+   dashboard shows them nested.
+3. Drag a bookmark to another folder and reorder two; Sync now; check the
+   dashboard and a second browser.
+4. Delete one bookmark; Sync now; it is gone from the dashboard and listed under
+   Recently deleted; restore it and Sync now.
+5. Delete seven bookmarks at once; the popup shows **Needs review**; Cancel keeps
+   them in the vault; Sync now and Apply once removes them.
+6. Options → Sync folder → pick another folder; confirm; it fills with the vault
+   and the old folder stays untouched.
+7. A bookmark outside the sync folder never appears in the dashboard.

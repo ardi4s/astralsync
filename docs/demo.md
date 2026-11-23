@@ -79,9 +79,24 @@ session.
 3. Open the extension's **Options**, paste the code, and pair.
 4. Open the popup. Press **Save this tab**; the popup reports the bookmark.
 5. Press **Sync now**. The status shows vault bookmarks, tabs, and history.
-6. Open the browser's **Other bookmarks → AstralSync** folder. The seeded
-   bookmarks have been pulled into a dedicated folder; personal folders were not
-   touched.
+6. Open the browser's **Other bookmarks → AstralSync** folder. It holds the
+   vault's folders (Bookmarks bar, Other bookmarks, Inbox, Mobile bookmarks) with
+   the seeded bookmarks inside; personal folders were not touched.
+
+### 6b. Two-way sync and the failsafe (40s)
+
+1. In the browser, create **AstralSync → Other bookmarks → Reading** and drag a
+   bookmark into it. Wait two seconds (or press Sync now). In the dashboard,
+   **Bookmarks → Folders** shows *Reading* nested under Other bookmarks.
+2. Delete that bookmark in the browser. It leaves the dashboard and appears in
+   **Bookmarks → Recently deleted**. Press **Restore**; after the next sync it is
+   back in the browser.
+3. Select seven bookmarks in the browser's bookmark manager and delete them. The
+   toolbar badge turns to **?** and the popup shows **Needs review** with the
+   counts. Press **Cancel**: nothing changed in the vault. Press **Sync now**, then
+   **Apply once**: they move to Recently deleted.
+4. Optional: Options → **Sync direction → Receive only**, rename a bookmark in the
+   browser, Sync now: the rename is undone.
 
 If demonstrating tabs/history, enable them in Options first. They are opt-in and
 private windows are excluded.

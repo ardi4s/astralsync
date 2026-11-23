@@ -187,6 +187,60 @@ Dedupe is `(device, normalized URL, visitedAt)`. Returns
 Maximum 100 tabs. A complete snapshot replaces the device's active set; an
 incomplete one only upserts. Private windows are filtered client-side.
 
+## Bookmark sync (device bearer)
+
+### `GET /api/sync/changes?since=<cursor>&limit=<n>`
+
+Changes after `since`, oldest first, at most 500. Several changes to one item
+collapse into its current state. `upsert` carries `folder` or `bookmark`;
+`delete` carries the ID and the version it was deleted at.
+
+```json
+{ "changes": [{ "cursor": 41, "entityType": "bookmark", "entityId": "…", "operation": "delete", "version": 3 }],
+  "cursor": 41, "hasMore": false }
+```
+
+A cursor older than the 90-day history answers `410` with code `cursor_expired`;
+fetch `/api/sync/snapshot` again.
+
+### `POST /api/sync/ops`
+
+```json
+{ "confirm": false,
+  "ops": [
+    { "clientOpId": "r1-1", "type": "createFolder", "name": "Reading", "parentId": "" },
+    { "clientOpId": "r1-2", "type": "createBookmark", "url": "https://go.dev/", "title": "Go", "folderRef": "r1-1" },
+    { "clientOpId": "r1-3", "type": "deleteBookmark", "id": "…", "baseVersion": 2 },
+    { "clientOpId": "r1-4", "type": "reorder", "parentId": "…", "children": [{ "type": "bookmark", "id": "…" }] }
+  ] }
+```
+
+Types: `createFolder`, `updateFolder`, `deleteFolder`, `createBookmark`,
+`updateBookmark`, `deleteBookmark`, `reorder`. Each result has a `status`:
+`applied`, `merged` (a create matched an existing item), `conflict` (a delete
+older than the item's last edit: the edit wins), `rejected` or `gone`. Sending a
+`clientOpId` again returns the stored result with `replayed: true` for 7 days.
+A batch that deletes more than max(5, 20%) of the vault answers `409`
+`deletion_guard` with `details.deletes` and `details.limit` unless `confirm` is
+true.
+
+### `POST /api/sync/status`
+
+`{ "strategy": "merge|upload|download", "notifyOnly": false, "pending": 0, "ignored": 0, "needsReview": false }`
+→ `204`. Counts only; shown on the Devices page.
+
+## Folders and Recently deleted (web session or device)
+
+- `POST /api/folders` `{ "name", "parentId"? }` → `201 { folder }`.
+- `PATCH /api/folders/{id}` `{ "name"?, "parentId"?, "position"? }` (`""` is the
+  top level). Loops, depth over 8, duplicate sibling names and changes to system
+  folders are refused.
+- `DELETE /api/folders/{id}` moves the contents to Inbox; `?cascade=true`
+  deletes them.
+- `GET /api/bookmarks/deleted` → `{ bookmarks, retentionDays: 90 }`.
+- `POST /api/bookmarks/{id}/restore` → the bookmark, in its old folder or Inbox;
+  `409` when the same address is live again.
+
 ## Rate limiting
 
 Not implemented in this MVP. Put a proxy in front for public deployments.

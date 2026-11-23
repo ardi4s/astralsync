@@ -77,27 +77,51 @@ run at startup; `ensureColumn` upgrades early databases.
 
 ## Sync model
 
-The MVP keeps the dangerous part small:
+Bookmark sync works inside one browser folder, chosen per browser (the
+`AstralSync` folder by default). The engine in `extension/src/lib/sync/` runs:
 
-- The extension reconciles a **dedicated** `AstralSync` folder under Other
-  Bookmarks. Personal folders are never read or rearranged.
-- Pull: server snapshot → create missing local bookmarks in the managed folder.
-- Push: local-only bookmarks in that folder → `POST /api/bookmarks`.
-- Server dedupe makes the push idempotent.
+1. **Pull** the vault: the change feed since the stored cursor
+   (`GET /api/sync/changes`), or a snapshot on the first run or when the cursor
+   has expired (`410 cursor_expired`).
+2. **Scan** the browser folder into the vault's ID space using the stored
+   mapping. Unmapped items are matched by URL or folder name; separators,
+   non-http(s) addresses and duplicates are ignored and reported.
+3. **Merge** three ways against the tree both sides agreed on last time. One side
+   changed: it wins. Both changed: the vault wins, except that an edit beats a
+   deletion. System folders keep the vault's name and place. Loops from
+   concurrent moves are broken; orphans go to Inbox.
+4. **Failsafe**: more than max(5, 20%) deletions or additions stop the run before
+   anything is written, unless the owner approved it or the run continues an
+   interrupted one.
+5. **Push** to the vault in idempotent batches (`POST /api/sync/ops`, one
+   `clientOpId` per operation, `baseVersion` for conflicts), parents first,
+   deletes last. Refused changes are undone locally.
+6. **Apply** to the browser through `BrowserLocalTree`, which refuses any item
+   outside the sync folder.
+7. **Remember** the agreed tree, the mapping and the cursor, only after both sides
+   were written.
+
+One-way strategies reuse the same merge with the losing side as the base. Plan
+only (notify-only, preview) stops after step 3.
+
+The server keeps every change in `sync_changes` and tombstones for 90 days;
+`sync_ops` stores operation results for 7 days so a retry is answered, not
+re-applied. Tabs and history are unchanged:
+
 - Tabs are a complete snapshot per device. A complete snapshot replaces the
   device’s active set; incomplete snapshots only upsert.
 - History is a bounded batch with `INSERT OR IGNORE` on
   `(device, normalized_url, visited_at)`.
 - Private/incognito tabs are filtered in the extension before sending.
 
-The `sync_changes` cursor is exposed in the snapshot for a future delta protocol;
-the current extension uses the snapshot directly. Deletion propagation is a
-documented limitation.
-
 ## Failure behavior
 
-- Server unreachable: popup shows the error and the last successful sync time;
-  the extension keeps running.
+- Server unreachable: popup shows the error and when it retries (1, 2, 4…
+  minutes, up to an hour); Sync now or the browser coming back online retries at
+  once.
+- Interrupted sync: nothing is remembered until both sides are written, and
+  operations are replayable, so the next run finishes the work without
+  duplicates.
 - Rejected device key: popup says to pair again; no retry storm.
 - Invalid shared text: share page offers manual add.
 - Expired session: share page preserves the URL and links to login with a safe
