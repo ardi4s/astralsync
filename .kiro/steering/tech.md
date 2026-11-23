@@ -39,11 +39,25 @@
   target must remain usable without a session and preserve the URL for login.
 - Use semantic HTML and labelled controls. Dialogs use the shared `Modal`.
 - Do not use raw hex colors, font sizes outside the Geist type scale, or one-off
-  buttons (CSS still writes many scale sizes as px literals; prefer the
-  `--type-*` tokens in new code; `audit:tokens` checks colors only). Use
-  `components/ui` and CSS variables from `@astralsync/design-tokens`.
-- Tailwind is available, but app composition lives in `web/src/styles/app.css`
-  with semantic classes and tokens.
+  buttons. Use `components/ui` and tokens from `@astralsync/design-tokens`.
+- Styling is Tailwind 4 utilities (owner decision 2026-11-23). Tokens reach
+  Tailwind through `@theme` in `web/src/styles/theme/*.css`; the default
+  Tailwind palette is disabled, so only semantic colors exist (`bg-surface`,
+  `text-text-muted`). No arbitrary color values (`bg-[#…]`, `rgb(` in a class).
+- Each component keeps its classes in a sibling `<Name>.styles.ts` built with
+  `cva`, with literal class strings so Tailwind can scan them. Merge with `cn()`
+  from `web/src/lib/cn.ts`.
+- Two styles, one markup: `web:` (≥961px, flat Geist) and `pwa:` (≤960px, iOS
+  glass). `standalone:` is only for installed-app specifics, never for the
+  phone look itself. `dark:` follows `data-theme` and the system setting.
+- Hand-written CSS is allowed only in `web/src/styles/theme/` (`@theme`,
+  `@custom-variant`) and `web/src/styles/pwa/` (`@utility` for glass with its
+  fallbacks, safe areas, scrollbars). Keep each file small and single-purpose.
+- Motion uses the `motion` library (`web/src/lib/motion.ts` holds the spring and
+  duration presets). No CSS keyframes or transitions for gesture-driven motion.
+  Toasts use `sonner` through `web/src/lib/toast.tsx`. Do not add `vaul`.
+- `select-none` only on tab bar and navigation-bar controls, never on the body:
+  URLs, codes and templates must stay selectable.
 - The PWA manifest is `web/public/manifest.webmanifest`. Its share target is
   `GET /share-target` with `title`, `text`, `url`.
 - Service worker caches the shell and falls back to `offline.html`; do not cache

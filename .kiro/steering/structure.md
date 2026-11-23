@@ -15,7 +15,9 @@
 | `web/src/pages` | route-level composition | fetch implementation |
 | `web/src/components` | shared visual primitives | business state |
 | `web/src/lib` | API client, auth, format, types, toasts, folder tree, UI hooks | JSX pages |
-| `web/src/styles` | app-level composition from tokens | new palette values |
+| `web/src/styles/theme` | `@theme` token wiring and `@custom-variant`s | component selectors, palette values |
+| `web/src/styles/pwa` | `@utility` rules that cannot be classes (glass + fallbacks, safe areas, scrollbars) | page layout |
+| `web/src/**/<Name>.styles.ts` | `cva` class maps for one component | logic, raw colors |
 | `extension/entrypoints` | background, popup, options | duplicated API logic |
 | `extension/src/lib` | config, sync orchestration, root picker, schedule, sync log | React UI |
 | `extension/src/lib/sync` | browser-independent sync engine and the root-guarded bookmarks adapter | `browser.*` outside `browserTree.ts`/`state.ts` |
@@ -27,7 +29,8 @@
 
 - New endpoint: model → store method → `api.Server` handler → register → test.
 - New page: `web/src/pages/<Name>Page.tsx` → route in `App.tsx` → sidebar item.
-- New reusable control: `web/src/components/ui` → token-backed CSS.
+- New reusable control: `web/src/components/ui/<Name>/<Name>.tsx` plus
+  `<Name>.styles.ts` (cva, Tailwind utilities from tokens).
 - New extension capability: capability check in `sync.ts`, toggle in Options,
   status count in popup. Never silently enable sensitive collection.
 - New visual constant: `packages/design-tokens/tokens.json` first, regenerate,
@@ -39,8 +42,9 @@
   `ReplaceTabs`). JSON tags are camelCase.
 - React: `PascalCase.tsx` for components, `useX` hooks, `camelCase.ts` for
   utilities.
-- CSS: `as-` prefix, BEM-ish blocks (`as-share__status`), state with data
-  attributes where possible.
+- Styles: Tailwind utilities in `*.styles.ts`; component state through data
+  attributes and `data-[state=…]:` variants. Tests and scripts select by role,
+  label or `data-*`, never by a styling class.
 - IDs are opaque; never derive behavior from UUID contents.
 
 ## API and data rules

@@ -31,8 +31,8 @@ checks that no raw colors appear outside the token package.
   14–16px with 20–26px leading.
 - Desktop (≥961px) weights are one step lighter than the Geist defaults (owner
   decision 2026-11-23): 300 body, 400 interactive and emphasis, 500 titles. Use
-  the `--font-weight-*` tokens, never a literal weight, in `web/` outside
-  ios/*.css. (The extension's small popup and options pages keep their own
+  the `--font-weight-*` tokens (as `web:font-*` utilities), never a literal
+  weight. (The extension's small popup and options pages keep their own
   literal weights.)
 - Do not introduce a serif or display face. Do not use all-caps tracked labels
   beyond the small kicker scale.
@@ -47,12 +47,15 @@ checks that no raw colors appear outside the token package.
   desktop (≥961px) stays Geist and flat.** On mobile: iOS system colors
   (systemBlue tint, systemGreen/Red for actions), glass on cards, grouped lists,
   chips, sheets, navigation bar and tab bar, and a soft ambient cover backdrop
-  behind content. Use only `--material-glass-*`, `--glass-*` and `--shadow-glass`
-  tokens from `materials.css`/`ios/theme.css`; no raw colors. Every glass rule
-  needs a solid fallback for no `backdrop-filter` and
+  behind content. Written as `pwa:` utilities next to the `web:` ones in each
+  component's `*.styles.ts` (owner decision 2026-11-23: one markup, two styles).
+  Use only `--material-glass-*`, `--glass-*` and `--shadow-glass` tokens through
+  the `glass-*` utilities in `web/src/styles/pwa/`; no raw colors. Every glass
+  utility needs a solid fallback for no `backdrop-filter` and
   `prefers-reduced-transparency`, and `html.as-glass-lite` must downgrade blur.
-  Motion is spring-based (`ios/motion.css`), uses view-transition push/pop and
-  only animates `transform` and `opacity`; reduced motion becomes a crossfade.
+  Motion is spring-based through the `motion` library (`web/src/lib/motion.ts`
+  presets), interruptible, and only animates `transform` and `opacity`; reduced
+  motion becomes a crossfade.
 - Tables use 1px separators, generous row height, and no zebra stripes.
 
 ## The stitched seam

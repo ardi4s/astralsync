@@ -69,8 +69,8 @@ try {
   const goRow = dialog.locator("li", { hasText: /^Go/ });
   const readingRow = dialog.locator("li", { hasText: /^Reading/ });
   const goIndent = (await goRow.first().boundingBox()).x + 0;
-  const goName = (await goRow.first().locator(".as-folder-manager__name").boundingBox()).x;
-  const readingName = (await readingRow.first().locator(".as-folder-manager__name").boundingBox()).x;
+  const goName = (await goRow.first().locator("[data-folder-name]").boundingBox()).x;
+  const readingName = (await readingRow.first().locator("[data-folder-name]").boundingBox()).x;
   check("subfolder is indented", goName > readingName, `${goName} vs ${readingName} (${goIndent})`);
 
   await dialog.getByRole("button", { name: "Rename Go" }).click();
@@ -92,7 +92,7 @@ try {
   await dialog.getByLabel(/Move “Golang” to/).selectOption("");
   await dialog.getByRole("button", { name: "Move folder" }).click();
   await dialog.getByRole("button", { name: "New folder" }).waitFor();
-  const movedX = (await dialog.locator("li", { hasText: /^Golang/ }).first().locator(".as-folder-manager__name").boundingBox()).x;
+  const movedX = (await dialog.locator("li", { hasText: /^Golang/ }).first().locator("[data-folder-name]").boundingBox()).x;
   check("folder moved to top level", Math.abs(movedX - readingName) < 2, `${movedX} vs ${readingName}`);
 
   await dialog.getByRole("button", { name: "Delete Golang" }).click();

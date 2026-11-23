@@ -227,7 +227,7 @@ export function FoldersDialog({ open, onClose }: Props) {
                 className="as-folder-manager__row"
                 style={{ paddingInlineStart: `calc(var(--space-2) + ${depth} * var(--space-4))` }}
               >
-                <span className="as-folder-manager__name">
+                <span className="as-folder-manager__name" data-folder-name="">
                   <FolderIcon size={14} aria-hidden="true" />
                   <span>{folder.name}</span>
                 </span>
