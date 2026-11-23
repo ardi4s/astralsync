@@ -2498,7 +2498,7 @@ summary {
   }
 }
 
-/* Select mode on desktop: rows change colour smoothly, the bulk bar rises in. */
+/* Select mode on desktop: rows change colour smoothly (the bulk bar rises in with motion). */
 @media (min-width: 961px) {
   .as-table tbody tr,
   .as-bm-list__item,
@@ -2507,10 +2507,6 @@ summary {
     transition:
       background-color var(--duration-state) var(--ease-standard),
       border-color var(--duration-state) var(--ease-standard);
-  }
-
-  .as-bulk-bar {
-    animation: as-bulk-in var(--duration-popover) var(--as-ease-nav) both;
   }
 }
 
@@ -2526,23 +2522,12 @@ summary {
   }
 }
 
-@keyframes as-bulk-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
 @media (min-width: 961px) and (prefers-reduced-motion: reduce) {
   .as-table tbody tr,
   .as-bm-list__item,
   .as-card,
   .as-tile {
     transition: none;
-  }
-
-  .as-bulk-bar {
-    animation: none;
   }
 }
 
@@ -2693,7 +2678,7 @@ summary {
   }
 }
 
-/* Command palette (desktop, Cmd/Ctrl+K). Rises and settles on the spring. */
+/* Command palette (desktop, Cmd/Ctrl+K). Rises and settles on the spring (motion, CommandPalette.tsx). */
 .as-palette {
   position: fixed;
   inset: 0;
@@ -2708,7 +2693,6 @@ summary {
   position: absolute;
   inset: 0;
   background: var(--color-overlay);
-  animation: as-palette-fade var(--duration-popover) var(--ease-standard) both;
 }
 
 .as-palette__panel {
@@ -2723,7 +2707,6 @@ summary {
   background: var(--color-surface-overlay);
   box-shadow: var(--shadow-modal);
   transform-origin: 50% 0;
-  animation: as-palette-in var(--as-spring-snappy-duration) var(--as-spring-snappy) both;
 }
 
 .as-palette__field {
@@ -2853,157 +2836,6 @@ summary {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-}
-
-@keyframes as-palette-in {
-  from {
-    opacity: 0;
-    transform: translateY(-8px) scale(0.97);
-  }
-}
-
-@keyframes as-palette-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-palette__panel,
-  .as-palette__backdrop {
-    animation: as-palette-fade var(--duration-state) linear both;
-  }
-}
-
-/*
- * Spring popover (ActionMenu: "⋯", Sort, Time range). Grows out of its button
- * (transform-origin at the trigger) on the snappy spring, and shrinks back
- * faster on close. Transform and opacity only.
- */
-@media (min-width: 641px) {
-  .as-popover[data-state="open"] {
-    animation: as-pop-in var(--as-spring-snappy-duration) var(--as-spring-snappy) both;
-  }
-
-  .as-popover[data-state="open"][data-side="top"] {
-    animation-name: as-pop-in-up;
-  }
-
-  .as-popover[data-state="closed"] {
-    animation: as-pop-out 120ms var(--ease-standard) both;
-    pointer-events: none;
-  }
-
-  .as-popover[data-state="open"] .as-menu__item {
-    animation: as-pop-item 240ms var(--as-ease-nav) both;
-  }
-
-  .as-popover[data-state="open"] > div:nth-child(2) .as-menu__item { animation-delay: 15ms; }
-  .as-popover[data-state="open"] > div:nth-child(3) .as-menu__item { animation-delay: 30ms; }
-  .as-popover[data-state="open"] > div:nth-child(4) .as-menu__item { animation-delay: 45ms; }
-  .as-popover[data-state="open"] > div:nth-child(n + 5) .as-menu__item { animation-delay: 60ms; }
-}
-
-@keyframes as-pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.94);
-  }
-}
-
-@keyframes as-pop-in-up {
-  from {
-    opacity: 0;
-    transform: translateY(4px) scale(0.94);
-  }
-}
-
-@keyframes as-pop-out {
-  to {
-    opacity: 0;
-    transform: scale(0.96);
-  }
-}
-
-@keyframes as-pop-item {
-  from {
-    opacity: 0;
-    transform: translateY(-2px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-popover[data-state="open"],
-  .as-popover[data-state="open"][data-side="top"],
-  .as-popover[data-state="open"] .as-menu__item {
-    animation: as-morph-fade-in var(--duration-state) linear both;
-  }
-
-  .as-popover[data-state="closed"] {
-    animation: as-morph-fade-out 80ms linear both;
-  }
-}
-
-/* Tag editor motion: chips pop in, shrink out, neighbours glide (useFlip). */
-.as-tag-editor__chip {
-  transform-origin: 50% 50%;
-}
-
-.as-tag-editor__badge {
-  display: inline-flex;
-}
-
-.as-tag-editor__chip[data-state="entering"] {
-  animation: as-tag-in var(--as-spring-bouncy-duration) var(--as-spring-bouncy) both;
-}
-
-.as-tag-editor__chip[data-state="leaving"] {
-  animation: as-tag-out 200ms var(--ease-standard) both;
-  pointer-events: none;
-}
-
-.as-tag-editor__chip[data-bump] .as-tag-editor__badge {
-  animation: as-tag-bump 420ms var(--as-spring-bouncy) both;
-}
-
-@keyframes as-tag-in {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-@keyframes as-tag-out {
-  to {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-}
-
-@keyframes as-tag-bump {
-  0% {
-    transform: none;
-  }
-  30% {
-    transform: translateX(-3px) scale(1.06);
-  }
-  60% {
-    transform: translateX(3px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-tag-editor__chip[data-state="entering"] {
-    animation: as-morph-fade-in var(--duration-state) linear both;
-  }
-
-  .as-tag-editor__chip[data-state="leaving"] {
-    animation: as-morph-fade-out var(--duration-state) linear both;
-  }
-
-  .as-tag-editor__chip[data-bump] .as-tag-editor__badge {
-    animation: none;
-  }
 }
 
 .as-filter-bar__switch {

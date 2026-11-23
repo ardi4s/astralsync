@@ -1,4 +1,5 @@
 import { Check, ChevronDown, MoreHorizontal } from "lucide-react";
+import { animate, useReducedMotion } from "motion/react";
 import {
   useCallback,
   useEffect,
@@ -10,6 +11,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../../../lib/cn";
+import { holdEndFrame } from "../../../lib/holdEndFrame";
+import { EASE_NAV, EASE_STANDARD, PLAYED, fade } from "../../../lib/motion";
 import { PHONE_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
 import { Modal } from "../Modal";
 import { navBarButton } from "../NavBarButton";
@@ -126,6 +129,9 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
     }
     if (!place()) setOpen(false);
   }, [open, phone, place]);
+
+  const reducedMotion = useReducedMotion();
+  usePopoverMotion(menuRef, open, position, closing, () => setClosing(null));
 
   useEffect(() => {
     if (open && position) {
@@ -273,7 +279,7 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
     );
   }
 
-  // Safety net: drop the closed popover even if its exit animation never fires.
+  // Safety net: drop the closed popover even if its exit animation never finishes.
   useEffect(() => {
     if (!closing) return;
     const timer = window.setTimeout(() => setClosing(null), 200);
@@ -288,21 +294,22 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
         ? createPortal(
             <div
               ref={menuRef}
-              className={`${menuPopover()} as-popover`}
+              className={menuPopover()}
               role="menu"
               aria-label={label}
               onKeyDown={onMenuKeyDown}
               data-state={open ? "open" : "closed"}
               data-side={shown?.up ? "top" : "bottom"}
               inert={!open}
-              onAnimationEnd={(event) => {
-                if (!open && event.target === event.currentTarget) setClosing(null);
-              }}
               style={{
                 top: shown?.top ?? 0,
                 left: shown?.left ?? 0,
                 visibility: shown ? "visible" : "hidden",
                 transformOrigin: shown ? `${shown.originX}px ${shown.up ? "100%" : "0"}` : undefined,
+                // The entrance's start pose until the first placement. `place()`
+                // measures the popover in it, as it did under the old CSS
+                // animation, so the popover lands exactly where it always has.
+                ...(open && !position && !reducedMotion ? PRE_PLACE_POSE : {}),
               }}
             >
               {items.map((item) => (
@@ -312,7 +319,7 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
                     <a
                       role="menuitem"
                       tabIndex={-1}
-                      className={`${menuItem()} as-menu__item`}
+                      className={menuItem()}
                       href={item.href}
                       target="_blank"
                       rel="noreferrer"
@@ -327,7 +334,7 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
                       role={itemRole(item)}
                       aria-checked={item.checked}
                       tabIndex={-1}
-                      className={`${menuItem({ danger: Boolean(item.danger) })} as-menu__item`}
+                      className={menuItem({ danger: Boolean(item.danger) })}
                       onClick={() => choose(item)}
                     >
                       {item.icon}
@@ -345,4 +352,66 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
         : null}
     </>
   );
+}
+
+const PRE_PLACE_POSE = { opacity: 0, transform: "translateY(-4px) scale(0.94)" } as const;
+
+/** Delay before the menu item at `index` rises in: 15 ms steps, capped at 60 ms. */
+export function menuItemDelay(index: number): number {
+  return Math.min(Math.max(index, 0), 4) * 0.015;
+}
+
+/**
+ * The popover grows out of its button on the snappy spring (from 4px towards
+ * the button, scale 0.94) and its items follow; it closes smaller and faster.
+ * Reduced motion: a short fade both ways.
+ */
+function usePopoverMotion(
+  menuRef: { current: HTMLDivElement | null },
+  open: boolean,
+  position: { up: boolean } | null,
+  closing: unknown,
+  onClosed: () => void,
+) {
+  const reduced = useReducedMotion();
+  const entered = useRef(false);
+
+  // Runs once the popover is placed, so the side it grows from is known.
+  useLayoutEffect(() => {
+    if (!open) {
+      entered.current = false;
+      return;
+    }
+    const menu = menuRef.current;
+    if (!menu || !position || entered.current) return;
+    entered.current = true;
+    const items = [...menu.querySelectorAll<HTMLElement>(":scope > div > [role^='menuitem']")];
+    if (reduced) {
+      animate(menu, { opacity: [0, 1] }, fade()).then(() => holdEndFrame(menu));
+      for (const item of items) animate(item, { opacity: [0, 1] }, fade()).then(() => holdEndFrame(item));
+      return;
+    }
+    animate(menu, { opacity: [0, 1], y: [position.up ? 4 : -4, 0], scale: [0.94, 1] }, PLAYED.snappy380).then(() =>
+      holdEndFrame(menu),
+    );
+    items.forEach((item, index) => {
+      item.style.opacity = "0";
+      animate(item, { opacity: [0, 1], y: [-2, 0] }, { duration: 0.24, ease: EASE_NAV, delay: menuItemDelay(index) }).then(
+        () => holdEndFrame(item),
+      );
+    });
+  }, [menuRef, open, position, reduced]);
+
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (open || !closing || !menu) return;
+    const controls = animate(
+      menu,
+      reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 },
+      reduced ? fade(0.08) : { duration: 0.12, ease: EASE_STANDARD },
+    );
+    controls.then(onClosed);
+    return () => controls.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [menuRef, open, closing, reduced]);
 }

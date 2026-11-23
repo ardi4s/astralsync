@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { getFolders, updateBookmark } from "../../lib/api";
 import { flattenFolders } from "../../lib/folderTree";
 import { errorMessage } from "../../lib/format";
 import { useToast } from "../../lib/toast";
-import { useFlip } from "../../lib/useFlip";
+import { EASE_STANDARD, PLAYED, fade, springEase } from "../../lib/motion";
 import type { Bookmark } from "../../lib/types";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
@@ -26,18 +27,11 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
   const [folderId, setFolderId] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
-  // Motion state for the tag editor: chips that just arrived, are on their way
-  // out, or were typed again (a duplicate nudges the existing chip).
-  const [fresh, setFresh] = useState<Set<string>>(new Set());
-  const [leaving, setLeaving] = useState<Set<string>>(new Set());
+  // A duplicate typed again nudges the existing chip.
   const [bumped, setBumped] = useState<{ name: string; at: number } | null>(null);
+  const reduced = useReducedMotion();
   const tagBox = useRef<HTMLDivElement>(null);
-  // Mirrors `leaving` for timers, which must not act on a tag typed back in.
-  const leavingRef = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    leavingRef.current = leaving;
-  }, [leaving]);
-  useFlip(tagBox, tags);
+  useBump(tagBox, bumped, reduced);
 
   const foldersQuery = useQuery({
     queryKey: ["folders"],
@@ -52,9 +46,6 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
     setFolderId(bookmark.folderId);
     setTags(bookmark.tags.map((t) => t.name));
     setTagInput("");
-    setFresh(new Set());
-    leavingRef.current = new Set();
-    setLeaving(new Set());
   }, [bookmark]);
 
   const mutation = useMutation({
@@ -74,43 +65,19 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
   function addTag(value: string) {
     const name = value.trim().toLowerCase().replace(/\s+/g, "-");
     if (!name) return;
-    if (tags.includes(name) && !leaving.has(name)) {
+    if (tags.includes(name)) {
       setBumped({ name, at: Date.now() });
       setTagInput("");
       return;
     }
     if (tags.length >= 50) return;
-    if (leavingRef.current.has(name)) {
-      const next = new Set(leavingRef.current);
-      next.delete(name);
-      leavingRef.current = next;
-      setLeaving(next);
-    }
-    setTags(tags.includes(name) ? tags : [...tags, name]);
-    setFresh((current) => new Set(current).add(name));
+    setTags([...tags, name]);
     setTagInput("");
   }
 
-  /** The chip shrinks away first; it leaves the list when its animation ends. */
+  /** The chip leaves the list at once; it shrinks away while its neighbours glide. */
   function removeTag(name: string) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTags((current) => current.filter((t) => t !== name));
-      return;
-    }
-    const next = new Set(leavingRef.current).add(name);
-    leavingRef.current = next;
-    setLeaving(next);
-    // Fallback if animationend never fires (element hidden, tab in background).
-    window.setTimeout(() => finishRemove(name), 260);
-  }
-
-  function finishRemove(name: string) {
-    if (!leavingRef.current.has(name)) return;
-    const next = new Set(leavingRef.current);
-    next.delete(name);
-    leavingRef.current = next;
-    setLeaving(next);
-    setTags((list) => list.filter((t) => t !== name));
+    setTags((current) => current.filter((t) => t !== name));
   }
 
   function handleTagKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -118,7 +85,7 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
       event.preventDefault();
       addTag(tagInput);
     } else if (event.key === "Backspace" && tagInput === "") {
-      const last = [...tags].reverse().find((t) => !leaving.has(t));
+      const last = tags[tags.length - 1];
       if (last) removeTag(last);
     }
   }
@@ -129,7 +96,7 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
     // Flush any pending tag input.
-    const kept = tags.filter((t) => !leaving.has(t));
+    const kept = tags;
     const finalTags = tagInput.trim()
       ? [...kept, tagInput.trim().toLowerCase().replace(/\s+/g, "-")]
       : kept;
@@ -222,39 +189,36 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           <label className="as-label" htmlFor="edit-bookmark-tags">
             Tags <span className="as-muted">(Enter or comma to add)</span>
           </label>
-          <div className="as-tag-editor" ref={tagBox}>
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="as-tag-editor__chip"
-                data-flip={tag}
-                data-state={leaving.has(tag) ? "leaving" : fresh.has(tag) ? "entering" : undefined}
-                data-bump={bumped?.name === tag ? bumped.at : undefined}
-                onAnimationEnd={(event) => {
-                  if (event.animationName === "as-tag-out") finishRemove(tag);
-                  if (event.animationName === "as-tag-in")
-                    setFresh((current) => {
-                      const next = new Set(current);
-                      next.delete(tag);
-                      return next;
-                    });
-                }}
-              >
-                {/* Keyed by the bump time so a repeated duplicate replays the nudge. */}
-                <span className="as-tag-editor__badge" key={bumped?.name === tag ? bumped.at : 0}>
-                  <Badge variant="neutral">{tag}</Badge>
-                </span>
-                <button
-                  type="button"
-                  className="as-tag-editor__remove"
-                  onClick={() => removeTag(tag)}
-                  disabled={leaving.has(tag)}
-                  aria-label={`Remove tag ${tag}`}
+          <div className="as-tag-editor relative" ref={tagBox}>
+            <AnimatePresence initial={false} mode="popLayout">
+              {tags.map((tag) => (
+                <motion.span
+                  key={tag}
+                  className="as-tag-editor__chip"
+                  layout={reduced ? false : "position"}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={
+                    reduced
+                      ? { opacity: 0, transition: fade() }
+                      : { opacity: 0, scale: 0.6, transition: { duration: 0.2, ease: EASE_STANDARD } }
+                  }
+                  transition={reduced ? fade() : { default: PLAYED.bouncy600, layout: PLAYED.snappy360 }}
                 >
-                  <X size={10} />
-                </button>
-              </span>
-            ))}
+                  <span className="as-tag-editor__badge inline-flex" data-tag={tag}>
+                    <Badge variant="neutral">{tag}</Badge>
+                  </span>
+                  <button
+                    type="button"
+                    className="as-tag-editor__remove"
+                    onClick={() => removeTag(tag)}
+                    aria-label={`Remove tag ${tag}`}
+                  >
+                    <X size={10} />
+                  </button>
+                </motion.span>
+              ))}
+            </AnimatePresence>
             <input
               id="edit-bookmark-tags"
               className="as-tag-editor__input"
@@ -276,4 +240,25 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
       </form>
     </Modal>
   );
+}
+
+const BUMP_EASE = springEase("bouncy");
+
+/** A duplicate tag nudges its chip sideways and back (no motion when reduced). */
+function useBump(
+  box: { current: HTMLElement | null },
+  bumped: { name: string; at: number } | null,
+  reduced: boolean | null,
+) {
+  useLayoutEffect(() => {
+    if (!bumped || reduced) return;
+    const badge = box.current?.querySelector<HTMLElement>(`[data-tag="${CSS.escape(bumped.name)}"]`);
+    if (!badge) return;
+    const controls = animate(
+      badge,
+      { x: [0, -3, 3, 0], scale: [1, 1.06, 1, 1] },
+      { duration: 0.42, times: [0, 0.3, 0.6, 1], ease: BUMP_EASE },
+    );
+    return () => controls.stop();
+  }, [box, bumped, reduced]);
 }

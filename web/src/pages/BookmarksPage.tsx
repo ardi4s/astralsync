@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from "motion/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bookmark,
@@ -57,6 +58,7 @@ import { morphName, runMorph } from "../lib/layoutMorph";
 import { useToast } from "../lib/toast";
 import { useSlidingIndicator } from "../lib/useSlidingIndicator";
 import { PressArticle, PressButton } from "../components/ui/Pressable";
+import { DURATIONS, EASE_NAV } from "../lib/motion";
 import { SlidingPill } from "../components/ui/SlidingPill";
 
 /** Rows highlight while pressed (phone list layout); they never scale. */
@@ -217,6 +219,7 @@ export function BookmarksPage() {
   const [storedLayout, setLayout] = useLayout();
   const phone = useMediaQuery(PHONE_QUERY);
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
+  const reducedMotion = useReducedMotion();
   const layout = effectiveLayout(storedLayout, phone);
   const layoutToggleRef = useRef<HTMLDivElement>(null);
   const layoutPill = useSlidingIndicator(layoutToggleRef, '[aria-pressed="true"]', layout);
@@ -667,7 +670,13 @@ export function BookmarksPage() {
           )}
 
           {!mobile && selectMode && selected.size > 0 && (
-            <div className="as-bulk-bar" role="status">
+            <motion.div
+              className="as-bulk-bar"
+              role="status"
+              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: DURATIONS.popover, ease: EASE_NAV }}
+            >
               <span className="as-bulk-bar__count">{selected.size} selected</span>
               <div className="as-bulk-bar__actions">
                 {!allSelected && (
@@ -687,7 +696,7 @@ export function BookmarksPage() {
                   Delete
                 </Button>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {bookmarksQuery.isError ? (

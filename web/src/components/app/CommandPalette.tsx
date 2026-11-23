@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { motion, useReducedMotion } from "motion/react";
 import {
   Bookmark,
   Clock3,
@@ -18,6 +19,7 @@ import { getBookmarks } from "../../lib/api";
 import { useTheme } from "../../lib/auth";
 import { isPaletteShortcut, nextActive, rankCommands, type Command } from "../../lib/commandPalette";
 import { hostname } from "../../lib/format";
+import { DURATIONS, EASE_STANDARD, PLAYED, fade } from "../../lib/motion";
 
 type Entry = Command & { icon: ReactNode; run: () => void };
 
@@ -35,6 +37,7 @@ const ICON = { size: 16, "aria-hidden": true } as const;
 export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
   const navigate = useNavigate();
   const { resolved, setTheme } = useTheme();
+  const reduced = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -175,8 +178,23 @@ export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
   let lastGroup = "";
   return createPortal(
     <div className="as-palette" onKeyDown={onKeyDown}>
-      <div className="as-palette__backdrop" onClick={() => setOpen(false)} aria-hidden="true" />
-      <div className="as-palette__panel" role="dialog" aria-modal="true" aria-label="Command palette">
+      <motion.div
+        className="as-palette__backdrop"
+        onClick={() => setOpen(false)}
+        aria-hidden="true"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={reduced ? fade() : { duration: DURATIONS.popover, ease: EASE_STANDARD }}
+      />
+      <motion.div
+        className="as-palette__panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={reduced ? fade() : PLAYED.snappy380}
+      >
         <div className="as-palette__field">
           <Search size={16} aria-hidden="true" className="as-palette__search-icon" />
           <input
@@ -235,7 +253,7 @@ export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
           <span><kbd>↵</kbd> to open</span>
           <span><kbd>⌘K</kbd> to close</span>
         </div>
-      </div>
+      </motion.div>
     </div>,
     document.body,
   );

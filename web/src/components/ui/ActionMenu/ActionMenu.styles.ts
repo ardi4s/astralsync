@@ -7,14 +7,14 @@ import { cva } from "class-variance-authority";
  * - `as-row-menu`, the default "⋯" trigger. Library cards and the table restyle
  *   it by context (`.as-card__actions .as-row-menu`, `.as-table tbody .as-row-menu`).
  *
- * Kept as motion hooks until task 4 (app.css animates them):
- * - `as-popover` on the popover, and `as-menu__item` on each item (pop-in,
- *   stagger delays through `> div:nth-child(n)`). They carry no static style.
+ *
+ * The popover and its items move with `motion` (usePopoverMotion in ActionMenu.tsx).
  */
 
-/** The popover; fixed at an inline top/left, opens with `as-popover` animations. */
+/** The popover; fixed at an inline top/left. Ignores the pointer while it closes. */
 export const menuPopover = cva([
   "fixed z-(--z-dropdown) min-w-[220px] rounded-md border border-solid border-border bg-surface-overlay p-1 shadow-menu",
+  "min-[641px]:data-[state=closed]:pointer-events-none",
   "pwa:rounded-lg pwa:border-glass-edge pwa:glass-thick pwa:shadow-glass",
 ]);
 
