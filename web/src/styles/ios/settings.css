@@ -17,10 +17,6 @@
     padding: var(--space-2) var(--space-4);
   }
 
-  .as-settings__segment-row .as-segmented {
-    width: 100%;
-  }
-
   /* Devices */
   .as-devices__vault {
     display: none;

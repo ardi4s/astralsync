@@ -253,16 +253,6 @@
     backdrop-filter: var(--glass-blur-chrome);
   }
 
-  /* InsetList group: one glass surface, transparent rows. */
-  .as-inset__list {
-    border: 1px solid var(--material-glass-edge);
-    border-radius: var(--radius-lg);
-    background: var(--glass-card-fill);
-    box-shadow: var(--shadow-glass-card);
-    -webkit-backdrop-filter: var(--glass-blur-card);
-    backdrop-filter: var(--glass-blur-card);
-  }
-
   /* Panels that were still solid on phones: empty states, bulk bar, stats,
      the bookmarklet well and the pull-to-refresh badge. */
   .as-empty-panel,
@@ -408,7 +398,6 @@
     .as-glass--thick,
     .as-glass--thin,
     .as-glass--chrome,
-    .as-inset__list,
     .as-empty-panel,
     .as-bulk-bar,
     .as-stats,
@@ -418,7 +407,6 @@
     .as-menu,
     .as-toast,
     .as-page-search .as-input,
-    .as-segmented,
     .as-button--secondary,
     .as-button--secondary:hover:not(:disabled),
     .as-badge:not([class*="as-badge--"]) {
@@ -437,7 +425,6 @@
   .as-glass--thick,
   .as-glass--thin,
   .as-glass--chrome,
-  .as-inset__list,
   .as-empty-panel,
   .as-bulk-bar,
   .as-stats,
@@ -447,7 +434,6 @@
   .as-menu,
   .as-toast,
   .as-page-search .as-input,
-  .as-segmented,
   .as-button--secondary,
   .as-button--secondary:hover:not(:disabled),
   .as-badge:not([class*="as-badge--"]) {

@@ -1,7 +1,6 @@
 /* App-level composition. Tokens only; no raw palette or type values. */
 
 html {
-
 /* Installed PWA: no visible scrollbars. Scrolling itself is unchanged. */
 @media (display-mode: standalone), (display-mode: minimal-ui) {
   html {
@@ -534,106 +533,6 @@ body {
   white-space: nowrap;
 }
 
-/* Filter bar: chips on the left, controls on the right (desktop list pages). */
-.as-filter-bar {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.as-filter-bar__chips {
-  display: flex;
-  min-width: 0;
-  flex: 1 1 auto;
-  gap: var(--space-2);
-  overflow-x: auto;
-  scrollbar-width: none;
-  /* Room for the focus ring inside the scroll box. */
-  padding: 3px;
-  margin: -3px;
-  overscroll-behavior-x: contain;
-}
-
-.as-filter-bar__chips::-webkit-scrollbar {
-  display: none;
-}
-
-.as-filter-bar__chips[data-fade-end="true"] {
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
-  mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
-}
-
-.as-filter-bar__chips[data-fade-start="true"] {
-  -webkit-mask-image: linear-gradient(to left, black calc(100% - 40px), transparent);
-  mask-image: linear-gradient(to left, black calc(100% - 40px), transparent);
-}
-
-.as-filter-bar__chips[data-fade-start="true"][data-fade-end="true"] {
-  -webkit-mask-image: linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent);
-  mask-image: linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent);
-}
-
-.as-filter-chip {
-  display: inline-flex;
-  height: var(--control-height-sm);
-  flex: 0 0 auto;
-  align-items: center;
-  gap: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-bg);
-  padding: 0 var(--space-3);
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: 13px;
-  line-height: 18px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-state) var(--ease-standard),
-    border-color var(--duration-state) var(--ease-standard),
-    color var(--duration-state) var(--ease-standard);
-}
-
-.as-filter-chip:hover {
-  border-color: var(--color-border-strong);
-  color: var(--color-text);
-}
-
-.as-filter-chip:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.as-filter-chip[aria-pressed="true"] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-}
-
-.as-filter-chip__count {
-  color: inherit;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.7;
-}
-
-.as-filter-bar__controls {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.as-filter-bar__meta {
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 /* Dropdown trigger (ActionMenu kind="dropdown"): replaces native <select>. */
 .as-dropdown {
   display: inline-flex;
@@ -716,12 +615,6 @@ body {
 .as-toggle-chip:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-filter-chip {
-    transition: none;
-  }
 }
 
 /* Full-width list pages (no rail) on desktop. */
@@ -1305,11 +1198,6 @@ body {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-}
-
-.as-loading-list {
-  display: grid;
-  gap: var(--space-2);
 }
 
 /* Activity */
@@ -2620,7 +2508,6 @@ summary {
     font-size: 13px;
   }
 
-  .as-filter-chip,
   .as-toggle-chip {
     padding: 0 var(--space-3);
     font-size: 13px;
@@ -2710,40 +2597,6 @@ summary {
       width var(--duration-slide) var(--as-spring-snappy),
       height var(--duration-slide) var(--as-spring-snappy),
       opacity var(--duration-state) var(--ease-standard);
-  }
-
-  /* Chips: the pill is the dark selected fill. */
-  .as-filter-bar__chips {
-    position: relative;
-  }
-
-  .as-filter-bar__pill {
-    border-radius: var(--radius-full);
-    background: var(--color-primary);
-  }
-
-  .as-filter-chip {
-    position: relative;
-    z-index: 1;
-  }
-
-  /* Chips are outlines only, so the pill shows through them as it slides
-     instead of disappearing behind each chip's fill. The label colour follows
-     the pill on the same curve, so white text never sits on a light chip. */
-  .as-filter-chip {
-    background: transparent;
-    transition:
-      color var(--duration-slide) var(--as-spring-snappy),
-      border-color var(--duration-state) var(--ease-standard);
-  }
-
-  .as-filter-chip:hover:not([aria-pressed="true"]) {
-    background: transparent;
-  }
-
-  .as-filter-chip[aria-pressed="true"] {
-    border-color: transparent;
-    background: transparent;
   }
 
   /* Layout toggle */

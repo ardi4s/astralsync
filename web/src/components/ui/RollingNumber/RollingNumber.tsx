@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { roll, rollChar, rollDigit, rollStrip } from "./RollingNumber.styles";
 
 export type RollCell = { key: string; digit: number | null; char: string };
 
@@ -44,19 +45,19 @@ export function RollingNumber({ value }: { value: string }) {
     return () => cancelAnimationFrame(frame);
   }, [numeric, value]);
 
-  if (!numeric) return <span className="as-roll as-roll--text">{value}</span>;
+  if (!numeric) return <span className={roll({ text: true })}>{value}</span>;
 
   return (
-    <span className="as-roll" aria-label={value} role="img">
+    <span className={roll()} aria-label={value} role="img">
       {rollCells(value).map((cell) =>
         cell.digit === null ? (
-          <span key={cell.key} className="as-roll__char" aria-hidden="true">
+          <span key={cell.key} className={rollChar()} aria-hidden="true">
             {cell.char}
           </span>
         ) : (
-          <span key={cell.key} className="as-roll__digit" aria-hidden="true">
+          <span key={cell.key} className={rollDigit()} aria-hidden="true">
             <span
-              className="as-roll__strip"
+              className={rollStrip()}
               style={{ transform: `translateY(calc(-1 * ${settled ? cell.digit : 0} * var(--roll-line)))` }}
             >
               {DIGITS.map((digit) => (

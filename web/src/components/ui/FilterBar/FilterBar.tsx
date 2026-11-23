@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { useSlidingIndicator } from "../../lib/useSlidingIndicator";
-import { AnimatedCount } from "./AnimatedCount";
+import { cn } from "../../../lib/cn";
+import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
+import { AnimatedCount } from "../AnimatedCount";
+import { filterBar, filterChip, filterChips, filterControls, filterCount, filterMeta, filterPill } from "./FilterBar.styles";
 
 export type FilterChip = {
   id: string;
@@ -53,7 +55,7 @@ export function nextChipIndex(key: string, current: number, total: number): numb
 export function FilterBar({ label, chips, value, onChange, children, meta }: FilterBarProps) {
   const list = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
-  const pill = useSlidingIndicator(list, '.as-filter-chip[aria-pressed="true"]', `${value}|${chips.length}`);
+  const pill = useSlidingIndicator(list, '[data-chip][aria-pressed="true"]', `${value}|${chips.length}`);
 
   // Fade the side that hides chips, so a cut-off chip reads as "scroll for more".
   useEffect(() => {
@@ -74,7 +76,7 @@ export function FilterBar({ label, chips, value, onChange, children, meta }: Fil
   }, [chips.length]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const buttons = [...(list.current?.querySelectorAll<HTMLButtonElement>(".as-filter-chip") ?? [])];
+    const buttons = [...(list.current?.querySelectorAll<HTMLButtonElement>("[data-chip]") ?? [])];
     const current = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (current === -1) return;
     const next = nextChipIndex(event.key, current, buttons.length);
@@ -85,9 +87,9 @@ export function FilterBar({ label, chips, value, onChange, children, meta }: Fil
   }
 
   return (
-    <div className="as-filter-bar">
+    <div className={filterBar()}>
       <div
-        className="as-filter-bar__chips"
+        className={filterChips()}
         role="group"
         aria-label={label}
         ref={list}
@@ -96,7 +98,7 @@ export function FilterBar({ label, chips, value, onChange, children, meta }: Fil
         data-fade-end={edges.end ? "true" : undefined}
       >
         <span
-          className="as-slide-pill as-filter-bar__pill"
+          className={cn("as-slide-pill", filterPill())}
           aria-hidden="true"
           data-animate={pill.animate ? "true" : undefined}
           style={pill.style}
@@ -107,23 +109,24 @@ export function FilterBar({ label, chips, value, onChange, children, meta }: Fil
             <button
               key={chip.id}
               type="button"
-              className="as-filter-chip"
+              className={filterChip()}
+              data-chip=""
               aria-pressed={active}
               tabIndex={active || (!chips.some((c) => c.id === value) && chip === chips[0]) ? 0 : -1}
               onClick={() => onChange(chip.id)}
             >
               {chip.icon}
-              <span className="as-filter-chip__label">{chip.label}</span>
-              {chip.count !== undefined ? <AnimatedCount className="as-filter-chip__count" value={chip.count} /> : null}
+              <span>{chip.label}</span>
+              {chip.count !== undefined ? <AnimatedCount className={filterCount()} value={chip.count} /> : null}
             </button>
           );
         })}
       </div>
       {children || meta ? (
-        <div className="as-filter-bar__controls">
+        <div className={filterControls()}>
           {children}
           {meta ? (
-            <span className="as-filter-bar__meta" aria-live="polite">
+            <span className={filterMeta()} aria-live="polite">
               {typeof meta === "string" || typeof meta === "number" ? <AnimatedCount value={meta} /> : meta}
             </span>
           ) : null}

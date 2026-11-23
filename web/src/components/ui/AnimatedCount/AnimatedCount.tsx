@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { cn } from "../../../lib/cn";
+import { animatedCount } from "./AnimatedCount.styles";
 
 /**
  * A number (or short count text) that cross-fades and lifts 4px when it changes,
@@ -13,7 +15,7 @@ export function AnimatedCount({ value, className = "" }: { value: ReactNode; cla
   return (
     <span
       key={String(value)}
-      className={`as-count ${className}`.trim()}
+      className={cn(animatedCount(), className)}
       data-animate={mounted.current ? "true" : undefined}
     >
       {value}

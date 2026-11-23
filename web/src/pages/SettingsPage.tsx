@@ -233,6 +233,7 @@ export function SettingsPage() {
           >
             <InsetListRow className="as-settings__segment-row">
               <SegmentedControl
+                className="pwa:w-full"
                 label="Theme"
                 value={theme}
                 onChange={(value) => setTheme(value as Theme)}

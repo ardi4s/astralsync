@@ -1,4 +1,6 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { cn } from "../../../lib/cn";
+import { segmentedItem, segmentedTrack } from "./SegmentedControl.styles";
 
 export type SegmentOption<T extends string> = {
   value: T;
@@ -59,7 +61,7 @@ export function SegmentedControl<T extends string>({
 
   return (
     <div
-      className={`as-segmented ${className}`.trim()}
+      className={cn(segmentedTrack(), className)}
       role="radiogroup"
       aria-label={label}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
@@ -77,7 +79,7 @@ export function SegmentedControl<T extends string>({
             role="radio"
             aria-checked={checked}
             tabIndex={checked ? 0 : -1}
-            className="as-segmented__item"
+            className={segmentedItem()}
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
           >

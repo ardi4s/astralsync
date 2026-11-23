@@ -53,19 +53,7 @@
   color: var(--color-danger-text);
 }
 
-/* ---- InsetList ---- */
-.as-inset {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.as-inset__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding-inline: var(--space-4);
-}
+/* ---- InsetList rows (the group, heading and footer are InsetList.styles.ts) ---- */
 
 .as-inset__header {
   margin: 0;
@@ -73,22 +61,6 @@
   font-size: var(--type-label-13-font-size);
   line-height: 18px;
   font-weight: 500;
-}
-
-.as-inset__header-action {
-  display: flex;
-  align-items: center;
-  font-size: 14px;
-}
-
-.as-inset__list {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  list-style: none;
 }
 
 .as-inset__row {
@@ -206,64 +178,6 @@ button.as-inset__main {
   color: var(--color-danger-text);
 }
 
-.as-inset__footer {
-  margin: 0;
-  padding-inline: var(--space-4);
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-/* ---- SegmentedControl ---- */
-.as-segmented {
-  display: grid;
-  gap: 2px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-bg-subtle);
-  padding: 2px;
-}
-
-.as-segmented__item {
-  display: inline-flex;
-  min-height: 40px;
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  border: 1px solid transparent;
-  border-radius: calc(var(--radius-md) - 3px);
-  background: transparent;
-  padding: 0 var(--space-3);
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 120ms var(--as-ease-out),
-    color 120ms var(--as-ease-out),
-    opacity 100ms var(--as-ease-out);
-}
-
-.as-segmented__item:active {
-  opacity: 0.6;
-}
-
-.as-segmented__item[aria-checked="true"] {
-  border-color: var(--color-border-strong);
-  background: var(--color-bg);
-  color: var(--color-text);
-}
-
-.as-segmented__item:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 /* ---- ActionMenu: checked option ---- */
 .as-menu__check,
 .as-sheet-action__check {
@@ -349,7 +263,6 @@ button.as-inset__main {
   }
 
   .as-navbtn,
-  .as-segmented__item,
   .as-inset__row {
     transition: none;
   }
@@ -365,8 +278,7 @@ button.as-inset__main {
     background: var(--color-border);
   }
 
-  .as-inset__header,
-  .as-inset__footer {
+  .as-inset__header {
     color: var(--color-text-secondary);
   }
 
@@ -381,29 +293,6 @@ button.as-inset__main {
 
   .as-inset__chevron {
     color: var(--ios-fill);
-  }
-
-  /* ---- SegmentedControl: tertiary fill track, glass thumb ---- */
-  .as-segmented {
-    border: 0;
-    border-radius: var(--radius-full);
-    background: var(--ios-fill-tertiary);
-    -webkit-backdrop-filter: var(--glass-blur-card);
-    backdrop-filter: var(--glass-blur-card);
-  }
-
-  .as-segmented__item {
-    border-radius: var(--radius-full);
-    color: var(--color-text);
-    font-weight: 500;
-  }
-
-  .as-segmented__item[aria-checked="true"] {
-    border-color: var(--material-glass-edge);
-    background: var(--material-glass-thick);
-    box-shadow: var(--shadow-glass-card);
-    color: var(--color-text);
-    font-weight: 600;
   }
 
   /* ---- Buttons: pills. Primary = systemBlue fill, secondary = glass ---- */
