@@ -16,14 +16,14 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 
 > **Delivered state (updated 2026-11-23).** The Kiroween submission implements
 > the subset recorded in `tasks.md`: first-run server, owner session and CSRF,
-> login throttling, device pairing, curated bookmarks with folder management,
+> login and pairing throttling, device pairing, curated bookmarks with folder management,
 > full two-way bookmark sync within a chosen folder (R17, which covers the
 > delta and tombstone parts of R4 and R5 with the deviations recorded in
 > `tasks.md`), Recently deleted, opt-in history/tabs, Promote, the PWA share
 > target, bookmarklet/iOS fallbacks, and the Geist dashboard. Still deferred:
 > a durable offline operation queue and cursor acknowledgement (R4.9, R4.10),
 > history and tab retention purges (R6.6–R6.7, R7.3), offline share replay
-> (R10.5), AI (R11), rate limiting beyond sign-in (R13.9), a CSP for the app
+> (R10.5), AI (R11), rate limiting beyond sign-in and pairing (R13.9), a CSP for the app
 > (R13.6), export/delete (R13.11), and backup automation (R14.8). This note
 > keeps the target contract from being mistaken for shipped behaviour.
 

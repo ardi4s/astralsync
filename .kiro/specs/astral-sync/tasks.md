@@ -327,8 +327,8 @@ Still deferred:
   are not purged on a timer.
 - [ ] **AI tagging, embeddings, and hybrid search (R11).** No provider is
   configured; keyword search and manual tags are delivered.
-- [ ] **Rate limiting on pairing/sync/share (R13.9).** Sign-in is limited (see
-  the 2026-11-22 follow-up); the rest is a reverse-proxy concern in
+- [ ] **Rate limiting on sync/share (R13.9).** Sign-in and pairing are limited
+  (see the 2026-11-22 follow-up and S12); the rest is a reverse-proxy concern in
   `docs/security.md`.
 - [ ] **CSP for the app (R13.6).** Only cached cover and icon responses carry a
   CSP.
@@ -364,7 +364,7 @@ Browser evidence for 2026-11-22:
 | Area | Delivered | Deferred |
 |---|---|---|
 | Server/first run (R1) | Single binary, config, SQLite, health, seed | — |
-| Auth/pairing (R2) | Login, session, CSRF, login throttling, hashed keys, revoke | Pairing rate limit |
+| Auth/pairing (R2) | Login, session, CSRF, login and pairing throttling, hashed keys, revoke | — |
 | Curated data (R3) | Folders (nested, managed in the dashboard), bookmarks, edit/delete, tags, search, dedupe | — |
 | Sync (R4, R17) | Change feed, idempotent batches, nested folders, order, moves, deletions, chosen sync folder, failsafe, strategies, notify-only, preview, log, backoff | Cursor ack to server |
 | Deletion/conflict (R5, R17) | Tombstones (90 days), edit beats delete, Recently deleted + restore | — |
@@ -375,7 +375,7 @@ Browser evidence for 2026-11-22:
 | PWA/share (R10) | Manifest, GET share target, dedupe, offline page, bookmarklet, iOS | Offline replay |
 | AI (R11) | — | All |
 | Browsers (R12) | Chrome/Firefox builds, PWA-only Android, Safari/iOS fallbacks | iOS extension |
-| Security (R13) | Token/cookie/CSRF, login throttling, hashed keys, origins, validation | Rate limiting beyond sign-in, app CSP, encryption at rest |
+| Security (R13) | Token/cookie/CSRF, login and pairing throttling, hashed keys, origins, validation | Rate limiting on sync/share, app CSP, encryption at rest |
 | Reliability (R14) | Tests, builds, request IDs, WAL, health | Backups, perf budget |
 | Geist (R15) | Tokens, themes, responsive, a11y, stitched seam | Full manual SR audit |
 | Kiro/submission (R16) | Spec, steering, hooks, seed, README, SUBMISSION, CI | Public video, public remote |
@@ -429,3 +429,10 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **S9** Strategies, push/pull once, notify-only, preview, device heartbeat (R17.13–R17.15). One-way strategies reuse the three-way merge with the losing side as base; a first run is always a merge without deletions. `planOnly` returns pending counts and a preview (titles stay in the browser). Options "Sync direction" + "Only tell me about changes"; popup Preview, Push once, Pull once (inline confirmation), count badge. `POST /api/sync/status` (counts only) shown on Devices. 87 extension tests, 187 web tests; E2E 52/52.
 - [x] **S10** Ignored-items report, sync log, backoff (R17.16, R17.17). `src/lib/syncLog.ts` (1000-entry ring buffer of counts and error kinds; a test runs real syncs with secret titles and URLs and asserts none reach an entry), reasons shown in popup and Options; `src/lib/schedule.ts` (1 min doubling to 1 h, reset on success; Sync now and a returning connection skip the wait). 95 extension tests; E2E 61/61.
 - [x] **S11** End-to-end verification and docs. Gates on 2026-11-23: `go vet` + `go test ./...` (124 tests), web 187/187 + build, extension 96/96 + Chrome and Firefox builds, token audit, convergence 400 seeds × 12 rounds, Playwright `e2e-extension-sync` 61/61, `e2e-folders` 15/15, `e2e-deleted` 8/8. README, SUBMISSION (Floccus disclosure), `docs/architecture.md`, `docs/api.md`, `docs/browser-matrix.md` (Firefox sync not run: manual checklist), `docs/demo.md` updated.
+- [x] **S12** Fixes found by the documentation audit (2026-11-23). Cached cover
+  and icon files are removed on every delete path: sync `deleteBookmark`,
+  cascading folder delete, and the retention purge (which also clears files left
+  by older versions). `POST /api/devices/pair` is throttled: 5 wrong or expired
+  codes per client address, 20 in total, per 15 minutes (`auth.PairingLimiter`).
+  Tests in `server/internal/api/cleanup_test.go`, shown to fail without the
+  fixes; Go 132 tests; E2E 61/61, 15/15, 8/8.

@@ -262,9 +262,9 @@ original spec contract. Key endpoints:
   signed-in owner and paired devices can trigger it.
 - Device API keys are random 256-bit values, returned once and stored hashed.
 - Extension hosts are allowed through CORS; arbitrary web origins are rejected.
-- Only sign-in is rate limited. A pairing code is six digits and valid for 10
-  minutes; put the pairing endpoint behind a rate-limiting proxy if the server is
-  public.
+- Wrong pairing codes are rate limited too: 5 per client address or 20 in total
+  in 15 minutes, then `429`. Other endpoints need a session or device key and
+  are not rate limited; use a reverse proxy with limits for a public server.
 - SQL uses parameters; the SPA fallback resolves inside `web/dist`.
 - Stored: URLs, titles, folder names, tags, notes, timestamps, the page
   description and cached cover and icon images, and tombstones of deleted items
@@ -287,10 +287,11 @@ make build
 
 Verified in this repository (2026-11-23):
 
-- `go vet ./...` and `go test ./...` — 124 tests, including folder rules,
+- `go vet ./...` and `go test ./...` — 132 tests, including folder rules,
   tombstones and the change feed, cursor expiry after a purge, idempotent sync
-  batches, edit-beats-delete conflicts, the deletion guard and the URL
-  re-normalization migration.
+  batches, edit-beats-delete conflicts, the deletion guard, the URL
+  re-normalization migration, pairing throttling, and removal of cached images
+  on every delete path.
 - `bun run test` in `web` — 187/187.
 - `bun run test` in `extension` — 96/96, including a seeded simulation of two
   browsers and the dashboard editing at random (80 seeds × 8 rounds, with and

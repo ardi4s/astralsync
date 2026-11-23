@@ -18,6 +18,13 @@ that shape, not for multi-tenant SaaS.
   every visitor shares the proxy's address; the client address is then the last
   `X-Forwarded-For` entry, which the proxy appended. With it unset, that header is
   ignored so it cannot be forged to dodge the limit.
+- **Pairing throttling**: wrong or expired pairing codes are counted in memory:
+  after 5 from one client address, or 20 from all addresses together, within 15
+  minutes, pairing answers `429` with `Retry-After`, even for the right code. A
+  code is six digits and lives 10 minutes, so this leaves at most 20 guesses out
+  of 1,000,000 per window. The total limit means someone guessing can also
+  delay a real pairing for up to 15 minutes; generate a new code afterwards.
+  Malformed codes are rejected with `400` and are not counted.
 - **Web session**: random 256-bit token in an HttpOnly, SameSite=Lax cookie.
   `Secure` is set when `ASTRALSYNC_PUBLIC_URL` starts with `https://`.
 - **CSRF**: a second random token is returned by `/api/auth/me` and must be sent
@@ -75,16 +82,13 @@ The server can read everything it stores. There is no end-to-end encryption.
 
 These are deliberate MVP boundaries, documented rather than hidden:
 
-- Only sign-in is rate limited. Pairing, sync and the other endpoints are not.
-  A pairing code is six digits and lives 10 minutes, so `POST /api/devices/pair`
-  should sit behind a reverse proxy with rate limits on a public deployment.
+- Sync and the other authenticated endpoints are not rate limited; they already
+  need a session or a device key. Put a reverse proxy with rate limits in front
+  of a public deployment.
 - No CSRF token rotation per request; the token is per session.
 - No encrypted-at-rest database. Use full-disk or volume encryption.
 - No built-in backup scheduler. See the deployment notes above.
 - No audit log export UI.
-- Cached images are removed when a bookmark is deleted in the dashboard, but not
-  yet when it is deleted through sync, a cascading folder delete or the
-  retention purge; those files stay in the media directory.
 
 ## Reporting
 
@@ -114,7 +118,8 @@ personal bookmark data in an issue.
   is served with `Content-Security-Policy: sandbox`, `nosniff` and
   `Cache-Control: private`.
 - File names come from bookmark IDs, validated against a strict pattern, never
-  from remote data. Deleting a bookmark in the dashboard deletes its cached files
-  (see Known gaps for the other paths).
+  from remote data. Deleting a bookmark deletes its cached files, whether it is
+  deleted in the dashboard, through sync or with a folder; the retention purge
+  removes any file left from an older version. Restoring it fetches them again.
 - The API never returns the remote image URL, so the browser does not contact the
   bookmarked sites to render the library.

@@ -753,7 +753,8 @@ record payload.
 | History retention | 30 days configured; purge job deferred |
 | Tab TTL | 120 seconds configured; cleanup deferred |
 | Login rate limit | 5 failures per client address, 20 per email, 15 minutes |
-| Pairing/sync rate limits | not built; use a reverse proxy |
+| Pairing rate limit | 5 wrong or expired codes per client address, 20 in total, 15 minutes |
+| Sync rate limits | not built; use a reverse proxy |
 
 ## 6. Sync Engine
 
@@ -1304,7 +1305,7 @@ For 10,000 embeddings, brute-force cosine in Go is acceptable. If the deployment
 | Bookmark/history metadata | Network attacker | TLS, secure cookies, HSTS at proxy |
 | Device API key | Malicious website / XSS | Bearer header only, no URL params, CSP, no third-party scripts |
 | Owner session | CSRF/XSS | HttpOnly cookie, SameSite, CSRF token, output escaping |
-| Pairing code | Guessing | Target: 8-char random, rate limited. Delivered: 6 digits, 10-minute TTL, one-time, not rate limited (see `docs/security.md`) |
+| Pairing code | Guessing | Target: 8-char random, rate limited. Delivered: 6 digits, 10-minute TTL, one-time, wrong codes limited per address and in total (see `docs/security.md`) |
 | SQLite file | Local compromise | OS file permissions, volume access control, backups encrypted at rest by operator |
 | AI metadata | Provider | Explicit consent, minimal fields, disable/delete option |
 | Logs | Accidental disclosure | Redaction, no URLs/queries/bodies by default |

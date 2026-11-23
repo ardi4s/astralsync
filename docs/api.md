@@ -62,7 +62,9 @@ No session required; the pairing code is the credential.
 `201` with `{ "device": {...}, "apiKey": "st_..." }`, returned once. The code is
 single-use and expires after 10 minutes. A code outside 6–12 characters gives
 `400`, an unknown or used one `404 pairing_code_not_found`, an expired one
-`410 pairing_code_expired`. This endpoint is not rate limited.
+`410 pairing_code_expired`. After 5 wrong or expired codes from one client
+address, or 20 from all addresses, within 15 minutes, it answers `429
+rate_limited` with `Retry-After`, even for the right code.
 
 ## Session and devices (web only)
 
@@ -271,8 +273,10 @@ true.
 
 Only `POST /api/auth/login` is limited: 5 failures per client address or 20 per
 email within 15 minutes, counted in memory, then `429 rate_limited` with
-`Retry-After`. Pairing, sync and the other endpoints are not limited; put a
-proxy with rate limits in front of a public deployment.
+`Retry-After`. `POST /api/devices/pair` is limited to 5 wrong or expired codes
+per client address and 20 in total within 15 minutes. Sync and the other
+authenticated endpoints are not limited; put a proxy with rate limits in front
+of a public deployment.
 
 ## Bookmark management
 
@@ -284,7 +288,7 @@ bearer key instead.
 | `GET /api/bookmarks?q=&folder=&sort=` | | `sort` is `newest` (default), `oldest`, `title_asc`, `title_desc` or `domain`. Unknown values fall back to `newest`. `q` also matches descriptions. |
 | `GET /api/bookmarks/{id}` | | One bookmark. |
 | `PATCH /api/bookmarks/{id}` | `{"title","description","folderId","tags":[{"name","source"}]}` | Replaces the editable fields and tag set. Title is required, at most 1024 characters; description at most 4096; at most 50 tags. |
-| `DELETE /api/bookmarks/{id}` | | `204`. Moves it to Recently deleted and deletes cached images. |
+| `DELETE /api/bookmarks/{id}` | | `204`. Moves it to Recently deleted and deletes cached images (as every delete path does). |
 | `POST /api/bookmarks/bulk-delete` | `{"ids":[...]}` | 1 to 200 ids. Returns `{"deleted": n}`; unknown or already deleted ids are skipped. |
 | `POST /api/bookmarks/{id}/fetch-metadata` | `{}` | `202`. Refreshes description, cover and icon in the background. |
 | `GET /api/bookmarks/{id}/cover` | | Cached cover image, or `404`. |
