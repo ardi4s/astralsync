@@ -180,6 +180,24 @@ CREATE TABLE IF NOT EXISTS sync_changes (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS sync_changes_owner_cursor_idx ON sync_changes(owner_id, cursor);
+
+-- Results of sync operations, kept so a device can retry a batch safely.
+CREATE TABLE IF NOT EXISTS sync_ops (
+  device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE,
+  client_op_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL,
+  result_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (device_id, client_op_id)
+);
+CREATE INDEX IF NOT EXISTS sync_ops_created_idx ON sync_ops(created_at);
+
+-- How far each owner's change log has been purged. A device whose cursor is
+-- behind this value must resync from a snapshot.
+CREATE TABLE IF NOT EXISTS sync_meta (
+  owner_id TEXT PRIMARY KEY REFERENCES owners(id) ON DELETE CASCADE,
+  purged_through INTEGER NOT NULL DEFAULT 0
+);
 `
 	if _, err := s.db.ExecContext(ctx, schema); err != nil {
 		return err
@@ -225,6 +243,96 @@ CREATE INDEX IF NOT EXISTS sync_changes_owner_cursor_idx ON sync_changes(owner_i
 		}
 	}
 
+	// Bookmark sync status reported by each browser.
+	for _, col := range []struct{ name, def string }{
+		{"sync_strategy", "TEXT NOT NULL DEFAULT ''"},
+		{"sync_notify_only", "INTEGER NOT NULL DEFAULT 0"},
+		{"sync_pending", "INTEGER NOT NULL DEFAULT 0"},
+		{"sync_ignored", "INTEGER NOT NULL DEFAULT 0"},
+		{"sync_needs_review", "INTEGER NOT NULL DEFAULT 0"},
+		{"sync_reported_at", "TEXT NOT NULL DEFAULT ''"},
+	} {
+		if err := s.ensureColumn(ctx, "devices", col.name, col.def); err != nil {
+			return err
+		}
+	}
+
+	return s.runOnce(ctx, "2026-11-23-renormalize-urls", s.renormalizeBookmarkURLs)
+}
+
+// ReportDeviceSync stores the bookmark sync status a browser reports.
+func (s *Store) ReportDeviceSync(ctx context.Context, ownerID, deviceID string, status model.DeviceSync) error {
+	notify, review := 0, 0
+	if status.NotifyOnly {
+		notify = 1
+	}
+	if status.NeedsReview {
+		review = 1
+	}
+	_, err := s.db.ExecContext(ctx, `
+		UPDATE devices SET sync_strategy = ?, sync_notify_only = ?, sync_pending = ?, sync_ignored = ?,
+			sync_needs_review = ?, sync_reported_at = ?
+		WHERE id = ? AND owner_id = ? AND revoked_at IS NULL`,
+		status.Strategy, notify, status.Pending, status.Ignored, review, model.Now(), deviceID, ownerID)
+	return err
+}
+
+// runOnce applies a data migration a single time, recorded in store_migrations.
+func (s *Store) runOnce(ctx context.Context, name string, apply func(context.Context) error) error {
+	if _, err := s.db.ExecContext(ctx, `
+		CREATE TABLE IF NOT EXISTS store_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)`); err != nil {
+		return err
+	}
+	var done int
+	if err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM store_migrations WHERE name = ?`, name).Scan(&done); err != nil {
+		return err
+	}
+	if done > 0 {
+		return nil
+	}
+	if err := apply(ctx); err != nil {
+		return fmt.Errorf("migration %s: %w", name, err)
+	}
+	_, err := s.db.ExecContext(ctx, `INSERT INTO store_migrations (name, applied_at) VALUES (?, ?)`, name, model.Now())
+	return err
+}
+
+// renormalizeBookmarkURLs recomputes the dedupe key after NormalizeURL learned
+// that "https://x.com" and "https://x.com/" are one address. Only the derived
+// normalized_url column changes. A live bookmark whose new key is already taken
+// by another live bookmark keeps its old key, so no row is merged or lost.
+func (s *Store) renormalizeBookmarkURLs(ctx context.Context) error {
+	rows, err := s.db.QueryContext(ctx, `SELECT id, url, normalized_url FROM bookmarks`)
+	if err != nil {
+		return err
+	}
+	type pending struct{ id, key string }
+	var updates []pending
+	for rows.Next() {
+		var id, rawURL, key string
+		if err := rows.Scan(&id, &rawURL, &key); err != nil {
+			rows.Close()
+			return err
+		}
+		if next := model.NormalizeURL(rawURL); next != key {
+			updates = append(updates, pending{id, next})
+		}
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close()
+
+	for _, update := range updates {
+		if _, err := s.db.ExecContext(ctx,
+			`UPDATE bookmarks SET normalized_url = ? WHERE id = ?`, update.key, update.id); err != nil {
+			if strings.Contains(err.Error(), "UNIQUE constraint failed") {
+				continue
+			}
+			return err
+		}
+	}
 	return nil
 }
 
@@ -371,7 +479,7 @@ func (s *Store) TouchDevice(ctx context.Context, id string) {
 
 func (s *Store) Folders(ctx context.Context, ownerID string) ([]model.Folder, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT f.id, f.name, f.parent_id, f.system_kind,
+		SELECT f.id, f.name, f.parent_id, f.system_kind, f.position, f.version,
 		       (SELECT COUNT(*) FROM bookmarks b WHERE b.folder_id = f.id AND b.deleted_at IS NULL)
 		FROM folders f
 		WHERE f.owner_id = ? AND f.deleted_at IS NULL
@@ -385,7 +493,7 @@ func (s *Store) Folders(ctx context.Context, ownerID string) ([]model.Folder, er
 	for rows.Next() {
 		var folder model.Folder
 		var parent sql.NullString
-		if err := rows.Scan(&folder.ID, &folder.Name, &parent, &folder.SystemKind, &folder.Count); err != nil {
+		if err := rows.Scan(&folder.ID, &folder.Name, &parent, &folder.SystemKind, &folder.Position, &folder.Version, &folder.Count); err != nil {
 			return nil, err
 		}
 		if parent.Valid {
@@ -422,6 +530,11 @@ func (s *Store) resolveFolder(ctx context.Context, ownerID, folderID string) (st
 }
 
 func (s *Store) ListBookmarks(ctx context.Context, ownerID, query, folderID, sort string) ([]model.Bookmark, error) {
+	return s.listBookmarks(ctx, ownerID, query, folderID, sort, 500)
+}
+
+// listBookmarks is ListBookmarks with an explicit row limit; -1 means no limit.
+func (s *Store) listBookmarks(ctx context.Context, ownerID, query, folderID, sort string, limit int) ([]model.Bookmark, error) {
 	folderFilter := ""
 	args := []any{ownerID}
 	if folderID != "" {
@@ -454,11 +567,11 @@ func (s *Store) ListBookmarks(ctx context.Context, ownerID, query, folderID, sor
 	case "domain":
 		orderBy = "LOWER(b.url) ASC"
 	}
-	args = append(args, 500)
+	args = append(args, limit)
 
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT b.id, b.title, b.url, b.description, b.favicon_mime, b.cover_mime, b.meta_checked_at,
-		       b.folder_id, f.name, b.created_at, b.updated_at, b.version
+		       b.folder_id, f.name, b.created_at, b.updated_at, b.version, b.position
 		FROM bookmarks b JOIN folders f ON f.id = b.folder_id
 		WHERE b.owner_id = ? AND b.deleted_at IS NULL`+folderFilter+search+`
 		ORDER BY `+orderBy+`
@@ -492,7 +605,7 @@ func (s *Store) ListBookmarks(ctx context.Context, ownerID, query, folderID, sor
 func (s *Store) GetBookmark(ctx context.Context, ownerID, id string) (model.Bookmark, error) {
 	row := s.db.QueryRowContext(ctx, `
 		SELECT b.id, b.title, b.url, b.description, b.favicon_mime, b.cover_mime, b.meta_checked_at,
-		       b.folder_id, f.name, b.created_at, b.updated_at, b.version
+		       b.folder_id, f.name, b.created_at, b.updated_at, b.version, b.position
 		FROM bookmarks b JOIN folders f ON f.id = b.folder_id
 		WHERE b.id = ? AND b.owner_id = ? AND b.deleted_at IS NULL`, id, ownerID)
 	bookmark, err := scanBookmark(row)
@@ -543,22 +656,30 @@ func (s *Store) CreateBookmark(ctx context.Context, ownerID, folderID, title, ra
 
 	id := newID()
 	now := model.Now()
-	_, err = s.db.ExecContext(ctx, `
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return model.Bookmark{}, false, err
+	}
+	_, err = tx.ExecContext(ctx, `
 		INSERT INTO bookmarks
 			(id, owner_id, folder_id, title, url, normalized_url, position, version, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
 		id, ownerID, resolvedFolder, title, rawURL, normalized, position, now, now)
+	if err == nil {
+		err = recordChange(ctx, tx, ownerID, "bookmark", id, "upsert", 1, now)
+	}
 	if err != nil {
+		// Release the only pooled connection before any further query.
+		_ = tx.Rollback()
 		if strings.Contains(err.Error(), "UNIQUE constraint failed") {
 			bookmark, getErr := s.GetBookmarkByNormalized(ctx, ownerID, normalized)
 			return bookmark, false, getErr
 		}
 		return model.Bookmark{}, false, err
 	}
-
-	_, _ = s.db.ExecContext(ctx, `
-		INSERT INTO sync_changes (owner_id, entity_type, entity_id, operation, version, created_at)
-		VALUES (?, 'bookmark', ?, 'create', 1, ?)`, ownerID, id, now)
+	if err := tx.Commit(); err != nil {
+		return model.Bookmark{}, false, err
+	}
 
 	bookmark, err := s.GetBookmark(ctx, ownerID, id)
 	return bookmark, true, err
@@ -589,7 +710,13 @@ func (s *Store) UpdateBookmark(ctx context.Context, ownerID, id, title, descript
 	}
 
 	now := model.Now()
-	res, err := s.db.ExecContext(ctx, `
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return model.Bookmark{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	res, err := tx.ExecContext(ctx, `
 		UPDATE bookmarks
 		SET title = ?, description = ?, folder_id = ?, updated_at = ?, version = version + 1
 		WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
@@ -603,7 +730,7 @@ func (s *Store) UpdateBookmark(ctx context.Context, ownerID, id, title, descript
 	}
 
 	// Replace tags.
-	if _, err := s.db.ExecContext(ctx, `DELETE FROM bookmark_tags WHERE bookmark_id = ?`, id); err != nil {
+	if _, err := tx.ExecContext(ctx, `DELETE FROM bookmark_tags WHERE bookmark_id = ?`, id); err != nil {
 		return model.Bookmark{}, err
 	}
 	for _, tag := range tags {
@@ -615,17 +742,23 @@ func (s *Store) UpdateBookmark(ctx context.Context, ownerID, id, title, descript
 		if source == "" {
 			source = "manual"
 		}
-		if _, err := s.db.ExecContext(ctx,
+		if _, err := tx.ExecContext(ctx,
 			`INSERT OR IGNORE INTO bookmark_tags (bookmark_id, owner_id, name, source) VALUES (?, ?, ?, ?)`,
 			id, ownerID, name, source); err != nil {
 			return model.Bookmark{}, err
 		}
 	}
 
-	_, _ = s.db.ExecContext(ctx, `
-		INSERT INTO sync_changes (owner_id, entity_type, entity_id, operation, version, created_at)
-		SELECT ?, 'bookmark', id, 'update', version, ?
-		FROM bookmarks WHERE id = ?`, ownerID, now, id)
+	var version int
+	if err := tx.QueryRowContext(ctx, `SELECT version FROM bookmarks WHERE id = ?`, id).Scan(&version); err != nil {
+		return model.Bookmark{}, err
+	}
+	if err := recordChange(ctx, tx, ownerID, "bookmark", id, "upsert", version, now); err != nil {
+		return model.Bookmark{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return model.Bookmark{}, err
+	}
 
 	return s.GetBookmark(ctx, ownerID, id)
 }
@@ -671,7 +804,7 @@ func (s *Store) SetBookmarkMeta(ctx context.Context, ownerID, id, faviconSrc, co
 		if affected, _ := res.RowsAffected(); affected > 0 {
 			_, _ = s.db.ExecContext(ctx, `
 				INSERT INTO sync_changes (owner_id, entity_type, entity_id, operation, version, created_at)
-				SELECT ?, 'bookmark', id, 'update', version, ? FROM bookmarks WHERE id = ?`,
+				SELECT ?, 'bookmark', id, 'upsert', version, ? FROM bookmarks WHERE id = ?`,
 				ownerID, now, id)
 		}
 	}
@@ -776,45 +909,69 @@ func (s *Store) BookmarksNeedingMeta(ctx context.Context, limit int) ([]MetaTarg
 	return targets, rows.Err()
 }
 
-// DeleteBookmark soft-deletes a bookmark.
+// DeleteBookmark soft-deletes a bookmark and records a tombstone.
 func (s *Store) DeleteBookmark(ctx context.Context, ownerID, id string) error {
-	now := model.Now()
-	res, err := s.db.ExecContext(ctx,
-		`UPDATE bookmarks SET deleted_at = ?, updated_at = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
-		now, now, id, ownerID)
+	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
-	affected, _ := res.RowsAffected()
-	if affected == 0 {
-		return ErrNotFound
+	defer func() { _ = tx.Rollback() }()
+	if _, err := softDeleteBookmark(ctx, tx, ownerID, id, model.Now()); err != nil {
+		return err
 	}
-	_, _ = s.db.ExecContext(ctx, `
-		INSERT INTO sync_changes (owner_id, entity_type, entity_id, operation, version, created_at)
-		VALUES (?, 'bookmark', ?, 'delete', 1, ?)`, ownerID, id, now)
-	return nil
+	return tx.Commit()
 }
 
 // BulkDeleteBookmarks soft-deletes the given bookmarks and returns the IDs that
 // were actually deleted. Unknown, foreign, and already-deleted IDs are skipped.
 func (s *Store) BulkDeleteBookmarks(ctx context.Context, ownerID string, ids []string) ([]string, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
 	now := model.Now()
 	deleted := make([]string, 0, len(ids))
 	for _, id := range ids {
-		res, err := s.db.ExecContext(ctx,
-			`UPDATE bookmarks SET deleted_at = ?, updated_at = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
-			now, now, id, ownerID)
-		if err != nil {
-			return deleted, err
+		if _, err := softDeleteBookmark(ctx, tx, ownerID, id, now); err != nil {
+			if errors.Is(err, ErrNotFound) {
+				continue
+			}
+			return nil, err
 		}
-		if affected, _ := res.RowsAffected(); affected > 0 {
-			deleted = append(deleted, id)
-			_, _ = s.db.ExecContext(ctx, `
-				INSERT INTO sync_changes (owner_id, entity_type, entity_id, operation, version, created_at)
-				VALUES (?, 'bookmark', ?, 'delete', 1, ?)`, ownerID, id, now)
-		}
+		deleted = append(deleted, id)
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
 	}
 	return deleted, nil
+}
+
+// softDeleteBookmark marks one live bookmark deleted, bumps its version so a
+// device can compare it against what it last saw, and logs the tombstone. It
+// returns the new version, or ErrNotFound if there is no live bookmark.
+func softDeleteBookmark(ctx context.Context, x execer, ownerID, id, now string) (int, error) {
+	var version int
+	err := x.QueryRowContext(ctx,
+		`SELECT version FROM bookmarks WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`,
+		id, ownerID).Scan(&version)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, ErrNotFound
+	}
+	if err != nil {
+		return 0, err
+	}
+	version++
+	if _, err := x.ExecContext(ctx,
+		`UPDATE bookmarks SET deleted_at = ?, updated_at = ?, version = ? WHERE id = ? AND owner_id = ?`,
+		now, now, version, id, ownerID); err != nil {
+		return 0, err
+	}
+	if err := recordChange(ctx, x, ownerID, "bookmark", id, "delete", version, now); err != nil {
+		return 0, err
+	}
+	return version, nil
 }
 
 func (s *Store) tags(ctx context.Context, bookmarkID string) ([]model.Tag, error) {
@@ -975,7 +1132,8 @@ func (s *Store) GetTab(ctx context.Context, ownerID, id string) (model.ActiveTab
 
 func (s *Store) ListDevices(ctx context.Context, ownerID string) ([]model.Device, error) {
 	rows, err := s.db.QueryContext(ctx, `
-		SELECT id, name, browser, platform, last_seen_at
+		SELECT id, name, browser, platform, last_seen_at,
+		       sync_strategy, sync_notify_only, sync_pending, sync_ignored, sync_needs_review, sync_reported_at
 		FROM devices
 		WHERE owner_id = ? AND revoked_at IS NULL
 		ORDER BY last_seen_at DESC NULLS LAST, created_at`, ownerID)
@@ -988,8 +1146,13 @@ func (s *Store) ListDevices(ctx context.Context, ownerID string) ([]model.Device
 	for rows.Next() {
 		var device model.Device
 		var lastSeen sql.NullString
-		if err := rows.Scan(&device.ID, &device.Name, &device.Browser, &device.Platform, &lastSeen); err != nil {
+		var sync model.DeviceSync
+		if err := rows.Scan(&device.ID, &device.Name, &device.Browser, &device.Platform, &lastSeen,
+			&sync.Strategy, &sync.NotifyOnly, &sync.Pending, &sync.Ignored, &sync.NeedsReview, &sync.ReportedAt); err != nil {
 			return nil, err
+		}
+		if sync.ReportedAt != "" {
+			device.Sync = &sync
 		}
 		if lastSeen.Valid {
 			device.LastSeenAt = &lastSeen.String
@@ -1247,17 +1410,25 @@ func (s *Store) Seed(ctx context.Context) error {
 }
 
 func (s *Store) SyncSnapshot(ctx context.Context, ownerID string) (model.SyncSnapshot, error) {
-	bookmarks, err := s.ListBookmarks(ctx, ownerID, "", "", "")
+	// The cursor is read first. A change that lands while the lists are read is
+	// then delivered again by the changes feed, which is harmless; reading the
+	// cursor last could skip it for good.
+	// It never falls behind the purge mark: with an empty log the cursor would
+	// otherwise read as expired the moment it is used.
+	var cursor int64
+	if err := s.db.QueryRowContext(ctx, `
+		SELECT MAX(
+			COALESCE((SELECT MAX(cursor) FROM sync_changes WHERE owner_id = ?), 0),
+			COALESCE((SELECT purged_through FROM sync_meta WHERE owner_id = ?), 0))`,
+		ownerID, ownerID).Scan(&cursor); err != nil {
+		return model.SyncSnapshot{}, err
+	}
+	bookmarks, err := s.listBookmarks(ctx, ownerID, "", "", "", -1)
 	if err != nil {
 		return model.SyncSnapshot{}, err
 	}
 	folders, err := s.Folders(ctx, ownerID)
 	if err != nil {
-		return model.SyncSnapshot{}, err
-	}
-	var cursor int64
-	if err := s.db.QueryRowContext(ctx,
-		`SELECT COALESCE(MAX(cursor), 0) FROM sync_changes WHERE owner_id = ?`, ownerID).Scan(&cursor); err != nil {
 		return model.SyncSnapshot{}, err
 	}
 	return model.SyncSnapshot{
@@ -1364,7 +1535,7 @@ func scanBookmark(row rowScanner) (model.Bookmark, error) {
 		&bookmark.ID, &bookmark.Title, &bookmark.URL,
 		&description, &faviconMime, &coverMime, &checkedAt,
 		&bookmark.FolderID, &bookmark.FolderName,
-		&bookmark.CreatedAt, &bookmark.UpdatedAt, &bookmark.Version,
+		&bookmark.CreatedAt, &bookmark.UpdatedAt, &bookmark.Version, &bookmark.Position,
 	)
 	if err != nil {
 		return model.Bookmark{}, err

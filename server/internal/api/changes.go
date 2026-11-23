@@ -1,0 +1,88 @@
+package api
+
+import (
+	"errors"
+	"net/http"
+	"strconv"
+
+	"github.com/astralsync/astralsync/server/internal/store"
+)
+
+// syncChanges returns the change feed after a cursor. A cursor older than the
+// retained log answers 410 so the device resyncs from a snapshot.
+func (s *Server) syncChanges(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.principal(w, r)
+	if !ok {
+		return
+	}
+	var since int64
+	if raw := r.URL.Query().Get("since"); raw != "" {
+		parsed, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || parsed < 0 {
+			writeError(w, r, http.StatusBadRequest, "validation_error", "since must be a non-negative integer")
+			return
+		}
+		since = parsed
+	}
+	limit := 0
+	if raw := r.URL.Query().Get("limit"); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || parsed < 1 {
+			writeError(w, r, http.StatusBadRequest, "validation_error", "limit must be a positive integer")
+			return
+		}
+		limit = parsed
+	}
+
+	page, err := s.store.Changes(r.Context(), principal.Owner.ID, since, limit)
+	if err != nil {
+		if errors.Is(err, store.ErrCursorExpired) {
+			writeError(w, r, http.StatusGone, "cursor_expired",
+				"This cursor is older than the retained change history. Fetch a new snapshot.")
+			return
+		}
+		s.internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, page)
+}
+
+func (s *Server) listDeletedBookmarks(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.principal(w, r)
+	if !ok {
+		return
+	}
+	deleted, err := s.store.ListDeletedBookmarks(r.Context(), principal.Owner.ID, 500)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"bookmarks":     deleted,
+		"retentionDays": int(store.TombstoneRetention.Hours() / 24),
+	})
+}
+
+func (s *Server) restoreBookmark(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.principal(w, r)
+	if !ok || !s.mutationAllowed(w, r, principal) {
+		return
+	}
+	bookmark, err := s.store.RestoreBookmark(r.Context(), principal.Owner.ID, r.PathValue("id"))
+	if err != nil {
+		var ruleErr *store.RuleError
+		switch {
+		case errors.Is(err, store.ErrNotFound):
+			writeError(w, r, http.StatusNotFound, "not_found", "Deleted bookmark not found.")
+		case errors.As(err, &ruleErr):
+			writeError(w, r, http.StatusConflict, "conflict", ruleErr.Message)
+		default:
+			s.internalError(w, r, err)
+		}
+		return
+	}
+	writeJSON(w, http.StatusOK, bookmarkResponse{Bookmark: bookmark, Created: false})
+
+	// Cached images were removed with the bookmark; fetch them again.
+	go s.enrichBookmark(bookmark.ID, principal.Owner.ID, bookmark.URL)
+}

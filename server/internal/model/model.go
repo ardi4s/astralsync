@@ -17,6 +17,8 @@ type Folder struct {
 	Name       string  `json:"name"`
 	ParentID   *string `json:"parentId"`
 	SystemKind string  `json:"systemKind"`
+	Position   int     `json:"position"`
+	Version    int     `json:"version"`
 	Count      int     `json:"count"`
 }
 
@@ -38,6 +40,19 @@ type Bookmark struct {
 	CreatedAt   string `json:"createdAt"`
 	UpdatedAt   string `json:"updatedAt"`
 	Version     int    `json:"version"`
+	// Position orders this bookmark among its folder's children.
+	Position int `json:"position"`
+}
+
+// DeletedBookmark is a bookmark in "Recently deleted".
+type DeletedBookmark struct {
+	ID         string `json:"id"`
+	Title      string `json:"title"`
+	URL        string `json:"url"`
+	DeletedAt  string `json:"deletedAt"`
+	FolderName string `json:"folderName"`
+	// FolderExists is false when the old folder is gone; a restore then lands in Inbox.
+	FolderExists bool `json:"folderExists"`
 }
 
 type HistoryEvent struct {
@@ -60,13 +75,28 @@ type ActiveTab struct {
 }
 
 type Device struct {
-	ID           string   `json:"id"`
-	Name         string   `json:"name"`
-	Browser      string   `json:"browser"`
-	Platform     string   `json:"platform"`
-	LastSeenAt   *string  `json:"lastSeenAt"`
-	Online       bool     `json:"online"`
-	Capabilities []string `json:"capabilities"`
+	ID           string      `json:"id"`
+	Name         string      `json:"name"`
+	Browser      string      `json:"browser"`
+	Platform     string      `json:"platform"`
+	LastSeenAt   *string     `json:"lastSeenAt"`
+	Online       bool        `json:"online"`
+	Capabilities []string    `json:"capabilities"`
+	Sync         *DeviceSync `json:"sync,omitempty"`
+}
+
+// DeviceSync is what a browser last reported about its bookmark sync. Counts
+// only: no titles, URLs or tree contents ever reach the server this way.
+type DeviceSync struct {
+	// Strategy is "merge", "upload" or "download".
+	Strategy   string `json:"strategy"`
+	NotifyOnly bool   `json:"notifyOnly"`
+	// Pending counts changes waiting to be applied (notify-only or review).
+	Pending int `json:"pending"`
+	// Ignored counts bookmarks the browser leaves out of sync.
+	Ignored     int    `json:"ignored"`
+	NeedsReview bool   `json:"needsReview"`
+	ReportedAt  string `json:"reportedAt"`
 }
 
 type OverviewCounts struct {
@@ -150,6 +180,10 @@ func NormalizeURL(raw string) string {
 	if (u.Scheme == "http" && strings.HasSuffix(u.Host, ":80")) ||
 		(u.Scheme == "https" && strings.HasSuffix(u.Host, ":443")) {
 		u.Host = u.Hostname()
+	}
+	// "https://example.com" and "https://example.com/" are the same address.
+	if u.Path == "" {
+		u.Path = "/"
 	}
 	if u.Path != "/" {
 		u.Path = strings.TrimSuffix(u.Path, "/")

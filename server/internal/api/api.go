@@ -116,6 +116,8 @@ func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("GET "+prefix+"/bookmarks", s.listBookmarks)
 	mux.HandleFunc("POST "+prefix+"/bookmarks", s.createBookmark)
 	mux.HandleFunc("POST "+prefix+"/bookmarks/bulk-delete", s.bulkDeleteBookmarks)
+	mux.HandleFunc("GET "+prefix+"/bookmarks/deleted", s.listDeletedBookmarks)
+	mux.HandleFunc("POST "+prefix+"/bookmarks/{id}/restore", s.restoreBookmark)
 	mux.HandleFunc("GET "+prefix+"/bookmarks/{id}", s.getBookmark)
 	mux.HandleFunc("PATCH "+prefix+"/bookmarks/{id}", s.updateBookmark)
 	mux.HandleFunc("DELETE "+prefix+"/bookmarks/{id}", s.deleteBookmark)
@@ -123,6 +125,9 @@ func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("GET "+prefix+"/bookmarks/{id}/cover", s.bookmarkImage(media.Cover))
 	mux.HandleFunc("GET "+prefix+"/bookmarks/{id}/favicon", s.bookmarkImage(media.Favicon))
 	mux.HandleFunc("GET "+prefix+"/folders", s.listFolders)
+	mux.HandleFunc("POST "+prefix+"/folders", s.createFolder)
+	mux.HandleFunc("PATCH "+prefix+"/folders/{id}", s.updateFolder)
+	mux.HandleFunc("DELETE "+prefix+"/folders/{id}", s.deleteFolder)
 	mux.HandleFunc("GET "+prefix+"/history", s.listHistory)
 	mux.HandleFunc("POST "+prefix+"/history/{id}/promote", s.promoteHistory)
 	mux.HandleFunc("GET "+prefix+"/tabs", s.listTabs)
@@ -134,6 +139,9 @@ func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("DELETE "+prefix+"/devices/{id}", s.revokeDevice)
 
 	mux.HandleFunc("GET "+prefix+"/sync/snapshot", s.syncSnapshot)
+	mux.HandleFunc("GET "+prefix+"/sync/changes", s.syncChanges)
+	mux.HandleFunc("POST "+prefix+"/sync/ops", s.syncOps)
+	mux.HandleFunc("POST "+prefix+"/sync/status", s.syncStatus)
 	mux.HandleFunc("POST "+prefix+"/sync/history", s.syncHistory)
 	mux.HandleFunc("POST "+prefix+"/sync/tabs", s.syncTabs)
 }

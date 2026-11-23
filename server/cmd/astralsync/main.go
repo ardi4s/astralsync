@@ -95,6 +95,33 @@ func main() {
 	// Fetch covers for bookmarks saved before image caching existed.
 	go apiServer.BackfillMedia(stop)
 
+	// Drop tombstones and change-log entries past the retention window. It is
+	// safe to run repeatedly: once at start, then daily.
+	go func() {
+		purge := func() {
+			result, err := st.PurgeExpired(stop, time.Now(), store.TombstoneRetention)
+			if err != nil {
+				logger.Warn("retention purge failed", "error", err)
+				return
+			}
+			if result.ChangeEntries+result.Bookmarks+result.Folders > 0 {
+				logger.Info("retention purge", "changes", result.ChangeEntries,
+					"bookmarks", result.Bookmarks, "folders", result.Folders)
+			}
+		}
+		purge()
+		ticker := time.NewTicker(24 * time.Hour)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-stop.Done():
+				return
+			case <-ticker.C:
+				purge()
+			}
+		}
+	}()
+
 	go func() {
 		logger.Info("AstralSync listening", "addr", cfg.Addr, "db", cfg.DBPath, "public_url", cfg.PublicURL)
 		if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
