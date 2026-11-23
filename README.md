@@ -335,11 +335,20 @@ Apache-2.0. See [LICENSE](LICENSE).
 
 No pre-existing AstralSync code. Built for this submission.
 
-The bookmark sync design is inspired by [Floccus](https://github.com/floccusaddon/floccus)
-(MPL-2.0): a three-way comparison against the last synced tree, ID mappings, a
-deletion failsafe, resumable runs, one-way strategies and notify-only mode. The
-AstralSync implementation was written independently for this project; no
-Floccus code was copied or adapted.
+Some designs were studied in other open source projects. In each case we compared
+the approach, then wrote our own implementation and changed it where it suited
+AstralSync better. No code from these projects was copied or adapted.
+
+- **[Floccus](https://github.com/floccusaddon/floccus)** (MPL-2.0), for bookmark
+  sync: a three-way comparison against the last synced tree, ID mappings, a
+  deletion failsafe, resumable runs, one-way strategies and notify-only mode.
+- **[Shiori](https://github.com/go-shiori/shiori)** (MIT), for cover images:
+  when to keep a page's image and when to build a card over a blurred,
+  brightened copy, and the blur, brightness and scale values. AstralSync uses a
+  larger card and a minimum icon size.
+- **Faved**, for the collapsible desktop sidebar, and **DesignBookmark Motion**,
+  for interaction patterns (command palette, copy and status buttons, rolling
+  numbers). Patterns only.
 
 Libraries and services used under their own licenses:
 
