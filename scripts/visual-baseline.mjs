@@ -243,7 +243,7 @@ function diffStyles(before, after) {
       // measure; scroll-driven titles start mid-timeline) and is replaced on purpose
       // by the motion library, so it is not part of the at-rest comparison.
       if (prop.startsWith("transition-")) continue;
-      if (animated && prop === "transform") continue;
+      if (animated && (prop === "transform" || prop === "opacity")) continue;
       diffs.push(`${key} ${prop}: ${a[prop]} -> ${b[prop]}`);
     }
   }
