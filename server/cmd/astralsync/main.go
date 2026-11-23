@@ -99,7 +99,7 @@ func main() {
 	// safe to run repeatedly: once at start, then daily.
 	go func() {
 		purge := func() {
-			result, err := st.PurgeExpired(stop, time.Now(), store.TombstoneRetention)
+			result, err := apiServer.PurgeExpired(stop, time.Now())
 			if err != nil {
 				logger.Warn("retention purge failed", "error", err)
 				return

@@ -18,6 +18,18 @@ const (
 	// own server by sending a few bad passwords.
 	MaxFailuresPerEmail = 20
 
+	// PairWindow is how long a failed pairing attempt counts.
+	PairWindow = 15 * time.Minute
+	// MaxPairFailuresPerClient blocks one client address after this many wrong
+	// or expired pairing codes.
+	MaxPairFailuresPerClient = 5
+	// MaxPairFailuresTotal blocks pairing for everyone after this many failures
+	// from all addresses together. A code is six digits and lives ten minutes,
+	// so this keeps guessing spread over many addresses hopeless (at most 20 of
+	// 1,000,000 codes per window). The owner can generate a fresh code once the
+	// window passes.
+	MaxPairFailuresTotal = 20
+
 	sweepThreshold = 4096
 )
 
@@ -78,7 +90,11 @@ func (l *LoginLimiter) Reset(client string) {
 }
 
 func (l *LoginLimiter) prune(key string, now time.Time) []time.Time {
-	cutoff := now.Add(-LoginWindow)
+	return l.pruneWindow(key, now, LoginWindow)
+}
+
+func (l *LoginLimiter) pruneWindow(key string, now time.Time, window time.Duration) []time.Time {
+	cutoff := now.Add(-window)
 	kept := l.failures[key][:0]
 	for _, at := range l.failures[key] {
 		if at.After(cutoff) {
@@ -113,4 +129,64 @@ func ClientAddress(r *http.Request, trustProxy bool) string {
 		return r.RemoteAddr
 	}
 	return host
+}
+
+// PairingLimiter counts failed device pairings in memory, per client address
+// and in total.
+type PairingLimiter struct {
+	inner *LoginLimiter
+}
+
+func NewPairingLimiter() *PairingLimiter {
+	return &PairingLimiter{inner: NewLoginLimiter()}
+}
+
+const pairTotalKey = "pair:all"
+
+func pairClientKey(client string) string { return "pair-ip:" + client }
+
+// Blocked reports whether the client, or pairing as a whole, has used up its
+// allowance, and how long until the oldest counted failure expires.
+func (p *PairingLimiter) Blocked(client string) (bool, time.Duration) {
+	l := p.inner
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := l.now()
+	var wait time.Duration
+	blocked := false
+	for key, max := range map[string]int{pairClientKey(client): MaxPairFailuresPerClient, pairTotalKey: MaxPairFailuresTotal} {
+		recent := l.pruneWindow(key, now, PairWindow)
+		if len(recent) >= max {
+			blocked = true
+			if d := recent[len(recent)-max].Add(PairWindow).Sub(now); d > wait {
+				wait = d
+			}
+		}
+	}
+	return blocked, wait
+}
+
+// Fail records one wrong or expired code.
+func (p *PairingLimiter) Fail(client string) {
+	l := p.inner
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	now := l.now()
+	if len(l.failures) > sweepThreshold {
+		for key := range l.failures {
+			l.pruneWindow(key, now, PairWindow)
+		}
+	}
+	for _, key := range []string{pairClientKey(client), pairTotalKey} {
+		l.failures[key] = append(l.pruneWindow(key, now, PairWindow), now)
+	}
+}
+
+// Reset clears the client's count after a successful pairing. The total is
+// kept, so a lucky guess does not erase evidence of guessing.
+func (p *PairingLimiter) Reset(client string) {
+	l := p.inner
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	delete(l.failures, pairClientKey(client))
 }

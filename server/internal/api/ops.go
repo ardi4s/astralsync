@@ -47,6 +47,15 @@ func (s *Server) syncOps(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, response)
 
+	// Deleted bookmarks lose their cached images, as in the dashboard.
+	var deleted []string
+	for i, op := range input.Ops {
+		if op.Type == model.OpDeleteBookmark && i < len(response.Results) && response.Results[i].Status == model.OpApplied {
+			deleted = append(deleted, op.ID)
+		}
+	}
+	s.removeMedia(deleted)
+
 	// New bookmarks get their cover and icon fetched in the background.
 	urls := map[string]string{}
 	for _, op := range input.Ops {

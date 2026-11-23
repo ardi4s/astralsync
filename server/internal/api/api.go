@@ -866,8 +866,19 @@ func (s *Server) pairDevice(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	client := auth.ClientAddress(r, s.cfg.TrustProxy)
+	if blocked, wait := s.auth.PairLimiter.Blocked(client); blocked {
+		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
+		writeError(w, r, http.StatusTooManyRequests, "rate_limited",
+			"Too many wrong pairing codes. Wait a few minutes, then generate a new code.")
+		return
+	}
+
 	result, err := s.store.PairDevice(r.Context(), input.Code, input.Name, input.Browser, input.Platform)
 	if err != nil {
+		if errors.Is(err, store.ErrNotFound) || errors.Is(err, store.ErrExpired) {
+			s.auth.PairLimiter.Fail(client)
+		}
 		switch {
 		case errors.Is(err, store.ErrNotFound):
 			writeError(w, r, http.StatusNotFound, "pairing_code_not_found", "Pairing code not found or already used.")
@@ -878,6 +889,7 @@ func (s *Server) pairDevice(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	s.auth.PairLimiter.Reset(client)
 	writeJSON(w, http.StatusCreated, result)
 }
 

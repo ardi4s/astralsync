@@ -435,48 +435,55 @@ func updateFolderTx(ctx context.Context, x execer, ownerID, id string, patch Fol
 	return true, nil
 }
 
-// DeleteFolder soft-deletes a custom folder.
+// DeleteFolder soft-deletes a custom folder and returns the IDs of the
+// bookmarks it deleted with it, so the caller can drop their cached images.
 //
 // Without cascade the folder's own bookmarks and subfolders move into Inbox
-// (renamed on a name clash), so nothing is lost. With cascade the whole subtree
-// is deleted.
-func (s *Store) DeleteFolder(ctx context.Context, ownerID, id string, cascade bool) error {
+// (renamed on a name clash), so nothing is lost and no bookmark is deleted.
+// With cascade the whole subtree is deleted.
+func (s *Store) DeleteFolder(ctx context.Context, ownerID, id string, cascade bool) ([]string, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer func() { _ = tx.Rollback() }()
-	if err := deleteFolderTx(ctx, tx, ownerID, id, cascade); err != nil {
-		return err
+	deleted, err := deleteFolderTx(ctx, tx, ownerID, id, cascade)
+	if err != nil {
+		return nil, err
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return deleted, nil
 }
 
-func deleteFolderTx(ctx context.Context, x execer, ownerID, id string, cascade bool) error {
+func deleteFolderTx(ctx context.Context, x execer, ownerID, id string, cascade bool) ([]string, error) {
 	tree, err := loadFolderTree(ctx, x, ownerID)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	node := tree[id]
 	if node == nil {
-		return ErrNotFound
+		return nil, ErrNotFound
 	}
 	if node.isSystem() {
-		return rule(RuleForbidden, "system folders cannot be deleted")
+		return nil, rule(RuleForbidden, "system folders cannot be deleted")
 	}
 
 	now := model.Now()
+	var deleted []string
 	if cascade {
 		ids := tree.subtree(id)
 		for _, folderID := range ids {
 			bookmarks, err := liveBookmarksIn(ctx, x, ownerID, folderID)
 			if err != nil {
-				return err
+				return nil, err
 			}
 			for _, ref := range bookmarks {
 				if _, err := softDeleteBookmark(ctx, x, ownerID, ref.id, now); err != nil {
-					return err
+					return nil, err
 				}
+				deleted = append(deleted, ref.id)
 			}
 		}
 		for _, folderID := range ids {
@@ -484,13 +491,13 @@ func deleteFolderTx(ctx context.Context, x execer, ownerID, id string, cascade b
 			if _, err := x.ExecContext(ctx,
 				`UPDATE folders SET deleted_at = ?, version = ? WHERE id = ? AND owner_id = ?`,
 				now, version, folderID, ownerID); err != nil {
-				return err
+				return nil, err
 			}
 			if err := recordChange(ctx, x, ownerID, "folder", folderID, "delete", version, now); err != nil {
-				return err
+				return nil, err
 			}
 		}
-		return nil
+		return deleted, nil
 	}
 
 	var inbox string
@@ -498,28 +505,28 @@ func deleteFolderTx(ctx context.Context, x execer, ownerID, id string, cascade b
 		`SELECT id FROM folders WHERE owner_id = ? AND system_kind = 'inbox' AND deleted_at IS NULL LIMIT 1`,
 		ownerID).Scan(&inbox); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return ErrNotFound
+			return nil, ErrNotFound
 		}
-		return err
+		return nil, err
 	}
 	inboxParent := inbox
 
 	bookmarks, err := liveBookmarksIn(ctx, x, ownerID, id)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	next, err := nextPosition(ctx, x, ownerID, &inboxParent)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, ref := range bookmarks {
 		if _, err := x.ExecContext(ctx, `
 			UPDATE bookmarks SET folder_id = ?, position = ?, updated_at = ?, version = ?
 			WHERE id = ? AND owner_id = ?`, inbox, next, now, ref.version+1, ref.id, ownerID); err != nil {
-			return err
+			return nil, err
 		}
 		if err := recordChange(ctx, x, ownerID, "bookmark", ref.id, "upsert", ref.version+1, now); err != nil {
-			return err
+			return nil, err
 		}
 		next++
 	}
@@ -530,10 +537,10 @@ func deleteFolderTx(ctx context.Context, x execer, ownerID, id string, cascade b
 		if _, err := x.ExecContext(ctx, `
 			UPDATE folders SET parent_id = ?, name = ?, position = ?, version = ?
 			WHERE id = ? AND owner_id = ?`, inbox, name, next, version, child.id, ownerID); err != nil {
-			return err
+			return nil, err
 		}
 		if err := recordChange(ctx, x, ownerID, "folder", child.id, "upsert", version, now); err != nil {
-			return err
+			return nil, err
 		}
 		// Keep the in-memory tree honest for the next sibling's name check.
 		child.name = name
@@ -545,9 +552,9 @@ func deleteFolderTx(ctx context.Context, x execer, ownerID, id string, cascade b
 	if _, err := x.ExecContext(ctx,
 		`UPDATE folders SET deleted_at = ?, version = ? WHERE id = ? AND owner_id = ?`,
 		now, version, id, ownerID); err != nil {
-		return err
+		return nil, err
 	}
-	return recordChange(ctx, x, ownerID, "folder", id, "delete", version, now)
+	return nil, recordChange(ctx, x, ownerID, "folder", id, "delete", version, now)
 }
 
 type bookmarkRef struct {

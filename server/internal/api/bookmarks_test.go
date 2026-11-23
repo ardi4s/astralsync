@@ -23,6 +23,7 @@ type bookmarkJSON struct {
 	CoverURL    string `json:"coverUrl"`
 	FolderID    string `json:"folderId"`
 	FolderName  string `json:"folderName"`
+	Version     int    `json:"version"`
 	Tags        []struct {
 		Name   string `json:"name"`
 		Source string `json:"source"`

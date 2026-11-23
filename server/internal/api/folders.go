@@ -69,11 +69,24 @@ func (s *Server) deleteFolder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cascade := r.URL.Query().Get("cascade") == "true"
-	if err := s.store.DeleteFolder(r.Context(), principal.Owner.ID, r.PathValue("id"), cascade); err != nil {
+	deleted, err := s.store.DeleteFolder(r.Context(), principal.Owner.ID, r.PathValue("id"), cascade)
+	if err != nil {
 		s.folderError(w, r, err)
 		return
 	}
+	s.removeMedia(deleted)
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// removeMedia drops the cached images of deleted bookmarks. Every path that
+// deletes bookmarks calls it; a restore fetches the images again.
+func (s *Server) removeMedia(ids []string) {
+	if s.media == nil {
+		return
+	}
+	for _, id := range ids {
+		s.media.Remove(id)
+	}
 }
 
 // folderError maps store failures to the error envelope.

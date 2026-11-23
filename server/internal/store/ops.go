@@ -349,7 +349,7 @@ func opDeleteFolder(ctx context.Context, x execer, ownerID string, op model.Sync
 		return model.OpResult{Status: model.OpConflict, ID: op.ID, Version: version,
 			Message: "the folder was changed elsewhere; the edit wins"}, nil
 	}
-	if err := deleteFolderTx(ctx, x, ownerID, op.ID, false); err != nil {
+	if _, err := deleteFolderTx(ctx, x, ownerID, op.ID, false); err != nil {
 		return model.OpResult{}, err
 	}
 	return model.OpResult{Status: model.OpApplied, ID: op.ID, Version: version + 1}, nil

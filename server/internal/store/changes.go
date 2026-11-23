@@ -162,6 +162,8 @@ type PurgeResult struct {
 	Bookmarks     int64
 	Folders       int64
 	OpResults     int64
+	// BookmarkIDs are the purged bookmarks, so their cached images can go too.
+	BookmarkIDs []string
 }
 
 // PurgeExpired removes change-log entries and tombstones older than the
@@ -190,6 +192,24 @@ func (s *Store) PurgeExpired(ctx context.Context, now time.Time, retention time.
 	}
 	result.ChangeEntries, _ = res.RowsAffected()
 
+	rows, err := tx.QueryContext(ctx,
+		`SELECT id FROM bookmarks WHERE deleted_at IS NOT NULL AND deleted_at < ?`, cutoff)
+	if err != nil {
+		return PurgeResult{}, err
+	}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return PurgeResult{}, err
+		}
+		result.BookmarkIDs = append(result.BookmarkIDs, id)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return PurgeResult{}, err
+	}
+	rows.Close()
 	res, err = tx.ExecContext(ctx,
 		`DELETE FROM bookmarks WHERE deleted_at IS NOT NULL AND deleted_at < ?`, cutoff)
 	if err != nil {

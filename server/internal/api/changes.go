@@ -1,9 +1,11 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/astralsync/astralsync/server/internal/store"
 )
@@ -45,6 +47,17 @@ func (s *Server) syncChanges(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, page)
+}
+
+// PurgeExpired drops tombstones, change-log entries and operation results past
+// retention, and the cached images of the purged bookmarks.
+func (s *Server) PurgeExpired(ctx context.Context, now time.Time) (store.PurgeResult, error) {
+	result, err := s.store.PurgeExpired(ctx, now, store.TombstoneRetention)
+	if err != nil {
+		return result, err
+	}
+	s.removeMedia(result.BookmarkIDs)
+	return result, nil
 }
 
 func (s *Server) listDeletedBookmarks(w http.ResponseWriter, r *http.Request) {

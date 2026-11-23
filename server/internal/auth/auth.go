@@ -36,10 +36,12 @@ type Manager struct {
 	Store   *store.Store
 	Secure  bool
 	Limiter *LoginLimiter
+	// PairLimiter throttles wrong pairing codes.
+	PairLimiter *PairingLimiter
 }
 
 func NewManager(st *store.Store, secure bool) *Manager {
-	return &Manager{Store: st, Secure: secure, Limiter: NewLoginLimiter()}
+	return &Manager{Store: st, Secure: secure, Limiter: NewLoginLimiter(), PairLimiter: NewPairingLimiter()}
 }
 
 // HashPassword returns a bcrypt hash of the given password.
