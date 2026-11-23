@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { PressButton } from "../components/ui/Pressable";
 
 type ToastVariant = "info" | "success" | "danger";
 type Toast = { id: number; message: string; variant: ToastVariant };
@@ -49,14 +50,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div className="as-toast" key={toast.id} role="status">
               <Icon size={16} aria-hidden="true" />
               <span style={{ flex: 1 }}>{toast.message}</span>
-              <button
-                type="button"
+              <PressButton
                 className="as-icon-button as-icon-button--sm"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss notification"
               >
                 <X size={14} aria-hidden="true" />
-              </button>
+              </PressButton>
             </div>
           );
         })}

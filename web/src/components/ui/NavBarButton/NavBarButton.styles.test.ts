@@ -16,9 +16,10 @@ describe("nav bar button styles", () => {
     expect(classes(navBarButton({ icon: false }))).toContain("px-2");
   });
 
-  it("leaves the PWA press transition to as-press--bar unless asked", () => {
-    expect(classes(navBarButton())).toContain("web:[transition:opacity_100ms_var(--as-ease-out)]");
-    expect(classes(navBarButton({ transition: "always" }))).toContain("[transition:opacity_100ms_var(--as-ease-out)]");
+  it("fades on press: 100 ms on the web, 200 ms on the PWA unless asked", () => {
+    expect(classes(navBarButton())).toContain("web:[transition:opacity_100ms_var(--ease-out)]");
+    expect(classes(navBarButton())).toContain("pwa:[transition:opacity_200ms_var(--ease-out)]");
+    expect(classes(navBarButton({ transition: "always" }))).toContain("[transition:opacity_100ms_var(--ease-out)]");
   });
 
   it("makes the finishing action heavier", () => {

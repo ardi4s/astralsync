@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PAGE_SEARCH_DEBOUNCE_MS, pageSearchFor, withQuery } from "../../lib/pageSearch";
 import { isSearchShortcut } from "../../lib/searchShortcut";
 import { BrandMark } from "./BrandMark";
+import { PressButton } from "../ui/Pressable";
 
 type TopbarProps = {
   sidebarOpen?: boolean;
@@ -68,8 +69,7 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
     <header className="as-topbar">
       <div className="as-topbar__left">
         {onToggleSidebar ? (
-          <button
-            type="button"
+          <PressButton
             className="as-icon-button as-topbar__sidebar-toggle"
             aria-controls="app-sidebar"
             aria-expanded={sidebarOpen}
@@ -78,7 +78,7 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
             onClick={onToggleSidebar}
           >
             {sidebarOpen ? <PanelLeftClose size={16} aria-hidden="true" /> : <PanelLeftOpen size={16} aria-hidden="true" />}
-          </button>
+          </PressButton>
         ) : null}
         <Link className="as-topbar__brand" to="/" aria-label="AstralSync home">
           <BrandMark size={22} />

@@ -5,6 +5,7 @@ import { haptic } from "../../lib/haptics";
 import { isPlainLeftClick } from "../../lib/navTransition";
 import { useSlidingIndicator } from "../../lib/useSlidingIndicator";
 import { useTransitionNavigate } from "../../lib/useTransitionNavigate";
+import { PressLink } from "../ui/Pressable";
 import { SlidingPill } from "../ui/SlidingPill";
 
 const tabs = [
@@ -84,7 +85,7 @@ export function BottomNav() {
           );
         })}
       </div>
-      <Link
+      <PressLink
         className="as-tabbar__search"
         to="/search"
         aria-label="Search"
@@ -92,7 +93,7 @@ export function BottomNav() {
         onClick={(event) => onTabClick(event, "/search")}
       >
         <Search size={22} strokeWidth={searchActive ? 2.3 : 1.75} aria-hidden="true" />
-      </Link>
+      </PressLink>
     </nav>
   );
 }

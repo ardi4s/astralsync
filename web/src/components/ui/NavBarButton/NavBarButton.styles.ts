@@ -8,9 +8,8 @@ import { cva, type VariantProps } from "class-variance-authority";
  * - `[data-navbar-side]` (PageHeader, PWA): 42px tall, tinted text, 12px padding.
  * - `[data-bar-header]` (Modal's Cancel/Done header): pulled 8px past the edges.
  *
- * The opacity transition: on the PWA `as-press--bar` (ios/motion.css) already
- * owns it (200ms), so `NavBarButton` adds it on the web only. Other users of
- * this style (the ActionMenu trigger) have no press class and use `always`.
+ * The opacity transition: 100 ms on the web, 200 ms on the PWA (like UIKit bar
+ * items). The ActionMenu trigger uses `always` (100 ms at every width).
  */
 export const navBarButton = cva(
   [
@@ -33,8 +32,8 @@ export const navBarButton = cva(
         false: "pwa:in-data-navbar-side:not-disabled:text-ios-tint-text",
       },
       transition: {
-        web: "web:[transition:opacity_100ms_var(--as-ease-out)] web:motion-reduce:transition-none",
-        always: "[transition:opacity_100ms_var(--as-ease-out)] motion-reduce:transition-none",
+        web: "web:[transition:opacity_100ms_var(--ease-out)] pwa:[transition:opacity_200ms_var(--ease-out)] motion-reduce:transition-none",
+        always: "[transition:opacity_100ms_var(--ease-out)] motion-reduce:transition-none",
       },
     },
     defaultVariants: { icon: false, strong: false, destructive: false, transition: "web" },

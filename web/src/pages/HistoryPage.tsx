@@ -159,7 +159,7 @@ export function HistoryPage() {
                   >
                     <div className="as-ephemeral__row">
                       <a
-                        className="as-inset__main as-ephemeral__main"
+                        className="as-inset__main as-ephemeral__main pwa:[-webkit-tap-highlight-color:transparent] pwa:[transition:background-color_160ms_var(--ease-out)]"
                         href={safeUrl}
                         target="_blank"
                         rel="noreferrer"

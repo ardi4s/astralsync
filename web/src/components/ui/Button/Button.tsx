@@ -1,5 +1,7 @@
+import { motion, type HTMLMotionProps } from "motion/react";
 import type { ButtonHTMLAttributes } from "react";
 import { cn } from "../../../lib/cn";
+import { usePress } from "../../../lib/usePress";
 import { button, type ButtonVariants } from "./Button.styles";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -8,5 +10,13 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 export function Button({ variant = "secondary", size = "md", className, type = "button", ...props }: ButtonProps) {
-  return <button className={cn(button({ variant, size }), "as-press", className)} type={type} {...props} />;
+  const press = usePress(Boolean(props.disabled));
+  return (
+    <motion.button
+      className={cn(button({ variant, size }), className)}
+      type={type}
+      {...press}
+      {...(props as HTMLMotionProps<"button">)}
+    />
+  );
 }

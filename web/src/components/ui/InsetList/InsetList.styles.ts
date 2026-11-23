@@ -29,7 +29,8 @@ export const insetLegacy = {
   header: "as-inset__header",
   row: "as-inset__row",
   main: "as-inset__main",
-  pressable: "as-press--row",
+  pressable:
+    "pwa:[-webkit-tap-highlight-color:transparent] pwa:[transition:background-color_160ms_var(--ease-out)] pwa:active:bg-hover",
   leading: "as-inset__leading",
   text: "as-inset__text",
   title: "as-inset__title",

@@ -56,7 +56,15 @@ import { haptic } from "../lib/haptics";
 import { morphName, runMorph } from "../lib/layoutMorph";
 import { useToast } from "../lib/toast";
 import { useSlidingIndicator } from "../lib/useSlidingIndicator";
+import { PressArticle, PressButton } from "../components/ui/Pressable";
 import { SlidingPill } from "../components/ui/SlidingPill";
+
+/** Rows highlight while pressed (phone list layout); they never scale. */
+const ROW_PRESS =
+  "[-webkit-tap-highlight-color:transparent] [transition:background-color_120ms_var(--ease-out)] active:bg-hover";
+/** The select toolbar's Delete fades while pressed, like a bar button. */
+const BAR_PRESS =
+  "[-webkit-tap-highlight-color:transparent] [transition:opacity_120ms_var(--ease-out)] active:bg-transparent active:opacity-50";
 import type { Bookmark as BookmarkType } from "../lib/types";
 import { MOBILE_SHELL_QUERY, PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useTransientBack } from "../lib/useTransientBack";
@@ -360,7 +368,7 @@ export function BookmarksPage() {
   }
 
   function pressClass(base: string) {
-    return mobile ? `${base} as-pressable` : base;
+    return mobile ? `${base} ${ROW_PRESS}` : base;
   }
 
   const viewItems: MenuItem[] = [
@@ -519,19 +527,17 @@ export function BookmarksPage() {
         {mobile ? (
         <nav className="as-folder-rail" aria-label="Folders">
           <p className="as-folder-rail__title">Folders</p>
-          <button
-            type="button"
+          <PressButton
             className="as-folder-link"
             aria-current={!folderId ? "true" : undefined}
             onClick={() => updateParams({ folder: "" })}
           >
             <span className="as-folder-link__name">All bookmarks</span>
             <span className="as-folder-link__count">{bookmarksQuery.data ? total : ""}</span>
-          </button>
+          </PressButton>
           {folders.map((folder) => (
-            <button
+            <PressButton
               key={folder.id}
-              type="button"
               className="as-folder-link"
               aria-current={folderId === folder.id ? "true" : undefined}
               onClick={() => updateParams({ folder: folder.id })}
@@ -541,7 +547,7 @@ export function BookmarksPage() {
                 {folder.name}
               </span>
               <span className="as-folder-link__count">{folder.count}</span>
-            </button>
+            </PressButton>
           ))}
         </nav>
         ) : null}
@@ -903,9 +909,9 @@ export function BookmarksPage() {
           {layout === "card" && bookmarks.length > 0 && (
             <div className="as-bm-cards">
               {bookmarks.map((bookmark) => (
-                <article
+                <PressArticle
                   key={bookmark.id}
-                  className={mobile ? "as-card as-card--mobile as-pressable as-pressable--card" : "as-card"}
+                  className={mobile ? "as-card as-card--mobile" : "as-card"}
                   data-selected={selected.has(bookmark.id) ? "true" : undefined}
                   data-select-mode={selectMode ? "true" : undefined}
                   data-vt={morphName("bm", bookmark.id)}
@@ -962,7 +968,7 @@ export function BookmarksPage() {
                   <div className="as-card__actions">
                     {rowMenu(bookmark)}
                   </div>
-                </article>
+                </PressArticle>
               ))}
             </div>
           )}
@@ -975,9 +981,9 @@ export function BookmarksPage() {
               data-columns={gridColumns}
             >
               {bookmarks.map((bookmark) => (
-                <article
+                <PressArticle
                   key={bookmark.id}
-                  className={mobile ? "as-tile as-tile--mobile as-pressable as-pressable--card" : "as-tile"}
+                  className={mobile ? "as-tile as-tile--mobile" : "as-tile"}
                   data-selected={selected.has(bookmark.id) ? "true" : undefined}
                   data-select-mode={selectMode ? "true" : undefined}
                   data-vt={morphName("bm", bookmark.id)}
@@ -1026,7 +1032,7 @@ export function BookmarksPage() {
                   <div className="as-card__actions">
                     {rowMenu(bookmark)}
                   </div>
-                </article>
+                </PressArticle>
               ))}
             </div>
           )}
@@ -1037,7 +1043,7 @@ export function BookmarksPage() {
         <div className="as-select-toolbar" role="toolbar" aria-label="Selection actions">
           <button
             type="button"
-            className="as-select-toolbar__button as-pressable as-pressable--bar"
+            className={`as-select-toolbar__button ${BAR_PRESS}`}
             disabled={selected.size === 0 || bulkDeleteMutation.isPending}
             onClick={() => setConfirmingBulk(true)}
           >

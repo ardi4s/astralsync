@@ -25,6 +25,7 @@ import {
   dialogTitle,
 } from "./Modal.styles";
 import { flickVelocity, sheetOffset, shouldDismissSheet, type DragSample } from "./sheetDrag";
+import { PressButton } from "../Pressable";
 
 type ModalProps = {
   open: boolean;
@@ -272,14 +273,9 @@ export function Modal({
                 </h2>
                 {description ? <p className={dialogDescription()}>{description}</p> : null}
               </div>
-              <button
-                type="button"
-                className="as-icon-button as-icon-button--sm"
-                onClick={onClose}
-                aria-label="Close dialog"
-              >
+              <PressButton className="as-icon-button as-icon-button--sm" onClick={onClose} aria-label="Close dialog">
                 <X size={16} aria-hidden="true" />
-              </button>
+              </PressButton>
             </div>
           )}
         </div>

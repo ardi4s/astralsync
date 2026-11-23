@@ -9,13 +9,14 @@ import { cva, type VariantProps } from "class-variance-authority";
  *
  * Kept as before on purpose: PWA buttons have no horizontal padding (the old
  * rule used an undefined `--space-5`); see .kiro/specs/tailwind-migration.
- * The press scale on the PWA still comes from `as-press` until task 4.
+ * The press scale on the PWA is `motion` (usePress in Button.tsx).
  */
 export const button = cva(
   [
     "inline-flex items-center justify-center gap-2 border border-solid whitespace-nowrap no-underline font-sans",
     "font-medium focus-visible:outline-none focus-visible:shadow-focus",
     "web:transition-[background-color,border-color,color] web:duration-(--duration-state) web:ease-standard",
+    "pwa:[transition:opacity_160ms_var(--ease-out),background-color_160ms_var(--ease-out)]",
     "web:rounded-sm pwa:rounded-full pwa:font-semibold pwa:[-webkit-tap-highlight-color:transparent]",
     "web:in-data-large-controls:h-(--control-height-lg) web:in-data-large-controls:text-[14px]",
     "max-[640px]:in-data-dialog-footer:w-full pwa:in-data-stretch-buttons:w-full",

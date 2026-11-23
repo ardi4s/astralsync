@@ -38,10 +38,8 @@ export function NavBarButton({
   transition = "back",
   "aria-label": ariaLabel,
 }: NavBarButtonProps) {
-  // `as-press--bar` owns the press fade on the PWA until task 4 (ios/motion.css).
   const classes = cn(
     navBarButton({ icon: Boolean(icon && !children), strong: Boolean(strong), destructive: Boolean(destructive) }),
-    "as-press--bar",
     className,
   );
   const content = (

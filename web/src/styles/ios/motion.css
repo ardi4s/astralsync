@@ -37,61 +37,6 @@
 }
 
 @media (max-width: 960px) {
-  /* ---- M1 Press feedback: instant on press-in, spring on release ---- */
-  .as-press,
-  .as-card--mobile,
-  .as-tile--mobile,
-  .as-folder-link,
-  .as-fab,
-  .as-icon-button,
-  .as-tabbar__search,
-  a.as-stat {
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      transform var(--as-spring-smooth-duration) var(--as-spring-smooth),
-      opacity 160ms var(--as-ease-out),
-      background-color 160ms var(--as-ease-out);
-  }
-
-  .as-press:active,
-  .as-card--mobile:active,
-  .as-tile--mobile:active,
-  .as-folder-link:active,
-  .as-fab:active,
-  .as-icon-button:active,
-  .as-tabbar__search:active,
-  a.as-stat:active {
-    transform: scale(0.96);
-    transition-duration: var(--as-duration-press-in);
-    transition-timing-function: var(--as-ease-out);
-  }
-
-  /* Rows never scale: they highlight. */
-  .as-press--row,
-  .as-bm-list__item,
-  .as-ephemeral__main {
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 160ms var(--as-ease-out);
-  }
-
-  .as-press--row:active,
-  .as-bm-list__item:active {
-    transform: none;
-    background-color: var(--color-hover);
-    transition-duration: var(--as-duration-press-in);
-  }
-
-  /* Navigation-bar buttons fade, like UIKit bar items. */
-  .as-press--bar:active {
-    transform: none;
-    opacity: 0.5;
-    transition-duration: var(--as-duration-press-in);
-  }
-
-  .as-press--bar {
-    transition: opacity 200ms var(--as-ease-out);
-  }
-
   /* ---- M3 Push / pop between pages (View Transitions API) ---- */
   html[data-nav-dir] .as-navbar {
     view-transition-name: as-navbar;
@@ -370,34 +315,6 @@
   from {
     opacity: 0;
     transform: translateY(8px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-press,
-  .as-press--row,
-  .as-card--mobile,
-  .as-tile--mobile,
-  .as-folder-link,
-  .as-fab,
-  .as-icon-button,
-  .as-tabbar__search,
-  a.as-stat,
-  .as-swipe__content,
-  .as-swipe__bg svg {
-    transition-property: opacity, background-color;
-  }
-
-  .as-press:active,
-  .as-card--mobile:active,
-  .as-tile--mobile:active,
-  .as-folder-link:active,
-  .as-fab:active,
-  .as-icon-button:active,
-  .as-tabbar__search:active,
-  a.as-stat:active {
-    transform: none;
-    opacity: 0.7;
   }
 }
 
