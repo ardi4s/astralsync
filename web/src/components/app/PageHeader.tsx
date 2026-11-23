@@ -1,6 +1,8 @@
 import { ChevronLeft } from "lucide-react";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
+import { BAR_TITLE_RANGE, LARGE_TITLE_RANGE } from "../../lib/motion";
 import { NavBarButton } from "../ui/NavBarButton";
 
 type PageHeaderProps = {
@@ -82,6 +84,15 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
   const barRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [collapsed, setCollapsed] = useState(false);
+  // Scroll-linked, like UIKit: the large title fades and shrinks towards its
+  // leading edge over the first 56 px, the bar title fades and rises in from
+  // 28 to 64 px. Reduced motion keeps the fades and drops the movement.
+  const { scrollY } = useScroll();
+  const reduced = useReducedMotion();
+  const titleOpacity = useTransform(scrollY, LARGE_TITLE_RANGE, [1, 0]);
+  const titleScale = useTransform(scrollY, LARGE_TITLE_RANGE, [1, 0.88]);
+  const barOpacity = useTransform(scrollY, BAR_TITLE_RANGE, [0, 1]);
+  const barY = useTransform(scrollY, BAR_TITLE_RANGE, [6, 0]);
 
   // The small title shows only once the large one has scrolled under the bar.
   useEffect(() => {
@@ -102,15 +113,23 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
     <>
       <div ref={barRef} className="as-navbar" data-collapsed={collapsed ? "true" : "false"}>
         <div className="as-navbar__side as-navbar__side--start" data-navbar-side="">{leading}</div>
-        <span className="as-navbar__title" aria-hidden="true">
+        <motion.span
+          className="as-navbar__title pwa:transition-none"
+          aria-hidden="true"
+          style={{ opacity: barOpacity, y: reduced ? 0 : barY }}
+        >
           {title}
-        </span>
+        </motion.span>
         <div className="as-navbar__side as-navbar__side--end" data-navbar-side="">{trailing}</div>
       </div>
       <header className="as-page-header as-page-header--large">
-        <h1 ref={titleRef} className="as-page-title">
+        <motion.h1
+          ref={titleRef}
+          className="as-page-title"
+          style={reduced ? { opacity: titleOpacity } : { opacity: titleOpacity, scale: titleScale, transformOrigin: "left center" }}
+        >
           {title}
-        </h1>
+        </motion.h1>
         {subtitle ? <p className="as-page-subtitle">{subtitle}</p> : null}
         {search ? <div className="as-page-search">{search}</div> : null}
       </header>

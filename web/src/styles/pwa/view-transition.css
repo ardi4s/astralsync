@@ -1,0 +1,64 @@
+/*
+ * Phone push/pop (lib/navTransition.ts). The movement itself is `motion`
+ * (lib/navMotion.ts) on the pseudo-elements; this file only names the layers,
+ * stacks them, and turns off the browser's default crossfade so it does not run
+ * under the `motion` animations. Desktop is untouched.
+ */
+@media (max-width: 960px) {
+  html[data-nav-dir] .as-navbar {
+    view-transition-name: as-navbar;
+  }
+
+  html[data-nav-dir] .as-tabbar {
+    view-transition-name: as-tabbar;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: none;
+  }
+
+  /* The tab bar stays put: show only the live new state. */
+  ::view-transition-group(as-tabbar) {
+    animation: none;
+  }
+
+  ::view-transition-old(as-tabbar) {
+    display: none;
+  }
+
+  ::view-transition-new(as-tabbar) {
+    animation: none;
+  }
+
+  ::view-transition-group(as-navbar) {
+    animation-duration: 0s;
+  }
+
+  ::view-transition-old(as-navbar),
+  ::view-transition-new(as-navbar) {
+    animation: none;
+  }
+}
+
+/* The page on top casts the glass shadow while it slides. */
+@media (max-width: 960px) and (prefers-reduced-motion: no-preference) {
+  html[data-nav-dir="forward"]::view-transition-old(root) {
+    z-index: 1;
+  }
+
+  html[data-nav-dir="forward"]::view-transition-new(root) {
+    z-index: 2;
+    box-shadow: var(--shadow-glass);
+  }
+
+  html[data-nav-dir="back"]::view-transition-old(root) {
+    z-index: 2;
+    box-shadow: var(--shadow-glass);
+  }
+
+  html[data-nav-dir="back"]::view-transition-new(root) {
+    z-index: 1;
+  }
+}

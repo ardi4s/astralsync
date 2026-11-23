@@ -142,6 +142,7 @@ export function InsetListRow({
   return (
     <li
       className={`${legacy.row} ${className}`.trim()}
+      data-appear=""
       data-leading={leading ? "true" : undefined}
       data-destructive={destructive ? "true" : undefined}
       data-interactive={interactive ? "true" : undefined}

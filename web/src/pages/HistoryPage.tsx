@@ -157,7 +157,7 @@ export function HistoryPage() {
                     onSwipeRight={() => promote.mutate(event.id)}
                     onSwipeLeft={() => undefined}
                   >
-                    <div className="as-ephemeral__row">
+                    <div className="as-ephemeral__row" data-appear="">
                       <a
                         className="as-inset__main as-ephemeral__main pwa:[-webkit-tap-highlight-color:transparent] pwa:[transition:background-color_160ms_var(--ease-out)]"
                         href={safeUrl}

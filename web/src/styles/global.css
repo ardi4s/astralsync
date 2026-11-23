@@ -20,6 +20,7 @@
 
 @import "./pwa/glass.css";
 @import "./pwa/safe-area.css";
+@import "./pwa/view-transition.css";
 
 /* Legacy, removed file by file (.kiro/specs/tailwind-migration). */
 @import "./app.css" layer(legacy);
@@ -32,4 +33,3 @@
 @import "./ios/settings.css" layer(legacy);
 @import "./ios/auth.css" layer(legacy);
 @import "./ios/glass.css" layer(legacy);
-@import "./ios/motion.css" layer(legacy);

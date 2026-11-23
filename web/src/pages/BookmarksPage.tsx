@@ -861,6 +861,7 @@ export function BookmarksPage() {
                 >
                   <div
                     className={pressClass("as-bm-list__item")}
+                    data-appear=""
                     data-vt={morphName("bm", bookmark.id)}
                     data-selected={selected.has(bookmark.id) ? "true" : undefined}
                     data-select-mode={selectMode ? "true" : undefined}
@@ -921,6 +922,7 @@ export function BookmarksPage() {
                 <PressArticle
                   key={bookmark.id}
                   className={mobile ? "as-card as-card--mobile" : "as-card"}
+                  data-appear={mobile ? "" : undefined}
                   data-selected={selected.has(bookmark.id) ? "true" : undefined}
                   data-select-mode={selectMode ? "true" : undefined}
                   data-vt={morphName("bm", bookmark.id)}
@@ -993,6 +995,7 @@ export function BookmarksPage() {
                 <PressArticle
                   key={bookmark.id}
                   className={mobile ? "as-tile as-tile--mobile" : "as-tile"}
+                  data-appear={mobile ? "" : undefined}
                   data-selected={selected.has(bookmark.id) ? "true" : undefined}
                   data-select-mode={selectMode ? "true" : undefined}
                   data-vt={morphName("bm", bookmark.id)}

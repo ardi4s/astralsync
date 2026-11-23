@@ -1,10 +1,11 @@
 /**
- * Motion vocabulary for the mobile shell. Pure functions, no DOM.
+ * Motion vocabulary for the app, for the `motion` library. Pure functions, no DOM.
  *
- * Springs are turned into CSS `linear()` easing curves so they can run on the
- * compositor as ordinary transitions. The curves pasted into `styles/ios/motion.css`
- * are produced by `springLinear` with the presets below; `motion.test.ts` checks
- * that the two stay in sync.
+ * `PLAYED` holds the springs as they were felt when they were CSS curves (time
+ * compressed, same damping ratio). One spring is still a CSS `linear()` curve,
+ * for the few CSS transitions left (`--ease-spring-snappy` in
+ * styles/theme/animation.css, produced by `springLinear`; motion.test.ts keeps
+ * the two in sync).
  */
 
 export type SpringSpec = { stiffness: number; damping: number; mass: number };
@@ -112,11 +113,6 @@ export function springLinear(spec: SpringSpec, samples = 32): string {
   return `linear(${points.map((p) => (Object.is(p, -0) ? 0 : p)).join(", ")})`;
 }
 
-/** Settle duration in whole milliseconds, for the matching `transition-duration`. */
-export function springDurationMs(spec: SpringSpec): number {
-  return Math.round(springSettleTime(spec) * 1000);
-}
-
 /**
  * A spring shaped for the time the old CSS played it, not its natural settle time.
  * Keeps the damping ratio (so the overshoot is identical) and compresses time by
@@ -173,15 +169,12 @@ export function sheetDismissDuration(remaining: number, velocity: number): numbe
   return Math.round(Math.min(SHEET_DISMISS_MAX_MS, Math.max(SHEET_DISMISS_MIN_MS, ms)));
 }
 
-/** Reads the vertical translation out of a computed `matrix(...)` / `matrix3d(...)` string. */
-export function translateYFromMatrix(transform: string | null | undefined): number {
-  if (!transform || transform === "none") return 0;
-  const match = /^matrix(3d)?\(([^)]+)\)$/.exec(transform.trim());
-  if (!match) return 0;
-  const values = match[2].split(",").map((part) => Number.parseFloat(part));
-  const y = match[1] ? values[13] : values[5];
-  return Number.isFinite(y) ? y : 0;
-}
+/* ---- Navigation bar ---- */
+
+/** Scroll range (px) over which the large title fades out and shrinks. */
+export const LARGE_TITLE_RANGE = [0, 56];
+/** Scroll range (px) over which the small bar title fades and rises in. */
+export const BAR_TITLE_RANGE = [28, 64];
 
 /* ---- Lists ---- */
 

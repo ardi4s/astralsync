@@ -31,7 +31,7 @@ export const filterChip = cva([
   "transition-[background-color,border-color,color] duration-(--duration-state) ease-standard motion-reduce:transition-none",
   "web:relative web:z-1 web:bg-transparent",
   "web:aria-pressed:border-transparent web:aria-pressed:bg-transparent",
-  "web:[transition:color_var(--duration-slide)_var(--as-spring-snappy),border-color_var(--duration-state)_var(--ease-standard)]",
+  "web:[transition:color_var(--duration-slide)_var(--ease-spring-snappy),border-color_var(--duration-state)_var(--ease-standard)]",
   "web:motion-reduce:transition-none",
 ]);
 

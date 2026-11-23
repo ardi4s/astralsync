@@ -5,6 +5,11 @@
  * `motion-reduce:animate-none`.
  */
 @theme {
+  /* The iOS push curve, and the snappy spring for the few CSS transitions left
+     (switch thumb, filter-chip label colour). Fallback first, see below. */
+  --ease-nav: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring-snappy: cubic-bezier(0.2, 1.1, 0.3, 1);
+
   --animate-spin: as-spin 900ms linear infinite;
   --animate-shimmer: as-shimmer 1.4s linear infinite;
   --animate-count-in: as-count-in 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
@@ -34,5 +39,12 @@
         -50% 0,
         0 0;
     }
+  }
+}
+
+/* springLinear(SPRINGS.snappy) from lib/motion.ts; motion.test.ts keeps it in sync. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring-snappy: linear(0, 0.031, 0.106, 0.208, 0.321, 0.435, 0.543, 0.641, 0.727, 0.8, 0.859, 0.907, 0.944, 0.972, 0.993, 1.006, 1.015, 1.02, 1.022, 1.023, 1.021, 1.019, 1.017, 1.014, 1.012, 1.009, 1.007, 1.005, 1.004, 1.003, 1.002, 1);
   }
 }

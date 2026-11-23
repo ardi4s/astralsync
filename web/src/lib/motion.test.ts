@@ -16,7 +16,6 @@ import {
   springOrInstant,
   springPosition,
   springSettleTime,
-  translateYFromMatrix,
   tween,
 } from "./motion";
 
@@ -52,16 +51,14 @@ describe("springLinear", () => {
     for (const spec of Object.values(SPRINGS)) expect(springSettleTime(spec)).toBeLessThan(1);
   });
 
-  it("matches the curves in motion.css", async () => {
+  it("matches the snappy curve the CSS transitions still use (theme/animation.css)", async () => {
     // Variable specifier: the app tsconfig has no Node types.
     const fsModule = "node:fs";
     const { readFileSync } = (await import(/* @vite-ignore */ fsModule)) as {
       readFileSync: (path: URL, encoding: string) => string;
     };
-    const css = readFileSync(new URL("../styles/ios/motion.css", import.meta.url), "utf8");
-    for (const [name, spec] of Object.entries(SPRINGS)) {
-      expect(css).toContain(`--as-spring-${name}: ${springLinear(spec)};`);
-    }
+    const css = readFileSync(new URL("../styles/theme/animation.css", import.meta.url), "utf8");
+    expect(css).toContain(`--ease-spring-snappy: ${springLinear(SPRINGS.snappy)};`);
   });
 });
 
@@ -102,19 +99,6 @@ describe("sheetDismissDuration", () => {
   it("falls back to the slowest duration without velocity", () => {
     expect(sheetDismissDuration(300, 0)).toBe(240);
     expect(sheetDismissDuration(0, 1)).toBe(120);
-  });
-});
-
-describe("translateYFromMatrix", () => {
-  it("reads 2d and 3d matrices", () => {
-    expect(translateYFromMatrix("matrix(1, 0, 0, 1, 0, 42)")).toBe(42);
-    expect(translateYFromMatrix("matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,17.5,0,1)")).toBe(17.5);
-  });
-
-  it("treats none and junk as zero", () => {
-    expect(translateYFromMatrix("none")).toBe(0);
-    expect(translateYFromMatrix(undefined)).toBe(0);
-    expect(translateYFromMatrix("translateY(4px)")).toBe(0);
   });
 });
 

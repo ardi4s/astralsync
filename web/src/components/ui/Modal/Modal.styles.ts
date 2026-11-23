@@ -4,11 +4,10 @@ import { cva } from "class-variance-authority";
  * Modal: a centred dialog on the web, a glass dialog at ≤960px, and a bottom
  * sheet at ≤640px (the phone query used by `useMediaQuery(PHONE_QUERY)`).
  *
- * Motion hooks kept until task 4: `as-dialog__panel` (sheet spring, reduced
- * motion) and `as-dialog__backdrop` (fade) are animated by app.css, ios/shell.css
- * and ios/motion.css, and `as-dialog__panel` is also the scope of the desktop
- * `.as-dialog__panel .as-input` height rule. They carry no static style any more.
- * The drag handlers set `transform`, `transition` and `opacity` inline.
+ * `as-dialog__panel` stays as the scope of the desktop `.as-dialog__panel
+ * .as-input` height rule; `as-dialog__backdrop` and it carry no static style.
+ * Entrance, drag and release are `motion` values in Modal.tsx (inline
+ * `transform` and `opacity`).
  *
  * Containers for descendants: `data-large-controls` on the panel and
  * `data-dialog-footer` on the footer (Button), `data-bar-header` on the

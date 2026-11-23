@@ -5,8 +5,11 @@
  * (documented as "framework, data" modes only), so the wrap happens here:
  * `document.startViewTransition` captures the old page, the callback runs the navigation
  * and resolves once the router has committed (`notifyNavigationCommitted`, called by
- * `NavTransitionHost`). Direction is published as `html[data-nav-dir]` for motion.css.
+ * `NavTransitionHost`). Direction is published as `html[data-nav-dir]` (it names the
+ * navigation and tab bars, styles/pwa/view-transition.css); the movement itself is
+ * played with `motion` once the transition is ready (navMotion.ts).
  */
+import { playNavAnimations } from "./navMotion";
 
 export type NavDir = "forward" | "back" | "fade";
 export type NavKind = "push" | "pop";
@@ -78,7 +81,7 @@ let running: ViewTransition | null = null;
 let forwardPending = false;
 
 type StartViewTransition = (callback: () => void | Promise<void>) => ViewTransition;
-type ViewTransition = { finished: Promise<void>; skipTransition?: () => void };
+type ViewTransition = { finished: Promise<void>; ready?: Promise<void>; skipTransition?: () => void };
 
 function startApi(): StartViewTransition | null {
   if (typeof document === "undefined") return null;
@@ -120,6 +123,10 @@ function isMobile(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(max-width: 960px)").matches;
 }
 
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function finish(transition: ViewTransition): void {
   running = transition;
   const clear = () => {
@@ -151,11 +158,15 @@ export function runNavigation(navigate: () => void, dir: NavDir): void {
   document.documentElement.dataset[NAV_DIR_ATTRIBUTE] = dir;
   try {
     const entry = beginPending();
-    finish(
-      start(async () => {
-        navigate();
-        await entry.promise;
-      }),
+    const transition = start(async () => {
+      navigate();
+      await entry.promise;
+    });
+    finish(transition);
+    // The pseudo-elements exist once `ready` resolves; animate them then.
+    transition.ready?.then(
+      () => playNavAnimations(dir, prefersReducedMotion()),
+      () => {},
     );
   } catch {
     delete document.documentElement.dataset[NAV_DIR_ATTRIBUTE];
@@ -163,26 +174,30 @@ export function runNavigation(navigate: () => void, dir: NavDir): void {
   }
 }
 
-/** How long the CSS pop animation runs before the attribute is cleared. */
-export const POP_ANIMATION_MS = 340;
-let popTimer: ReturnType<typeof setTimeout> | null = null;
+/** A pop that the router has not committed yet is dropped after this long. */
+export const POP_PENDING_MS = 340;
+let pendingPop: { dir: NavDir; at: number } | null = null;
 
 /**
  * Browser/Android back or forward. React Router commits the new page in a microtask
  * before any later popstate listener runs, so a view transition could only capture
- * the new page. Instead the entering page plays a CSS animation keyed by
- * `html[data-nav-pop]` (motion.css).
+ * the new page. Instead the entering page animates in: this records the direction,
+ * and `NavTransitionHost` plays it (navMotion.ts `playPop`) right after the commit.
  */
 export function runPopTransition(dir: NavDir): void {
   if (!isMobile() || typeof document === "undefined") return;
-  const root = document.documentElement;
-  root.dataset.navPop = dir;
-  if (popTimer) clearTimeout(popTimer);
-  popTimer = setTimeout(() => {
-    delete root.dataset.navPop;
-    popTimer = null;
-  }, POP_ANIMATION_MS);
+  pendingPop = { dir, at: Date.now() };
 }
+
+/** The direction of a browser back/forward waiting for its commit, once. */
+export function consumePendingPop(now = Date.now()): NavDir | null {
+  const value = pendingPop;
+  pendingPop = null;
+  if (!value || now - value.at > POP_PENDING_MS) return null;
+  return value.dir;
+}
+
+export { prefersReducedMotion };
 
 /* Path of the page on screen, set by NavTransitionHost after each commit. */
 let committedPath: string | null = null;

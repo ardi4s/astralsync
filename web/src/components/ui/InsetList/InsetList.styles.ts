@@ -6,8 +6,7 @@ import { cva } from "class-variance-authority";
  *
  * The rows are not migrated yet. Pages build their own rows from the same parts
  * (History, Open tabs and Devices pass `children`) and page rules reach into
- * them (`.as-ephemeral .as-inset__row`, `.as-devices__row`, the page-appear
- * stagger in motion.css), so the row and its parts keep their legacy
+ * them (`.as-ephemeral .as-inset__row`, `.as-devices__row`), so the row and its parts keep their legacy
  * `.as-inset__*` classes until the pages move (tasks 8 and 9). The same goes
  * for `as-inset__header`, which `.as-ephemeral .as-inset__header` restyles.
  */
