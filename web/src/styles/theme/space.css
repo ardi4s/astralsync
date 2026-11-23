@@ -23,4 +23,9 @@
 
   --ease-standard: var(--ease-standard);
   --ease-spring: var(--ease-spring);
+  --ease-out: var(--ease-out);
+
+  /* Used by `transition-*` utilities without an explicit duration or easing. */
+  --default-transition-duration: var(--duration-state);
+  --default-transition-timing-function: var(--ease-standard);
 }

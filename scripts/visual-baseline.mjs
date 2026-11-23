@@ -5,6 +5,11 @@
 //   ASTRALSYNC_URL=http://localhost:8097 ASTRALSYNC_OWNER_EMAIL=... \
 //   ASTRALSYNC_OWNER_PASSWORD=... node scripts/visual-baseline.mjs --update
 //   ... node scripts/visual-baseline.mjs            # compare against baseline
+//   ... node scripts/visual-baseline.mjs --strict-styles --only=pwa-light
+//
+// Two checks per screenshot: pixels, and the computed style of every element
+// (keyed by DOM position, not class name). `--strict-styles` makes a style
+// difference fatal; it is how a class-for-class migration proves it changed nothing.
 //
 // The browser clock is frozen at the time stored with the baseline, so relative
 // timestamps ("5 hours ago") render the same on every run. Pixels are compared
@@ -112,8 +117,99 @@ const SHOTS = [
   { name: "login", path: "/login", signedOut: true },
 ];
 
+/** Computed properties recorded per element (and ::before/::after) for the style diff. */
+const STYLE_PROPS = [
+  "display", "position", "top", "right", "bottom", "left", "z-index", "float",
+  "width", "height", "min-width", "min-height", "max-width", "max-height", "box-sizing",
+  "margin-top", "margin-right", "margin-bottom", "margin-left",
+  "padding-top", "padding-right", "padding-bottom", "padding-left",
+  "border-top-width", "border-right-width", "border-bottom-width", "border-left-width",
+  "border-top-style", "border-right-style", "border-bottom-style", "border-left-style",
+  "border-top-color", "border-right-color", "border-bottom-color", "border-left-color",
+  "border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius",
+  "outline-style", "outline-width", "outline-color", "outline-offset",
+  "background-color", "background-image", "background-size", "background-position", "background-repeat", "background-clip",
+  "box-shadow", "opacity", "visibility", "transform", "transform-origin", "filter", "backdrop-filter",
+  "mask-image", "clip-path", "mix-blend-mode", "isolation",
+  "color", "font-family", "font-size", "font-weight", "font-style", "line-height", "letter-spacing",
+  "font-variant-numeric", "font-feature-settings", "text-align", "text-decoration-line", "text-decoration-color",
+  "text-transform", "text-overflow", "white-space", "word-break", "overflow-wrap", "vertical-align",
+  "-webkit-line-clamp", "text-underline-offset",
+  "overflow-x", "overflow-y", "overscroll-behavior-y", "scrollbar-width", "scrollbar-gutter",
+  "flex-direction", "flex-wrap", "flex-grow", "flex-shrink", "flex-basis", "order",
+  "align-items", "align-self", "align-content", "justify-content", "justify-items", "justify-self",
+  "row-gap", "column-gap", "grid-template-columns", "grid-template-rows", "grid-column-start", "grid-column-end",
+  "grid-row-start", "grid-row-end", "grid-auto-flow", "place-items",
+  "aspect-ratio", "object-fit", "object-position", "cursor", "pointer-events", "user-select", "touch-action",
+  "transition-property", "transition-duration", "transition-timing-function", "transition-delay",
+  "animation-name", "animation-duration", "will-change", "content", "list-style-type", "appearance",
+  "-webkit-tap-highlight-color", "caret-color", "accent-color", "fill", "stroke", "stroke-width",
+  "view-transition-name", "container-type",
+];
+
+/**
+ * Every element's computed style, keyed by a structural path (tag:nth-child).
+ * Class names are left out on purpose: the migration changes them, the result must not.
+ */
+async function computedStyles(page) {
+  return page.evaluate((props) => {
+    const out = {};
+    const path = (el) => {
+      const parts = [];
+      for (let node = el; node && node.nodeType === 1 && node !== document.documentElement; node = node.parentElement) {
+        const index = node.parentElement ? [...node.parentElement.children].indexOf(node) + 1 : 1;
+        parts.unshift(`${node.tagName.toLowerCase()}:${index}`);
+      }
+      return parts.join(">");
+    };
+    const read = (el, pseudo) => {
+      const cs = getComputedStyle(el, pseudo);
+      if (pseudo && (cs.content === "none" || cs.content === "normal")) return null;
+      const entry = {};
+      for (const prop of props) entry[prop] = cs.getPropertyValue(prop);
+      return entry;
+    };
+    out.html = read(document.documentElement, null);
+    for (const el of document.body.querySelectorAll("*")) {
+      if (el.closest("svg") && el.tagName.toLowerCase() !== "svg") continue;
+      const key = path(el);
+      out[key] = read(el, null);
+      for (const pseudo of ["::before", "::after"]) {
+        const value = read(el, pseudo);
+        if (value) out[`${key}${pseudo}`] = value;
+      }
+    }
+    out.body = read(document.body, null);
+    return out;
+  }, STYLE_PROPS);
+}
+
+function diffStyles(before, after) {
+  const diffs = [];
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  for (const key of keys) {
+    const a = before[key];
+    const b = after[key];
+    if (!a || !b) {
+      diffs.push(`${key}: ${a ? "removed" : "added"}`);
+      continue;
+    }
+    const animated = a["animation-name"] !== "none" || b["animation-name"] !== "none";
+    for (const prop of Object.keys(a)) {
+      if (a[prop] === b[prop]) continue;
+      // Motion is timing-dependent (a pill enables its transition after the first
+      // measure; scroll-driven titles start mid-timeline) and is replaced on purpose
+      // by the motion library, so it is not part of the at-rest comparison.
+      if (prop.startsWith("transition-")) continue;
+      if (animated && prop === "transform") continue;
+      diffs.push(`${key} ${prop}: ${a[prop]} -> ${b[prop]}`);
+    }
+  }
+  return diffs;
+}
+
 async function setLayout(page, layout) {
-  await page.evaluate((value) => localStorage.setItem("as:bookmark-layout", value), layout);
+  await page.addInitScript((value) => localStorage.setItem("as:bookmark-layout", value), layout);
 }
 
 async function signIn(page) {
@@ -188,6 +284,9 @@ async function compare(page, expected, actual) {
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined });
 const failures = [];
+/** Shots whose computed styles changed. Reported; fatal with --strict-styles. */
+const styleFailures = [];
+const strictStyles = process.argv.includes("--strict-styles");
 let checked = 0;
 
 try {
@@ -216,7 +315,9 @@ try {
         const name = `${mode}-${theme}-${shot.name}`;
         if (only && !name.includes(only)) continue;
         // A signed-out shot needs a context without the session cookie.
-        let target = page;
+        // A fresh tab per shot: no transition state carries over from the previous route.
+        let target = await context.newPage();
+        await target.clock.setFixedTime(fixedNow);
         let tempContext = null;
         if (shot.signedOut) {
           tempContext = await browser.newContext({
@@ -227,6 +328,7 @@ try {
             colorScheme: theme,
           });
           await tempContext.addInitScript((value) => localStorage.setItem("astralsync-theme", value), theme);
+          await target.close();
           target = await tempContext.newPage();
           await target.clock.setFixedTime(fixedNow);
         }
@@ -238,15 +340,28 @@ try {
           await settle(target);
         }
         const png = await target.screenshot({ fullPage: false, animations: "disabled", caret: "hide" });
+        const styles = await computedStyles(target);
         if (tempContext) await tempContext.close();
+        else await target.close();
         checked += 1;
 
         const file = join(baselineDir, `${name}.png`);
+        const stylesFile = join(baselineDir, `${name}.styles.json`);
         if (update) {
           writeFileSync(file, png);
+          writeFileSync(stylesFile, JSON.stringify(styles));
           console.log(`saved ${name}`);
           continue;
         }
+        let styleDiffs = [];
+        if (existsSync(stylesFile)) {
+          styleDiffs = diffStyles(JSON.parse(readFileSync(stylesFile, "utf8")), styles);
+          if (styleDiffs.length) {
+            styleFailures.push(name);
+            writeFileSync(join(outDir, `${name}.styles.txt`), styleDiffs.join("\n"));
+          }
+        }
+        const styleNote = styleDiffs.length ? ` [${styleDiffs.length} style diffs]` : "";
         if (!existsSync(file)) {
           failures.push(`${name}: no baseline`);
           console.log(`FAIL ${name} no baseline`);
@@ -259,8 +374,10 @@ try {
           writeFileSync(join(outDir, `${name}.actual.png`), png);
           if (result.diff) writeFileSync(join(outDir, `${name}.diff.png`), Buffer.from(result.diff, "base64"));
           console.log(
-            `FAIL ${name} ${result.changed < 0 ? result.size : `${result.changed} px (${(ratio * 100).toFixed(3)}%)`}`,
+            `FAIL ${name} ${result.changed < 0 ? result.size : `${result.changed} px (${(ratio * 100).toFixed(3)}%)`}${styleNote}`,
           );
+        } else if (styleDiffs.length) {
+          console.log(`STYLE ${name}${styleNote}`);
         } else {
           console.log(`ok   ${name}${result.changed ? ` (${result.changed} px within tolerance)` : ""}`);
         }
@@ -279,8 +396,7 @@ if (update) {
 } else {
   const total = readdirSync(baselineDir).filter((f) => f.endsWith(".png")).length;
   console.log(`\n${checked - failures.length}/${checked} match (${total} in baseline)`);
-  if (failures.length) {
-    console.log(`Diffs in ${outDir}`);
-    process.exit(1);
-  }
+  console.log(`${checked - styleFailures.length}/${checked} identical computed styles`);
+  if (failures.length || styleFailures.length) console.log(`Diffs in ${outDir}`);
+  if (failures.length || (strictStyles && styleFailures.length)) process.exit(1);
 }

@@ -1,6 +1,8 @@
 /* Motion clarifies state. Most interactions can be instant. */
 :root {
   --ease-standard: cubic-bezier(0.175, 0.885, 0.32, 1.1);
+  /* Quick start, long settle: the mobile shell's state changes. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --duration-state: 150ms;
   --duration-popover: 200ms;
   --duration-overlay: 300ms;

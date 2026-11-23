@@ -7,6 +7,9 @@
 @theme inline {
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
+  /* Preflight reads these for html, code, kbd, samp and pre. */
+  --default-font-family: var(--font-sans);
+  --default-mono-font-family: var(--font-mono);
 
   --font-weight-regular: var(--font-weight-regular);
   --font-weight-medium: var(--font-weight-medium);
