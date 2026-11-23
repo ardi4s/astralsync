@@ -733,7 +733,9 @@ func (s *Store) BookmarkMediaMIME(ctx context.Context, ownerID, id, kind string)
 //	2: icons without declared sizes, root /apple-touch-icon.png and
 //	   /favicon.ico (ICO decoded) also become cover cards when ≥64px.
 //	3: card backgrounds blurred properly (box blur before upscaling).
-const MediaVersion = 3
+//	4: cards match Shiori: sigma-300 blur, +30% brightness, image at most 2x
+//	   (Shiori's scale), transparent icons over the background, icons ≥16px.
+const MediaVersion = 4
 
 // MarkMetaChecked stamps the bookmark as processed by the metadata pipeline,
 // whatever the outcome, so the startup backfill does not retry it forever. The

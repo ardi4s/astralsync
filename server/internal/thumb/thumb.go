@@ -3,6 +3,11 @@
 // capped in size); anything smaller, square or portrait becomes a fixed-size
 // card with the image centred over a blurred, brightened copy of itself.
 //
+// The card matches Shiori's (go-shiori/shiori internal/core/processing.go) at
+// twice the size: background flattened on white, filled to the card, Gaussian
+// blur sigma 150 at 600x400 (300 here) so no shape of the icon survives, +30%
+// brightness, and the image on top never enlarged past Shiori's scale.
+//
 // Re-encoding also drops EXIF and anything else hidden in the original file.
 // Formats the standard library cannot decode (SVG, AVIF, ICO) are returned
 // unchanged, except when the image is an icon standing in for a cover: then a
@@ -40,15 +45,16 @@ const (
 	minKeepHeight = 400
 	minKeepRatio  = 1.3
 
-	// The foreground may grow up to this factor, so a 180px touch icon is not a
-	// speck in the middle of the card, and never past this share of the card.
+	// Shiori fits the image into 600x400 without enlarging it. The card here
+	// is twice that size, so the image may grow up to 2x to look the same.
 	maxUpscale    = 2.0
-	maxCardShare  = 0.72
 	jpegQuality   = 82
 	blurDownscale = 24
-	blurRadius    = 2
-	// Brightening of the blurred background, as a share of the way to white.
-	brighten = 0.2
+	// Three box passes of this radius on the 1/24 image are a Gaussian with
+	// sigma ~12.5 there, i.e. ~300px on the card: Shiori's sigma 150 at 600px.
+	blurRadius = 12
+	// Shiori's imaging.AdjustBrightness(bg, 30): add 30% of full scale.
+	brighten = 0.30
 
 	// Images with more pixels than this are refused before decoding, so a small
 	// file cannot expand into gigabytes of memory.
@@ -65,8 +71,9 @@ var ErrTooManyPixels = errors.New("image has too many pixels")
 // ErrTooSmall means an icon is too small to stand in for a cover.
 var ErrTooSmall = errors.New("icon is too small for a cover")
 
-// minIconEdge is the smallest icon edge that still makes a decent card.
-const minIconEdge = 64
+// minIconEdge is the smallest icon edge used as a card. Shiori has no minimum;
+// below 16px an icon is only a few blurry pixels in the middle.
+const minIconEdge = 16
 
 var decodable = map[string]bool{
 	"image/jpeg": true,
@@ -97,7 +104,7 @@ func Cover(data []byte, mime string, fromIcon bool) ([]byte, string, error) {
 	if !fromIcon && keepAsIs(src.Bounds().Dx(), src.Bounds().Dy()) {
 		out = capWidth(flatten(src), MaxWidth)
 	} else {
-		out = card(flatten(src))
+		out = card(src)
 	}
 
 	var buf bytes.Buffer
@@ -163,13 +170,16 @@ func capWidth(src *image.RGBA, maxWidth int) image.Image {
 }
 
 // card centres src over a blurred, brightened copy of itself that fills the card.
-func card(src *image.RGBA) image.Image {
+// Like Shiori, only the background is flattened on white; transparent parts of
+// the image on top show the background through.
+func card(src image.Image) image.Image {
 	dst := image.NewRGBA(image.Rect(0, 0, CardWidth, CardHeight))
+	bg := flatten(src)
 
 	// Background: crop to fill, shrink a lot, then stretch back. Two bilinear
 	// passes through a tiny image are a cheap, wide blur.
 	small := image.NewRGBA(image.Rect(0, 0, CardWidth/blurDownscale, CardHeight/blurDownscale))
-	draw.ApproxBiLinear.Scale(small, small.Bounds(), src, fillRect(src.Bounds(), CardWidth, CardHeight), draw.Src, nil)
+	draw.ApproxBiLinear.Scale(small, small.Bounds(), bg, fillRect(bg.Bounds(), CardWidth, CardHeight), draw.Src, nil)
 	// Three box passes approximate a Gaussian; without them the stretched
 	// tiny image shows its pixels as blocks.
 	for i := 0; i < 3; i++ {
@@ -178,19 +188,12 @@ func card(src *image.RGBA) image.Image {
 	lighten(small, brighten)
 	draw.BiLinear.Scale(dst, dst.Bounds(), small, small.Bounds(), draw.Src, nil)
 
-	// Foreground: fit inside the card without growing past maxUpscale.
+	// Foreground: fit inside the card (imaging.Fit), never past maxUpscale.
 	w, h := src.Bounds().Dx(), src.Bounds().Dy()
-	scale := min(
-		float64(CardWidth)*maxCardShare/float64(w),
-		float64(CardHeight)*maxCardShare/float64(h),
-		maxUpscale,
-	)
-	if fits := min(float64(CardWidth)/float64(w), float64(CardHeight)/float64(h)); scale > fits {
-		scale = fits
-	}
+	scale := min(float64(CardWidth)/float64(w), float64(CardHeight)/float64(h), maxUpscale)
 	fw, fh := max(1, int(float64(w)*scale)), max(1, int(float64(h)*scale))
 	x, y := (CardWidth-fw)/2, (CardHeight-fh)/2
-	draw.CatmullRom.Scale(dst, image.Rect(x, y, x+fw, y+fh), src, src.Bounds(), draw.Src, nil)
+	draw.CatmullRom.Scale(dst, image.Rect(x, y, x+fw, y+fh), src, src.Bounds(), draw.Over, nil)
 	return dst
 }
 
@@ -245,11 +248,13 @@ func boxBlur(img *image.RGBA, radius int) {
 	pass(tmp, img.Pix, false)
 }
 
+// lighten adds amount of full scale to every channel, clamped, like
+// imaging.AdjustBrightness.
 func lighten(img *image.RGBA, amount float64) {
+	shift := int(255*amount + 0.5)
 	for i := 0; i < len(img.Pix); i += 4 {
 		for c := 0; c < 3; c++ {
-			v := float64(img.Pix[i+c])
-			img.Pix[i+c] = uint8(v + (255-v)*amount)
+			img.Pix[i+c] = uint8(min(255, int(img.Pix[i+c])+shift))
 		}
 	}
 }

@@ -220,8 +220,9 @@ original spec contract. Key endpoints:
   from this origin only. Opening your library does not contact the saved sites.
 - Covers follow Shiori's approach: large landscape images are re-encoded as JPEG
   (max 1600px wide, EXIF dropped); smaller, square or portrait images and, when
-  a page has no cover, its largest icon (≥64px, ICO included) become a 1200×800
-  card over a blurred copy of themselves. Images over 50 megapixels are refused
+  a page has no cover, its largest icon (≥16px, ICO included) become a 1200×800
+  card over a heavily blurred, brightened copy of themselves, using Shiori's
+  blur, brightness and scale. Images over 50 megapixels are refused
   before decoding.
 - The server fetches the pages you save, including private addresses. Only the
   signed-in owner and paired devices can trigger it.

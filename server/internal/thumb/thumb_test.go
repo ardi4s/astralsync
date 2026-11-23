@@ -128,11 +128,15 @@ func TestDecompressionBombIsRefused(t *testing.T) {
 }
 
 func TestTinyIconIsNotACover(t *testing.T) {
-	if _, _, err := Cover(pngBytes(t, 32, 32, color.Black), "image/png", true); err != ErrTooSmall {
+	if _, _, err := Cover(pngBytes(t, 8, 8, color.Black), "image/png", true); err != ErrTooSmall {
 		t.Fatalf("err = %v, want ErrTooSmall", err)
 	}
+	// A 32px favicon is enough for a card, as in Shiori.
+	if _, _, err := Cover(pngBytes(t, 32, 32, color.Black), "image/png", true); err != nil {
+		t.Fatalf("32px icon: %v", err)
+	}
 	// The same image as a page's own cover is still used.
-	if _, _, err := Cover(pngBytes(t, 32, 32, color.Black), "image/png", false); err != nil {
+	if _, _, err := Cover(pngBytes(t, 8, 8, color.Black), "image/png", false); err != nil {
 		t.Fatalf("small page cover: %v", err)
 	}
 }
@@ -196,7 +200,7 @@ func TestICOWithEmbeddedPNG(t *testing.T) {
 }
 
 func TestOnlyTinyICOIsRejected(t *testing.T) {
-	if _, _, err := Cover(icoFile([][]byte{dib32(32, color.NRGBA{1, 2, 3, 255})}, []int{32}), "image/x-icon", true); err != ErrTooSmall {
+	if _, _, err := Cover(icoFile([][]byte{dib32(8, color.NRGBA{1, 2, 3, 255})}, []int{8}), "image/x-icon", true); err != ErrTooSmall {
 		t.Fatalf("err = %v, want ErrTooSmall", err)
 	}
 	if _, _, err := Cover([]byte{0, 0, 1, 0, 9, 0}, "image/x-icon", true); err != ErrUndecodable {
@@ -234,5 +238,55 @@ func TestCardBackgroundIsSmooth(t *testing.T) {
 			t.Fatalf("step of %d at x=%d: background is not blurred", v-prev, x)
 		}
 		prev = v
+	}
+}
+
+func TestCardMatchesShiori(t *testing.T) {
+	// A 180px icon is drawn at 360px (Shiori's 180 in 600x400, doubled), not
+	// stretched to fill the card.
+	out, _, err := Cover(pngBytes(t, 180, 180, color.NRGBA{200, 20, 20, 255}), "image/png", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	img := decodeJPEG(t, out)
+	inside, _, _, _ := img.At(CardWidth/2-170, CardHeight/2).RGBA()
+	if inside>>8 < 180 {
+		t.Errorf("x-170 red = %d, want inside the 360px icon", inside>>8)
+	}
+	_, gOut, _, _ := img.At(CardWidth/2-200, CardHeight/2).RGBA()
+	if gOut>>8 < 60 {
+		t.Errorf("x-200 green = %d, want the lighter background outside the icon", gOut>>8)
+	}
+	// The background is the icon colour blurred and brightened by +30%: red
+	// saturates, green and blue rise from 20 to about 96.
+	_, g, _, _ := img.At(10, 10).RGBA()
+	if g>>8 < 80 || g>>8 > 115 {
+		t.Errorf("background green = %d, want ~96 (+30%% brightness)", g>>8)
+	}
+}
+
+func TestTransparentIconShowsTheBackground(t *testing.T) {
+	// Opaque blue ring with a transparent hole: the hole shows the blurred
+	// background (bluish), not a white box.
+	icon := image.NewNRGBA(image.Rect(0, 0, 200, 200))
+	for y := 0; y < 200; y++ {
+		for x := 0; x < 200; x++ {
+			if x < 40 || x >= 160 || y < 40 || y >= 160 {
+				icon.Set(x, y, color.NRGBA{0, 0, 200, 255})
+			}
+		}
+	}
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, icon); err != nil {
+		t.Fatal(err)
+	}
+	out, _, err := Cover(buf.Bytes(), "image/png", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, _, b, _ := decodeJPEG(t, out).At(CardWidth/2, CardHeight/2).RGBA()
+	// White would be r=g=b=255; the blurred ring keeps red clearly below blue.
+	if r>>8 > 235 || b>>8 < r>>8+20 {
+		t.Errorf("hole = r%d b%d, want the bluish background, not white", r>>8, b>>8)
 	}
 }
