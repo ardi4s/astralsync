@@ -41,11 +41,9 @@ yourself. No cloud account, no telemetry, no page content.
   title, a bottom tab bar whose More tab opens a More screen, bottom sheets you
   can drag down to dismiss, swipe a row right to edit (or promote, in History
   and Tabs) or left to delete (with confirmation), and pull down to refresh.
-  Every gesture has a menu equivalent. On phones (≤960px) the UI uses an iOS
-  glass look with spring motion, push/pop page transitions, press feedback,
-  and a cover backdrop; reduced-motion and reduced-transparency are honored. Tab bar and
-  navigation-bar capsules add a subtle refraction on Chromium only; other
-  engines keep the plain blur.
+  Every gesture has a menu equivalent. On phones (≤960px) the layout also adds a
+  translucent glass effect and spring transitions; reduced motion and reduced
+  transparency are honored.
   Desktop layout is unchanged.
 - **Device management**, live/offline heartbeats, and revocation.
 - **Geist design system** with light, dark, and system themes, semantic tokens,
@@ -333,41 +331,25 @@ Apache-2.0. See [LICENSE](LICENSE).
 
 ### Third-party disclosures
 
-No pre-existing AstralSync code. Built for this submission.
+Built for this submission; no pre-existing AstralSync code.
 
-Some designs were studied in other open source projects. In each case we compared
-the approach, then wrote our own implementation and changed it where it suited
-AstralSync better. No code from these projects was copied or adapted.
+We learned from a few open source projects and wrote our own versions; no code
+was copied:
 
-- **[Floccus](https://github.com/floccusaddon/floccus)** (MPL-2.0), for bookmark
-  sync: a three-way comparison against the last synced tree, ID mappings, a
-  deletion failsafe, resumable runs, one-way strategies and notify-only mode.
-- **[Shiori](https://github.com/go-shiori/shiori)** (MIT), for cover images:
-  when to keep a page's image and when to build a card over a blurred,
-  brightened copy, and the blur, brightness and scale values. AstralSync uses a
-  larger card and a minimum icon size.
-- **Faved**, for the collapsible desktop sidebar, and **DesignBookmark Motion**,
-  for interaction patterns (command palette, copy and status buttons, rolling
-  numbers). Patterns only.
+- [Floccus](https://github.com/floccusaddon/floccus) (MPL-2.0) for the bookmark
+  sync approach.
+- [Shiori](https://github.com/go-shiori/shiori) (MIT) for how cover images are
+  chosen and built.
+- Faved and DesignBookmark Motion for a few interface patterns.
+- The phone layout borrows some familiar iOS patterns (tab bar, sheets, a glass
+  effect). No Apple fonts, icons or assets are included.
 
-Libraries and services used under their own licenses:
+Libraries used under their own licenses: the Go standard library,
+`google/uuid`, `modernc.org/sqlite` and `golang.org/x` (crypto, net, image);
+React, React Router, TanStack Query, Lucide, Vite, TypeScript, Tailwind CSS,
+Vitest, WXT; Geist Sans and Geist Mono via Fontsource, with design tokens based
+on Vercel's public Geist system; Docker and Alpine Linux; Playwright for testing.
 
-- Go standard library, `github.com/google/uuid`, `modernc.org/sqlite`,
-  `golang.org/x/crypto` (bcrypt), `golang.org/x/net/html` (HTML tokenizer)
-- React, React DOM, React Router, TanStack Query, Lucide
-- Vite, TypeScript, Tailwind CSS, Vitest
-- WXT and `@wxt-dev/module-react`
-- Geist Sans and Geist Mono via Fontsource; Geist design tokens are derived from
-  Vercel's public Geist system
-- Docker, Alpine Linux
-- Playwright for local browser verification
-
-The three PWA install screenshots in `web/public/screenshots/` show the seed
-bookmarks with cover images and icons that the app downloaded from the linked
-sites (MDN, WXT, Vite, Geist, GitHub). Those images belong to their owners and
-appear only as thumbnails of the links. The app stores no such images in the
-repository itself.
-
-No unlicensed music, film clips, or trademarks are included. “Kiroween” is used
-only to identify the event.
-
+The PWA install screenshots show cover images and icons the app fetched from the
+seeded links (MDN, WXT, Vite, Geist, GitHub); they belong to their owners.
+"Kiroween" is used only to name the event.
