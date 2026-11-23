@@ -232,26 +232,6 @@
   }
 }
 
-/* ---- M5 Sheets: spring in from the bottom ---- */
-@media (max-width: 640px) {
-  /* No overshoot: a sheet must never lift off the bottom edge. */
-  .as-dialog__panel {
-    animation: as-sheet-spring var(--as-spring-smooth-duration) var(--as-spring-smooth);
-  }
-}
-
-@keyframes as-sheet-spring {
-  from {
-    transform: translateY(100%);
-  }
-}
-
-@media (max-width: 640px) and (prefers-reduced-motion: reduce) {
-  .as-dialog__panel {
-    animation: as-vt-in var(--as-duration-fade) linear;
-  }
-}
-
 /* ---- M6 Lists ---- */
 @media (max-width: 960px) {
   /* Swipe rows: follow the finger, snap back on a spring. */

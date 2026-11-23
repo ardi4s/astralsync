@@ -128,26 +128,7 @@ button.as-inset__main {
   color: var(--color-danger-text);
 }
 
-/* ---- Sheets ---- */
-
-@media (max-width: 640px) {
-  /* Layout and look: Modal.styles.ts. The entrance animation stays until task 4. */
-  .as-dialog__panel {
-    animation: as-sheet-in var(--duration-overlay) var(--as-ease-out);
-  }
-}
-
-@keyframes as-sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .as-dialog__panel {
-    animation: none;
-  }
-
   .as-inset__row {
     transition: none;
   }

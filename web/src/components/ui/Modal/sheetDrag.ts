@@ -7,9 +7,23 @@ export const MIN_FLICK_DISTANCE = 24;
 
 export type DragSample = { t: number; y: number };
 
-/** The sheet follows the finger down, never up. */
-export function sheetOffset(dy: number): number {
-  return dy > 0 ? dy : 0;
+/** How hard the sheet resists being pulled up past its resting place (iOS uses 0.55). */
+export const RUBBER_BAND = 0.55;
+
+/**
+ * Distance covered when pulled `distance` px past an edge: starts 1:1-ish, then
+ * resists more and more, never passing `dimension` (the UIScrollView curve).
+ */
+export function rubberBand(distance: number, dimension: number, constant = RUBBER_BAND): number {
+  if (!(distance > 0) || !(dimension > 0)) return 0;
+  return (1 - 1 / ((distance * constant) / dimension + 1)) * dimension;
+}
+
+/** The sheet follows the finger down 1:1; pulled up it gives a little and resists. */
+export function sheetOffset(dy: number, sheetHeight = 0): number {
+  if (dy >= 0) return dy;
+  const give = rubberBand(-dy, sheetHeight);
+  return give === 0 ? 0 : -give;
 }
 
 /** Downward speed in px/ms over the most recent samples (last 100ms). */
@@ -27,4 +41,14 @@ export function shouldDismissSheet(offset: number, sheetHeight: number, velocity
   if (offset <= 0) return false;
   if (sheetHeight > 0 && offset >= sheetHeight * DISMISS_FRACTION) return true;
   return velocity >= FLICK_VELOCITY && offset >= MIN_FLICK_DISTANCE;
+}
+
+export type SheetRelease = { action: "dismiss"; remaining: number } | { action: "back" };
+
+/** What a released drag does: leave (with the distance still to cover) or spring back. */
+export function sheetRelease(offset: number, sheetHeight: number, velocity: number, cancelled = false): SheetRelease {
+  if (!cancelled && shouldDismissSheet(offset, sheetHeight, velocity)) {
+    return { action: "dismiss", remaining: Math.max(0, sheetHeight - offset) };
+  }
+  return { action: "back" };
 }

@@ -1,10 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { flickVelocity, sheetOffset, shouldDismissSheet } from "./sheetDrag";
+import { flickVelocity, rubberBand, sheetOffset, sheetRelease, shouldDismissSheet } from "./sheetDrag";
 
 describe("sheet drag", () => {
-  it("follows the finger down and ignores upward movement", () => {
-    expect(sheetOffset(80)).toBe(80);
+  it("follows the finger down 1:1", () => {
+    expect(sheetOffset(80, 500)).toBe(80);
+  });
+
+  it("rubber-bands upward: gives a little, more resistance the further it goes", () => {
+    const small = -sheetOffset(-40, 500);
+    const large = -sheetOffset(-400, 500);
+    expect(small).toBeGreaterThan(0);
+    expect(small).toBeLessThan(40);
+    expect(large / 400).toBeLessThan(small / 40);
+    expect(rubberBand(1e6, 500)).toBeLessThan(500);
     expect(sheetOffset(-40)).toBe(0);
+  });
+
+  it("never dismisses from an upward pull", () => {
+    expect(shouldDismissSheet(sheetOffset(-300, 500), 500, 2)).toBe(false);
   });
 
   it("dismisses past 30% of the height", () => {
@@ -38,5 +51,12 @@ describe("sheet drag", () => {
         { t: 0, y: 50 },
       ]),
     ).toBe(0);
+  });
+
+  it("releases past the distance threshold or on a flick, else springs back", () => {
+    expect(sheetRelease(160, 500, 0)).toEqual({ action: "dismiss", remaining: 340 });
+    expect(sheetRelease(40, 500, 0.9)).toEqual({ action: "dismiss", remaining: 460 });
+    expect(sheetRelease(40, 500, 0.1)).toEqual({ action: "back" });
+    expect(sheetRelease(400, 500, 3, true)).toEqual({ action: "back" });
   });
 });

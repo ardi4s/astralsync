@@ -1,6 +1,8 @@
+import { animate, motion, useMotionValue, useReducedMotion, type AnimationPlaybackControls } from "motion/react";
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   type KeyboardEvent,
   type PointerEvent,
@@ -8,9 +10,9 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
-import { PHONE_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
+import { MOBILE_SHELL_QUERY, PHONE_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
 import { haptic } from "../../../lib/haptics";
-import { sheetDismissDuration, translateYFromMatrix } from "../../../lib/motion";
+import { DURATIONS, EASE_NAV, EASE_OUT, FADE_REDUCED, PLAYED, fade, sheetDismissDuration } from "../../../lib/motion";
 import { useTransientBack } from "../../../lib/useTransientBack";
 import { navBarButton } from "../NavBarButton";
 import {
@@ -24,7 +26,7 @@ import {
   dialogRoot,
   dialogTitle,
 } from "./Modal.styles";
-import { flickVelocity, sheetOffset, shouldDismissSheet, type DragSample } from "./sheetDrag";
+import { flickVelocity, sheetOffset, sheetRelease, type DragSample } from "./sheetDrag";
 import { PressButton } from "../Pressable";
 
 type ModalProps = {
@@ -66,9 +68,6 @@ if (typeof document !== "undefined") {
   );
 }
 
-/** Spring-back after a cancelled drag. Matches `--as-spring-snappy` in motion.css. */
-const SPRING_BACK = "var(--as-spring-smooth-duration, 400ms) var(--as-spring-smooth, var(--as-ease-out))";
-
 export function Modal({
   open,
   title,
@@ -87,7 +86,54 @@ export function Modal({
   const backdropRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const phone = useMediaQuery(PHONE_QUERY);
+  const shell = useMediaQuery(MOBILE_SHELL_QUERY);
+  const reduced = useReducedMotion();
   const barHeader = phone && Boolean(confirmLabel);
+  // The sheet's position and the backdrop's dimming: one value each, shared by
+  // the entrance, the drag and the release, so a grab mid-spring starts from
+  // where the sheet is on screen.
+  const y = useMotionValue(0);
+  const panelOpacity = useMotionValue(1);
+  const backdropOpacity = useMotionValue(1);
+  const running = useRef<AnimationPlaybackControls[]>([]);
+
+  function stopAll() {
+    for (const controls of running.current) controls.stop();
+    running.current = [];
+  }
+
+  function play(...controls: AnimationPlaybackControls[]) {
+    running.current.push(...controls);
+  }
+
+  // Entrance. Phones: the sheet springs up from the bottom edge (no overshoot,
+  // it must never lift off the edge); reduced motion fades it in. The phone and
+  // tablet shell also fade the backdrop in. Wider screens appear at once.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const panel = panelRef.current;
+    if (shell) {
+      backdropOpacity.jump(0);
+      play(animate(backdropOpacity, 1, { duration: DURATIONS.overlay, ease: EASE_OUT }));
+    }
+    if (phone && panel) {
+      if (reduced) {
+        panelOpacity.jump(0);
+        play(animate(panelOpacity, 1, fade(FADE_REDUCED)));
+      } else {
+        y.jump(panel.offsetHeight);
+        play(animate(y, 0, PLAYED.smooth400));
+      }
+    }
+    return () => {
+      stopAll();
+      y.jump(0);
+      panelOpacity.jump(1);
+      backdropOpacity.jump(1);
+    };
+    // Only on opening: a resize while open must not replay the entrance.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   // Android/browser back closes a sheet instead of leaving the page.
   useTransientBack(open && phone, onClose);
@@ -113,37 +159,27 @@ export function Modal({
   function applyDrag(offset: number) {
     const panel = panelRef.current;
     if (!panel) return;
-    panel.style.transform = offset > 0 ? `translateY(${offset}px)` : "";
-    if (backdropRef.current) {
-      const progress = Math.min(1, offset / Math.max(1, panel.offsetHeight));
-      backdropRef.current.style.opacity = String(1 - progress);
-    }
+    y.set(offset);
+    const progress = Math.min(1, Math.max(0, offset) / Math.max(1, panel.offsetHeight));
+    backdropOpacity.set(1 - progress);
   }
 
-  /** Cancelled drag: the sheet springs back from where the finger left it. */
-  function springBack(moved: boolean) {
-    const panel = panelRef.current;
-    if (!panel) return;
-    panel.style.transition = `transform ${SPRING_BACK}`;
-    panel.style.transform = "translateY(0)";
-    if (backdropRef.current) {
-      backdropRef.current.style.transition = "opacity 200ms var(--as-ease-out)";
-      backdropRef.current.style.opacity = "1";
-    }
+  /** Cancelled drag: the sheet springs back from where the finger left it, carrying its speed. */
+  function springBack(moved: boolean, velocity: number) {
+    play(
+      animate(y, 0, { ...PLAYED.smooth400, velocity: velocity * 1000 }),
+      animate(backdropOpacity, 1, { duration: DURATIONS.popover, ease: EASE_OUT }),
+    );
     if (moved) haptic("light");
   }
 
   /** Committed dismiss: leaves at the finger's speed, never slower than the flick. */
-  function flyAway(remaining: number, velocity: number) {
-    const panel = panelRef.current;
-    if (!panel) return;
+  function flyAway(height: number, remaining: number, velocity: number) {
     const duration = sheetDismissDuration(remaining, velocity);
-    panel.style.transition = `transform ${duration}ms cubic-bezier(0.32, 0.72, 0, 1)`;
-    panel.style.transform = "translateY(100%)";
-    if (backdropRef.current) {
-      backdropRef.current.style.transition = `opacity ${duration}ms var(--as-ease-out)`;
-      backdropRef.current.style.opacity = "0";
-    }
+    play(
+      animate(y, height, { duration: duration / 1000, ease: EASE_NAV }),
+      animate(backdropOpacity, 0, { duration: duration / 1000, ease: EASE_OUT }),
+    );
     haptic("light");
     window.setTimeout(onClose, Math.max(0, duration - 20));
   }
@@ -152,28 +188,25 @@ export function Modal({
     if (!phone || event.button > 0) return;
     // Buttons and links in the header stay taps.
     if ((event.target as Element).closest("button, a, input, select, textarea")) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const panel = panelRef.current;
-    if (!panel) return;
+    if (reduced) return;
+    if (!panelRef.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    // Grabbing a sheet mid-spring: start from where it is on screen, not from its target.
-    const live = translateYFromMatrix(window.getComputedStyle(panel).transform);
-    panel.style.transition = "none";
-    panel.style.animation = "none";
-    panel.style.transform = live > 0 ? `translateY(${live}px)` : "";
-    if (backdropRef.current) backdropRef.current.style.transition = "none";
+    // Grabbing a sheet mid-spring: stop it where it is on screen and go on from there.
+    stopAll();
+    const live = Math.max(0, y.get());
     drag.current = {
       pointerId: event.pointerId,
       startY: event.clientY - live,
-      offset: 0,
+      offset: live,
       samples: [{ t: event.timeStamp, y: event.clientY }],
     };
   }
 
   function onDragMove(event: PointerEvent<HTMLDivElement>) {
     const current = drag.current;
-    if (!current || current.pointerId !== event.pointerId) return;
-    current.offset = sheetOffset(event.clientY - current.startY);
+    const panel = panelRef.current;
+    if (!current || !panel || current.pointerId !== event.pointerId) return;
+    current.offset = sheetOffset(event.clientY - current.startY, panel.offsetHeight);
     current.samples.push({ t: event.timeStamp, y: event.clientY });
     if (current.samples.length > 8) current.samples.shift();
     applyDrag(current.offset);
@@ -185,12 +218,11 @@ export function Modal({
     drag.current = null;
     const panel = panelRef.current;
     if (!panel) return;
-    const velocity = event.type === "pointercancel" ? 0 : flickVelocity(current.samples);
-    if (event.type !== "pointercancel" && shouldDismissSheet(current.offset, panel.offsetHeight, velocity)) {
-      flyAway(Math.max(0, panel.offsetHeight - current.offset), velocity);
-    } else {
-      springBack(current.offset > 0);
-    }
+    const cancelled = event.type === "pointercancel";
+    const velocity = cancelled ? 0 : flickVelocity(current.samples);
+    const release = sheetRelease(current.offset, panel.offsetHeight, velocity, cancelled);
+    if (release.action === "dismiss") flyAway(panel.offsetHeight, release.remaining, velocity);
+    else springBack(current.offset !== 0, velocity);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -228,9 +260,15 @@ export function Modal({
       }}
       onKeyDown={handleKeyDown}
     >
-      <div ref={backdropRef} className={`${dialogBackdrop()} as-dialog__backdrop`} aria-hidden="true" />
-      <div
+      <motion.div
+        ref={backdropRef}
+        className={`${dialogBackdrop()} as-dialog__backdrop`}
+        aria-hidden="true"
+        style={{ opacity: backdropOpacity }}
+      />
+      <motion.div
         ref={panelRef}
+        style={{ y, opacity: panelOpacity }}
         className={`${dialogPanel()} as-dialog__panel`}
         data-large-controls=""
         role="dialog"
@@ -284,7 +322,7 @@ export function Modal({
         ) : null}
         {children}
         {footer ? <div className={dialogFooter()} data-dialog-footer="">{footer}</div> : null}
-      </div>
+      </motion.div>
     </div>,
     document.body,
   );

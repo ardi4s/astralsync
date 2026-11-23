@@ -1933,11 +1933,6 @@ summary {
 
 /* Phones: bottom sheets, one action button per row. */
 @media (max-width: 640px) {
-  /* Layout and look: Modal.styles.ts. The entrance animation stays until task 4. */
-  .as-dialog__panel {
-    animation: as-sheet-up var(--duration-popover) var(--ease-standard);
-  }
-
   .as-card__actions,
   .as-card__select-wrap {
     opacity: 1;
@@ -1947,13 +1942,6 @@ summary {
   .as-bm-list__item {
     align-items: center;
     padding: var(--space-2);
-  }
-}
-
-@keyframes as-sheet-up {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
   }
 }
 
@@ -1992,10 +1980,6 @@ summary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .as-dialog__panel {
-    animation: none;
-  }
-
   .as-tabbar__item {
     transition: none;
   }

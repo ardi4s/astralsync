@@ -149,17 +149,6 @@
     display: grid;
     gap: var(--space-6);
   }
-
-  /* Sheet entrance: slides from the bottom edge with a strong ease-out. */
-  .as-dialog__backdrop {
-    animation: as-fade-in var(--duration-overlay) var(--as-ease-out);
-  }
-}
-
-@keyframes as-fade-in {
-  from {
-    opacity: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
