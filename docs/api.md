@@ -3,6 +3,11 @@
 Base URL: `http://localhost:8080`. App routes are available at `/api/...` and
 aliased at `/v1/...`.
 
+Authentication: most routes accept either the owner's session cookie (mutations
+then also need `X-CSRF-Token`) or a paired device's `Authorization: Bearer st_…`
+key. Routes marked **web only** refuse a device key; routes marked **device
+only** refuse a session.
+
 Errors:
 
 ```json
@@ -54,30 +59,49 @@ No session required; the pairing code is the credential.
 }
 ```
 
-Returns `{ "device": {...}, "apiKey": "st_..." }` once. The code is single-use
-and expires after 10 minutes.
+`201` with `{ "device": {...}, "apiKey": "st_..." }`, returned once. The code is
+single-use and expires after 10 minutes. A code outside 6–12 characters gives
+`400`, an unknown or used one `404 pairing_code_not_found`, an expired one
+`410 pairing_code_expired`. This endpoint is not rate limited.
 
-## Web session
-
-Send the cookie. Mutations also send `X-CSRF-Token`.
+## Session and devices (web only)
 
 ### `GET /api/auth/me`
 
 ```json
-{ "owner": { "id": "...", "name": "Owner" }, "csrfToken": "csrf_...", "demo": false }
+{ "owner": { "id": "...", "name": "Owner", "email": "you@example.com" }, "csrfToken": "csrf_...", "demo": false }
 ```
 
 ### `POST /api/auth/logout`
 
-Deletes the session row and clears the cookie.
+Deletes the session row and clears the cookie. `204`. It needs no CSRF token and
+answers `204` even without a session.
+
+### `GET /api/devices`
+
+Paired, non-revoked devices with `online`, `lastSeenAt`, capabilities, and
+`sync` (the last status the browser reported, see `POST /api/sync/status`).
+
+### `POST /api/devices/pairing-code`
+
+`201` with `{ "code": "123456", "expiresAt": "..." }`. Requires CSRF.
+
+### `DELETE /api/devices/{id}`
+
+Revokes a device. Requires CSRF.
+
+## Library, history and tabs (session or device)
 
 ### `GET /api/overview`
 
-Counts, recent bookmarks, recent history, devices, last sync time.
+`{ counts, recentBookmarks, recentHistory, devices, lastSyncAt }`.
 
 ### `GET /api/bookmarks?q=&folder=`
 
-`folder` accepts a folder ID or the literal `inbox`. Response:
+`folder` accepts a folder ID or the literal `inbox`; an unknown folder gives
+`404`. At most 500 bookmarks are returned and `total` is the number returned.
+Response (shortened; bookmarks also carry `description`, `faviconUrl`,
+`coverUrl` and `position`, folders `parentId`, `position` and `version`):
 
 ```json
 {
@@ -106,7 +130,8 @@ Counts, recent bookmarks, recent history, devices, last sync time.
 ```
 
 `201` with `{bookmark, created:true}` for a new URL; `200` with
-`{bookmark, created:false}` for a duplicate.
+`{bookmark, created:false}` for a duplicate. `url` is at most 8192 characters and
+`title` 1024; an unknown folder gives `404`.
 
 ### `GET /api/folders`
 
@@ -114,11 +139,14 @@ Folder list with live bookmark counts.
 
 ### `GET /api/history?limit=100`
 
-Read-only events with device name.
+Read-only events with device name. A `limit` outside 1–500, or not a number,
+falls back to 100.
 
 ### `POST /api/history/{id}/promote`
 
-Creates an Inbox bookmark from the event and returns it. The event is unchanged.
+Creates an Inbox bookmark from the event: `201 {bookmark, created:true}`, or
+`200 {bookmark, created:false}` when the address is already saved. `404` for an
+unknown event, `422` when it has no http(s) address. The event is unchanged.
 
 ### `GET /api/tabs`
 
@@ -126,23 +154,7 @@ Current tab snapshot rows with device name and `lastSeenAt`.
 
 ### `POST /api/tabs/{id}/promote`
 
-Creates an Inbox bookmark from the tab. The tab row is unchanged.
-
-### `GET /api/devices`
-
-Paired, non-revoked devices with `online`, `lastSeenAt`, and capabilities.
-
-### `POST /api/devices/pairing-code`
-
-Returns `{ "code": "123456", "expiresAt": "..." }`. Requires CSRF.
-
-### `DELETE /api/devices/{id}`
-
-Revokes a device. Requires CSRF.
-
-## Device bearer
-
-Send `Authorization: Bearer st_...`. No CSRF is needed.
+Same as promoting a history event. The tab row is unchanged.
 
 ### `GET /api/sync/snapshot`
 
@@ -169,9 +181,12 @@ Send `Authorization: Bearer st_...`. No CSRF is needed.
 }
 ```
 
-Maximum 200 events. Invalid schemes and events older than retention are skipped.
+**Device only.** 1 to 200 events. `visitedAt` is RFC 3339 and defaults to now.
+Events with a non-http(s) address, a bad timestamp, a time more than 5 minutes
+ahead or older than retention are skipped; if none is left the answer is `400`.
 Dedupe is `(device, normalized URL, visitedAt)`. Returns
-`{received, accepted, skipped}`.
+`{received, accepted, skipped}`: `skipped` counts invalid events, while
+duplicates only lower `accepted`.
 
 ### `POST /api/sync/tabs`
 
@@ -184,10 +199,10 @@ Dedupe is `(device, normalized URL, visitedAt)`. Returns
 }
 ```
 
-Maximum 100 tabs. A complete snapshot replaces the device's active set; an
+**Device only.** Maximum 100 tabs. A complete snapshot replaces the device's active set; an
 incomplete one only upserts. Private windows are filtered client-side.
 
-## Bookmark sync (device bearer)
+## Bookmark sync
 
 ### `GET /api/sync/changes?since=<cursor>&limit=<n>`
 
@@ -201,9 +216,12 @@ collapse into its current state. `upsert` carries `folder` or `bookmark`;
 ```
 
 A cursor older than the 90-day history answers `410` with code `cursor_expired`;
-fetch `/api/sync/snapshot` again.
+fetch `/api/sync/snapshot` again. `since` and `limit` must be non-negative and
+positive integers, otherwise `400`.
 
 ### `POST /api/sync/ops`
+
+**Device only.**
 
 ```json
 { "confirm": false,
@@ -216,34 +234,45 @@ fetch `/api/sync/snapshot` again.
 ```
 
 Types: `createFolder`, `updateFolder`, `deleteFolder`, `createBookmark`,
-`updateBookmark`, `deleteBookmark`, `reorder`. Each result has a `status`:
-`applied`, `merged` (a create matched an existing item), `conflict` (a delete
-older than the item's last edit: the edit wins), `rejected` or `gone`. Sending a
-`clientOpId` again returns the stored result with `replayed: true` for 7 days.
+`updateBookmark`, `deleteBookmark`, `reorder`. A batch holds 1 to 200
+operations with unique `clientOpId`s; an empty batch, a duplicate ID or an
+unknown type gives `400`. The reply is `{ results, cursor }`, one result per
+operation with `clientOpId`, `status`, and where relevant `id`, `version`,
+`parentId`, `position`, `created`, `moved`, `stale`, `message` and `replayed`.
+`status` is `applied`, `merged` (a create matched an existing item), `conflict`
+(a delete older than the item's last edit, so the edit wins, or a clash with
+existing data such as a taken address), `rejected` (a rule, such as a system
+folder) or `gone`. Sending a `clientOpId` again returns the stored result with
+`replayed: true` for 7 days.
 A batch that deletes more than max(5, 20%) of the vault answers `409`
 `deletion_guard` with `details.deletes` and `details.limit` unless `confirm` is
 true.
 
 ### `POST /api/sync/status`
 
-`{ "strategy": "merge|upload|download", "notifyOnly": false, "pending": 0, "ignored": 0, "needsReview": false }`
+**Device only.** `{ "strategy": "merge|upload|download", "notifyOnly": false, "pending": 0, "ignored": 0, "needsReview": false }`
 → `204`. Counts only; shown on the Devices page.
 
 ## Folders and Recently deleted (web session or device)
 
-- `POST /api/folders` `{ "name", "parentId"? }` → `201 { folder }`.
+- `POST /api/folders` `{ "name", "parentId"?, "position"? }` → `201 { folder }`.
+  A duplicate sibling name gives `409`, a change to a system folder `422`, other
+  rule breaks `400`.
 - `PATCH /api/folders/{id}` `{ "name"?, "parentId"?, "position"? }` (`""` is the
   top level). Loops, depth over 8, duplicate sibling names and changes to system
   folders are refused.
 - `DELETE /api/folders/{id}` moves the contents to Inbox; `?cascade=true`
   deletes them.
 - `GET /api/bookmarks/deleted` → `{ bookmarks, retentionDays: 90 }`.
-- `POST /api/bookmarks/{id}/restore` → the bookmark, in its old folder or Inbox;
-  `409` when the same address is live again.
+- `POST /api/bookmarks/{id}/restore` → `{bookmark, created:false}`, in its old
+  folder or Inbox; `409` when the same address is live again.
 
 ## Rate limiting
 
-Not implemented in this MVP. Put a proxy in front for public deployments.
+Only `POST /api/auth/login` is limited: 5 failures per client address or 20 per
+email within 15 minutes, counted in memory, then `429 rate_limited` with
+`Retry-After`. Pairing, sync and the other endpoints are not limited; put a
+proxy with rate limits in front of a public deployment.
 
 ## Bookmark management
 
@@ -255,7 +284,7 @@ bearer key instead.
 | `GET /api/bookmarks?q=&folder=&sort=` | | `sort` is `newest` (default), `oldest`, `title_asc`, `title_desc` or `domain`. Unknown values fall back to `newest`. `q` also matches descriptions. |
 | `GET /api/bookmarks/{id}` | | One bookmark. |
 | `PATCH /api/bookmarks/{id}` | `{"title","description","folderId","tags":[{"name","source"}]}` | Replaces the editable fields and tag set. Title is required, at most 1024 characters; description at most 4096; at most 50 tags. |
-| `DELETE /api/bookmarks/{id}` | | `204`. Also deletes cached images. |
+| `DELETE /api/bookmarks/{id}` | | `204`. Moves it to Recently deleted and deletes cached images. |
 | `POST /api/bookmarks/bulk-delete` | `{"ids":[...]}` | 1 to 200 ids. Returns `{"deleted": n}`; unknown or already deleted ids are skipped. |
 | `POST /api/bookmarks/{id}/fetch-metadata` | `{}` | `202`. Refreshes description, cover and icon in the background. |
 | `GET /api/bookmarks/{id}/cover` | | Cached cover image, or `404`. |

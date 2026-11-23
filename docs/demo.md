@@ -39,8 +39,8 @@ Point out the four counts and the two devices:
 - 4 open tabs
 - 2 paired browsers
 
-The dashed seam under the logo and the small notch in the wordmark are the only
-Kiroween motif. Everything else is Geist: gray-1000 primary buttons, hairline
+The small notch in the brand mark and the dashed borders on the bookmarklet and
+pairing code are the only Kiroween motif. Everything else is Geist: gray-1000 primary buttons, hairline
 borders, Geist Sans, Geist Mono timestamps.
 
 ### 3. Android share target (25s)
@@ -87,7 +87,8 @@ session.
 
 1. In the browser, create **AstralSync → Other bookmarks → Reading** and drag a
    bookmark into it. Wait two seconds (or press Sync now). In the dashboard,
-   **Bookmarks → Folders** shows *Reading* nested under Other bookmarks.
+   the Bookmarks page's folder chips list *Other bookmarks / Reading*, and
+   **Folders** (on a phone: View → Manage Folders) shows the tree.
 2. Delete that bookmark in the browser. It leaves the dashboard and appears in
    **Bookmarks → Recently deleted**. Press **Restore**; after the next sync it is
    back in the browser.

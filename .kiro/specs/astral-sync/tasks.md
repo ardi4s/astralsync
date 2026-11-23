@@ -1,6 +1,6 @@
 # Implementation Plan — AstralSync
 
-**Status snapshot:** 2026-11-22
+**Status snapshot:** 2026-11-22, with the 2026-11-23 sync work at the end.
 **Scope:** delivered MVP for Kiroween 2026 (Frankenstein).
 **Rule:** a checkbox is checked only when the code and its verification are in
 this repository. Deferred work is listed explicitly rather than silently marked
@@ -113,7 +113,7 @@ requirements note.
     warning rather than a crash.
   - _Requirements: R12.4, R12.5_
 
-- [x] **3.2 Managed bookmark folder**
+- [x] **3.2 Managed bookmark folder** (superseded by S8: the folder can be chosen)
   - Creates/reuses **AstralSync** under Other Bookmarks (or the first available
     root); never touches personal folders.
   - _Requirements: R4.6, R12.3_
@@ -123,7 +123,7 @@ requirements note.
   - Device key only in `storage.local`; server keeps only the hash.
   - _Requirements: R2.5, R13.4_
 
-- [x] **3.4 Snapshot reconciliation and create push**
+- [x] **3.4 Snapshot reconciliation and create push** (superseded by S6–S9)
   - Pull server bookmarks into the managed folder; push local-only URLs to the
     server; server dedupe makes retries safe.
   - Suppresses bookmark events caused by extension writes to avoid loops.
@@ -246,19 +246,20 @@ requirements note.
 
 ### M7 — Verification and Hardening
 
-- [x] **7.1 Web Playwright smoke**
+- [x] **7.1 Web Playwright smoke** (local one-off script, not in the repository)
   - 21 checks: login, overview, table, share save/duplicate, settings layout,
     devices pairing, dark theme, accessible names, mobile overflow, console.
   - _Requirements: R14.5, R15.10_
 
-- [x] **7.2 Extension Playwright E2E**
+- [x] **7.2 Extension Playwright E2E** (local one-off script, not in the repository; superseded by `scripts/e2e-extension-sync.mjs`)
   - 17 checks with real MV3 worker; see `docs/browser-matrix.md`.
   - _Requirements: R14.5, R16.7_
 
 - [x] **7.3 Security pass**
   - Bearer precedence, CSRF, origin allow-list, parameterized SQL, SPA
     containment, data minimization, no secrets in logs.
-  - _Requirements: R13.1–R13.8, R13.10–R13.12_
+  - _Requirements: R13.1–R13.5, R13.7, R13.8, R13.10, R13.12_ (R13.6 app CSP and
+    R13.11 export/delete are deferred; only cached images get a CSP)
 
 - [x] **7.4 Build and type gates**
   - `go test ./...`, `go vet ./...`, web tests/typecheck/build, extension
@@ -299,23 +300,38 @@ requirements note.
 
 These are not claimed as complete:
 
-- [x] **Delta pull/push (R4.4, R4.9).** Delivered by R17 (S4–S7): change feed,
-  idempotent batches, resumable runs. Cursor acknowledgement to the server
-  (R4.10) is not used; the extension keeps its own cursor.
-- [x] **Tombstones, deletion propagation, and conflict handling (R5).** Delivered
-  by R17. Deviation from R5.4: a delete older than an edit is refused (edit wins)
-  and both-sides edits resolve vault-first per field, not strict receive-order
-  last-writer-wins; tombstones are kept 90 days, not 30 (R5.2).
-- [ ] **Durable offline operation queue (R4.9)** and **offline share replay
-  (R10.5).** The service worker has an offline page, not a queued mutation log.
+Delivered later by R17 (S4–S7), with recorded deviations:
+
+- **Delta pull (R4.4).** Change feed with a cursor and `hasMore`.
+- **Deletion and conflicts (R5).** Tombstones and Recently deleted. Deviations:
+  a delete older than an edit is refused, so the edit wins (R5.4); both-sides
+  edits resolve per field with the vault winning, not record-level
+  last-writer-wins (R5.4, R5.5); an expired cursor answers `410 cursor_expired`
+  instead of `reset_required` (R5.6); tombstones are kept 90 days, not 30
+  (R5.2).
+- **R3.9 reversed (2026-11-22 follow-up).** The server fetches saved pages and
+  their cover and icon images itself and caches them, so the library never
+  contacts the saved sites; see `docs/security.md` for the limits.
+- **R4.9 replaced.** Instead of a queue of pending operations, each run
+  recomputes a three-way diff from stored state and resumes an interrupted run
+  with idempotent operations. Cursor acknowledgement (R4.10) is not used.
+
+Still deferred:
+
+- [ ] **Offline share replay (R10.5).** The service worker has an offline page,
+  not a queued mutation log.
 - [ ] **History retention purge and settings (R6.6, R6.7).** Rows are stored;
-  no maintenance job runs.
+  no maintenance job runs. (The 90-day purge covers tombstones, the change log
+  and sync operation results only.)
 - [ ] **Tabs TTL cleanup (R7.5).** Complete snapshots replace rows; stale rows
   are not purged on a timer.
 - [ ] **AI tagging, embeddings, and hybrid search (R11).** No provider is
   configured; keyword search and manual tags are delivered.
-- [ ] **Rate limiting on login/pairing/sync/share (R13.9).** Documented as a
-  reverse-proxy deployment concern in `docs/security.md`.
+- [ ] **Rate limiting on pairing/sync/share (R13.9).** Sign-in is limited (see
+  the 2026-11-22 follow-up); the rest is a reverse-proxy concern in
+  `docs/security.md`.
+- [ ] **CSP for the app (R13.6).** Only cached cover and icon responses carry a
+  CSP.
 - [ ] **Backup/restore automation (R14.8).** The SQLite file and Docker volume
   are the backup unit; no scheduler ships.
 - [ ] **Native iOS/Safari extension (R12.7).** Bookmarklet/Shortcut are the
@@ -348,8 +364,8 @@ Browser evidence for 2026-11-22:
 | Area | Delivered | Deferred |
 |---|---|---|
 | Server/first run (R1) | Single binary, config, SQLite, health, seed | — |
-| Auth/pairing (R2) | Login, session, CSRF, hashed keys, revoke | Rate limits |
-| Curated data (R3) | Folders, bookmarks, tags, search, dedupe | Edit/delete UI |
+| Auth/pairing (R2) | Login, session, CSRF, login throttling, hashed keys, revoke | Pairing rate limit |
+| Curated data (R3) | Folders (nested, managed in the dashboard), bookmarks, edit/delete, tags, search, dedupe | — |
 | Sync (R4, R17) | Change feed, idempotent batches, nested folders, order, moves, deletions, chosen sync folder, failsafe, strategies, notify-only, preview, log, backoff | Cursor ack to server |
 | Deletion/conflict (R5, R17) | Tombstones (90 days), edit beats delete, Recently deleted + restore | — |
 | History (R6) | Ingest, dedupe, read-only UI, promote | Retention purge, date/device filters |
@@ -359,7 +375,7 @@ Browser evidence for 2026-11-22:
 | PWA/share (R10) | Manifest, GET share target, dedupe, offline page, bookmarklet, iOS | Offline replay |
 | AI (R11) | — | All |
 | Browsers (R12) | Chrome/Firefox builds, PWA-only Android, Safari/iOS fallbacks | iOS extension |
-| Security (R13) | Token/cookie/CSRF, hashed keys, origins, validation | Rate limiting, encryption at rest |
+| Security (R13) | Token/cookie/CSRF, login throttling, hashed keys, origins, validation | Rate limiting beyond sign-in, app CSP, encryption at rest |
 | Reliability (R14) | Tests, builds, request IDs, WAL, health | Backups, perf budget |
 | Geist (R15) | Tokens, themes, responsive, a11y, stitched seam | Full manual SR audit |
 | Kiro/submission (R16) | Spec, steering, hooks, seed, README, SUBMISSION, CI | Public video, public remote |
@@ -408,7 +424,7 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **S4** Tombstones, `GET /sync/changes`, Recently deleted and restore (R17.2, R17.3, R17.7). `store/changes.go`, `api/changes.go`, `RecentlyDeletedDialog`, tests in `api/changes_test.go`, browser check `scripts/e2e-deleted.mjs`.
 - [x] **S5** `POST /sync/ops` idempotent batch, `baseVersion` conflicts, deletion guard (R17.4–R17.6). `store/ops.go`, `api/ops.go`, tests in `api/ops_test.go`. Also fixed `NormalizeURL` so `https://x.com` equals `https://x.com/`.
 - [x] **S6** Extension sync engine without deletes (R17.9, R17.11). `extension/src/lib/sync/` (forest, scan, merge, plan, engine, browserTree guard, OwnWrites). 64 unit tests incl. seeded two-browser + dashboard convergence (80 seeds × 8 rounds by default; 800 × 14 checked once) and fault injection; `scripts/e2e-extension-sync.mjs` 18/18 with two real Chrome MV3 profiles.
-- [x] **S7** Deletion propagation, failsafe, resume (R17.10, R17.12). Engine `FailsafeError` (max(5, 20%) of synced items, deletes or additions; skipped on a first run, an approved run and a run resuming an interrupted one within 30 minutes; the vault guard becomes the same review). Popup "Needs review" with Apply once / Cancel, badge `?`; Cancel pauses automatic bookmark sync until Sync now. 74 extension tests incl. fault injection at every batch and browser write; `scripts/e2e-extension-sync.mjs` 35/35. Data migration `2026-11-23-renormalize-urls` (runs once, keeps colliding rows).
+- [x] **S7** Deletion propagation, failsafe, resume (R17.10, R17.12). Engine `FailsafeError` (max(5, 20%) of synced items, deletes or additions; skipped on a first run and an approved run; a run resuming an interrupted one within 30 minutes may do what that run was cleared for, anything more is reviewed; the vault guard becomes the same review). Popup "Needs review" with Apply once / Cancel, badge `?`; Cancel pauses automatic bookmark sync until Sync now. 74 extension tests incl. fault injection at every batch and browser write; `scripts/e2e-extension-sync.mjs` 35/35. Data migration `2026-11-23-renormalize-urls` (runs once, keeps colliding rows).
 - [x] **S8** Root picker and boundary guard (R17.8). `src/lib/rootPicker.ts` (top-level node never offered, warnings for browser folders and for a folder that contains the current one), Options "Sync folder" with an inline confirmation (name, counts, what happens), `choose-root`/`reset-root` messages; a chosen folder that disappears is an error, not a reason to create another. Every local write goes through `BrowserLocalTree`, which walks up to the root before writing. Switching folders is a first run: merge by URL, no deletions; the old folder is left as is. E2E 41/41. Found and fixed: a bookmark placed straight into the root moved into Inbox only on the second run.
 - [x] **S9** Strategies, push/pull once, notify-only, preview, device heartbeat (R17.13–R17.15). One-way strategies reuse the three-way merge with the losing side as base; a first run is always a merge without deletions. `planOnly` returns pending counts and a preview (titles stay in the browser). Options "Sync direction" + "Only tell me about changes"; popup Preview, Push once, Pull once (inline confirmation), count badge. `POST /api/sync/status` (counts only) shown on Devices. 87 extension tests, 187 web tests; E2E 52/52.
 - [x] **S10** Ignored-items report, sync log, backoff (R17.16, R17.17). `src/lib/syncLog.ts` (1000-entry ring buffer of counts and error kinds; a test runs real syncs with secret titles and URLs and asserts none reach an entry), reasons shown in popup and Options; `src/lib/schedule.ts` (1 min doubling to 1 h, reset on success; Sync now and a returning connection skip the wait). 95 extension tests; E2E 61/61.

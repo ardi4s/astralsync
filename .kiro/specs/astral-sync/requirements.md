@@ -14,19 +14,18 @@ This document defines **what** the system must do. Implementation choices are in
 
 Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM SHALL`). Requirement IDs such as `R4.2` are stable and are referenced by the design and tasks. A criterion is considered satisfied only when it is testable and has a corresponding verification path.
 
-> **Update (2026-11-23).** R17 below delivers full two-way bookmark sync, which
-> covers the delta and tombstone parts of R4 and R5 for the bookmark tree. See
-> `tasks.md` (S1–S11) for what shipped and the recorded deviations.
->
-> **MVP implementation note (2026-11-22).** The Kiroween submission implements
-> the delivered subset recorded in `tasks.md`: first-run server, owner session
-> and CSRF, device pairing, curated bookmarks, snapshot sync through a managed
-> extension folder, opt-in history/tabs, Promote, the PWA share target,
-> bookmarklet/iOS fallbacks, and the Geist dashboard. Delta pull/push and
-> tombstones (R4.4–R4.10, R5), retention purge (R6.6–R6.7), offline replay
-> (R10.5), AI (R11), rate limiting (R13.9), export/delete (R13.11), and backup
-> automation (R14.8) are deferred and clearly labeled. This note prevents the
-> target contract from being mistaken for shipped behavior.
+> **Delivered state (updated 2026-11-23).** The Kiroween submission implements
+> the subset recorded in `tasks.md`: first-run server, owner session and CSRF,
+> login throttling, device pairing, curated bookmarks with folder management,
+> full two-way bookmark sync within a chosen folder (R17, which covers the
+> delta and tombstone parts of R4 and R5 with the deviations recorded in
+> `tasks.md`), Recently deleted, opt-in history/tabs, Promote, the PWA share
+> target, bookmarklet/iOS fallbacks, and the Geist dashboard. Still deferred:
+> a durable offline operation queue and cursor acknowledgement (R4.9, R4.10),
+> history and tab retention purges (R6.6–R6.7, R7.3), offline share replay
+> (R10.5), AI (R11), rate limiting beyond sign-in (R13.9), a CSP for the app
+> (R13.6), export/delete (R13.11), and backup automation (R14.8). This note
+> keeps the target contract from being mistaken for shipped behaviour.
 
 ## Hackathon Context and Constraints
 
@@ -369,7 +368,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 4. **R16.4** THE PROJECT SHALL include a `SUBMISSION.md` with the Frankenstein category rationale, Kiro usage write-up, feature list, limitations, and third-party disclosures.
 5. **R16.5** THE PROJECT SHALL provide a hosted demo or one-command local demo with judge-accessible credentials, plus a deterministic demo script and seeded data covering bookmark sync, history/tab capture, Promote, Share Target, and keyword search.
 6. **R16.6** THE PROJECT SHALL include a public demonstration video under 3 minutes that shows the working end-to-end flow on the intended devices.
-7. **R16.7** THE PROJECT SHALL include automated unit, integration, and browser tests, plus CI that runs the deterministic gates. Property-based sync tests are deferred with the delta protocol.
+7. **R16.7** THE PROJECT SHALL include automated unit, integration, and browser tests, plus CI that runs the deterministic gates. Sync convergence is tested with a seeded randomized simulation (`extension/src/lib/sync/convergence.test.ts`).
 8. **R16.8** THE PROJECT SHALL document how Kiro specs, steering, hooks, and task execution shaped the implementation.
 9. **R16.9** THE PROJECT SHALL identify the submission category as **Frankenstein** and SHALL not claim bonus prizes without meeting their separate requirements.
 10. **R16.10** THE PROJECT SHALL be newly created during the Kiroween 2026 submission period, SHALL disclose any pre-existing code or third-party work, and SHALL confirm authorization to use any third-party API or SDK.
@@ -440,7 +439,8 @@ root being touched and without a stale browser silently destroying data.
 10. **R17.10** WHEN a run would delete or add more than max(5, 20%) of the items
     in the root, THE EXTENSION SHALL stop with status "Needs review", and SHALL
     continue only after an explicit approval. THE FAILSAFE SHALL NOT apply to the
-    first sync or to the resumption of an interrupted run.
+    first sync. A run resuming an interrupted one within 30 minutes MAY do what
+    that run was cleared for; anything beyond it SHALL be reviewed again.
 11. **R17.11** THE FIRST SYNC (no cache) SHALL NOT delete anything; it merges by
     URL.
 12. **R17.12** WHEN a run is interrupted, THE EXTENSION SHALL resume without

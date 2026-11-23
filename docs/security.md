@@ -24,7 +24,9 @@ that shape, not for multi-tenant SaaS.
   as `X-CSRF-Token` on cookie-authenticated mutations.
 - **Device API key**: random `st_…` value returned once at pairing. The server
   stores SHA-256 only; revocation sets `revoked_at` and rejects the key
-  immediately.
+  immediately. A device key can read the vault and create, change and delete
+  bookmarks and folders (directly and through `/api/sync/ops`); it cannot pair
+  or revoke devices.
 
 ## Transport and deployment
 
@@ -44,8 +46,10 @@ that shape, not for multi-tenant SaaS.
   rejected on both client and server.
 - The SPA fallback resolves only inside `ASTRALSYNC_WEB_DIST`; missing assets
   return 404 rather than HTML.
-- CORS accepts the server's own origin, configured Vite origins, and
-  `chrome-extension://` / `moz-extension://`. Arbitrary web origins get 403.
+- CORS accepts the server's own origin, configured Vite origins, and any
+  `chrome-extension://` / `moz-extension://` origin (not only this extension's).
+  Arbitrary web origins get 403. A request from an extension still needs a
+  device key or the owner's session.
 - Response headers include `X-Content-Type-Options: nosniff`,
   `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, and a restrictive
   permissions policy.
@@ -54,24 +58,33 @@ that shape, not for multi-tenant SaaS.
 
 ## Data minimization
 
-Stored: URLs, titles, folder names, tags, timestamps, device name/browser/
-platform, hashed credentials.
+Stored: URLs, titles, folder names, tags, notes, timestamps, the page
+description read when a bookmark is saved, cached cover and icon images (in
+`ASTRALSYNC_MEDIA_DIR`), device name/browser/platform, hashed credentials, the
+change log and tombstones of deleted items (90 days), the results of sync
+operations (7 days), and per-browser sync status counts.
 
-Not stored: page contents, cookies, form data, screenshots, passwords, or
-private-window activity. AI providers are not configured, so no content is sent
-anywhere.
+Not stored: page bodies, cookies, form data, screenshots, passwords, or
+private-window activity. The extension's sync log stays in the browser and holds
+counts and error kinds only. AI providers are not configured, so no content is
+sent anywhere.
+
+The server can read everything it stores. There is no end-to-end encryption.
 
 ## Known gaps
 
 These are deliberate MVP boundaries, documented rather than hidden:
 
-- No rate limiting middleware. Put login/pairing behind a reverse proxy with
-  rate limits for a public deployment.
+- Only sign-in is rate limited. Pairing, sync and the other endpoints are not.
+  A pairing code is six digits and lives 10 minutes, so `POST /api/devices/pair`
+  should sit behind a reverse proxy with rate limits on a public deployment.
 - No CSRF token rotation per request; the token is per session.
 - No encrypted-at-rest database. Use full-disk or volume encryption.
 - No built-in backup scheduler. See the deployment notes above.
 - No audit log export UI.
-- The extension does not propagate bookmark deletions yet.
+- Cached images are removed when a bookmark is deleted in the dashboard, but not
+  yet when it is deleted through sync, a cascading folder delete or the
+  retention purge; those files stay in the media directory.
 
 ## Reporting
 
@@ -82,10 +95,17 @@ personal bookmark data in an issue.
 ## Fetching and caching remote pages
 
 - Saving a bookmark makes the server request that page to read its title,
-  description, cover image and icon. The request has a 10 second timeout, reads
-  at most 512 KiB of HTML, and follows at most five redirects. It does not block
-  private or loopback addresses, so bookmarking an internal tool works. Only the
-  owner or a paired device can trigger it.
+  description, cover image and icon. The same happens for bookmarks created by
+  sync, restored from Recently deleted, refreshed with "Refresh cover and
+  details", and once at start for bookmarks never processed. The request has a
+  10 second timeout, reads at most 512 KiB of HTML, and follows at most five
+  redirects. A page that answers with a block or bot check is tried once more
+  with a browser User-Agent.
+- It does not block private or loopback addresses, so bookmarking an internal
+  tool works. Only the owner or a paired device can trigger it. Note that the
+  cover and icon addresses come from the page itself, so a page can point the
+  server at an address on its own network; the result is stored and shown only
+  to the owner and paired devices.
 - Pages that answer with a bot-check or error page ("Just a moment...", 403) are
   discarded, so their text never becomes a bookmark title.
 - Images are limited to 4 MiB (icons 256 KiB), and their type is decided from
@@ -94,6 +114,7 @@ personal bookmark data in an issue.
   is served with `Content-Security-Policy: sandbox`, `nosniff` and
   `Cache-Control: private`.
 - File names come from bookmark IDs, validated against a strict pattern, never
-  from remote data. Deleting a bookmark deletes its cached files.
+  from remote data. Deleting a bookmark in the dashboard deletes its cached files
+  (see Known gaps for the other paths).
 - The API never returns the remote image URL, so the browser does not contact the
   bookmarked sites to render the library.

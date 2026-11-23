@@ -1,12 +1,19 @@
 # Design Document — AstralSync
 
+> **How to read this document.** Sections 1–16 are the original target design.
+> Where they describe the delivered state they say so (for example 5.2 and 5.8).
+> Retention (4.5), the bookmark sync that shipped and the extension layout
+> differ from sections 4.5, 6 and 7 and is described
+> in the addendum "full two-way bookmark sync (R17)" near the end; the source of
+> truth for what is done is `tasks.md`.
+
 ## 1. Overview
 
 AstralSync is a three-part monorepo that behaves like one product:
 
 ```text
 Browser extension (WXT + TypeScript, MV3)
-        │  curated snapshot sync + opt-in history/tab push
+        │  two-way bookmark sync in one folder + opt-in history/tab push
         ▼
 Go server (single binary, SQLite, REST)
         │  same-origin static dashboard + API
@@ -168,7 +175,7 @@ The design-token package is the only source of visual constants. `web` and `exte
 2. Middleware resolves the principal, owner, device (if any), and CSRF requirement.
 3. Bookmark creation validates the URL, normalizes it, and relies on a partial unique index for dedupe.
 4. Cookie mutations run with `X-CSRF-Token`; device mutations are authenticated by the bearer key.
-5. The extension pulls a snapshot into its managed folder and pushes local-only bookmarks.
+5. The extension pulls the change feed (a snapshot on the first run) and pushes idempotent operations for its sync folder (see the R17 addendum).
 6. The dashboard invalidates React Query keys after mutations. SSE invalidation is deferred with the delta protocol.
 
 ## 4. Data Model
@@ -486,14 +493,14 @@ CREATE VIRTUAL TABLE history_fts USING fts5(
 
 | Data | Default lifetime | Mechanism |
 |---|---|---|
-| Bookmark tombstones | 30 days | `deleted_at` + purge job |
-| Sync change log | 90 days or tombstone window + 60 days | purge after all active devices ack or retention |
-| History events | 30 days (1–365 configurable) | `expires_at` + hourly purge |
-| Active tabs | 2 minutes since last heartbeat | TTL query + minute purge |
-| Web sessions | 7 days absolute, 12 hours idle | session cleanup |
+| Bookmark tombstones | Target 30 days; delivered 90 days | `deleted_at` + daily purge (delivered) |
+| Sync change log | Delivered: 90 days | daily purge; older cursors get `410 cursor_expired` |
+| History events | 30 days (1–365 configurable) | Target: `expires_at` + hourly purge. Not built: only new events older than retention are refused |
+| Active tabs | 2 minutes since last heartbeat | Target: TTL purge. Not built: a complete snapshot replaces the device's rows |
+| Web sessions | 7 days absolute (no idle timeout) | expired sessions are rejected; rows are not cleaned up |
 | AI jobs | 30 days after terminal state | cleanup |
 | Embeddings | Until content changes or AI disabled | content-hash replacement |
-| Sync operation results (`op_id`) | 7 days | cleanup after idempotency window |
+| Sync operation results (`clientOpId`) | 7 days | daily purge (delivered) |
 | Pairing codes | 10 minutes | expiry cleanup |
 
 Maintenance runs in a single goroutine with a lease row in `settings` (or a `maintenance_lease` table) to avoid duplicate work if the process is temporarily scaled. For the MVP one replica is expected; the lease still makes restarts safe.
@@ -520,7 +527,7 @@ Base path: `/v1`. JSON unless noted. Max request body: 2 MiB. Max URL length: 81
 
 | Principal | Mechanism |
 |---|---|
-| Web dashboard | `stitch_session` HttpOnly cookie + `X-CSRF-Token` for mutations |
+| Web dashboard | `astralsync_session` HttpOnly cookie + `X-CSRF-Token` for mutations |
 | Extension | `Authorization: Bearer st_<random>` device API key |
 | Pairing exchange | One-time pairing code in JSON body |
 | Health | No auth |
@@ -532,7 +539,7 @@ Error envelope:
   "error": {
     "code": "validation_error",
     "message": "url must use http or https",
-    "request_id": "req_01J...",
+    "requestId": "req_01J...",
     "details": { "field": "url" }
   }
 }
@@ -544,7 +551,7 @@ Error envelope:
 | 401 | `unauthorized` | Missing/expired session or device key |
 | 403 | `forbidden` | Authenticated but not allowed (e.g. revoked device) |
 | 404 | `not_found` | Entity not found for this owner |
-| 409 | `conflict` | Reserved for future optimistic concurrency; MVP reports `conflict` inside a successful push result |
+| 409 | `conflict` / `deletion_guard` | A rule clash (duplicate sibling folder, live URL on restore), or a sync batch that deletes too much without `confirm`. Per-operation conflicts are reported inside a successful `/sync/ops` result |
 | 410 | `gone` | Promotion source expired |
 | 413 | `payload_too_large` | Batch or body exceeds limits |
 | 422 | `unprocessable` | Semantically invalid but well-formed request |
@@ -555,35 +562,23 @@ Error envelope:
 ### 5.2 Endpoint Summary
 
 All app routes are canonical under `/api`; the same handlers are registered under
-`/v1` for the original contract. The delivered MVP exposes:
+`/v1` for the original contract. The current, complete list of delivered
+routes is the API table in `README.md`, detailed in `docs/api.md`. In short:
 
-| Method | Path | Auth | Purpose |
-|---|---|---|---|
-| GET | `/healthz` | none | Liveness |
-| GET | `/readyz` | none | DB readiness |
-| POST | `/api/auth/login` | owner email + password | Create web session |
-| POST | `/api/auth/logout` | web + CSRF | Revoke session |
-| GET | `/api/auth/me` | web | Owner + CSRF token |
-| POST | `/api/devices/pairing-code` | web + CSRF | Create one-time pairing code |
-| POST | `/api/devices/pair` | pairing code | Create device + API key |
-| GET | `/api/devices` | web | List devices |
-| DELETE | `/api/devices/{id}` | web + CSRF | Revoke device |
-| GET | `/api/overview` | web/device | Counts and recent activity |
-| GET | `/api/sync/snapshot` | device | Curated snapshot + cursor |
-| POST | `/api/sync/history` | device | Ingest bounded history batch |
-| POST | `/api/sync/tabs` | device | Replace device tab snapshot |
-| GET | `/api/bookmarks` | web/device | List/search bookmarks |
-| POST | `/api/bookmarks` | web + CSRF / device | Create or return duplicate |
-| GET | `/api/folders` | web/device | Folder list with counts |
-| GET | `/api/history` | web/device | Read-only history timeline |
-| POST | `/api/history/{id}/promote` | web + CSRF / device | Promote to Inbox |
-| GET | `/api/tabs` | web/device | Read-only active tabs |
-| POST | `/api/tabs/{id}/promote` | web + CSRF / device | Promote to Inbox |
-| GET | `/share-target` | web page | Android share/PWA fallback |
+- Public: `/healthz`, `/readyz`, `POST /api/auth/login`, `POST /api/devices/pair`.
+- Web only: `/api/auth/me`, `/api/devices` (list, pairing code, revoke).
+  `/api/auth/logout` needs no session or CSRF; it clears the cookie if present.
+- Session or device: overview; bookmarks (list, get, create, edit, delete, bulk
+  delete, refresh metadata, cover, favicon, Recently deleted, restore); folders
+  (list, create, rename/move, delete); history and tabs with Promote;
+  `/api/sync/snapshot` and `/api/sync/changes`.
+- Device only: `/api/sync/ops`, `/api/sync/status`, `/api/sync/history`,
+  `/api/sync/tabs`.
+- Page: `/share-target`.
 
-Deferred endpoints are listed in `tasks.md`: `/sync/pull`, `/sync/push`,
-`/sync/ack`, `/folders` mutations, `/tags`, `/settings`, `/export`,
-`/ai/*`, and `/events` (SSE).
+Not built: `/sync/pull`, `/sync/push` and `/sync/ack` (replaced by
+`/sync/changes` and `/sync/ops`), `/tags`, `/settings`, `/export`, `/ai/*`,
+`PUT /devices/roots` and `/events` (SSE).
 
 ### 5.3 Snapshot Response
 
@@ -733,8 +728,8 @@ Response `201` for a new bookmark, `200` for an existing one:
 ### 5.7 Invalidation
 
 The MVP invalidates React Query keys directly after a mutation. There is no SSE
-stream; `GET /api/events` and the change-log cursor are deferred with the delta
-protocol. The extension refreshes on its alarm, on relevant browser events, and
+stream (`GET /api/events` is not built); the change-log cursor exists and is
+used by the extension's sync (`GET /api/sync/changes`). The extension refreshes on its alarm, on relevant browser events, and
 when the popup asks for a sync. This is enough for a 1–5 device vault and avoids
 making the service worker hold a long-lived connection.
 
@@ -752,10 +747,13 @@ record payload.
 | Tabs snapshot | 100 tabs per request |
 | Pairing code | 6 digits, 10 minute expiry, single use |
 | Device name/browser/platform | bounded strings |
-| Bookmark/search listing | all rows for this single-owner MVP |
+| Bookmark/search listing | 500 rows per list; the sync snapshot is not capped |
+| Sync batch | 200 operations; results kept 7 days |
+| Tombstones and change log | 90 days |
 | History retention | 30 days configured; purge job deferred |
 | Tab TTL | 120 seconds configured; cleanup deferred |
-| Login/pairing rate limits | deferred to a reverse proxy |
+| Login rate limit | 5 failures per client address, 20 per email, 15 minutes |
+| Pairing/sync rate limits | not built; use a reverse proxy |
 
 ## 6. Sync Engine
 
@@ -1306,7 +1304,7 @@ For 10,000 embeddings, brute-force cosine in Go is acceptable. If the deployment
 | Bookmark/history metadata | Network attacker | TLS, secure cookies, HSTS at proxy |
 | Device API key | Malicious website / XSS | Bearer header only, no URL params, CSP, no third-party scripts |
 | Owner session | CSRF/XSS | HttpOnly cookie, SameSite, CSRF token, output escaping |
-| Pairing code | Guessing | 8-char random, 10-minute TTL, one-time, rate limit |
+| Pairing code | Guessing | Target: 8-char random, rate limited. Delivered: 6 digits, 10-minute TTL, one-time, not rate limited (see `docs/security.md`) |
 | SQLite file | Local compromise | OS file permissions, volume access control, backups encrypted at rest by operator |
 | AI metadata | Provider | Explicit consent, minimal fields, disable/delete option |
 | Logs | Accidental disclosure | Redaction, no URLs/queries/bodies by default |
@@ -1328,7 +1326,10 @@ For 10,000 embeddings, brute-force cosine in Go is acceptable. If the deployment
 - SQL: parameterized queries only; no string interpolation into FTS `MATCH` without escaping.
 - HTML: React escapes by default; any rich text is disallowed. CSP: `default-src 'self'`; images from `https:` and `data:` (for fallback icons); connect-src `'self'` plus configured AI? AI is server-side, so no.
 - File uploads: none in MVP.
-- SSRF: no server-side fetch of bookmark URLs; favicons come from browser or are omitted.
+- Server-side fetching (delivered, replacing the original "no fetch" plan): the
+  server requests saved pages and their cover and icon images, including private
+  addresses, with time, size and redirect limits. Only the owner and paired
+  devices can trigger it. See `docs/security.md`.
 - Open redirects: `/share` redirect only to known internal paths.
 
 ### 10.4 Data Controls
@@ -1781,8 +1782,9 @@ independently implemented.
     would delete more than max(5, 20%) of the owner's bookmarks and custom
     folders, unless `confirm` is true. Replayed deletes do not count.
 - Folder CRUD under `/api/folders`: no loops, depth ≤ 8, unique name per parent,
-  system folders cannot be deleted or moved. Deleting a folder from the web moves
-  its contents to Inbox; sync deletes use `cascade`.
+  system folders cannot be deleted or moved. Deleting a folder, from the web or
+  through sync, moves what is still inside it to Inbox; `?cascade=true` deletes
+  the contents and is opt-in through the API.
 - `GET /api/bookmarks/deleted` and `POST /api/bookmarks/{id}/restore`.
 
 ### Extension engine (`extension/src/lib/sync/`)

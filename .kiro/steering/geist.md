@@ -28,7 +28,9 @@
   14–16px with 20–26px leading.
 - Desktop (≥961px) weights are one step lighter than the Geist defaults (owner
   decision 2026-11-23): 300 body, 400 interactive and emphasis, 500 titles. Use
-  the `--font-weight-*` tokens, never a literal weight, outside ios/*.css.
+  the `--font-weight-*` tokens, never a literal weight, in `web/` outside
+  ios/*.css. (The extension's small popup and options pages keep their own
+  literal weights.)
 - Do not introduce a serif or display face. Do not use all-caps tracked labels
   beyond the small kicker scale.
 - Numbers in stats and tables use tabular figures.

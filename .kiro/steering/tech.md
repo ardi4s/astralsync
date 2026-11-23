@@ -67,7 +67,12 @@
 - The sync log never records URLs, titles, tokens or tree contents, only counts
   and opaque IDs.
 - History and tabs are opt-in; filter `incognito` and non-HTTP(S).
-- Suppress bookmark events caused by extension-applied writes to avoid loops.
+- Suppress bookmark events caused by extension-applied writes to avoid loops
+  (tracked by item ID, not by a time window).
+- Server sync rules: every folder and bookmark change goes to `sync_changes` in
+  the same transaction; tombstones and the change log are kept 90 days and
+  operation results 7 days; `/api/sync/ops` refuses a stale delete and a batch
+  deleting more than max(5, 20%) without `confirm`.
 - Feature-detect bookmark/history/tabs APIs and report a clear warning.
 - Build both Chrome and Firefox before claiming completion.
 
@@ -80,7 +85,8 @@ make test
 make typecheck
 cd server && go test ./...
 cd web && bun run test && bun run build
-cd extension && bun run test && bun run typecheck && bun run build:chrome
+cd extension && bun run test && bun run typecheck && bun run build:chrome && bun run build:firefox
+bun run audit:tokens
 ```
 
 ## Definition of done

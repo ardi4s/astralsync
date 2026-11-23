@@ -5,8 +5,8 @@ Tested on 2026-11-22 with the built PWA and the Chrome MV3 extension, and on
 
 | Target | Build | Automated check | Result | Notes |
 |---|---|---|---|---|
-| Chromium (Playwright 1.65, Linux arm64) | `web/dist` | Login, overview counts, bookmark table, share save, duplicate, settings, devices pairing, dark theme, accessible names, mobile overflow | **Pass** | 21 checks, 9 screenshots. See `docs/screenshots/`. |
-| Chromium + Chrome MV3 extension (Playwright persistent context) | `extension/.output/chrome-mv3` | Pairing UI, key storage, managed folder pull, local push, opt-in tabs/history, popup save, device revocation | **Pass** | 17 checks. Real MV3 service worker, no mocked browser APIs. |
+| Chromium (Playwright, Linux) | `web/dist` | Login, overview counts, bookmark table, share save, duplicate, settings, devices pairing, dark theme, accessible names, mobile overflow | **Pass** | 21 checks, 9 screenshots. See `docs/screenshots/`. 2026-11-22; the script was a local one-off and is not in the repository. |
+| Chromium + Chrome MV3 extension (Playwright persistent context) | `extension/.output/chrome-mv3` | Pairing UI, key storage, managed folder pull, local push (snapshot-era sync), opt-in tabs/history, popup save, device revocation | **Pass** | 17 checks. Real MV3 service worker, no mocked browser APIs. 2026-11-22, before two-way sync; local one-off script, not in the repository. Pairing, tabs, history, save-this-tab and revocation were not re-run as a script after the sync rewrite. |
 | Two Chromium profiles + Chrome MV3 extension (Playwright persistent contexts) | `extension/.output/chrome-mv3`, fresh server | `scripts/e2e-extension-sync.mjs`: two-way sync of nested folders, moves, order, renames, deletions, restore, edit beats delete, failsafe with Apply once / Cancel, sync folder picker, notify-only, preview, receive only, push once, ignored items, sync log, backoff, outside-folder isolation | **Pass** | 61 checks, real MV3 service workers, real `chrome.bookmarks`. 2026-11-23. |
 | Chromium (Playwright) | `web/dist` | `scripts/e2e-folders.mjs` (folder manager, 390px) and `scripts/e2e-deleted.mjs` (Recently deleted, restore) | **Pass** | 15 + 8 checks. 2026-11-23. |
 | Chrome MV3 extension | `wxt build -b chrome` | `tsc --noEmit`, config tests, load manifest | **Build pass** | Full pairing/sync exercised as above. |
@@ -16,6 +16,13 @@ Tested on 2026-11-22 with the built PWA and the Chrome MV3 extension, and on
 | iOS Safari | PWA + Shortcut | Template and guide render | **Contract pass** | No iOS extension. |
 
 ## Playwright evidence
+
+Only the scripts kept in `scripts/` (`e2e-extension-sync.mjs`,
+`e2e-folders.mjs`, `e2e-deleted.mjs`) can be re-run; each prints one line per
+check. Every other run in this file, including the web smoke run below and the
+mobile, desktop and glass checks further down, used local one-off scripts that
+were not committed. Their results are recorded here but cannot be reproduced
+from the repository.
 
 The web smoke script exercised 21 checks:
 
@@ -103,7 +110,7 @@ automated above. The remaining manual checks are:
 
 ## Mobile shell, menus and gestures (2026-11-22)
 
-Run with Playwright 1.49.0 and bundled Chromium against a fresh container holding
+Run with Playwright and Chromium against a fresh container holding
 only the seed data. The phone runs emulate a 390x844 screen at 2x with touch and
 an iPhone Safari user agent, and gestures are sent as real touch input through the
 Chrome DevTools protocol, so they go through the browser's own gesture handling.

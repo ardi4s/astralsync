@@ -6,17 +6,20 @@
 |---|---|---|
 | `server/cmd/astralsync` | process wiring, config, shutdown | SQL or HTTP handlers |
 | `server/internal/config` | env parsing and validation | secrets in defaults |
-| `server/internal/model` | shared structs, URL normalization | database access |
-| `server/internal/store` | schema, migrations, queries, seed | HTTP concerns |
+| `server/internal/model` | shared structs, sync operation types, URL normalization | database access |
+| `server/internal/store` | schema, migrations, queries, seed; folders, change feed, sync operations | HTTP concerns |
+| `server/internal/meta`, `media`, `thumb` | page metadata fetch, image cache, cover cards | API routes |
 | `server/internal/auth` | sessions, cookies, device bearer, CSRF | route registration |
 | `server/internal/api` | routes, request validation, errors | raw SQL |
 | `server/internal/webui` | static files and SPA fallback | API routes |
 | `web/src/pages` | route-level composition | fetch implementation |
 | `web/src/components` | shared visual primitives | business state |
-| `web/src/lib` | API client, auth, format, types, toasts | JSX pages |
+| `web/src/lib` | API client, auth, format, types, toasts, folder tree, UI hooks | JSX pages |
 | `web/src/styles` | app-level composition from tokens | new palette values |
 | `extension/entrypoints` | background, popup, options | duplicated API logic |
-| `extension/src/lib` | config, sync, shared helpers | React UI |
+| `extension/src/lib` | config, sync orchestration, root picker, schedule, sync log | React UI |
+| `extension/src/lib/sync` | browser-independent sync engine and the root-guarded bookmarks adapter | `browser.*` outside `browserTree.ts`/`state.ts` |
+| `scripts` | Playwright browser checks | product code |
 | `packages/design-tokens` | token source and generated CSS | app-specific selectors |
 | `.kiro` | spec, steering, hooks | implementation code |
 

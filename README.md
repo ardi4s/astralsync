@@ -65,8 +65,8 @@ yourself. No cloud account, no telemetry, no page content.
 ```text
 ┌──────────────────────┐        Bearer device key        ┌────────────────────┐
 │ WXT extension        │ ──────────────────────────────▶ │ Go API             │
-│ Chrome / Firefox     │   snapshot, bookmarks, tabs,    │ chi-free net/http  │
-│ bookmarks/tabs/hist. │   history                       │ sessions + CSRF    │
+│ Chrome / Firefox     │   change feed, sync ops,        │ chi-free net/http  │
+│ bookmarks/tabs/hist. │   tabs, history                 │ sessions + CSRF    │
 └──────────────────────┘                                 │ device pairing     │
                                                          │        │           │
 ┌──────────────────────┐   HttpOnly session + CSRF       │        ▼           │
@@ -191,6 +191,9 @@ code, then paste it into the extension's Options page.
 - Options → Sync log keeps the last 1000 runs in the browser: counts and error
   kinds only, never titles or addresses. Failed runs retry after 1, 2, 4… minutes,
   up to an hour.
+- Bookmark sync was exercised in Chrome. The Firefox build compiles and
+  feature-detects its APIs but has not been run against a vault; see
+  [`docs/browser-matrix.md`](docs/browser-matrix.md) for the manual checklist.
 - Tab snapshots and history are opt-in in Options. Private/incognito windows are
   excluded.
 - The popup can save the current tab, run a sync, and show last-sync/error state.
@@ -259,18 +262,24 @@ original spec contract. Key endpoints:
   signed-in owner and paired devices can trigger it.
 - Device API keys are random 256-bit values, returned once and stored hashed.
 - Extension hosts are allowed through CORS; arbitrary web origins are rejected.
+- Only sign-in is rate limited. A pairing code is six digits and valid for 10
+  minutes; put the pairing endpoint behind a rate-limiting proxy if the server is
+  public.
 - SQL uses parameters; the SPA fallback resolves inside `web/dist`.
-- Only URLs, titles, folder names, tags, and timestamps are stored. Page
-  content, cookies, and form data are never read.
+- Stored: URLs, titles, folder names, tags, notes, timestamps, the page
+  description and cached cover and icon images, and tombstones of deleted items
+  for 90 days. Page bodies, cookies, and form data are never stored.
+- The server can read everything it stores. There is no end-to-end encryption;
+  use disk or volume encryption if you need it at rest.
 - Private/incognito windows are filtered before tab or history ingestion.
 
 ## Tests and checks
 
 ```bash
 make test
-# Go API/migrations/idempotency/CSRF/pairing/sync
-# Web URL extraction and share-target edge cases (Vitest)
-# Extension config invariants (Vitest)
+# Go: API, migrations, CSRF, pairing, folders, change feed, sync ops
+# Web: URL extraction, share target, folder tree, UI helpers (Vitest)
+# Extension: sync engine, failsafe, convergence, root picker, log (Vitest)
 
 make typecheck
 make build
@@ -284,7 +293,8 @@ Verified in this repository (2026-11-23):
   re-normalization migration.
 - `bun run test` in `web` — 187/187.
 - `bun run test` in `extension` — 96/96, including a seeded simulation of two
-  browsers and the dashboard editing at random (160 scenarios by default;
+  browsers and the dashboard editing at random (80 seeds × 8 rounds, with and
+  without deletions, by default;
   `CONVERGENCE_SEEDS=800 CONVERGENCE_ROUNDS=14` was also run), fault injection
   at every batch and browser write, and a check that no title or address can
   reach the sync log.
@@ -300,7 +310,8 @@ Verified in this repository (2026-11-23):
     are never touched.
   - `scripts/e2e-folders.mjs` — 15 checks (folder manager, 390px phone layout).
   - `scripts/e2e-deleted.mjs` — 8 checks (Recently deleted and restore).
-  - The earlier web smoke run (21 checks) and extension run (17 checks).
+  - The earlier web smoke run (21 checks) and extension run (17 checks) of
+    2026-11-22 used local scripts that are not in the repository.
 
 See [`docs/browser-matrix.md`](docs/browser-matrix.md) for what was exercised in
 a real browser and what remains manual.

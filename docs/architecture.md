@@ -62,14 +62,17 @@ with a partial unique index. The API response is `201` for a new bookmark and
 |---|---|
 | `owners` | One operator row |
 | `sessions` | Hashed browser sessions + CSRF |
-| `folders` | System roots (`bar`, `other`, `inbox`, `mobile`) |
+| `folders` | System folders (`bar`, `other`, `inbox`, `mobile`) and nested custom folders; position, version, soft delete |
 | `bookmarks` | Curated links, soft-delete column, version |
 | `bookmark_tags` | Manual/AI tag source |
 | `devices` | Paired browsers, hashed keys, heartbeat |
 | `history_events` | Read-only timeline, deduped by device+URL+time |
 | `tabs` | Latest complete snapshot per device |
 | `pairing_codes` | Short-lived, single-use |
-| `sync_changes` | Cursor log for future delta sync |
+| `sync_changes` | Change feed for sync: every folder and bookmark change, with tombstones (90 days) |
+| `sync_meta` | How far each owner's change feed was purged; older cursors get `410` |
+| `sync_ops` | Stored results of device operations, so a retry is answered, not re-applied (7 days) |
+| `store_migrations` | One-time data migrations already applied |
 
 Timestamps are RFC3339 UTC strings. IDs are UUIDv7. SQLite runs with WAL,
 foreign keys, and a five-second busy timeout. Migrations are idempotent and
