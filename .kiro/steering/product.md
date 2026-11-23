@@ -20,8 +20,12 @@ features.
 2. **Ephemeral**: history events and active tabs. Read-only, time-bounded,
    opt-in. The only bridge to the curated plane is **Promote to Bookmark**.
 
-Never let history or tabs mutate bookmarks implicitly. Never let a bookmark sync
-delete or rearrange personal browser folders.
+Never let history or tabs mutate bookmarks implicitly. Bookmark sync may create,
+move, reorder and delete items, but only inside the sync root the owner chose
+(owner decision 2026-11-23). The default root is the `AstralSync` folder; picking
+another root needs an explicit confirmation. Nothing outside the root is ever
+touched. Deletions are protected by a failsafe, tombstones and a "Recently
+deleted" list in the dashboard.
 
 ## Demo path
 

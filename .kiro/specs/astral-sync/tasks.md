@@ -299,10 +299,13 @@ requirements note.
 
 These are not claimed as complete:
 
-- [ ] **Delta pull/push and cursor acknowledgement (R4.4, R4.9, R4.10).** The
-  MVP uses snapshots plus create dedupe.
-- [ ] **Tombstones, deletion propagation, and conflict diagnostics (R5).**
-  There is no web delete/edit UI, so the MVP does not claim this.
+- [x] **Delta pull/push (R4.4, R4.9).** Delivered by R17 (S4–S7): change feed,
+  idempotent batches, resumable runs. Cursor acknowledgement to the server
+  (R4.10) is not used; the extension keeps its own cursor.
+- [x] **Tombstones, deletion propagation, and conflict handling (R5).** Delivered
+  by R17. Deviation from R5.4: a delete older than an edit is refused (edit wins)
+  and both-sides edits resolve vault-first per field, not strict receive-order
+  last-writer-wins; tombstones are kept 90 days, not 30 (R5.2).
 - [ ] **Durable offline operation queue (R4.9)** and **offline share replay
   (R10.5).** The service worker has an offline page, not a queued mutation log.
 - [ ] **History retention purge and settings (R6.6, R6.7).** Rows are stored;
@@ -347,8 +350,8 @@ Browser evidence for 2026-11-22:
 | Server/first run (R1) | Single binary, config, SQLite, health, seed | — |
 | Auth/pairing (R2) | Login, session, CSRF, hashed keys, revoke | Rate limits |
 | Curated data (R3) | Folders, bookmarks, tags, search, dedupe | Edit/delete UI |
-| Sync (R4) | Snapshot pull, create push, managed folder, events | Delta, tombstones, queue |
-| Deletion/conflict (R5) | — | All |
+| Sync (R4, R17) | Change feed, idempotent batches, nested folders, order, moves, deletions, chosen sync folder, failsafe, strategies, notify-only, preview, log, backoff | Cursor ack to server |
+| Deletion/conflict (R5, R17) | Tombstones (90 days), edit beats delete, Recently deleted + restore | — |
 | History (R6) | Ingest, dedupe, read-only UI, promote | Retention purge, date/device filters |
 | Tabs (R7) | Snapshot replace, private filter, promote | TTL purge, pinned/window detail |
 | Promote (R8) | History/tab → Inbox, idempotent | — |
@@ -394,3 +397,19 @@ Browser evidence for 2026-11-22:
 - [x] Fluid iOS-glass mobile PWA (theme, glass pages, spring motion, push/pop
   transitions, ambient backdrop). Plan: `docs/plans/fluid-glass-pwa.md`.
 - [ ] Verify on a real phone: transitions, scroll-driven titles, glass blur.
+
+## 2026-11-23: full two-way bookmark sync (R17)
+
+Order matters; each task is checked only when code and verification exist.
+
+- [x] **S1** Steering, spec and README updated for the owner decisions (R17).
+- [x] **S2** Server folder CRUD (R17.1). `server/internal/store/folders.go`, `api/folders.go`, tests in `api/folders_test.go`.
+- [x] **S3** Web folder management UI (R17.1). `FoldersDialog`, `lib/folderTree.ts`, browser check `scripts/e2e-folders.mjs` (15 checks).
+- [x] **S4** Tombstones, `GET /sync/changes`, Recently deleted and restore (R17.2, R17.3, R17.7). `store/changes.go`, `api/changes.go`, `RecentlyDeletedDialog`, tests in `api/changes_test.go`, browser check `scripts/e2e-deleted.mjs`.
+- [x] **S5** `POST /sync/ops` idempotent batch, `baseVersion` conflicts, deletion guard (R17.4–R17.6). `store/ops.go`, `api/ops.go`, tests in `api/ops_test.go`. Also fixed `NormalizeURL` so `https://x.com` equals `https://x.com/`.
+- [x] **S6** Extension sync engine without deletes (R17.9, R17.11). `extension/src/lib/sync/` (forest, scan, merge, plan, engine, browserTree guard, OwnWrites). 64 unit tests incl. seeded two-browser + dashboard convergence (80 seeds × 8 rounds by default; 800 × 14 checked once) and fault injection; `scripts/e2e-extension-sync.mjs` 18/18 with two real Chrome MV3 profiles.
+- [x] **S7** Deletion propagation, failsafe, resume (R17.10, R17.12). Engine `FailsafeError` (max(5, 20%) of synced items, deletes or additions; skipped on a first run, an approved run and a run resuming an interrupted one within 30 minutes; the vault guard becomes the same review). Popup "Needs review" with Apply once / Cancel, badge `?`; Cancel pauses automatic bookmark sync until Sync now. 74 extension tests incl. fault injection at every batch and browser write; `scripts/e2e-extension-sync.mjs` 35/35. Data migration `2026-11-23-renormalize-urls` (runs once, keeps colliding rows).
+- [x] **S8** Root picker and boundary guard (R17.8). `src/lib/rootPicker.ts` (top-level node never offered, warnings for browser folders and for a folder that contains the current one), Options "Sync folder" with an inline confirmation (name, counts, what happens), `choose-root`/`reset-root` messages; a chosen folder that disappears is an error, not a reason to create another. Every local write goes through `BrowserLocalTree`, which walks up to the root before writing. Switching folders is a first run: merge by URL, no deletions; the old folder is left as is. E2E 41/41. Found and fixed: a bookmark placed straight into the root moved into Inbox only on the second run.
+- [x] **S9** Strategies, push/pull once, notify-only, preview, device heartbeat (R17.13–R17.15). One-way strategies reuse the three-way merge with the losing side as base; a first run is always a merge without deletions. `planOnly` returns pending counts and a preview (titles stay in the browser). Options "Sync direction" + "Only tell me about changes"; popup Preview, Push once, Pull once (inline confirmation), count badge. `POST /api/sync/status` (counts only) shown on Devices. 87 extension tests, 187 web tests; E2E 52/52.
+- [x] **S10** Ignored-items report, sync log, backoff (R17.16, R17.17). `src/lib/syncLog.ts` (1000-entry ring buffer of counts and error kinds; a test runs real syncs with secret titles and URLs and asserts none reach an entry), reasons shown in popup and Options; `src/lib/schedule.ts` (1 min doubling to 1 h, reset on success; Sync now and a returning connection skip the wait). 95 extension tests; E2E 61/61.
+- [x] **S11** End-to-end verification and docs. Gates on 2026-11-23: `go vet` + `go test ./...` (124 tests), web 187/187 + build, extension 96/96 + Chrome and Firefox builds, token audit, convergence 400 seeds × 12 rounds, Playwright `e2e-extension-sync` 61/61, `e2e-folders` 15/15, `e2e-deleted` 8/8. README, SUBMISSION (Floccus disclosure), `docs/architecture.md`, `docs/api.md`, `docs/browser-matrix.md` (Firefox sync not run: manual checklist), `docs/demo.md` updated.

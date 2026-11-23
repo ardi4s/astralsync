@@ -52,7 +52,20 @@
 - WXT entrypoints: `background.ts`, `popup/`, `options/`.
 - Use `browser.*`, not `chrome.*`.
 - Device key lives only in `browser.storage.local`; never sync storage.
-- Bookmark sync is restricted to the managed `AstralSync` folder.
+- Bookmark sync is restricted to one sync root. The default root is the managed
+  `AstralSync` folder. Owner decision 2026-11-23: the user may pick another root
+  folder after an explicit confirmation. The extension must never read, write,
+  move or delete anything outside that root, and must never choose the browser's
+  top-level root node. A central guard checks every local write against the root.
+- Deletions propagate through server tombstones (owner decision 2026-11-23).
+  Every run that would delete more than 20% of the items in the root (minimum 5)
+  stops for review. A delete that races with an edit loses: the edit wins.
+- The two-way sync engine is an independent implementation. Its design is inspired
+  by Floccus (three-way diff against a cache, ID mappings, failsafe, resumable
+  runs), but no Floccus code is copied (Floccus is MPL-2.0, this repo is
+  Apache-2.0). If Floccus code is ever reused, stop and ask the owner first.
+- The sync log never records URLs, titles, tokens or tree contents, only counts
+  and opaque IDs.
 - History and tabs are opt-in; filter `incognito` and non-HTTP(S).
 - Suppress bookmark events caused by extension-applied writes to avoid loops.
 - Feature-detect bookmark/history/tabs APIs and report a clear warning.

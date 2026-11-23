@@ -1746,3 +1746,89 @@ transform/opacity, and fall back to fades under reduced motion.
 - `.as-switch` (design-tokens): native checkbox with `role="switch"`, spring thumb
   that stretches while pressed. Tabs "Active only" and the extension's three sync
   scopes. New token `--ease-spring` (the web app maps it to `--as-spring-snappy`).
+
+## Addendum 2026-11-23: full two-way bookmark sync (R17)
+
+Supersedes the snapshot-only sync for the bookmark tree. Inspired by Floccus;
+independently implemented.
+
+### Server
+
+- `sync_changes` records every folder and bookmark mutation (`upsert` or
+  `delete`, with `version`). A folder or bookmark delete sets `deleted_at` and
+  writes a tombstone entry. Tombstones are kept 90 days; startup cleanup is
+  idempotent.
+- `GET /api/sync/changes?since=N` returns the changes after `N` (capped), the
+  next cursor and `hasMore`. A cursor older than the retained window returns
+  `410 cursor_expired`.
+- `POST /api/sync/ops` (device bearer) applies a batch in one transaction.
+  Operations: `createFolder`, `updateFolder` (rename and move), `deleteFolder`,
+  `createBookmark`, `updateBookmark` (title, url, move), `deleteBookmark` and
+  `reorder` (the new order of one folder's children). Each carries `clientOpId`
+  and, for a change to an existing item, `baseVersion`. `parentRef`/`folderRef`
+  name an earlier `createFolder` of the same batch, so a tree goes up in one call.
+  Each operation has its own status: `applied`, `merged` (a create matched an
+  existing item), `conflict`, `rejected` (a rule) or `gone`. Results are stored
+  per `(device, clientOpId)` for 7 days and replayed on retry.
+  - A delete with a stale `baseVersion` is a `conflict`: the edit wins. A rename
+    or move bumps a version; a change of position alone does not, so a reorder
+    never blocks a delete elsewhere. Updates are last-writer-wins and carry
+    `stale` when the base was old.
+  - A create whose URL is live merges into that bookmark; a create whose name
+    matches a sibling folder merges into that folder.
+  - Folder deletes made by sync leave anything still inside the folder in Inbox.
+  - The guard refuses a whole batch (`409 deletion_guard`, with `details`) that
+    would delete more than max(5, 20%) of the owner's bookmarks and custom
+    folders, unless `confirm` is true. Replayed deletes do not count.
+- Folder CRUD under `/api/folders`: no loops, depth ≤ 8, unique name per parent,
+  system folders cannot be deleted or moved. Deleting a folder from the web moves
+  its contents to Inbox; sync deletes use `cascade`.
+- `GET /api/bookmarks/deleted` and `POST /api/bookmarks/{id}/restore`.
+
+### Extension engine (`extension/src/lib/sync/`)
+
+Pure modules behind adapter interfaces, tested without a browser:
+
+1. **Tree model** and **scanner**: local tree under the root, server tree from
+   the feed, and the cache (the tree after the last successful run).
+2. **Mappings**: browser ID to server ID, persisted with the cache.
+3. **Three-way diff**: an item in the cache but not in the local tree was deleted
+   locally; an item in the cache but not on the server was deleted remotely;
+   edits and moves are detected against the cache.
+4. **Plan**: create, update, move, delete, reorder per side, with parents before
+   children and deletes last.
+5. **Failsafe** on the plan, then **execute**: server ops in idempotent batches,
+   local browser writes through a guard that refuses any node outside the root.
+6. **Persist** the cache and mappings only after the server accepted the
+   operations, so they never run ahead of the server. A persisted run state lets
+   an interrupted run resume.
+
+The extension's own browser writes are tracked by ID, not by a time window, and a
+run waits until pending local events have settled. Strategies: `merge`,
+`upload-only`, `download-only`; push once and pull once are one-off overrides.
+Notify-only plans and stops before the failsafe.
+
+Limits: the bookmark API has no transactions or compare-and-set, so intermediate
+states are possible; the design aims at eventual consistency, and Recently
+deleted is the safety net. Firefox bookmark IDs can change when Firefox Sync is
+also used; this is documented as a limitation.
+
+### Failsafe and review (2026-11-23)
+
+- The engine counts deletions (both directions) and additions (both directions)
+  of the planned run. Above max(5, 20% of the synced items, system folders not
+  counted) it stops before writing anything and reports `FailsafeError`.
+- Skipped on a first run, on a run the owner approved (`confirmDeletes`, which
+  also passes `confirm` to the vault), and on a run that continues an interrupted
+  one: a run marker (with the run's deletion and addition counts) is stored
+  before the first write and cleared after the state is saved. A marker younger
+  than 30 minutes means "resume", and the resumed run may delete or add up to the
+  marker's counts without asking; anything beyond that is reviewed again. (Found
+  by an independent audit: without the counts, a mass deletion made in the
+  dashboard after an interruption would have reached the browser unasked.) The
+  vault's guard still applies to a resumed run and turns into the same review.
+- The extension stores the review (`astralsync:bookmark-review`, counts only).
+  Apply once approves the next run. Cancel writes nothing and pauses automatic
+  bookmark sync until the owner presses Sync now, which looks again.
+- Each browser reviews for itself: a mass deletion approved in one browser is
+  reviewed again in the next one before it removes anything there.

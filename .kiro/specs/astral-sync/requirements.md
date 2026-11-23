@@ -14,6 +14,10 @@ This document defines **what** the system must do. Implementation choices are in
 
 Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM SHALL`). Requirement IDs such as `R4.2` are stable and are referenced by the design and tasks. A criterion is considered satisfied only when it is testable and has a corresponding verification path.
 
+> **Update (2026-11-23).** R17 below delivers full two-way bookmark sync, which
+> covers the delta and tombstone parts of R4 and R5 for the bookmark tree. See
+> `tasks.md` (S1–S11) for what shipped and the recorded deviations.
+>
 > **MVP implementation note (2026-11-22).** The Kiroween submission implements
 > the delivered subset recorded in `tasks.md`: first-run server, owner session
 > and CSRF, device pairing, curated bookmarks, snapshot sync through a managed
@@ -375,7 +379,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 | Area | Requirements | Primary design sections | Primary task milestones |
 |---|---|---|---|
 | Server foundation, auth, deployment | R1, R2, R13, R14 | 4, 5, 6, 12, 13 | M0, M1, M7 |
-| Curated bookmarks and sync | R3, R4, R5 | 5, 6, 7, 8 | M0, M1, M3; delta/tombstones deferred |
+| Curated bookmarks and sync | R3, R4, R5, R17 | 5, 6, 7, 8, Addendum 2026-11-23 | M0, M1, M3, S1–S11 |
 | History, tabs, promotion | R6, R7, R8 | 5, 7, 9 | M4 |
 | Dashboard, PWA, share | R9, R10, R15 | 8.1–8.7, 9 | M5, M6 |
 | AI tagging/search | R11 | 10, 11 | — (deferred in MVP) |
@@ -391,3 +395,68 @@ The following are intentionally not fixed in requirements and are resolved in `d
 - The canonical mapping among Chromium and Firefox bookmark root folders.
 - Whether the dashboard uses polling, SSE, or both for live updates.
 - The final component inventory and any Geist component mapping not yet exercised by the first dashboard slice. Visual token values are fixed by the Geist documents and the shared token package.
+
+## Requirement 17 — Full Two-Way Bookmark Sync Within a Chosen Root (R17)
+
+Owner decisions, 2026-11-23. This requirement supersedes the MVP note that
+deferred R4.4–R4.10 and R5 for the bookmark tree. The sync design is inspired by
+Floccus (three-way diff against a cache, ID mappings, failsafe, resumable runs).
+The implementation is written independently and copies no Floccus code (Floccus
+is MPL-2.0, this repository is Apache-2.0).
+
+**User Story:** As the owner, I want folders, moves, order, renames and deletions
+to converge between my browsers and the vault, without anything outside my chosen
+root being touched and without a stale browser silently destroying data.
+
+### Acceptance Criteria
+
+1. **R17.1** THE SYSTEM SHALL support folder create, rename, move and delete
+   through the API and the dashboard, with nested folders, no loops, a maximum
+   depth, and protected system folders (Inbox).
+2. **R17.2** THE SYSTEM SHALL record every create, update, move, reorder and
+   delete of a folder or bookmark in `sync_changes`, and SHALL expose
+   `GET /api/sync/changes?since=<cursor>` returning upserts and tombstones.
+3. **R17.3** WHEN a cursor is older than the 90-day retention window, THE SYSTEM
+   SHALL return `410` with code `cursor_expired` and the extension SHALL do a full
+   resync.
+4. **R17.4** THE SYSTEM SHALL accept `POST /api/sync/ops` batches whose operations
+   carry a `clientOpId` (idempotent per device) and a `baseVersion`; replaying a
+   batch SHALL NOT change state and SHALL return the original results.
+5. **R17.5** WHEN a delete carries a `baseVersion` older than the current
+   version, THE SYSTEM SHALL refuse it with status `conflict` (an edit wins over a
+   delete).
+6. **R17.6** WHEN a batch would delete more than max(5, 20%) of the owner's live
+   items, THE SYSTEM SHALL refuse it unless `confirm` is true.
+7. **R17.7** THE SYSTEM SHALL list deleted bookmarks in a "Recently deleted" view
+   and SHALL restore them on request, handling a URL that is live again.
+8. **R17.8** THE EXTENSION SHALL sync only inside the sync root. The default root
+   is the `AstralSync` folder. The owner MAY pick another folder after an
+   explicit confirmation. THE EXTENSION SHALL never choose the browser's top-level
+   root node and SHALL never read, write, move or delete anything outside the
+   root.
+9. **R17.9** THE EXTENSION SHALL compute a three-way diff of the local tree, the
+   server state and the last-synced cache, using per-device ID mappings, and SHALL
+   persist cache and mappings only after the server accepted the operations.
+10. **R17.10** WHEN a run would delete or add more than max(5, 20%) of the items
+    in the root, THE EXTENSION SHALL stop with status "Needs review", and SHALL
+    continue only after an explicit approval. THE FAILSAFE SHALL NOT apply to the
+    first sync or to the resumption of an interrupted run.
+11. **R17.11** THE FIRST SYNC (no cache) SHALL NOT delete anything; it merges by
+    URL.
+12. **R17.12** WHEN a run is interrupted, THE EXTENSION SHALL resume without
+    duplicating or reverting items.
+13. **R17.13** THE EXTENSION SHALL support the strategies merge, upload-only and
+    download-only per device, plus push once and pull once.
+14. **R17.14** WHERE notify-only is enabled, THE EXTENSION SHALL plan, stop before
+    the failsafe, store only the pending counts, show a badge, and write nothing
+    to the cache, mappings, browser or server.
+15. **R17.15** THE EXTENSION SHALL offer a preview of planned changes before the
+    owner approves them.
+16. **R17.16** THE EXTENSION SHALL report ignored items (non-http URLs, URLs
+    present in another folder) and SHALL keep a sync log of counts and opaque IDs
+    only, never URLs, titles, tokens or tree contents.
+17. **R17.17** WHEN the server is unreachable, THE EXTENSION SHALL retry with
+    exponential backoff capped at one hour, reset on success, and retry at once
+    when the browser comes back online.
+18. **R17.18** THE SYSTEM SHALL keep history and tabs read-only; they never
+    change bookmarks except through Promote.
