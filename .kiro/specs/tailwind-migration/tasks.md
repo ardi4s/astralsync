@@ -26,7 +26,7 @@ files) and used Tailwind utilities in five places.
 
 - [x] 1. Steering, visual baseline script, selector inventory
 - [x] 2. Foundation: `theme/*.css`, `pwa/*.css`, `cn.ts`, motion presets, deps, audit
-- [ ] 3. Shared UI components to `*.styles.ts`
+- [x] 3. Shared UI components to `*.styles.ts`
 - [ ] 4. Motion audit, then `motion`
 - [ ] 5. Toasts on `sonner`
 - [ ] 6. Shell and navigation
@@ -45,7 +45,7 @@ Styling classes used outside CSS, each replaced when its component moves:
 |---|---|---|
 | `scripts/e2e-folders.mjs` | `.as-folder-manager__name` | `[data-folder-name]` (done) |
 | `components/app/GlassFilterDefs.tsx` | `.as-tabbar__capsule`, `.as-tabbar__search`, `.as-navbar__side:not(:empty)`, `.as-select-toolbar`, `.as-tabbar__item[aria-current]` | `data-glass` attributes (task 6) |
-| `components/ui/FilterBar.tsx` | `.as-filter-chip` | `[data-chip]` (task 3) |
+| `components/ui/FilterBar.tsx` | `.as-filter-chip` | `[data-chip]` (done, task 3) |
 | `components/app/Sidebar.tsx` | `.as-nav__link[aria-current]` | `[data-nav-link][aria-current]` (task 6) |
 | `components/app/AmbientBackdrop.tsx` | comment on `.as-ambient__layer` | updated with the utility (task 6) |
 

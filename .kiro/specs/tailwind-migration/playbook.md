@@ -73,3 +73,33 @@ do not update the baseline.
 
 - PWA buttons have no horizontal padding: the old rule used `--space-5`, which
   does not exist. Kept (`pwa:px-0`) so nothing moves; to be decided by the owner.
+- The Modal sheet at ≤640px keeps a phantom `::before` (`max-[640px]:before:*` in
+  `Modal.styles.ts`). The old sheet handle was hidden by a later rule but kept its
+  computed size (36×4, margins, radius, fill), and the style check records it.
+  It is never rendered; delete it with the legacy files in task 10, and refresh
+  the baseline then if the owner agrees.
+- On the PWA the dialog panel has a 1px glass border on all sides at ≤640px: the
+  old `border-right/bottom/left: 0` of the phone sheet lost to the glass pass
+  (`border: 1px solid`) in a later file. The sheet corners are all `radius-lg` for
+  the same reason. Reproduced as measured, not as written.
+- Sheet actions and the Cancel/Done header buttons set `border: 0`, which leaves
+  border style `none`. Tailwind's `border-0` only zeroes the width and the style
+  stays `solid`, so use `border-none` (and `[border-inline-style:none]` next to a
+  single `border-t`).
+- A legacy shorthand like `place-items: end center` has two values;
+  `place-items-end` sets both to `end`. Use `[place-items:end_center]`.
+- Descendant-by-context rules (`.as-navbar__side .as-navbtn`) become a container
+  attribute plus `in-data-*:`. `PageHeader` now carries `data-navbar-side`;
+  Modal's Cancel/Done header carries `data-bar-header`.
+- `NavBarButton` adds the opacity transition on the web only: on the PWA
+  `as-press--bar` owns it until task 4. The ActionMenu navigation-bar trigger has
+  no press class, so it asks for the transition at every width.
+- The page row of the Settings theme switch keeps `as-settings__segment-row`;
+  its full-width rule for the control moved to the call site (`pwa:w-full`).
+- Legacy classes that components still emit on purpose are listed in each
+  `*.styles.ts` header (`as-press`, `as-press--bar`, `as-press--row`,
+  `as-slide-pill`, `as-skeleton--shimmer`, `as-spin`, `as-copy-button*`,
+  `as-status-button*`, `as-roll*`, `as-count`, `as-dialog__panel`,
+  `as-dialog__backdrop`, `as-popover`, `as-menu__item`, `as-row-menu`,
+  `as-icon-button`, `as-inset__*` row parts, `as-visually-hidden`). Task 4 removes
+  the motion ones; tasks 8 and 9 the page-owned ones.
