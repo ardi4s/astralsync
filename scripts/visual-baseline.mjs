@@ -243,7 +243,10 @@ function diffStyles(before, after) {
       // measure; scroll-driven titles start mid-timeline) and is replaced on purpose
       // by the motion library, so it is not part of the at-rest comparison.
       if (prop.startsWith("transition-")) continue;
+      // The same holds for which keyframes an animated element runs: an entrance
+      // replaced by `motion` leaves no CSS animation behind at rest.
       if (animated && (prop === "transform" || prop === "opacity")) continue;
+      if (animated && (prop === "animation-name" || prop === "animation-duration")) continue;
       diffs.push(`${key} ${prop}: ${a[prop]} -> ${b[prop]}`);
     }
   }

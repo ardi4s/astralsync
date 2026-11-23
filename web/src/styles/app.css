@@ -2685,24 +2685,6 @@ summary {
   }
 }
 
-/* Counts cross-fade when they change (AnimatedCount). */
-.as-count {
-  display: inline-block;
-}
-
-@media (min-width: 961px) {
-  .as-count[data-animate="true"] {
-    animation: as-count-in var(--duration-popover) var(--as-ease-nav) both;
-  }
-}
-
-@keyframes as-count-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
 /* Folder badge: neutral text, a dot carries the folder (Inbox is the tint). */
 .as-folder-dot {
   width: 6px;
@@ -2748,10 +2730,6 @@ summary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .as-count[data-animate="true"] {
-    animation: none;
-  }
-
   .as-card .as-card__cover,
   .as-tile .as-card__cover {
     transition: none;
@@ -3014,143 +2992,6 @@ summary {
   }
 }
 
-/*
- * Copy button: the idle icon turns and shrinks away while a check scales in,
- * and the label rolls up to "Copied". Both states share one grid cell, so the
- * button never changes width.
- */
-.as-copy-button__icons,
-.as-copy-button__labels {
-  display: inline-grid;
-  overflow: hidden;
-}
-
-.as-copy-button__icons > *,
-.as-copy-button__labels > * {
-  grid-area: 1 / 1;
-  transition:
-    transform var(--duration-slide) var(--as-spring-snappy),
-    opacity var(--duration-state) var(--ease-standard);
-}
-
-.as-copy-button__icons > * {
-  display: grid;
-  place-items: center;
-}
-
-.as-copy-button__done {
-  color: var(--color-success);
-  opacity: 0;
-  transform: scale(0.4) rotate(-45deg);
-}
-
-.as-copy-button__label--done {
-  opacity: 0;
-  transform: translateY(100%);
-}
-
-.as-copy-button[data-copied="true"] .as-copy-button__idle {
-  opacity: 0;
-  transform: scale(0.4) rotate(45deg);
-}
-
-.as-copy-button[data-copied="true"] .as-copy-button__done {
-  opacity: 1;
-  transform: none;
-}
-
-.as-copy-button[data-copied="true"] .as-copy-button__label:not(.as-copy-button__label--done) {
-  opacity: 0;
-  transform: translateY(-100%);
-}
-
-.as-copy-button[data-copied="true"] .as-copy-button__label--done {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-copy-button__icons > *,
-  .as-copy-button__labels > * {
-    transform: none !important;
-    transition: opacity var(--duration-state) linear;
-  }
-}
-
-/* Loading to success (StatusButton): label → spinner → check, same width. */
-.as-status-button__stack {
-  display: inline-grid;
-  overflow: hidden;
-}
-
-.as-status-button__face {
-  display: inline-flex;
-  grid-area: 1 / 1;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  transition:
-    transform var(--duration-slide) var(--as-spring-snappy),
-    opacity var(--duration-state) var(--ease-standard);
-}
-
-.as-status-button__face--pending,
-.as-status-button__face--success {
-  opacity: 0;
-  transform: translateY(100%);
-}
-
-.as-status-button[data-status="pending"] .as-status-button__face--idle,
-.as-status-button[data-status="success"] .as-status-button__face--idle,
-.as-status-button[data-status="success"] .as-status-button__face--pending {
-  opacity: 0;
-  transform: translateY(-100%);
-}
-
-.as-status-button[data-status="pending"] .as-status-button__face--pending,
-.as-status-button[data-status="success"] .as-status-button__face--success {
-  opacity: 1;
-  transform: none;
-}
-
-/* Disabled while busy or done, but not greyed out: the state is the feedback. */
-.as-status-button[data-status="pending"]:disabled,
-.as-status-button[data-status="success"]:disabled {
-  opacity: 1;
-  cursor: default;
-}
-
-.as-status-button[data-status="success"].as-button--secondary {
-  color: var(--color-success);
-}
-
-.as-status-button__check path {
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-}
-
-.as-status-button[data-status="success"] .as-status-button__check path {
-  animation: as-check-draw 320ms var(--as-ease-nav) 80ms forwards;
-}
-
-@keyframes as-check-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-status-button__face {
-    transform: none !important;
-    transition: opacity var(--duration-state) linear;
-  }
-
-  .as-status-button__check path {
-    stroke-dashoffset: 0;
-    animation: none !important;
-  }
-}
-
 /* Tag editor motion: chips pop in, shrink out, neighbours glide (useFlip). */
 .as-tag-editor__chip {
   transform-origin: 50% 50%;
@@ -3210,46 +3051,6 @@ summary {
 
   .as-tag-editor__chip[data-bump] .as-tag-editor__badge {
     animation: none;
-  }
-}
-
-/* Rolling number (Overview stats): digit strips slide on the snappy spring. */
-.as-roll {
-  --roll-line: 1.25em;
-  display: inline-flex;
-  line-height: var(--roll-line);
-  font-variant-numeric: tabular-nums;
-}
-
-.as-stat__value .as-roll {
-  --roll-line: 32px;
-}
-
-.as-roll__digit {
-  display: inline-block;
-  height: var(--roll-line);
-  overflow: hidden;
-}
-
-.as-roll__strip {
-  display: flex;
-  flex-direction: column;
-  transition: transform 700ms var(--as-spring-smooth);
-}
-
-.as-roll__strip > span {
-  display: block;
-  height: var(--roll-line);
-  text-align: center;
-}
-
-/* Higher digits start a touch later, like a counter. */
-.as-roll__digit:nth-last-child(2) .as-roll__strip { transition-delay: 30ms; }
-.as-roll__digit:nth-last-child(n + 3) .as-roll__strip { transition-delay: 60ms; }
-
-@media (prefers-reduced-motion: reduce) {
-  .as-roll__strip {
-    transition: none;
   }
 }
 

@@ -1,17 +1,12 @@
 import { cva } from "class-variance-authority";
 
 /**
- * CopyButton is animated entirely by the keyframe/transition rules in app.css
- * (`.as-copy-button*`, keyed on `data-copied`). Its at-rest layout is part of
- * that animation, so the legacy classes stay until task 4 replaces them with
- * the `motion` library. The button itself is styled by `Button`.
+ * The icon and the label each stack two faces in one grid cell, so the button
+ * never changes width. The faces move with `motion` (CopyButton.tsx).
+ * The button itself is styled by `Button`.
  */
-export const copyButton = cva("as-copy-button");
-export const copyIcons = cva("as-copy-button__icons");
-export const copyIdle = cva("as-copy-button__idle");
-export const copyDone = cva("as-copy-button__done");
-export const copyLabels = cva("as-copy-button__labels");
-export const copyLabel = cva("as-copy-button__label", {
-  variants: { done: { true: "as-copy-button__label--done", false: "" } },
-  defaultVariants: { done: false },
-});
+export const copyIcons = cva("inline-grid overflow-hidden");
+export const copyIdle = cva("grid [grid-area:1/1] place-items-center");
+export const copyDone = cva("grid [grid-area:1/1] place-items-center text-success");
+export const copyLabels = cva("inline-grid overflow-hidden");
+export const copyLabel = cva("[grid-area:1/1]");

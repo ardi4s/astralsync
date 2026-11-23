@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef } from "react";
+import { cn } from "../../../lib/cn";
+import { springEase } from "../../../lib/motion";
 import { roll, rollChar, rollDigit, rollStrip } from "./RollingNumber.styles";
 
 export type RollCell = { key: string; digit: number | null; char: string };
@@ -16,54 +19,62 @@ export function rollCells(text: string): RollCell[] {
 }
 
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+const ROLL_SECONDS = 0.7;
+const ROLL_EASE = springEase("smooth");
+
+/** Higher digits start a touch later, like a counter: 0, 30 ms, then 60 ms. */
+export function rollDelay(positionFromRight: number): number {
+  if (positionFromRight <= 0) return 0;
+  return positionFromRight === 1 ? 0.03 : 0.06;
+}
+
+/** Where a strip sits for a digit: it is ten lines tall, so each digit is 10%. */
+export function rollOffset(digit: number): string {
+  return `${-digit * 10}%`;
+}
 
 /**
  * Odometer-style number: every digit is a 0–9 strip that slides to its value.
  * `value` is preformatted (e.g. "1,204"); a non-numeric placeholder ("—") shows
  * as text. Going from the placeholder to a number rolls up from zero once;
  * a page that mounts with a value shows it at once. Screen readers get the
- * plain value; reduced motion snaps (app.css).
+ * plain value; reduced motion snaps.
  */
-export function RollingNumber({ value }: { value: string }) {
+export function RollingNumber({ value, className }: { value: string; className?: string }) {
   const numeric = /\d/.test(value);
-  const [settled, setSettled] = useState(numeric);
-  const wasPlaceholder = useRef(!numeric);
-
+  const reduced = useReducedMotion();
+  const wasNumeric = useRef(numeric);
+  // Strips that mount right after the placeholder start at 0 and roll up once.
+  const fromPlaceholder = numeric && !wasNumeric.current;
   useEffect(() => {
-    if (!numeric) {
-      wasPlaceholder.current = true;
-      setSettled(false);
-      return;
-    }
-    if (!wasPlaceholder.current) {
-      setSettled(true);
-      return;
-    }
-    // Arrived from "—": paint the strips at 0, then roll to the value.
-    wasPlaceholder.current = false;
-    const frame = requestAnimationFrame(() => requestAnimationFrame(() => setSettled(true)));
-    return () => cancelAnimationFrame(frame);
-  }, [numeric, value]);
+    wasNumeric.current = numeric;
+  }, [numeric]);
 
-  if (!numeric) return <span className={roll({ text: true })}>{value}</span>;
+  if (!numeric) return <span className={cn(roll(), className)}>{value}</span>;
 
   return (
-    <span className={roll()} aria-label={value} role="img">
-      {rollCells(value).map((cell) =>
+    <span className={cn(roll(), className)} aria-label={value} role="img">
+      {rollCells(value).map((cell, index, cells) =>
         cell.digit === null ? (
           <span key={cell.key} className={rollChar()} aria-hidden="true">
             {cell.char}
           </span>
         ) : (
           <span key={cell.key} className={rollDigit()} aria-hidden="true">
-            <span
+            <motion.span
               className={rollStrip()}
-              style={{ transform: `translateY(calc(-1 * ${settled ? cell.digit : 0} * var(--roll-line)))` }}
+              initial={fromPlaceholder ? { y: rollOffset(0) } : false}
+              animate={{ y: rollOffset(cell.digit) }}
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : { duration: ROLL_SECONDS, ease: ROLL_EASE, delay: rollDelay(cells.length - 1 - index) }
+              }
             >
               {DIGITS.map((digit) => (
                 <span key={digit}>{digit}</span>
               ))}
-            </span>
+            </motion.span>
           </span>
         ),
       )}

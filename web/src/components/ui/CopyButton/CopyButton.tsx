@@ -1,8 +1,10 @@
 import { Check, Copy } from "lucide-react";
+import { motion, useReducedMotion, type Variants } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { EASE_STANDARD, PLAYED, fade } from "../../../lib/motion";
 import { useToast } from "../../../lib/toast";
 import { Button } from "../Button";
-import { copyButton, copyDone, copyIcons, copyIdle, copyLabel, copyLabels } from "./CopyButton.styles";
+import { copyDone, copyIcons, copyIdle, copyLabel, copyLabels } from "./CopyButton.styles";
 
 type CopyButtonProps = {
   value: string | (() => string | undefined);
@@ -17,6 +19,26 @@ type CopyButtonProps = {
   variant?: "primary" | "secondary" | "tertiary";
   size?: "sm" | "md";
 };
+
+/** Idle icon turns and shrinks away; the check scales in. */
+const IDLE_ICON: Variants = {
+  off: { opacity: 1, scale: 1, rotate: 0 },
+  on: { opacity: 0, scale: 0.4, rotate: 45 },
+};
+const DONE_ICON: Variants = {
+  off: { opacity: 0, scale: 0.4, rotate: -45 },
+  on: { opacity: 1, scale: 1, rotate: 0 },
+};
+/** The label rolls up to the copied label. */
+const IDLE_LABEL: Variants = { off: { opacity: 1, y: "0%" }, on: { opacity: 0, y: "-100%" } };
+const DONE_LABEL: Variants = { off: { opacity: 0, y: "100%" }, on: { opacity: 1, y: "0%" } };
+/** Reduced motion swaps without movement. */
+const FADE_ONLY = (visibleWhen: "off" | "on"): Variants => ({
+  off: { opacity: visibleWhen === "off" ? 1 : 0 },
+  on: { opacity: visibleWhen === "on" ? 1 : 0 },
+});
+
+const MOVING = { default: PLAYED.snappy360, opacity: { duration: 0.15, ease: EASE_STANDARD } } as const;
 
 /**
  * Copies to the clipboard and morphs its icon into a check (the old icon turns
@@ -34,6 +56,7 @@ export function CopyButton({
   size = "md",
 }: CopyButtonProps) {
   const { notify } = useToast();
+  const reduced = useReducedMotion();
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
@@ -53,19 +76,51 @@ export function CopyButton({
     }
   }
 
+  const state = copied ? "on" : "off";
+  const transition = reduced ? fade() : MOVING;
+
   return (
-    <Button variant={variant} size={size} className={copyButton()} data-copied={copied ? "true" : undefined} onClick={copy}>
+    <Button variant={variant} size={size} data-copied={copied ? "true" : undefined} onClick={copy}>
       <span className={copyIcons()} aria-hidden="true">
-        <span className={copyIdle()}>{icon}</span>
-        <span className={copyDone()}>
+        <motion.span
+          className={copyIdle()}
+          variants={reduced ? FADE_ONLY("off") : IDLE_ICON}
+          initial={false}
+          animate={state}
+          transition={transition}
+        >
+          {icon}
+        </motion.span>
+        <motion.span
+          className={copyDone()}
+          variants={reduced ? FADE_ONLY("on") : DONE_ICON}
+          initial={false}
+          animate={state}
+          transition={transition}
+        >
           <Check size={16} />
-        </span>
+        </motion.span>
       </span>
       <span className={copyLabels()}>
-        <span className={copyLabel()}>{label}</span>
-        <span className={copyLabel({ done: true })} aria-hidden="true">
+        <motion.span
+          className={copyLabel()}
+          variants={reduced ? FADE_ONLY("off") : IDLE_LABEL}
+          initial={false}
+          animate={state}
+          transition={transition}
+        >
+          {label}
+        </motion.span>
+        <motion.span
+          className={copyLabel()}
+          aria-hidden="true"
+          variants={reduced ? FADE_ONLY("on") : DONE_LABEL}
+          initial={false}
+          animate={state}
+          transition={transition}
+        >
           {copiedLabel}
-        </span>
+        </motion.span>
       </span>
       <span className="as-visually-hidden" aria-live="polite">
         {copied ? copiedLabel : ""}

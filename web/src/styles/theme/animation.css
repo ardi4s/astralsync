@@ -1,10 +1,20 @@
 /*
- * The two loops that are not gesture driven. Everything else that moves is the
- * `motion` library (src/lib/motion.ts). Emitters add `motion-reduce:animate-none`.
+ * CSS animations that stay CSS (tailwind-migration playbook, "Motion kept as
+ * CSS"): the two loading loops and the count entrance. Everything else that
+ * moves is the `motion` library (src/lib/motion.ts). Emitters add
+ * `motion-reduce:animate-none`.
  */
 @theme {
   --animate-spin: as-spin 900ms linear infinite;
   --animate-shimmer: as-shimmer 1.4s linear infinite;
+  --animate-count-in: as-count-in 200ms cubic-bezier(0.32, 0.72, 0, 1) both;
+
+  @keyframes as-count-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
 
   @keyframes as-spin {
     to {
