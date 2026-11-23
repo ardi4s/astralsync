@@ -28,8 +28,9 @@ visible change. `components/ui/Button/` is the worked example.
 3. Write `<Name>/<Name>.styles.ts` with `cva`. Literal class strings only.
    - Values both styles share: unprefixed. Different: `web:` and `pwa:`.
    - `hover:` styles that only existed on the web: `web:…hover:`.
-   - Transitions that the PWA takes from `as-press` / `ios/motion.css`: scope
-     them `web:` until task 4 replaces motion, or the PWA press breaks.
+   - Press feedback is `motion` (`usePress`, `components/ui/Pressable`): scale
+     0.96 while pressed on the PWA, opacity 0.7 under reduced motion. Colour and
+     opacity press states stay `transition-*` utilities.
    - Container context: give the container a `data-*` attribute and use
      `in-data-<name>:` in the child (`data-large-controls`, `data-dialog-footer`,
      `data-stretch-buttons`). Never select by styling class.
@@ -46,8 +47,7 @@ visible change. `components/ui/Button/` is the worked example.
 4. Move the component into `<Name>/` with an `index.ts`, so imports of
    `components/ui/<Name>` keep working. Merge classes with `cn()`.
 5. Remove the legacy class from the markup. Keep a legacy class only when it is
-   still needed by a not-yet-migrated owner (`as-press` until task 4), and say
-   so in a comment.
+   still needed by a not-yet-migrated owner, and say so in a comment.
 6. Delete legacy rules that no longer match anything **in web/src styles only**.
    A rule is dead when no `.tsx` emits its class.
 7. Add `<Name>.styles.test.ts` for the variant map when the component has
@@ -91,15 +91,41 @@ do not update the baseline.
 - Descendant-by-context rules (`.as-navbar__side .as-navbtn`) become a container
   attribute plus `in-data-*:`. `PageHeader` now carries `data-navbar-side`;
   Modal's Cancel/Done header carries `data-bar-header`.
-- `NavBarButton` adds the opacity transition on the web only: on the PWA
-  `as-press--bar` owns it until task 4. The ActionMenu navigation-bar trigger has
-  no press class, so it asks for the transition at every width.
+- `NavBarButton` fades in 100 ms on the web and 200 ms on the PWA (the old
+  `as-press--bar` timing). The ActionMenu navigation-bar trigger asks for 100 ms
+  at every width.
 - The page row of the Settings theme switch keeps `as-settings__segment-row`;
   its full-width rule for the control moved to the call site (`pwa:w-full`).
 - Legacy classes that components still emit on purpose are listed in each
-  `*.styles.ts` header (`as-press`, `as-press--bar`, `as-press--row`,
-  `as-slide-pill`, `as-skeleton--shimmer`, `as-spin`, `as-copy-button*`,
-  `as-status-button*`, `as-roll*`, `as-count`, `as-dialog__panel`,
-  `as-dialog__backdrop`, `as-popover`, `as-menu__item`, `as-row-menu`,
-  `as-icon-button`, `as-inset__*` row parts, `as-visually-hidden`). Task 4 removes
-  the motion ones; tasks 8 and 9 the page-owned ones.
+  `*.styles.ts` header (`as-dialog__panel`, `as-dialog__backdrop`, `as-row-menu`,
+  `as-icon-button`, `as-inset__*` row parts, `as-visually-hidden`). Tasks 8 and 9
+  remove the page-owned ones. Task 4 removed the motion ones (`as-press*`,
+  `as-pressable*`, `as-slide-pill`, `as-skeleton--shimmer`, `as-spin`,
+  `as-copy-button*`, `as-status-button*`, `as-roll*`, `as-count`, `as-popover`,
+  `as-menu__item`) and deleted `styles/ios/motion.css`.
+- The ActionMenu popover is placed while it wears its entrance start pose
+  (`translateY(-4px) scale(0.94)`), as it did under the old CSS animation, so
+  `place()` measures the scaled box and the popover sits about 13px right of a
+  strict right-align. Kept so nothing moves; fixing it is an owner decision.
+- The old CSS entrances held their end frame (`fill-mode: both`), which kept the
+  element on its own compositor layer and made Chrome draw its text, and text
+  after it, in greyscale antialiasing. `lib/holdEndFrame.ts` holds the same end
+  frame after a `motion` entrance (ActionMenu popover and items, ambient layers)
+  so the at-rest pixels stay identical.
+
+## Motion kept as CSS (task 4)
+
+Everything gesture driven or spatial moved to `motion`. What is still CSS, and why:
+
+| What | Where | Why |
+|---|---|---|
+| Spinner (`animate-spin`) and skeleton shimmer (`animate-shimmer`) | `theme/animation.css` | Infinite decorative loops, not gesture driven; a CSS animation is the cheapest way to run them. |
+| Desktop count entrance (`AnimatedCount`, `animate-count-in`) | `theme/animation.css` | Moving it changed the at-rest pixels. The held CSS animation keeps the count on a compositor layer that decides how the whole content area's text is antialiased, and the visual check fast-forwards CSS animations but not a JS-driven one, so a count that re-renders just before a screenshot was caught mid-fade. Three `motion` versions failed the check; the 200 ms keyed fade has no gesture to follow. |
+| Layout morph (table, list, cards, grid, column count) | `theme/view-transition.css` | The browser builds one View Transition pseudo-element per bookmark part and interpolates between two different layouts; a table row and a card cannot share a `layoutId`, hundreds of projection nodes would be heavy, and `motion` cannot target `::view-transition-group(*)`. |
+| Static push/pop layer rules (names, stacking, shadow, UA crossfade off) | `pwa/view-transition.css` | Not motion; the push/pop movement itself is `motion` (`lib/navMotion.ts`). |
+| `--ease-nav`, `--ease-spring-snappy` | `theme/animation.css` | Easings for the CSS transitions above and the shared switch thumb (`--ease-spring`, also used by the extension's token CSS). |
+| Colour and opacity state transitions (hover, row highlight, bar-button fade, tab colour, sidebar collapse, card cover hover) | Tailwind `transition-*` / legacy files | Not spatial; CSS transitions retarget when interrupted. They move with their components in tasks 6 to 9. |
+
+The visual check (`scripts/visual-baseline.mjs`) treats `animation-name` and
+`animation-duration` like `transition-*` on elements that are animated on
+either side: keyframes replaced by `motion` leave no CSS animation at rest.

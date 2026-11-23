@@ -309,6 +309,8 @@ Verified in this repository (2026-11-23):
     are never touched.
   - `scripts/e2e-folders.mjs` — 15 checks (folder manager, 390px phone layout).
   - `scripts/e2e-deleted.mjs` — 8 checks (Recently deleted and restore).
+  - `scripts/e2e-gestures.mjs` — 16 checks (sheet drag and flick, swipe to
+    delete asks first, sliding pills, press, reduced motion; read-only).
   - The earlier web smoke run (21 checks) and extension run (17 checks) of
     2026-11-22 used local scripts that are not in the repository.
 

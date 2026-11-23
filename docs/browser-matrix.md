@@ -9,6 +9,7 @@ Tested on 2026-11-22 with the built PWA and the Chrome MV3 extension, and on
 | Chromium + Chrome MV3 extension (Playwright persistent context) | `extension/.output/chrome-mv3` | Pairing UI, key storage, managed folder pull, local push (snapshot-era sync), opt-in tabs/history, popup save, device revocation | **Pass** | 17 checks. Real MV3 service worker, no mocked browser APIs. 2026-11-22, before two-way sync; local one-off script, not in the repository. Pairing, tabs, history, save-this-tab and revocation were not re-run as a script after the sync rewrite. |
 | Two Chromium profiles + Chrome MV3 extension (Playwright persistent contexts) | `extension/.output/chrome-mv3`, fresh server | `scripts/e2e-extension-sync.mjs`: two-way sync of nested folders, moves, order, renames, deletions, restore, edit beats delete, failsafe with Apply once / Cancel, sync folder picker, notify-only, preview, receive only, push once, ignored items, sync log, backoff, outside-folder isolation | **Pass** | 61 checks, real MV3 service workers, real `chrome.bookmarks`. 2026-11-23. |
 | Chromium (Playwright) | `web/dist` | `scripts/e2e-folders.mjs` (folder manager, 390px) and `scripts/e2e-deleted.mjs` (Recently deleted, restore) | **Pass** | 15 + 8 checks. 2026-11-23. |
+| Chromium (Playwright, touch, 390px and 1280px) | `web/dist` | `scripts/e2e-gestures.mjs`: sheet springs up, small drag snaps back, long drag and fast flick close it, swipe left asks before deleting (cancelled), tab bar and filter pills slide, press scales to 0.96, reduced motion opens the sheet with no transform | **Pass** | 16 checks. Read-only. 2026-11-23, after the `motion` migration. |
 | Chrome MV3 extension | `wxt build -b chrome` | `tsc --noEmit`, config tests, load manifest | **Build pass** | Full pairing/sync exercised as above. |
 | Firefox MV2 extension | `wxt build -b firefox` | `tsc --noEmit` | **Build pass** | Browser APIs are feature-detected. Bookmark sync was **not** run in Firefox (none on the test host); load it manually and follow the checklist below. Firefox Sync for bookmarks at the same time is discouraged: it can change bookmark IDs. |
 | Android Chrome PWA | `manifest.webmanifest` | Manifest contract, share route in mobile viewport | **Contract pass** | Physical-device share-sheet test remains manual. |
@@ -18,7 +19,7 @@ Tested on 2026-11-22 with the built PWA and the Chrome MV3 extension, and on
 ## Playwright evidence
 
 Only the scripts kept in `scripts/` (`e2e-extension-sync.mjs`,
-`e2e-folders.mjs`, `e2e-deleted.mjs`) can be re-run; each prints one line per
+`e2e-folders.mjs`, `e2e-deleted.mjs`, `e2e-gestures.mjs`) can be re-run; each prints one line per
 check. Every other run in this file, including the web smoke run below and the
 mobile, desktop and glass checks further down, used local one-off scripts that
 were not committed. Their results are recorded here but cannot be reproduced

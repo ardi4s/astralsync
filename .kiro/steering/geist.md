@@ -81,7 +81,8 @@ no animated lightning.
 - Use short, functional transitions (120–220ms). Respect
   `prefers-reduced-motion`.
 - Exception (owner decision 2026-11-23): a sliding selection pill may take
-  `--duration-slide` (360ms) on the shared `--as-spring-snappy` curve, and a
+  `--duration-slide` (360ms) on the snappy spring (`PLAYED.snappy360` in
+  `web/src/lib/motion.ts`), and a
   layout change may morph items with the View Transitions API over
   `--duration-morph` (320ms). Only `transform` and `opacity` move; reduced
   motion snaps the pill and cross-fades the layout.

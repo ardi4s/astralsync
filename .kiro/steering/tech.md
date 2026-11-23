@@ -54,7 +54,12 @@
   `@custom-variant`) and `web/src/styles/pwa/` (`@utility` for glass with its
   fallbacks, safe areas, scrollbars). Keep each file small and single-purpose.
 - Motion uses the `motion` library (`web/src/lib/motion.ts` holds the spring and
-  duration presets). No CSS keyframes or transitions for gesture-driven motion.
+  duration presets; `PLAYED` are the springs as the old CSS played them). No CSS
+  keyframes or transitions for gesture-driven motion. Kept as CSS on purpose
+  (owner may revisit): the spinner and skeleton loops and the desktop count
+  entrance (`theme/animation.css`), the layout morph on View Transition
+  pseudo-elements (`theme/view-transition.css`), and colour/opacity state
+  transitions as Tailwind `transition-*` utilities.
   Toasts use `sonner` through `web/src/lib/toast.tsx`. Do not add `vaul`.
 - `select-none` only on tab bar and navigation-bar controls, never on the body:
   URLs, codes and templates must stay selectable.

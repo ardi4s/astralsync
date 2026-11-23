@@ -27,7 +27,7 @@ files) and used Tailwind utilities in five places.
 - [x] 1. Steering, visual baseline script, selector inventory
 - [x] 2. Foundation: `theme/*.css`, `pwa/*.css`, `cn.ts`, motion presets, deps, audit
 - [x] 3. Shared UI components to `*.styles.ts`
-- [ ] 4. Motion audit, then `motion`
+- [x] 4. Motion audit, then `motion`
 - [ ] 5. Toasts on `sonner`
 - [ ] 6. Shell and navigation
 - [ ] 7. Overview, Login, Not found
@@ -50,8 +50,8 @@ Styling classes used outside CSS, each replaced when its component moves:
 | `components/app/AmbientBackdrop.tsx` | comment on `.as-ambient__layer` | updated with the utility (task 6) |
 
 Vitest suites that read CSS files: `styles/glassFallback.test.ts`,
-`styles/glassContrast.test.ts`, `lib/motion.test.ts` (spring curves pasted in
-`ios/motion.css`). They move with tasks 2, 4 and 10.
+`styles/glassContrast.test.ts`, `lib/motion.test.ts` (the snappy spring curve in
+`theme/animation.css`, since task 4). They move with tasks 2 and 10.
 
 ## Running the visual check
 
