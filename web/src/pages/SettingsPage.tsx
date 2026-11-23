@@ -1,6 +1,5 @@
 import {
   Bookmark,
-  Check,
   Clipboard,
   LogOut,
   Monitor,
@@ -9,16 +8,16 @@ import {
   Smartphone,
   Sun,
 } from "lucide-react";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, type ReactNode } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { CopyButton } from "../components/ui/CopyButton";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
 import { SegmentedControl } from "../components/ui/SegmentedControl";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useAuth, useTheme, type Theme } from "../lib/auth";
-import { useToast } from "../lib/toast";
 import { InstallControl } from "../components/app/InstallControl";
 
 const THEMES: Array<{ id: Theme; label: string; icon: typeof Sun }> = [
@@ -44,9 +43,7 @@ export function SettingsPage() {
   const { section } = useParams<{ section?: string }>();
   const { theme, setTheme } = useTheme();
   const { logout } = useAuth();
-  const { notify } = useToast();
   const navigate = useNavigate();
-  const [copied, setCopied] = useState<"bookmarklet" | "ios" | null>(null);
 
   const origin = window.location.origin;
   const bookmarklet = `javascript:(()=>{const u=encodeURIComponent(location.href);const t=encodeURIComponent(document.title);window.open('${origin}/share-target?url='+u+'&title='+t,'_blank','noopener,noreferrer')})()`;
@@ -62,16 +59,6 @@ export function SettingsPage() {
     [bookmarklet],
   );
 
-  async function copy(value: string, kind: "bookmarklet" | "ios") {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(kind);
-      notify("Copied to clipboard.", "success");
-      window.setTimeout(() => setCopied(null), 2000);
-    } catch {
-      notify("Clipboard access was blocked. Select the text and copy manually.", "danger");
-    }
-  }
 
   async function handleLogout() {
     await logout();
@@ -140,14 +127,11 @@ export function SettingsPage() {
           <Bookmark size={15} aria-hidden="true" />
           Save to AstralSync
         </a>
-        <Button variant="secondary" onClick={() => copy(bookmarklet, "bookmarklet")}>
-          {copied === "bookmarklet" ? (
-            <Check size={16} aria-hidden="true" />
-          ) : (
-            <Clipboard size={16} aria-hidden="true" />
-          )}
-          {copied === "bookmarklet" ? "Copied" : "Copy code"}
-        </Button>
+        <CopyButton
+          value={bookmarklet}
+          label="Copy code"
+          icon={<Clipboard size={16} aria-hidden="true" />}
+        />
       </div>
 
       <ol className="as-steps">
@@ -205,14 +189,11 @@ export function SettingsPage() {
       </div>
 
       <div className="as-copy-row">
-        <Button variant="secondary" onClick={() => copy(iosTemplate, "ios")}>
-          {copied === "ios" ? (
-            <Check size={16} aria-hidden="true" />
-          ) : (
-            <Smartphone size={16} aria-hidden="true" />
-          )}
-          {copied === "ios" ? "Copied" : "Copy template"}
-        </Button>
+        <CopyButton
+          value={iosTemplate}
+          label="Copy template"
+          icon={<Smartphone size={16} aria-hidden="true" />}
+        />
       </div>
 
       <p className="as-help">

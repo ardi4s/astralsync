@@ -1622,3 +1622,127 @@ ephemeral, home, settings, auth, glass, motion; motion loads last). Glass uses
 `--material-glass-*` tokens with solid fallbacks. Navigation uses
 `document.startViewTransition` via `PushLink`/`useTransitionNavigate`; springs
 are CSS `linear()` curves. Desktop is unchanged.
+
+### Light-mode glass (2026-11-23)
+
+- Light `ios-backdrop-scrim` is a 40% white veil (was 72%); glass fills, edge and
+  highlight were retuned in `tokens.json` so the blur and edge show on light.
+  `ios-backdrop-fallback-top/bottom` is the no-cover backdrop gradient (cool gray
+  in light, near-black in dark); `AmbientBackdrop` uses it for the status bar too.
+- `web/src/styles/glassContrast.test.ts` fails if text on any glass fill falls
+  under 4.5:1 over the worst-case cover, or if glass is not visibly separated
+  from the fallback backdrop. `glassFallback.test.ts` fails if a blurred selector
+  has no `prefers-reduced-transparency` fallback.
+- Empty panels, bulk bar, stats, bookmarklet well and pull-to-refresh badge now
+  use the glass material on phones.
+- Liquid glass (Chromium only): `GlassFilterDefs` builds one SVG filter per
+  floating capsule (tab bar, search, navigation-bar buttons, select toolbar). Its
+  `feImage` is a lens map from `lib/liquidGlassMap.ts` for that element's size and
+  radius: a narrow rim (≤12px) shifts up to 16px inward, the middle is clear. The
+  tab-bar map also stamps a second lens at the selected tab, because one
+  backdrop-filtered element cannot see another (a separate pill lens either hid the
+  icons or vanished). Tab bar fill is `--material-glass-clear` (30% white light /
+  35% dark) with primary-colour labels; navigation-bar buttons keep thin glass
+  (65%) because their text is tint blue. WebKit, Gecko, `as-glass-lite` and
+  reduced transparency are never marked and keep the plain blur. No dependency.
+
+### Desktop shell: full width, collapsible sidebar (2026-11-23)
+
+- ≥961px: `.as-shell` and `.as-page` drop `--app-max`/`--content-max`, so the
+  app fills the window. Pages with their own reading width (Settings) keep it.
+- The sidebar hides off canvas like Faved's shadcn sidebar: a toggle at the left
+  of the top bar (`aria-controls="app-sidebar"`, `aria-expanded`), Cmd/Ctrl+B,
+  state in `localStorage` `as:sidebar` (`lib/sidebar.ts`). Collapsed, the column
+  closes to 0, the sidebar is `inert` and hidden, and the brand mark shows in the
+  top bar. 200ms transition, none for reduced motion. Phones are unchanged.
+
+### Desktop search and filter chips (2026-11-23)
+
+- One search field, in the top bar (`lib/pageSearch.ts`). On /bookmarks,
+  /history and /tabs it filters the page through `?q=` as you type (200ms
+  debounce, `replace`), with a page-specific placeholder; elsewhere Enter opens
+  /search. The in-page search fields and the sidebar Search link are gone on
+  desktop. Phones keep their in-page search bar; both edit the same `?q=`
+  (`lib/useUrlQuery.ts`).
+- `components/ui/FilterBar` is the row under the page title: chips
+  (`aria-pressed`, arrow keys, sideways scroll with an edge fade) and controls.
+  Bookmarks: folder chips with counts, then sort, layout, columns and Select.
+  History: device chips and a time range (`?device`, `?range` = today/7d/30d).
+  Tabs: device chips and "Active only" (`?active=1`). Filters are pure functions
+  in `lib/ephemeralFilters.ts`. The folder rail and summary rails are removed on
+  desktop; phones keep the glass folder chips.
+- Sidebar dividers are 1px solid `--color-border` (steering updated).
+
+### Desktop density and dropdowns (2026-11-23)
+
+- ≥961px overrides `--control-height-sm/md/lg` to 28/32/36px and control labels
+  to 13px: toolbar controls (chips, dropdowns, layout toggle, Select, row "⋯",
+  Promote) 28px; page CTA and top-bar search 32px; dialog and sign-in forms
+  36px/14px. Phones keep their iOS 44px targets.
+- Sort (Bookmarks) and time range (History) use `ActionMenu` with
+  `trigger.kind="dropdown"` instead of a native `<select>`: Geist popover,
+  check on the current choice, arrow keys and Escape.
+
+### Desktop typography (2026-11-23)
+
+- Weights are tokens: `--font-weight-regular/medium/semibold` (400/500/600 in
+  semantic.css). ≥961px shifts them to 300/400/500 (owner decision): body 300,
+  row titles, buttons, table headers and active nav 400, page and section
+  titles, stats and the wordmark 500. Geist Sans 300 and Mono 300 are bundled
+  from the existing @fontsource packages; `font-synthesis-weight: none` stays.
+- Scale on desktop: page title 28/36 (-0.6px), section title 14/20, nav 13px at
+  32px rows, "Saved" and folder columns wide enough not to wrap or clip.
+- Phones keep the iOS weights (ios/*.css literals).
+
+### Desktop motion and finish (2026-11-23)
+
+- Sliding selection pill (`lib/useSlidingIndicator.ts`): one element per group
+  measured from the active item, moved with `transform` over `--duration-slide`
+  (360ms) on `--as-spring-snappy`. Used by filter chips (inside the scroller),
+  the layout toggle and the sidebar nav. First placement does not animate.
+- Layout morph (`lib/layoutMorph.ts`): layout changes and entering/leaving
+  select mode run in `document.startViewTransition` on desktop only. Elements
+  carry `data-vt`; names are applied only during the morph and only near the
+  viewport (`html[data-morph]`). Text uses `view-transition-class: bm-text`
+  (no stretching), checkboxes `bm-check` (slide in/out). `--duration-morph`
+  320ms on `--as-ease-nav`. No API or phone: instant. Reduced motion: no
+  movement, 150ms cross-fade.
+- Select mode: row/card background transitions, bulk bar rises in.
+- Finish: row "⋯" at 45% until hover/focus; sticky table header under the top
+  bar at ≥1200px (`overflow-x: clip`); "/" focuses the top-bar search and
+  Escape clears then blurs (`lib/searchShortcut.ts`, keycap hint); counts
+  cross-fade (`AnimatedCount`); loading shimmer (none under reduced motion);
+  folder badges are neutral with a dot (Inbox uses `--color-info`); cards and
+  tiles get a stronger border and a 2% cover zoom on hover, no shadow.
+- Follow-up: desktop filter chips are outline-only (transparent fill) so the
+  sliding pill stays whole as it passes under other chips; the label colour
+  transitions on the same spring. Grid column changes morph too: the slider
+  value updates at once, the grid columns change inside `runMorph(…, { queue:
+  true })`, and changes made during a running morph collapse into one follow-up.
+
+### Interaction patterns after DesignBookmark Motion (2026-11-23)
+
+Patterns only; no code or dependency was copied. All are token-based, animate
+transform/opacity, and fall back to fades under reduced motion.
+
+- Command palette (`components/app/CommandPalette.tsx`, `lib/commandPalette.ts`):
+  Cmd/Ctrl+K on desktop. Combobox + listbox, groups Go to / Actions / Bookmarks,
+  ranking prefix > word start > substring > hint/keywords. Actions: add bookmark,
+  pair a browser, switch theme, toggle sidebar. Enter runs, Escape closes and
+  restores focus. Panel rises on the snappy spring.
+- Spring popover (`ActionMenu`): grows from the trigger (`transform-origin` at the
+  button, up or down), items stagger 15ms, closes with a 120ms shrink while kept
+  mounted and `inert`.
+- `CopyButton`: icon turns into a check and the label rolls to "Copied" without
+  changing width; polite live region. Used for the bookmarklet, iOS template and
+  pairing code.
+- `StatusButton`: idle → spinner → drawn check in one cell, `aria-busy` while
+  pending. Add bookmark closes 650ms after the check; Promote rows flash success
+  for 1.6s (`lib/useFlash.ts`).
+- Tag editor: chips pop in on the bouncy spring, shrink out before removal, the
+  rest glide (FLIP, `lib/useFlip.ts`); a duplicate nudges the existing chip.
+- `RollingNumber`: Overview stats roll per digit (odometer) from 0 after the
+  loading placeholder; digits keyed from the right; screen readers get the value.
+- `.as-switch` (design-tokens): native checkbox with `role="switch"`, spring thumb
+  that stretches while pressed. Tabs "Active only" and the extension's three sync
+  scopes. New token `--ease-spring` (the web app maps it to `--as-spring-snappy`).

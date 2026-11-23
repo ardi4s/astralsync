@@ -54,7 +54,7 @@
   font-family: var(--font-sans);
   font-size: 32px;
   line-height: 40px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -1.28px;
 }
 
@@ -118,7 +118,7 @@
 .as-brand__name {
   font-size: 15px;
   line-height: 20px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.2px;
 }
 
@@ -127,7 +127,7 @@
   gap: var(--space-1);
   margin-top: var(--space-4);
   padding-top: var(--space-4);
-  border-top: 1px dashed var(--color-border-strong);
+  border-top: 1px solid var(--color-border);
 }
 
 .as-nav__section {
@@ -135,7 +135,7 @@
   color: var(--color-text-muted);
   font-size: 12px;
   line-height: 16px;
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
 }
 
 .as-nav__link {
@@ -159,7 +159,7 @@
 .as-nav__link[aria-current="page"] {
   background: var(--color-selected);
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .as-nav__icon {
@@ -174,7 +174,7 @@
   gap: var(--space-2);
   margin-top: auto;
   padding-top: var(--space-4);
-  border-top: 1px dashed var(--color-border-strong);
+  border-top: 1px solid var(--color-border);
 }
 
 /* Buttons */
@@ -190,7 +190,7 @@
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   white-space: nowrap;
   transition:
@@ -306,7 +306,7 @@
   color: var(--color-text);
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .as-help {
@@ -408,7 +408,7 @@
   color: var(--color-text-secondary);
   font-size: 12px;
   line-height: 16px;
-  font-weight: 400;
+  font-weight: var(--font-weight-regular);
   white-space: nowrap;
 }
 
@@ -507,7 +507,7 @@
   color: var(--color-text-muted);
   font-size: 12px;
   line-height: 16px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-align: left;
   white-space: nowrap;
 }
@@ -532,7 +532,7 @@
   max-width: 460px;
   overflow: hidden;
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -586,7 +586,7 @@
 .as-tab[aria-current="page"] {
   border-bottom-color: var(--color-primary);
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 /* Menus and dialogs */
@@ -664,7 +664,7 @@
 .as-dialog__title {
   font-size: 20px;
   line-height: 26px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.4px;
 }
 
@@ -710,7 +710,7 @@
 .as-empty__title {
   font-size: 16px;
   line-height: 24px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .as-empty__description {
@@ -815,7 +815,7 @@
   color: var(--color-text);
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -891,5 +891,80 @@
   .as-table th,
   .as-table td {
     padding-inline: var(--space-3);
+  }
+}
+
+/*
+ * Switch: a native checkbox with role="switch" (keyboard, forms and on/off
+ * announcements come for free). The thumb slides on the snappy spring and
+ * stretches a little while pressed. Shared by the web app and the extension.
+ */
+.as-switch {
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 18px;
+  flex: 0 0 auto;
+  margin: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+  cursor: pointer;
+  appearance: none;
+  transition: background-color var(--duration-state) var(--ease-standard);
+}
+
+.as-switch::before {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  box-shadow: var(--shadow-raised);
+  content: "";
+  transform-origin: left center;
+  transition: transform var(--duration-slide) var(--ease-spring);
+}
+
+.as-switch:checked {
+  background: var(--color-primary);
+}
+
+.as-switch:checked::before {
+  background: var(--color-on-primary);
+  transform: translateX(14px);
+  transform-origin: right center;
+}
+
+.as-switch:active::before {
+  transform: scaleX(1.25);
+}
+
+.as-switch:checked:active::before {
+  transform: translateX(14px) scaleX(1.25);
+}
+
+.as-switch:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.as-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.as-switch-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-switch::before {
+    transition: none;
   }
 }

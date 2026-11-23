@@ -4,10 +4,11 @@ import {
   LayoutDashboard,
   MonitorSmartphone,
   PanelsTopLeft,
-  Search,
   Settings,
 } from "lucide-react";
-import { NavLink } from "react-router-dom";
+import { useRef } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { useSlidingIndicator } from "../../lib/useSlidingIndicator";
 import { BrandMark } from "./BrandMark";
 
 type SidebarProps = {
@@ -30,6 +31,9 @@ const system = [
 ];
 
 export function Sidebar({ open, hidden, onClose }: SidebarProps) {
+  const navRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const pill = useSlidingIndicator(navRef, '.as-nav__link[aria-current="page"]', pathname);
   return (
     <aside
       id="app-sidebar"
@@ -45,7 +49,13 @@ export function Sidebar({ open, hidden, onClose }: SidebarProps) {
         <span className="as-brand__name">AstralSync</span>
       </NavLink>
 
-      <nav className="as-nav" aria-label="Library">
+      <nav className="as-nav" aria-label="Library" ref={navRef}>
+        <span
+          className="as-slide-pill as-nav__pill"
+          aria-hidden="true"
+          data-animate={pill.animate ? "true" : undefined}
+          style={pill.style}
+        />
         {primary.map((item) => {
           const Icon = item.icon;
           return (
@@ -69,10 +79,6 @@ export function Sidebar({ open, hidden, onClose }: SidebarProps) {
       </nav>
 
       <div className="as-sidebar__footer">
-        <NavLink className="as-nav__link" to="/search" onClick={onClose}>
-          <Search className="as-nav__icon" size={16} aria-hidden="true" />
-          Search
-        </NavLink>
         <div className="as-cluster" style={{ justifyContent: "space-between" }}>
           <span className="as-status">
             <span className="as-status__dot as-status__dot--success" />

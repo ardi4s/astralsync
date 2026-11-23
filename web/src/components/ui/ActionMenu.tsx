@@ -1,4 +1,4 @@
-import { Check, MoreHorizontal } from "lucide-react";
+import { Check, ChevronDown, MoreHorizontal } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -32,6 +32,11 @@ export type MenuTrigger = {
   /** Visible text next to the icon. The accessible name stays the menu's `label`. */
   text?: string;
   className?: string;
+  /**
+   * "dropdown": a bordered control showing the current choice and a chevron, in
+   * place of a native <select> (whose open list the browser draws, unstyled).
+   */
+  kind?: "navbar" | "dropdown";
 };
 
 type ActionMenuProps = {
@@ -61,7 +66,9 @@ const MARGIN = 8;
 export function ActionMenu({ label, title, description, items, trigger: custom }: ActionMenuProps) {
   const phone = useMediaQuery(PHONE_QUERY);
   const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<{ top: number; left: number } | null>(null);
+  const [position, setPosition] = useState<{ top: number; left: number; up: boolean; originX: number } | null>(null);
+  // Keeps the popover mounted for its exit animation after `open` turns false.
+  const [closing, setClosing] = useState<{ top: number; left: number; up: boolean; originX: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -86,16 +93,23 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
       window.innerWidth - size.width - MARGIN,
     );
     let top = anchor.bottom + GAP;
+    let up = false;
     if (top + size.height > window.innerHeight - MARGIN) {
       top = Math.max(MARGIN, anchor.top - size.height - GAP);
+      up = true;
     }
-    setPosition({ top, left });
+    // Grow out of the button: horizontal origin at the button's centre.
+    const originX = Math.min(Math.max(anchor.left + anchor.width / 2 - left, 0), size.width);
+    setPosition({ top, left, up, originX });
     return true;
   }, []);
 
   useLayoutEffect(() => {
     if (!open || phone) {
-      setPosition(null);
+      setPosition((current) => {
+        if (current && !phone) setClosing(current);
+        return null;
+      });
       return;
     }
     if (!place()) setOpen(false);
@@ -178,16 +192,24 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
       ref={triggerRef}
       type="button"
       className={
-        custom
-          ? `as-navbtn as-navbtn--menu${custom.text ? "" : " as-navbtn--icon"} ${custom.className ?? ""}`.trim()
-          : "as-row-menu"
+        custom?.kind === "dropdown"
+          ? `as-dropdown ${custom.className ?? ""}`.trim()
+          : custom
+            ? `as-navbtn as-navbtn--menu${custom.text ? "" : " as-navbtn--icon"} ${custom.className ?? ""}`.trim()
+            : "as-row-menu"
       }
       aria-label={label}
       aria-haspopup={phone ? "dialog" : "menu"}
       aria-expanded={open}
       onClick={() => setOpen((value) => !value)}
     >
-      {custom ? (
+      {custom?.kind === "dropdown" ? (
+        <>
+          {custom.icon}
+          <span className="as-dropdown__value">{custom.text}</span>
+          <ChevronDown className="as-dropdown__chevron" size={14} aria-hidden="true" />
+        </>
+      ) : custom ? (
         <>
           {custom.icon}
           {custom.text}
@@ -239,10 +261,18 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
     );
   }
 
+  // Safety net: drop the closed popover even if its exit animation never fires.
+  useEffect(() => {
+    if (!closing) return;
+    const timer = window.setTimeout(() => setClosing(null), 200);
+    return () => window.clearTimeout(timer);
+  }, [closing]);
+
+  const shown = open ? position : closing;
   return (
     <>
       {trigger}
-      {open
+      {open || closing
         ? createPortal(
             <div
               ref={menuRef}
@@ -250,10 +280,17 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
               role="menu"
               aria-label={label}
               onKeyDown={onMenuKeyDown}
+              data-state={open ? "open" : "closed"}
+              data-side={shown?.up ? "top" : "bottom"}
+              inert={!open}
+              onAnimationEnd={(event) => {
+                if (!open && event.target === event.currentTarget) setClosing(null);
+              }}
               style={{
-                top: position?.top ?? 0,
-                left: position?.left ?? 0,
-                visibility: position ? "visible" : "hidden",
+                top: shown?.top ?? 0,
+                left: shown?.left ?? 0,
+                visibility: shown ? "visible" : "hidden",
+                transformOrigin: shown ? `${shown.originX}px ${shown.up ? "100%" : "0"}` : undefined,
               }}
             >
               {items.map((item) => (

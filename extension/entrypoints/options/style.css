@@ -159,12 +159,16 @@ button:disabled {
   cursor: pointer;
 }
 
-.check input {
+.check input:not(.as-switch) {
   flex: 0 0 auto;
   width: 16px;
   height: 16px;
   margin-top: 2px;
   accent-color: var(--color-primary);
+}
+
+.check .as-switch {
+  margin-top: 1px;
 }
 
 .check > span {

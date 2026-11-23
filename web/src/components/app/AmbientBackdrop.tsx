@@ -157,8 +157,8 @@ export function AmbientBackdrop() {
     const frame = window.requestAnimationFrame(() => {
       const styles = getComputedStyle(document.documentElement);
       const scrim = parseHex(styles.getPropertyValue("--geist-ios-backdrop-scrim"));
-      // No covers: the backdrop is a gray-5 to gray-6 gradient, starting at gray-5.
-      const fallback = parseHex(styles.getPropertyValue("--geist-ios-system-gray-5"))?.rgb;
+      // No covers: the backdrop is the fallback gradient, starting at its top colour.
+      const fallback = parseHex(styles.getPropertyValue("--geist-ios-backdrop-fallback-top"))?.rgb;
       const base = topColor ? saturate(topColor, BACKDROP_SATURATION) : fallback;
       if (!base || !scrim) {
         setStatusBarColor(styles.getPropertyValue("--color-bg").trim());

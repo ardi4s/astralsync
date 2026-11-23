@@ -4,6 +4,11 @@
   --duration-state: 150ms;
   --duration-popover: 200ms;
   --duration-overlay: 300ms;
+  /* Sliding selection pills and layout morphs (desktop). */
+  --duration-slide: 360ms;
+  /* Spring-like overshoot for shared primitives; the web app swaps in its linear() spring. */
+  --ease-spring: cubic-bezier(0.2, 1.1, 0.3, 1);
+  --duration-morph: 320ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

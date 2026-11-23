@@ -26,6 +26,9 @@
   tabular figures.
 - Headings use tight negative tracking from the Geist scale; body copy stays at
   14–16px with 20–26px leading.
+- Desktop (≥961px) weights are one step lighter than the Geist defaults (owner
+  decision 2026-11-23): 300 body, 400 interactive and emphasis, 500 titles. Use
+  the `--font-weight-*` tokens, never a literal weight, outside ios/*.css.
 - Do not introduce a serif or display face. Do not use all-caps tracked labels
   beyond the small kicker scale.
 - Numbers in stats and tables use tabular figures.
@@ -51,9 +54,11 @@
 
 The Kiroween Frankenstein motif is limited to:
 
-- a dashed horizontal seam under the wordmark and at the sidebar footer;
 - a small notch in the brand mark;
 - dashed borders on the bookmarklet and pairing code.
+
+Sidebar dividers (under the wordmark, above the footer) are plain 1px solid
+`--color-border` hairlines (owner decision 2026-11-23).
 
 It is derived from border tokens. No stitches on body text, no gore, no textures,
 no animated lightning.
@@ -62,6 +67,11 @@ no animated lightning.
 
 - Use short, functional transitions (120–220ms). Respect
   `prefers-reduced-motion`.
+- Exception (owner decision 2026-11-23): a sliding selection pill may take
+  `--duration-slide` (360ms) on the shared `--as-spring-snappy` curve, and a
+  layout change may morph items with the View Transitions API over
+  `--duration-morph` (320ms). Only `transform` and `opacity` move; reduced
+  motion snaps the pill and cross-fades the layout.
 - Loading uses a restrained spinner or skeleton, never a pulsing glow.
 - The share success state may use a single check icon; no confetti.
 

@@ -255,6 +255,8 @@ export function Options() {
         <label className="check">
           <input
             type="checkbox"
+            role="switch"
+            className="as-switch"
             checked={config.syncBookmarks}
             onChange={() => void toggleScope("syncBookmarks", "Bookmark sync")}
           />
@@ -266,6 +268,8 @@ export function Options() {
         <label className="check">
           <input
             type="checkbox"
+            role="switch"
+            className="as-switch"
             checked={config.syncTabs}
             onChange={() => void toggleScope("syncTabs", "Tab sync")}
           />
@@ -277,6 +281,8 @@ export function Options() {
         <label className="check">
           <input
             type="checkbox"
+            role="switch"
+            className="as-switch"
             checked={config.syncHistory}
             onChange={() => void toggleScope("syncHistory", "History sync")}
           />

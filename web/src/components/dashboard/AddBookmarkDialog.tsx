@@ -4,6 +4,7 @@ import { createBookmark, getFolders } from "../../lib/api";
 import { errorMessage } from "../../lib/format";
 import { useToast } from "../../lib/toast";
 import { Button } from "../ui/Button";
+import { StatusButton } from "../ui/StatusButton";
 import { Modal } from "../ui/Modal";
 
 type AddBookmarkDialogProps = {
@@ -25,6 +26,7 @@ export function AddBookmarkDialog({
   const [title, setTitle] = useState(initialTitle);
   const [folderId, setFolderId] = useState("");
   const [validation, setValidation] = useState("");
+  const [saved, setSaved] = useState(false);
 
   const foldersQuery = useQuery({
     queryKey: ["folders"],
@@ -38,6 +40,7 @@ export function AddBookmarkDialog({
     setTitle(initialTitle);
     setFolderId("");
     setValidation("");
+    setSaved(false);
   }, [initialTitle, initialUrl, open]);
 
   const mutation = useMutation({
@@ -48,7 +51,10 @@ export function AddBookmarkDialog({
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
       notify(result.created ? "Bookmark saved." : "That bookmark already exists.", "success");
-      onClose();
+      // Let the check land before the dialog leaves.
+      setSaved(true);
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.setTimeout(onClose, reduced ? 150 : 650);
     },
   });
 
@@ -86,14 +92,16 @@ export function AddBookmarkDialog({
           <Button variant="tertiary" onClick={onClose}>
             Cancel
           </Button>
-          <Button
+          <StatusButton
             variant="primary"
             type="submit"
             form="add-bookmark-form"
-            disabled={mutation.isPending}
+            status={saved ? "success" : mutation.isPending ? "pending" : "idle"}
+            pendingLabel="Saving bookmark"
+            successLabel="Saved"
           >
-            {mutation.isPending ? "Saving…" : "Save bookmark"}
-          </Button>
+            Save bookmark
+          </StatusButton>
         </>
       }
     >

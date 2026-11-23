@@ -1,36 +1,92 @@
-import { Search, User } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { PanelLeftClose, PanelLeftOpen, Search, User } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { PAGE_SEARCH_DEBOUNCE_MS, pageSearchFor, withQuery } from "../../lib/pageSearch";
+import { isSearchShortcut } from "../../lib/searchShortcut";
 import { BrandMark } from "./BrandMark";
 
-export function Topbar() {
+type TopbarProps = {
+  sidebarOpen?: boolean;
+  /** Desktop only. Omitted on phones, where there is no sidebar to toggle. */
+  onToggleSidebar?: () => void;
+};
+
+/** Cmd on Apple platforms, Ctrl elsewhere, for the shortcut hint. */
+const shortcutLabel =
+  typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘B" : "Ctrl+B";
+
+export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [query, setQuery] = useState(
-    () => new URLSearchParams(location.search).get("q") ?? "",
-  );
+  const page = pageSearchFor(location.pathname);
+  const urlQuery = new URLSearchParams(location.search).get("q") ?? "";
+  const [query, setQuery] = useState(urlQuery);
+  const timer = useRef<number | undefined>(undefined);
+  const input = useRef<HTMLInputElement>(null);
 
+  // "/" jumps to the search field from anywhere on the page.
   useEffect(() => {
-    setQuery(new URLSearchParams(location.search).get("q") ?? "");
-  }, [location.search]);
+    const onKey = (event: KeyboardEvent) => {
+      if (!isSearchShortcut(event) || !input.current?.offsetParent) return;
+      event.preventDefault();
+      input.current.focus();
+      input.current.select();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Follow the URL (chips, back/forward, a cleared filter) unless a keystroke is pending.
+  useEffect(() => {
+    if (timer.current === undefined) setQuery(urlQuery);
+  }, [urlQuery]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function onChange(value: string) {
+    setQuery(value);
+    if (!page.filtersPage) return;
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      timer.current = undefined;
+      navigate({ pathname: location.pathname, search: withQuery(location.search, value) }, { replace: true });
+    }, PAGE_SEARCH_DEBOUNCE_MS);
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const params = new URLSearchParams();
-    if (query.trim()) params.set("q", query.trim());
-    navigate(`/search${params.size > 0 ? `?${params.toString()}` : ""}`);
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    if (page.filtersPage) {
+      navigate({ pathname: location.pathname, search: withQuery(location.search, query) }, { replace: true });
+      return;
+    }
+    navigate(`/search${withQuery("", query)}`);
   }
 
   return (
     <header className="as-topbar">
       <div className="as-topbar__left">
+        {onToggleSidebar ? (
+          <button
+            type="button"
+            className="as-icon-button as-topbar__sidebar-toggle"
+            aria-controls="app-sidebar"
+            aria-expanded={sidebarOpen}
+            aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+            title={`${sidebarOpen ? "Hide" : "Show"} sidebar (${shortcutLabel})`}
+            onClick={onToggleSidebar}
+          >
+            {sidebarOpen ? <PanelLeftClose size={16} aria-hidden="true" /> : <PanelLeftOpen size={16} aria-hidden="true" />}
+          </button>
+        ) : null}
         <Link className="as-topbar__brand" to="/" aria-label="AstralSync home">
           <BrandMark size={22} />
         </Link>
 
         <form className="as-search" onSubmit={handleSubmit} role="search">
           <label className="as-visually-hidden" htmlFor="global-search">
-            Search bookmarks
+            {page.label}
           </label>
           <Search
             size={16}
@@ -44,10 +100,20 @@ export function Topbar() {
             type="search"
             name="q"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search bookmarks"
+            ref={input}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return;
+              if (query) onChange("");
+              else event.currentTarget.blur();
+            }}
+            placeholder={page.placeholder}
             autoComplete="off"
+            aria-keyshortcuts="/"
           />
+          <kbd className="as-search__key" aria-hidden="true">
+            /
+          </kbd>
         </form>
       </div>
 

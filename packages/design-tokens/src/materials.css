@@ -51,6 +51,7 @@
   --material-glass-regular: var(--geist-ios-glass-regular);
   --material-glass-thick: var(--geist-ios-glass-thick);
   --material-glass-thin: var(--geist-ios-glass-thin);
+  --material-glass-clear: var(--geist-ios-glass-clear);
   --material-glass-chrome: var(--geist-ios-glass-chrome);
   --material-glass-edge: var(--geist-ios-glass-edge);
   --material-glass-highlight: var(--geist-ios-glass-highlight);
@@ -64,13 +65,15 @@
   --glass-blur-card: blur(20px) saturate(170%);
   --glass-blur-thick: blur(40px) saturate(180%);
   --material-glass-filter: var(--glass-blur-chrome);
+  /* Chromium only: light blur after the per-element lens filter (see glass.css). */
+  --glass-blur-clear: blur(2px) saturate(170%);
 
   /* Fill used by cards and rows; the lite switch swaps it for a denser one. */
   --glass-card-fill: var(--material-glass-regular);
 
   /* Inner top light line, then a faint bottom line. */
   --glass-rim: inset 0 1px 0 var(--material-glass-highlight);
-  --shadow-glass-card: var(--glass-rim), 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-glass-card: var(--glass-rim), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 16px -8px rgb(0 0 0 / 0.14);
   --shadow-glass: var(--glass-rim), 0 8px 24px -6px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.08);
   --shadow-glass-sheet: var(--glass-rim), 0 -8px 40px -8px rgb(0 0 0 / 0.25);
 }

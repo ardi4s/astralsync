@@ -23,6 +23,18 @@ body {
   min-height: 100dvh;
 }
 
+/* Only Geist Sans 400/500/600 and Mono 400 are bundled (main.tsx). The browser
+   default bold (700) for <strong>/<b> has no file, so Chrome faked it by smearing
+   the 600 glyphs. Use the real 600, and never synthesise a missing weight. */
+strong,
+b {
+  font-weight: var(--font-weight-semibold);
+}
+
+body {
+  font-synthesis-weight: none;
+}
+
 .as-app {
   min-height: 100dvh;
 }
@@ -89,7 +101,7 @@ body {
   .as-account__name {
     font-size: 13px;
     line-height: 16px;
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
   }
 
   .as-account__detail {
@@ -216,7 +228,7 @@ body {
   margin-top: var(--space-1);
   font-size: 24px;
   line-height: 32px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.96px;
   font-variant-numeric: tabular-nums;
 }
@@ -251,7 +263,7 @@ body {
 .as-section__title {
   font-size: 16px;
   line-height: 24px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .as-section__description {
@@ -294,7 +306,7 @@ body {
   overflow: hidden;
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -393,7 +405,7 @@ body {
 .as-folder-link[aria-current="true"] {
   background: var(--color-selected);
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .as-folder-link__name {
@@ -414,6 +426,202 @@ body {
   display: grid;
   gap: var(--space-3);
   min-width: 0;
+}
+
+
+/* Filter bar: chips on the left, controls on the right (desktop list pages). */
+.as-filter-bar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.as-filter-bar__chips {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Room for the focus ring inside the scroll box. */
+  padding: 3px;
+  margin: -3px;
+  overscroll-behavior-x: contain;
+}
+
+.as-filter-bar__chips::-webkit-scrollbar {
+  display: none;
+}
+
+.as-filter-bar__chips[data-fade-end="true"] {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 40px), transparent);
+}
+
+.as-filter-bar__chips[data-fade-start="true"] {
+  -webkit-mask-image: linear-gradient(to left, black calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to left, black calc(100% - 40px), transparent);
+}
+
+.as-filter-bar__chips[data-fade-start="true"][data-fade-end="true"] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 40px, black calc(100% - 40px), transparent);
+}
+
+.as-filter-chip {
+  display: inline-flex;
+  height: var(--control-height-sm);
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  padding: 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-state) var(--ease-standard),
+    border-color var(--duration-state) var(--ease-standard),
+    color var(--duration-state) var(--ease-standard);
+}
+
+.as-filter-chip:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.as-filter-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.as-filter-chip[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.as-filter-chip__count {
+  color: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.as-filter-bar__controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.as-filter-bar__meta {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Dropdown trigger (ActionMenu kind="dropdown"): replaces native <select>. */
+.as-dropdown {
+  display: inline-flex;
+  height: var(--control-height-sm);
+  align-items: center;
+  gap: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-state) var(--ease-standard),
+    border-color var(--duration-state) var(--ease-standard);
+}
+
+.as-dropdown:hover {
+  border-color: var(--color-border-strong);
+  background: var(--color-hover);
+}
+
+.as-dropdown:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.as-dropdown[aria-expanded="true"] {
+  border-color: var(--color-border-strong);
+  background: var(--color-hover);
+}
+
+.as-dropdown__chevron {
+  color: var(--color-text-muted);
+  transition: transform var(--duration-state) var(--ease-standard);
+}
+
+.as-dropdown[aria-expanded="true"] .as-dropdown__chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-dropdown,
+  .as-dropdown__chevron {
+    transition: none;
+  }
+}
+
+/* A two-state toggle pill, e.g. "Active only". */
+.as-toggle-chip {
+  display: inline-flex;
+  height: var(--control-height-sm);
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  padding: 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.as-toggle-chip:hover {
+  color: var(--color-text);
+}
+
+.as-toggle-chip[aria-pressed="true"] {
+  border-color: var(--color-border-strong);
+  background: var(--color-selected);
+  color: var(--color-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.as-toggle-chip:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-filter-chip {
+    transition: none;
+  }
+}
+
+/* Full-width list pages (no rail) on desktop. */
+.as-library--full {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* ================================================================
@@ -456,8 +664,8 @@ body {
 
 .as-layout-toggle__btn {
   display: grid;
-  width: 32px;
-  height: 32px;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
   place-items: center;
   border: 0;
   background: transparent;
@@ -494,7 +702,7 @@ body {
 .as-bulk-bar__count {
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 .as-bulk-bar__actions {
@@ -655,7 +863,7 @@ body {
 .as-bm-list__title {
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-text);
   text-decoration: none;
   overflow: hidden;
@@ -772,7 +980,7 @@ body {
 .as-card__title {
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   color: var(--color-text);
   text-decoration: none;
   overflow: hidden;
@@ -913,7 +1121,7 @@ body {
   color: var(--color-text);
   font-size: 13px;
   line-height: 18px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -976,8 +1184,8 @@ body {
 
 .as-table__link-action {
   display: inline-grid;
-  width: 32px;
-  height: 32px;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
   place-items: center;
   border-radius: var(--radius-sm);
   color: var(--color-text-secondary);
@@ -1021,7 +1229,7 @@ body {
 .as-activity__device {
   font-size: 14px;
   line-height: 20px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .as-activity__list {
@@ -1046,7 +1254,7 @@ body {
   overflow: hidden;
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1107,7 +1315,7 @@ body {
   overflow: hidden;
   font-size: 14px;
   line-height: 20px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1138,7 +1346,7 @@ body {
   font-family: var(--font-mono);
   font-size: 32px;
   line-height: 40px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 4px;
   font-variant-numeric: tabular-nums;
 }
@@ -1164,7 +1372,7 @@ body {
 .as-settings__title {
   font-size: 20px;
   line-height: 26px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.4px;
 }
 
@@ -1249,7 +1457,7 @@ body {
 
 .as-steps strong {
   color: var(--color-text);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
 }
 
 /* Share target and standalone */
@@ -1282,7 +1490,7 @@ body {
 .as-share__title {
   font-size: 24px;
   line-height: 32px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.96px;
 }
 
@@ -1345,7 +1553,7 @@ body {
 .as-login__title {
   font-size: 24px;
   line-height: 32px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: -0.96px;
 }
 
@@ -1581,6 +1789,69 @@ summary {
   display: none;
 }
 
+/*
+ * Desktop shell (≥961px): full width, and a sidebar that hides off canvas like
+ * Faved's (toggle in the top bar, Cmd/Ctrl+B, remembered). Collapsed, the
+ * sidebar column closes to 0 and the brand mark moves into the top bar.
+ * Phones keep their own shell (tab bar, More) and never see the toggle.
+ */
+@media (min-width: 961px) {
+  .as-shell {
+    max-width: none;
+    transition: grid-template-columns var(--duration-popover) var(--ease-standard);
+  }
+
+  .as-page {
+    max-width: none;
+  }
+
+  .as-shell[data-sidebar="collapsed"] {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .as-shell .as-sidebar {
+    transition:
+      transform var(--duration-popover) var(--ease-standard),
+      opacity var(--duration-popover) var(--ease-standard);
+  }
+
+  .as-shell[data-sidebar="collapsed"] .as-sidebar {
+    overflow: hidden;
+    border-right-color: transparent;
+    opacity: 0;
+    transform: translateX(-100%);
+    visibility: hidden;
+    transition:
+      transform var(--duration-popover) var(--ease-standard),
+      opacity var(--duration-popover) var(--ease-standard),
+      visibility 0s linear var(--duration-popover);
+  }
+
+  .as-shell[data-sidebar="collapsed"] .as-topbar__brand {
+    display: inline-flex;
+    align-items: center;
+    color: var(--color-text);
+  }
+
+  .as-topbar__sidebar-toggle {
+    flex: 0 0 auto;
+    margin-left: calc(-1 * var(--space-2));
+    color: var(--color-text-secondary);
+  }
+
+  .as-topbar__sidebar-toggle:hover {
+    color: var(--color-text);
+  }
+}
+
+@media (min-width: 961px) and (prefers-reduced-motion: reduce) {
+  .as-shell,
+  .as-shell .as-sidebar,
+  .as-shell[data-sidebar="collapsed"] .as-sidebar {
+    transition: none;
+  }
+}
+
 .as-tabbar,
 .as-fab,
 .as-offline {
@@ -1701,7 +1972,7 @@ summary {
   .as-tabbar__item[aria-current="page"],
   .as-tabbar__item[aria-expanded="true"] {
     color: var(--color-text);
-    font-weight: 500;
+    font-weight: var(--font-weight-medium);
   }
 
   .as-tabbar__item[aria-current="page"]::before {
@@ -1968,8 +2239,8 @@ summary {
 .as-row-menu {
   position: relative;
   display: inline-grid;
-  width: 32px;
-  height: 32px;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
   flex: 0 0 auto;
   place-items: center;
   border: 0;
@@ -2091,7 +2362,7 @@ summary {
   padding: 0 var(--space-4);
   font-size: 13px;
   line-height: 18px;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   opacity: 0;
 }
 
@@ -2211,4 +2482,1019 @@ summary {
 .as-table--library .as-table__url,
 .as-table--library .as-table__desc {
   max-width: none;
+}
+
+/*
+ * Desktop density (≥961px, owner decision 2026-11-23): toolbar controls 28px,
+ * page buttons and inputs 32px, dialog and sign-in forms 36px, 13px labels.
+ * Phones keep 44px touch targets from the iOS styles.
+ */
+@media (min-width: 961px) {
+  :root {
+    --control-height-sm: 28px;
+    --control-height-md: 32px;
+    --control-height-lg: 36px;
+    --control-padding-sm: 10px;
+    --control-padding-md: 12px;
+    --control-padding-lg: 14px;
+    --input-padding-x: 10px;
+  }
+
+  .as-button,
+  .as-button--sm {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .as-button--lg {
+    font-size: 14px;
+  }
+
+  .as-input,
+  .as-select {
+    font-size: 13px;
+  }
+
+  .as-filter-chip,
+  .as-toggle-chip {
+    padding: 0 var(--space-3);
+    font-size: 13px;
+  }
+
+  .as-search__input {
+    height: var(--control-height-md);
+  }
+
+  .as-topbar__sidebar-toggle {
+    width: var(--control-height-sm);
+    height: var(--control-height-sm);
+  }
+
+  /* Typography (owner decision 2026-11-23): every weight one step lighter
+     (600→500, 500→400, 400→300) and a smaller, calmer scale. */
+  :root {
+    --font-weight-regular: 300;
+    --font-weight-medium: 400;
+    --font-weight-semibold: 500;
+  }
+
+  .as-page-title {
+    font-size: 28px;
+    line-height: 36px;
+    letter-spacing: -0.6px;
+  }
+
+  .as-section__title {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .as-nav__link {
+    min-height: var(--control-height-md);
+    font-size: 13px;
+  }
+
+  .as-table--library .as-col-folder {
+    width: 132px;
+  }
+
+  .as-table--library .as-col-saved {
+    width: 104px;
+  }
+
+  .as-table--library td:has(> time),
+  .as-table--library .as-col-saved,
+  .as-table td time {
+    white-space: nowrap;
+  }
+
+  /* Forms you fill in read better one step larger. */
+  .as-dialog__panel .as-input,
+  .as-dialog__panel .as-select,
+  .as-dialog__panel .as-button,
+  .as-login__panel .as-input,
+  .as-login__panel .as-button {
+    height: var(--control-height-lg);
+    font-size: 14px;
+  }
+}
+
+/*
+ * Sliding selection pill (desktop, useSlidingIndicator). One element per group
+ * sits behind the items and moves with transform on the shared snappy spring.
+ * The active item keeps its text colour; the pill draws its background.
+ */
+.as-slide-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  display: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (min-width: 961px) {
+  .as-slide-pill {
+    display: block;
+  }
+
+  .as-slide-pill[data-animate="true"] {
+    transition:
+      transform var(--duration-slide) var(--as-spring-snappy),
+      width var(--duration-slide) var(--as-spring-snappy),
+      height var(--duration-slide) var(--as-spring-snappy),
+      opacity var(--duration-state) var(--ease-standard);
+  }
+
+  /* Chips: the pill is the dark selected fill. */
+  .as-filter-bar__chips {
+    position: relative;
+  }
+
+  .as-filter-bar__pill {
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+  }
+
+  .as-filter-chip {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Chips are outlines only, so the pill shows through them as it slides
+     instead of disappearing behind each chip's fill. The label colour follows
+     the pill on the same curve, so white text never sits on a light chip. */
+  .as-filter-chip {
+    background: transparent;
+    transition:
+      color var(--duration-slide) var(--as-spring-snappy),
+      border-color var(--duration-state) var(--ease-standard);
+  }
+
+  .as-filter-chip:hover:not([aria-pressed="true"]) {
+    background: transparent;
+  }
+
+  .as-filter-chip[aria-pressed="true"] {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  /* Layout toggle */
+  .as-layout-toggle {
+    position: relative;
+  }
+
+  .as-layout-toggle__pill {
+    background: var(--color-selected);
+  }
+
+  .as-layout-toggle__btn {
+    position: relative;
+    z-index: 1;
+  }
+
+  .as-layout-toggle__btn[aria-pressed="true"] {
+    background: transparent;
+  }
+
+  /* Sidebar navigation */
+  .as-nav {
+    position: relative;
+  }
+
+  .as-nav__pill {
+    border-radius: var(--radius-sm);
+    background: var(--color-selected);
+  }
+
+  .as-nav__link {
+    position: relative;
+    z-index: 1;
+  }
+
+  .as-nav__link[aria-current="page"] {
+    background: transparent;
+  }
+}
+
+@media (min-width: 961px) and (prefers-reduced-motion: reduce) {
+  .as-slide-pill[data-animate="true"] {
+    transition: none;
+  }
+}
+
+/*
+ * Layout morph (desktop, lib/layoutMorph.ts). Names exist only while
+ * html[data-morph] is set, so these rules never touch the phone's page pushes.
+ */
+:root[data-morph]::view-transition-group(*) {
+  animation-duration: var(--duration-morph);
+  animation-timing-function: var(--as-ease-nav);
+}
+
+:root[data-morph]::view-transition-old(root),
+:root[data-morph]::view-transition-new(root) {
+  animation-duration: var(--duration-morph);
+}
+
+/* Text keeps its size and slides instead of stretching with its box. */
+:root[data-morph]::view-transition-old(.bm-text),
+:root[data-morph]::view-transition-new(.bm-text) {
+  width: auto;
+  height: 100%;
+  object-fit: none;
+  object-position: left center;
+}
+
+/* Checkboxes slide in from the left when select mode starts, and back out. */
+:root[data-morph]::view-transition-new(.bm-check):only-child {
+  animation: as-check-in var(--duration-morph) var(--as-ease-nav) both;
+}
+
+:root[data-morph]::view-transition-old(.bm-check):only-child {
+  animation: as-check-out var(--duration-state) var(--ease-standard) both;
+}
+
+@keyframes as-check-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.85);
+  }
+}
+
+@keyframes as-check-out {
+  to {
+    opacity: 0;
+    transform: translateX(-10px) scale(0.85);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No movement: everything jumps to its place and cross-fades. */
+  :root[data-morph]::view-transition-group(*) {
+    animation-duration: 0s;
+  }
+
+  :root[data-morph]::view-transition-old(*),
+  :root[data-morph]::view-transition-new(*),
+  :root[data-morph]::view-transition-old(root),
+  :root[data-morph]::view-transition-new(root) {
+    animation-duration: var(--duration-state);
+  }
+
+  :root[data-morph]::view-transition-new(.bm-check):only-child {
+    animation: as-morph-fade-in var(--duration-state) linear both;
+  }
+
+  :root[data-morph]::view-transition-old(.bm-check):only-child {
+    animation: as-morph-fade-out var(--duration-state) linear both;
+  }
+}
+
+/* Select mode on desktop: rows change colour smoothly, the bulk bar rises in. */
+@media (min-width: 961px) {
+  .as-table tbody tr,
+  .as-bm-list__item,
+  .as-card,
+  .as-tile {
+    transition:
+      background-color var(--duration-state) var(--ease-standard),
+      border-color var(--duration-state) var(--ease-standard);
+  }
+
+  .as-bulk-bar {
+    animation: as-bulk-in var(--duration-popover) var(--as-ease-nav) both;
+  }
+}
+
+@keyframes as-morph-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes as-morph-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes as-bulk-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (min-width: 961px) and (prefers-reduced-motion: reduce) {
+  .as-table tbody tr,
+  .as-bm-list__item,
+  .as-card,
+  .as-tile {
+    transition: none;
+  }
+
+  .as-bulk-bar {
+    animation: none;
+  }
+}
+
+/* Wraps an inline badge so it can carry its own morph name. */
+.as-morph-box {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+/* Desktop: "/" keycap in the search field, sticky table header, quieter row menus. */
+@media (min-width: 961px) {
+  .as-search {
+    position: relative;
+  }
+
+  .as-search__input {
+    padding-right: calc(var(--space-2) + 20px + var(--space-2));
+  }
+
+  .as-search__key {
+    position: absolute;
+    top: 50%;
+    right: var(--space-2);
+    display: grid;
+    min-width: 20px;
+    height: 20px;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 5px;
+    background: var(--color-bg-subtle);
+    padding: 0 var(--space-1);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    pointer-events: none;
+    transform: translateY(-50%);
+    transition: opacity var(--duration-state) var(--ease-standard);
+  }
+
+  .as-search__input:focus ~ .as-search__key,
+  .as-search__input:not(:placeholder-shown) ~ .as-search__key {
+    opacity: 0;
+  }
+
+  /* Rows: the "⋯" menu is quiet until the row is hovered or focused. */
+  .as-table tbody tr {
+    transition: background-color var(--duration-state) var(--ease-standard);
+  }
+
+  .as-table tbody .as-row-menu {
+    opacity: 0.45;
+    transition: opacity var(--duration-state) var(--ease-standard);
+  }
+
+  .as-table tbody tr:hover .as-row-menu,
+  .as-table tbody tr:focus-within .as-row-menu,
+  .as-table tbody .as-row-menu[aria-expanded="true"] {
+    opacity: 1;
+  }
+}
+
+/* Wide enough that tables never scroll sideways: the header sticks under the top bar. */
+@media (min-width: 1200px) {
+  .as-table-wrap {
+    overflow-x: clip;
+  }
+
+  .as-table thead th {
+    position: sticky;
+    top: var(--topbar-height);
+    z-index: 2;
+    background: var(--color-surface);
+  }
+
+  .as-table thead th:first-child {
+    border-top-left-radius: var(--radius-md);
+  }
+
+  .as-table thead th:last-child {
+    border-top-right-radius: var(--radius-md);
+  }
+}
+
+.as-search__key {
+  display: none;
+}
+
+@media (min-width: 961px) {
+  .as-search__key {
+    display: grid;
+  }
+}
+
+/* Counts cross-fade when they change (AnimatedCount). */
+.as-count {
+  display: inline-block;
+}
+
+@media (min-width: 961px) {
+  .as-count[data-animate="true"] {
+    animation: as-count-in var(--duration-popover) var(--as-ease-nav) both;
+  }
+}
+
+@keyframes as-count-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Loading rows: a soft highlight sweeps across, never a pulsing glow. */
+.as-skeleton--shimmer {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-bg) 55%, transparent) 50%,
+      transparent 100%
+    )
+    0 0 / 200% 100% no-repeat,
+    var(--color-hover);
+  animation: as-shimmer 1.4s linear infinite;
+}
+
+@keyframes as-shimmer {
+  from {
+    background-position: 150% 0, 0 0;
+  }
+  to {
+    background-position: -50% 0, 0 0;
+  }
+}
+
+/* Folder badge: neutral text, a dot carries the folder (Inbox is the tint). */
+.as-folder-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+}
+
+.as-folder-dot[data-folder="inbox"] {
+  background: var(--color-info);
+}
+
+.as-badge:has(> .as-folder-dot) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Grid and card hover (desktop): stronger edge, cover eases in 2%. Flat, no shadow. */
+@media (min-width: 961px) {
+  .as-card .as-card__cover-link,
+  .as-tile .as-card__cover-link {
+    overflow: hidden;
+  }
+
+  .as-card .as-card__cover,
+  .as-tile .as-card__cover {
+    transition: transform var(--duration-overlay) var(--as-ease-nav);
+  }
+
+  .as-card:hover,
+  .as-tile:hover,
+  .as-card:focus-within,
+  .as-tile:focus-within {
+    border-color: var(--color-border-strong);
+  }
+
+  .as-card:hover .as-card__cover,
+  .as-tile:hover .as-card__cover {
+    transform: scale(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-count[data-animate="true"],
+  .as-skeleton--shimmer {
+    animation: none;
+  }
+
+  .as-card .as-card__cover,
+  .as-tile .as-card__cover {
+    transition: none;
+  }
+
+  .as-card:hover .as-card__cover,
+  .as-tile:hover .as-card__cover {
+    transform: none;
+  }
+}
+
+/* Command palette (desktop, Cmd/Ctrl+K). Rises and settles on the spring. */
+.as-palette {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding-top: min(18vh, 160px);
+}
+
+.as-palette__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-overlay);
+  animation: as-palette-fade var(--duration-popover) var(--ease-standard) both;
+}
+
+.as-palette__panel {
+  position: relative;
+  display: grid;
+  width: min(600px, calc(100vw - var(--space-8)));
+  max-height: min(480px, 70vh);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-overlay);
+  box-shadow: var(--shadow-modal);
+  transform-origin: 50% 0;
+  animation: as-palette-in var(--as-spring-snappy-duration) var(--as-spring-snappy) both;
+}
+
+.as-palette__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 var(--space-4);
+}
+
+.as-palette__search-icon {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+}
+
+.as-palette__input {
+  min-width: 0;
+  height: 48px;
+  flex: 1 1 auto;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+
+.as-palette__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.as-palette kbd,
+.as-palette__esc {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  background: var(--color-bg-subtle);
+  padding: 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.as-palette__list {
+  margin: 0;
+  overflow-y: auto;
+  padding: var(--space-2);
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.as-palette__group {
+  padding: var(--space-2) var(--space-2) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.as-palette__item {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-2);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.as-palette__item[aria-selected="true"] {
+  background: var(--color-selected);
+  color: var(--color-text);
+}
+
+.as-palette__icon {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--color-text-muted);
+}
+
+.as-palette__favicon {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
+
+.as-palette__label {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.as-palette__hint {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.as-palette__empty {
+  padding: var(--space-6) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.as-palette__footer {
+  display: flex;
+  gap: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.as-palette__footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+@keyframes as-palette-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+
+@keyframes as-palette-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-palette__panel,
+  .as-palette__backdrop {
+    animation: as-palette-fade var(--duration-state) linear both;
+  }
+}
+
+/*
+ * Spring popover (ActionMenu: "⋯", Sort, Time range). Grows out of its button
+ * (transform-origin at the trigger) on the snappy spring, and shrinks back
+ * faster on close. Transform and opacity only.
+ */
+@media (min-width: 641px) {
+  .as-popover[data-state="open"] {
+    animation: as-pop-in var(--as-spring-snappy-duration) var(--as-spring-snappy) both;
+  }
+
+  .as-popover[data-state="open"][data-side="top"] {
+    animation-name: as-pop-in-up;
+  }
+
+  .as-popover[data-state="closed"] {
+    animation: as-pop-out 120ms var(--ease-standard) both;
+    pointer-events: none;
+  }
+
+  .as-popover[data-state="open"] .as-menu__item {
+    animation: as-pop-item 240ms var(--as-ease-nav) both;
+  }
+
+  .as-popover[data-state="open"] > div:nth-child(2) .as-menu__item { animation-delay: 15ms; }
+  .as-popover[data-state="open"] > div:nth-child(3) .as-menu__item { animation-delay: 30ms; }
+  .as-popover[data-state="open"] > div:nth-child(4) .as-menu__item { animation-delay: 45ms; }
+  .as-popover[data-state="open"] > div:nth-child(n + 5) .as-menu__item { animation-delay: 60ms; }
+}
+
+@keyframes as-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.94);
+  }
+}
+
+@keyframes as-pop-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.94);
+  }
+}
+
+@keyframes as-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes as-pop-item {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-popover[data-state="open"],
+  .as-popover[data-state="open"][data-side="top"],
+  .as-popover[data-state="open"] .as-menu__item {
+    animation: as-morph-fade-in var(--duration-state) linear both;
+  }
+
+  .as-popover[data-state="closed"] {
+    animation: as-morph-fade-out 80ms linear both;
+  }
+}
+
+/*
+ * Copy button: the idle icon turns and shrinks away while a check scales in,
+ * and the label rolls up to "Copied". Both states share one grid cell, so the
+ * button never changes width.
+ */
+.as-copy-button__icons,
+.as-copy-button__labels {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.as-copy-button__icons > *,
+.as-copy-button__labels > * {
+  grid-area: 1 / 1;
+  transition:
+    transform var(--duration-slide) var(--as-spring-snappy),
+    opacity var(--duration-state) var(--ease-standard);
+}
+
+.as-copy-button__icons > * {
+  display: grid;
+  place-items: center;
+}
+
+.as-copy-button__done {
+  color: var(--color-success);
+  opacity: 0;
+  transform: scale(0.4) rotate(-45deg);
+}
+
+.as-copy-button__label--done {
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.as-copy-button[data-copied="true"] .as-copy-button__idle {
+  opacity: 0;
+  transform: scale(0.4) rotate(45deg);
+}
+
+.as-copy-button[data-copied="true"] .as-copy-button__done {
+  opacity: 1;
+  transform: none;
+}
+
+.as-copy-button[data-copied="true"] .as-copy-button__label:not(.as-copy-button__label--done) {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.as-copy-button[data-copied="true"] .as-copy-button__label--done {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-copy-button__icons > *,
+  .as-copy-button__labels > * {
+    transform: none !important;
+    transition: opacity var(--duration-state) linear;
+  }
+}
+
+/* Loading to success (StatusButton): label → spinner → check, same width. */
+.as-status-button__stack {
+  display: inline-grid;
+  overflow: hidden;
+}
+
+.as-status-button__face {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition:
+    transform var(--duration-slide) var(--as-spring-snappy),
+    opacity var(--duration-state) var(--ease-standard);
+}
+
+.as-status-button__face--pending,
+.as-status-button__face--success {
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.as-status-button[data-status="pending"] .as-status-button__face--idle,
+.as-status-button[data-status="success"] .as-status-button__face--idle,
+.as-status-button[data-status="success"] .as-status-button__face--pending {
+  opacity: 0;
+  transform: translateY(-100%);
+}
+
+.as-status-button[data-status="pending"] .as-status-button__face--pending,
+.as-status-button[data-status="success"] .as-status-button__face--success {
+  opacity: 1;
+  transform: none;
+}
+
+/* Disabled while busy or done, but not greyed out: the state is the feedback. */
+.as-status-button[data-status="pending"]:disabled,
+.as-status-button[data-status="success"]:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.as-status-button[data-status="success"].as-button--secondary {
+  color: var(--color-success);
+}
+
+.as-status-button__check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+}
+
+.as-status-button[data-status="success"] .as-status-button__check path {
+  animation: as-check-draw 320ms var(--as-ease-nav) 80ms forwards;
+}
+
+@keyframes as-check-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-status-button__face {
+    transform: none !important;
+    transition: opacity var(--duration-state) linear;
+  }
+
+  .as-status-button__check path {
+    stroke-dashoffset: 0;
+    animation: none !important;
+  }
+}
+
+/* Tag editor motion: chips pop in, shrink out, neighbours glide (useFlip). */
+.as-tag-editor__chip {
+  transform-origin: 50% 50%;
+}
+
+.as-tag-editor__badge {
+  display: inline-flex;
+}
+
+.as-tag-editor__chip[data-state="entering"] {
+  animation: as-tag-in var(--as-spring-bouncy-duration) var(--as-spring-bouncy) both;
+}
+
+.as-tag-editor__chip[data-state="leaving"] {
+  animation: as-tag-out 200ms var(--ease-standard) both;
+  pointer-events: none;
+}
+
+.as-tag-editor__chip[data-bump] .as-tag-editor__badge {
+  animation: as-tag-bump 420ms var(--as-spring-bouncy) both;
+}
+
+@keyframes as-tag-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes as-tag-out {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes as-tag-bump {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: translateX(-3px) scale(1.06);
+  }
+  60% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .as-tag-editor__chip[data-state="entering"] {
+    animation: as-morph-fade-in var(--duration-state) linear both;
+  }
+
+  .as-tag-editor__chip[data-state="leaving"] {
+    animation: as-morph-fade-out var(--duration-state) linear both;
+  }
+
+  .as-tag-editor__chip[data-bump] .as-tag-editor__badge {
+    animation: none;
+  }
+}
+
+/* Rolling number (Overview stats): digit strips slide on the snappy spring. */
+.as-roll {
+  --roll-line: 1.25em;
+  display: inline-flex;
+  line-height: var(--roll-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.as-stat__value .as-roll {
+  --roll-line: 32px;
+}
+
+.as-roll__digit {
+  display: inline-block;
+  height: var(--roll-line);
+  overflow: hidden;
+}
+
+.as-roll__strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 700ms var(--as-spring-smooth);
+}
+
+.as-roll__strip > span {
+  display: block;
+  height: var(--roll-line);
+  text-align: center;
+}
+
+/* Higher digits start a touch later, like a counter. */
+.as-roll__digit:nth-last-child(2) .as-roll__strip { transition-delay: 30ms; }
+.as-roll__digit:nth-last-child(n + 3) .as-roll__strip { transition-delay: 60ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .as-roll__strip {
+    transition: none;
+  }
+}
+
+.as-filter-bar__switch {
+  height: var(--control-height-sm);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.as-filter-bar__switch:has(:checked) {
+  color: var(--color-text);
+}
+
+/* Shared primitives (switch) use the app's generated spring curve. */
+:root {
+  --ease-spring: var(--as-spring-snappy);
 }

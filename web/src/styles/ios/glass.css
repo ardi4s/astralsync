@@ -263,6 +263,28 @@
     backdrop-filter: var(--glass-blur-card);
   }
 
+  /* Panels that were still solid on phones: empty states, bulk bar, stats,
+     the bookmarklet well and the pull-to-refresh badge. */
+  .as-empty-panel,
+  .as-bulk-bar,
+  .as-stats,
+  .as-bookmarklet {
+    border-color: var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  .as-ptr__badge {
+    border-color: var(--material-glass-edge);
+    background: var(--material-glass-chrome);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--glass-blur-chrome);
+    backdrop-filter: var(--glass-blur-chrome);
+  }
+
   /* Sheet / dialog panel and menu: thick glass. */
   .as-dialog__panel,
   .as-menu {
@@ -339,6 +361,41 @@
   }
 }
 
+/*
+ * Liquid glass (Chromium). GlassFilterDefs draws a lens-shaped displacement map
+ * per capsule and marks it `data-refract` with --as-refract-filter: url(#id). The
+ * fill becomes nearly clear (--material-glass-clear) and the backdrop is bent at
+ * the rim. Other engines, glass-lite and reduced transparency never match, so they
+ * keep the plain blur above.
+ */
+@supports (backdrop-filter: url(#as-lens-probe)) {
+  @media (max-width: 960px) and (prefers-reduced-transparency: no-preference) {
+    html.as-refract:not(.as-glass-lite) [data-refract] {
+      background: var(--material-glass-clear);
+      -webkit-backdrop-filter: var(--as-refract-filter) var(--glass-blur-clear);
+      backdrop-filter: var(--as-refract-filter) var(--glass-blur-clear);
+    }
+
+    /* The selection is a lens drawn in the capsule's map (GlassFilterDefs): the
+       pill only adds a faint tint and a rim, no blur of its own. */
+    html.as-refract:not(.as-glass-lite) .as-tabbar__pill {
+      box-shadow: var(--glass-rim);
+    }
+
+    /* Navigation-bar buttons carry tint-coloured text: keep the denser thin glass. */
+    html.as-refract:not(.as-glass-lite) .as-navbar__side[data-refract],
+    html.as-refract:not(.as-glass-lite) .as-select-toolbar[data-refract] {
+      background: var(--material-glass-thin);
+    }
+
+    /* On 30% glass, secondary grey drops under 4.5:1 over dark content. */
+    html.as-refract:not(.as-glass-lite) .as-tabbar__item,
+    html.as-refract:not(.as-glass-lite) .as-tabbar__search {
+      color: var(--color-text);
+    }
+  }
+}
+
 /* No backdrop blur, or the user asked for less transparency: solid surfaces. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media (max-width: 960px) {
@@ -352,12 +409,18 @@
     .as-glass--thin,
     .as-glass--chrome,
     .as-inset__list,
+    .as-empty-panel,
+    .as-bulk-bar,
+    .as-stats,
+    .as-bookmarklet,
+    .as-ptr__badge,
     .as-dialog__panel,
     .as-menu,
     .as-toast,
     .as-page-search .as-input,
     .as-segmented,
     .as-button--secondary,
+    .as-button--secondary:hover:not(:disabled),
     .as-badge:not([class*="as-badge--"]) {
       background: var(--color-surface);
     }
@@ -375,12 +438,18 @@
   .as-glass--thin,
   .as-glass--chrome,
   .as-inset__list,
+  .as-empty-panel,
+  .as-bulk-bar,
+  .as-stats,
+  .as-bookmarklet,
+  .as-ptr__badge,
   .as-dialog__panel,
   .as-menu,
   .as-toast,
   .as-page-search .as-input,
   .as-segmented,
   .as-button--secondary,
+  .as-button--secondary:hover:not(:disabled),
   .as-badge:not([class*="as-badge--"]) {
     background: var(--color-surface);
     -webkit-backdrop-filter: none;
@@ -399,7 +468,7 @@
 /*
  * AmbientBackdrop: fixed layer behind the app, built from recent covers.
  * Layers: neutral gradient, blurred cover canvas, theme scrim. The scrim keeps
- * label text on glass at >= 4.5:1 over any cover: light mode lays a 72% white
+ * label text on glass at >= 4.5:1 over any cover: light mode lays a 40% white
  * veil, dark mode a 66% black veil (ios-backdrop-scrim), and the glass fills add
  * their own tint on top.
  */
@@ -416,8 +485,8 @@
     overflow: hidden;
     background: linear-gradient(
       to bottom,
-      var(--geist-ios-system-gray-5),
-      var(--geist-ios-system-gray-6)
+      var(--geist-ios-backdrop-fallback-top),
+      var(--geist-ios-backdrop-fallback-bottom)
     );
     pointer-events: none;
   }

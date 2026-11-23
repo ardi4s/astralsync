@@ -6,54 +6,73 @@ import {
   Link2,
   MonitorSmartphone,
   PanelsTopLeft,
-  Search,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
 import { SwipeRow } from "../components/dashboard/SwipeRow";
 import { ActionMenu } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { StatusButton } from "../components/ui/StatusButton";
+import { useFlash } from "../lib/useFlash";
+import { FilterBar } from "../components/ui/FilterBar";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { getTabs, promoteTab } from "../lib/api";
+import { deviceChips, filterTabs } from "../lib/ephemeralFilters";
 import { errorMessage, formatRelativeTime, hostname, normalizeHttpUrl } from "../lib/format";
 import { haptic } from "../lib/haptics";
 import { useToast } from "../lib/toast";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
+import { useUrlQuery } from "../lib/useUrlQuery";
 
 export function TabsPage() {
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useUrlQuery();
+  const [params, setParams] = useSearchParams();
+  // Device chips and the active toggle are desktop-only; phones group by device.
+  const device = mobile ? "" : (params.get("device") ?? "");
+  const activeOnly = !mobile && params.get("active") === "1";
+
+  function setParam(key: "device" | "active", value: string) {
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true },
+    );
+  }
   const tabs = useQuery({ queryKey: ["tabs"], queryFn: getTabs });
 
+  const [promoted, flashPromoted] = useFlash<string>();
   const promote = useMutation({
     mutationFn: promoteTab,
-    onSuccess: async () => {
+    onSuccess: async (_result, id) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["tabs"] }),
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
       notify("Tab promoted to Inbox.", "success");
+      flashPromoted(id);
       haptic("success");
     },
     onError: (error) => notify(errorMessage(error), "danger"),
   });
 
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const rows = tabs.data?.tabs ?? [];
-    if (!needle) return rows;
-    return rows.filter(
-      (tab) =>
-        tab.title.toLowerCase().includes(needle) ||
-        tab.url.toLowerCase().includes(needle) ||
-        tab.deviceName.toLowerCase().includes(needle),
-    );
-  }, [query, tabs.data?.tabs]);
+  const rows = useMemo(() => tabs.data?.tabs ?? [], [tabs.data?.tabs]);
+  const devices = useMemo(() => deviceChips(rows), [rows]);
+  const filtered = useMemo(
+    () => filterTabs(rows, { query, device, activeOnly }),
+    [rows, query, device, activeOnly],
+  );
+  const filtering = Boolean(query || device || activeOnly);
 
   const groups = useMemo(() => {
     const byDevice = new Map<string, { name: string; tabs: typeof filtered }>();
@@ -223,59 +242,29 @@ export function TabsPage() {
         }
       />
 
-      <div className="as-library">
-        <aside className="as-folder-rail" aria-label="Open tab summary">
-          <p className="as-folder-rail__title">Snapshot</p>
-          <div className="as-detail-panel" style={{ padding: 16 }}>
-            <p className="as-stat__label">Open now</p>
-            <p className="as-stat__value" style={{ fontSize: 20 }}>
-              {tabs.data ? tabs.data.tabs.length : "—"}
-            </p>
-            <p className="as-stat__detail">
-              {tabs.data
-                ? `${new Set(tabs.data.tabs.map((tab) => tab.deviceId)).size} devices reporting`
-                : "Waiting for snapshot"}
-            </p>
-          </div>
-        </aside>
-
+      <div className="as-library as-library--full">
         <section className="as-library__main" aria-label="Open tabs list">
-          <div className="as-library-toolbar">
-            <form
-              className="as-library-toolbar__search"
-              onSubmit={(event) => event.preventDefault()}
-              role="search"
-            >
-              <label className="as-visually-hidden" htmlFor="tabs-search">
-                Search open tabs
-              </label>
-              <div style={{ position: "relative" }}>
-                <Search
-                  size={16}
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    left: 12,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    color: "var(--color-text-muted)",
-                  }}
-                />
-                <input
-                  id="tabs-search"
-                  className="as-input"
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Filter open tabs"
-                  style={{ paddingLeft: 36 }}
-                />
-              </div>
-            </form>
-            <span className="as-library-toolbar__meta">
-              {tabs.data ? `${filtered.length} visible` : "Loading…"}
-            </span>
-          </div>
+          <FilterBar
+            label="Devices"
+            value={device}
+            onChange={(id) => setParam("device", id)}
+            chips={[
+              { id: "", label: "All devices", count: tabs.data ? rows.length : undefined },
+              ...devices.map((chip) => ({ id: chip.id, label: chip.name, count: chip.count })),
+            ]}
+            meta={tabs.data ? `${filtered.length} visible` : "Loading…"}
+          >
+            <label className="as-switch-field as-filter-bar__switch">
+              <input
+                type="checkbox"
+                role="switch"
+                className="as-switch"
+                checked={activeOnly}
+                onChange={() => setParam("active", activeOnly ? "" : "1")}
+              />
+              Active only
+            </label>
+          </FilterBar>
 
           {tabs.isError ? (
             <ErrorState message={errorMessage(tabs.error)} onRetry={() => tabs.refetch()} />
@@ -290,16 +279,16 @@ export function TabsPage() {
                   <PanelsTopLeft size={18} />
                 </span>
                 <h2 className="as-empty__title">
-                  {query ? "No matching tabs" : "No open tabs reported"}
+                  {filtering ? "No matching tabs" : "No open tabs reported"}
                 </h2>
                 <p className="as-empty__description">
-                  {query
-                    ? "Try a shorter query or another device."
+                  {filtering
+                    ? "Try a shorter query, another device, or include inactive tabs."
                     : "Paired browsers send a tab snapshot while the extension is connected. Snapshots expire."}
                 </p>
-                {query ? (
-                  <Button variant="secondary" onClick={() => setQuery("")}>
-                    Clear filter
+                {filtering ? (
+                  <Button variant="secondary" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+                    Clear filters
                   </Button>
                 ) : null}
               </div>
@@ -352,20 +341,23 @@ export function TabsPage() {
                         </td>
                         <td>
                           <div className="as-table__actions">
-                            <Button
+                            <StatusButton
                               variant="secondary"
                               size="sm"
                               onClick={() => promote.mutate(tab.id)}
-                              disabled={promote.isPending}
+                              disabled={promote.isPending && promote.variables !== tab.id}
+                              status={
+                                promoted === tab.id
+                                  ? "success"
+                                  : promote.isPending && promote.variables === tab.id
+                                    ? "pending"
+                                    : "idle"
+                              }
+                              pendingLabel="Promoting"
+                              successLabel="Promoted"
                             >
-                              {promote.isPending && promote.variables === tab.id ? (
-                                "Saving…"
-                              ) : (
-                                <>
-                                  <Inbox size={14} aria-hidden="true" /> Promote
-                                </>
-                              )}
-                            </Button>
+                              <Inbox size={14} aria-hidden="true" /> Promote
+                            </StatusButton>
                             <a
                               className="as-table__link-action"
                               href={safeUrl}

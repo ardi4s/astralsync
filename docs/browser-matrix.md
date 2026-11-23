@@ -162,3 +162,101 @@ status bar and real touch swipes remain manual.
 Automated only: typecheck, unit tests, token audit and build. Not yet verified
 on a real device or in Playwright: glass blur, view-transition push/pop,
 scroll-driven large titles, sheet springs and haptics. These remain manual.
+
+## Light-mode glass and refraction (2026-11-23)
+
+Checked in headless Chromium at 390x844 (`agent-browser`, no touch emulation):
+Overview in light and dark. Cards, grouped lists, tab bar and the plus button
+are translucent over the backdrop in both themes, `scrollWidth` 375 vs 390
+`innerWidth` (no horizontal overflow), and `html.as-refract` is set with
+`--material-glass-filter` resolving to `url(#as-refract) blur(30px) saturate(180%)`.
+Screenshots: `docs/screenshots/mobile-light-home-after.png`,
+`mobile-dark-home-after.png`.
+
+Not verified: a real iPhone or Android device, WebKit (refraction is expected to
+be off there and fall back to the plain blur), the other screens in a browser,
+and refraction cost on mid-range Android.
+
+Update 00:25: the noise filter was replaced by a per-element lens map. Headless
+Chromium 390px, light: three capsules carry `url(#as-lens-N) blur(2px)` and a 60%
+white fill. With the lens on versus off, about 15% of pixels in the tab-bar strip
+change; text under the rim is visibly compressed and bent
+(`docs/screenshots/mobile-lens-compare.png`, top off, bottom on). Still not checked
+on a real Android device or for frame rate while scrolling.
+
+Update 00:40: tab bar at 30% fill; selection is a second lens in the capsule map.
+Headless Chromium 390px, Home scrolled: the selection lens changes 6158 px in the
+pill area and the capsule lens about 20k px in the bar strip; icons stay visible.
+Light, dark and lens-off strips: `docs/screenshots/mobile-lens-compare.png`.
+
+## Desktop full width and collapsible sidebar (2026-11-23)
+
+Headless Chromium 1600x900, Bookmarks: open, sidebar 248px and page 1337px from
+x=248; after the toggle, page 1585px from x=0, sidebar hidden and `inert`, label
+"Show sidebar", `aria-expanded=false`; state survives reload; Ctrl+B reopens it.
+No horizontal overflow. At 390px the toggle is absent and the tab bar remains.
+Screenshots: `docs/screenshots/desktop-sidebar-open.png`, `-collapsed.png`.
+Not checked: Safari, Firefox, screen readers.
+
+## Desktop search and filter chips (2026-11-23)
+
+Headless Chromium 1440x900: one search field on every page; placeholder
+follows the page. Typing "git" on Bookmarks sets `?q=git` and leaves 1 card;
+the Inbox chip adds `?folder=`. History: device chips (All 8, Chrome on macOS 5,
+Firefox on Linux 3); Chrome + "Last 7 days" shows 5. Tabs: device chips and
+Active only sets `?active=1` (all 4 seeded tabs are active, so the count stays
+4; mixed data is covered by unit tests). Enter on Overview opens `/search?q=`.
+Sidebar dividers are solid; no Search link. No horizontal overflow. At 390px
+the top bar is hidden, one search field is visible, History shows 8 rows and
+Tabs 4. Screenshots: `docs/screenshots/desktop-*-chips.png`,
+`desktop-filterbar-fade.png`. Not checked: Safari, Firefox, screen readers.
+
+## Desktop density and dropdowns (2026-11-23)
+
+Headless Chromium 1440x900 measured: chips, dropdown, layout toggle, Select,
+row menu, Promote 28px/13px; top-bar search and Add bookmark 32px; sign-in and
+Add bookmark dialog fields 36px. Sort menu opens with focus on the checked item;
+ArrowDown + Enter picks "Oldest". 390px: navigation-bar buttons stay 42px, no
+overflow. Screenshots: `docs/screenshots/before-density-*.png`,
+`after-density-*.png`.
+
+## Desktop typography (2026-11-23)
+
+Headless Chromium 1440x900 on Overview, Bookmarks, History, Settings: every
+text node renders a bundled weight (Sans 300/400/500, Mono 300); no synthesised
+weights. A mouse click on a sidebar link does not match `:focus-visible`.
+390px still renders Sans 400/500/600 (iOS styles). Screenshots:
+`docs/screenshots/after-type-*.png`.
+
+## Desktop motion and finish (2026-11-23)
+
+Headless Chromium 1440px. Pills line up with the active chip, layout button and
+nav link (0px offset) after clicks and a resize; mid-slide at 120ms the chip pill
+is 13px short of its target. Layout morph and select mode captured by pausing
+the view-transition animations at 120-150ms: rows, cards, titles and checkboxes
+move without ghost copies (`docs/screenshots/motion-*.png`). "/" focuses search,
+Escape clears then blurs. Sticky header sits at the top bar edge (56px) after
+scrolling. Row menu 0.45 → 1 on hover. Folder dots: Inbox blue, others gray.
+Grid hover: cover scale 1.02, stronger border, no shadow. No page errors.
+`--force-prefers-reduced-motion`: pill transition ~0s, shimmer off, morph
+animations 0-150ms (opacity only). 390px: desktop pills and keycap hidden,
+no morph on Select, tab bar pill unchanged, no overflow.
+Not checked: Safari and Firefox (no View Transitions in Firefox → instant).
+Follow-up: chip pill frozen at 150ms is a whole pill over the neighbouring chip
+(`motion-chip-pill-mid.png`). Slider 4→5→6 in 80ms: 2 morphs, slider shows 6 at
+once, grid ends at 6. Column morph 6→3 frozen at 140ms shows tiles moving
+(`motion-grid-columns-mid.png`).
+
+## Interaction patterns (2026-11-23)
+
+Headless Chromium 1440px: Ctrl+K opens the palette with focus in the combobox,
+groups Go to / Actions / Bookmarks; "git" leaves GitHub; "history" + Enter goes
+to /history and closes. Sort popover opens with `as-pop-in` and origin at the
+button, Escape plays `as-pop-out` then unmounts. Promote goes pending → success.
+Overview stats end on the right digits. Switch has `role="switch"`, toggles
+`?active=1`, thumb moves 14px. Copy button morphs and keeps its width (clipboard
+stubbed: headless denies clipboard). Tags: new chip "entering", duplicate bumps,
+Backspace "leaving" then removed. No page errors. Reduced motion: palette and
+popover fade only, switch thumb ~0s. 390px: no palette, no layout change.
+Side effect of this run: one seeded history visit ("Go by Example: Slices") was
+promoted to Inbox in the dev database.

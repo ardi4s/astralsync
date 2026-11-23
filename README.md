@@ -32,7 +32,9 @@ yourself. No cloud account, no telemetry, no page content.
   and Tabs) or left to delete (with confirmation), and pull down to refresh.
   Every gesture has a menu equivalent. On phones (≤960px) the UI uses an iOS
   glass look with spring motion, push/pop page transitions, press feedback,
-  and a cover backdrop; reduced-motion and reduced-transparency are honored.
+  and a cover backdrop; reduced-motion and reduced-transparency are honored. Tab bar and
+  navigation-bar capsules add a subtle refraction on Chromium only; other
+  engines keep the plain blur.
   Desktop layout is unchanged.
 - **Device management**, live/offline heartbeats, and revocation.
 - **Geist design system** with light, dark, and system themes, semantic tokens,

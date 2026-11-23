@@ -14,6 +14,7 @@ import { getOverview } from "../lib/api";
 import { errorMessage, formatNumber, formatRelativeTime, hostname } from "../lib/format";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { PageHeader } from "../components/app/PageHeader";
+import { RollingNumber } from "../components/ui/RollingNumber";
 import { Button } from "../components/ui/Button";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
 import { NavBarButton } from "../components/ui/NavBarButton";
@@ -174,22 +175,22 @@ export function OverviewPage() {
         <section className="as-stats" aria-label="Vault summary">
           <div className="as-stat">
             <p className="as-stat__label">Bookmarks</p>
-            <p className="as-stat__value">{counts ? formatNumber(counts.bookmarks) : "—"}</p>
+            <p className="as-stat__value"><RollingNumber value={counts ? formatNumber(counts.bookmarks) : "—"} /></p>
             <p className="as-stat__detail">Curated and synced</p>
           </div>
           <div className="as-stat">
             <p className="as-stat__label">History events</p>
-            <p className="as-stat__value">{counts ? formatNumber(counts.history) : "—"}</p>
+            <p className="as-stat__value"><RollingNumber value={counts ? formatNumber(counts.history) : "—"} /></p>
             <p className="as-stat__detail">Read-only, searchable</p>
           </div>
           <div className="as-stat">
             <p className="as-stat__label">Open tabs</p>
-            <p className="as-stat__value">{counts ? formatNumber(counts.tabs) : "—"}</p>
+            <p className="as-stat__value"><RollingNumber value={counts ? formatNumber(counts.tabs) : "—"} /></p>
             <p className="as-stat__detail">Ephemeral snapshots</p>
           </div>
           <div className="as-stat">
             <p className="as-stat__label">Devices</p>
-            <p className="as-stat__value">{counts ? formatNumber(counts.devices) : "—"}</p>
+            <p className="as-stat__value"><RollingNumber value={counts ? formatNumber(counts.devices) : "—"} /></p>
             <p className="as-stat__detail">Paired browsers</p>
           </div>
         </section>

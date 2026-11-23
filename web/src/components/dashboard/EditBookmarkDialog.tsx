@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { getFolders, updateBookmark } from "../../lib/api";
 import { errorMessage } from "../../lib/format";
 import { useToast } from "../../lib/toast";
+import { useFlip } from "../../lib/useFlip";
 import type { Bookmark } from "../../lib/types";
 import { Badge } from "../ui/Badge";
 import { Button } from "../ui/Button";
@@ -24,6 +25,18 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
   const [folderId, setFolderId] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [tags, setTags] = useState<string[]>([]);
+  // Motion state for the tag editor: chips that just arrived, are on their way
+  // out, or were typed again (a duplicate nudges the existing chip).
+  const [fresh, setFresh] = useState<Set<string>>(new Set());
+  const [leaving, setLeaving] = useState<Set<string>>(new Set());
+  const [bumped, setBumped] = useState<{ name: string; at: number } | null>(null);
+  const tagBox = useRef<HTMLDivElement>(null);
+  // Mirrors `leaving` for timers, which must not act on a tag typed back in.
+  const leavingRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    leavingRef.current = leaving;
+  }, [leaving]);
+  useFlip(tagBox, tags);
 
   const foldersQuery = useQuery({
     queryKey: ["folders"],
@@ -38,6 +51,9 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
     setFolderId(bookmark.folderId);
     setTags(bookmark.tags.map((t) => t.name));
     setTagInput("");
+    setFresh(new Set());
+    leavingRef.current = new Set();
+    setLeaving(new Set());
   }, [bookmark]);
 
   const mutation = useMutation({
@@ -56,21 +72,53 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
 
   function addTag(value: string) {
     const name = value.trim().toLowerCase().replace(/\s+/g, "-");
-    if (!name || tags.includes(name) || tags.length >= 50) return;
-    setTags([...tags, name]);
+    if (!name) return;
+    if (tags.includes(name) && !leaving.has(name)) {
+      setBumped({ name, at: Date.now() });
+      setTagInput("");
+      return;
+    }
+    if (tags.length >= 50) return;
+    if (leavingRef.current.has(name)) {
+      const next = new Set(leavingRef.current);
+      next.delete(name);
+      leavingRef.current = next;
+      setLeaving(next);
+    }
+    setTags(tags.includes(name) ? tags : [...tags, name]);
+    setFresh((current) => new Set(current).add(name));
     setTagInput("");
   }
 
+  /** The chip shrinks away first; it leaves the list when its animation ends. */
   function removeTag(name: string) {
-    setTags(tags.filter((t) => t !== name));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTags((current) => current.filter((t) => t !== name));
+      return;
+    }
+    const next = new Set(leavingRef.current).add(name);
+    leavingRef.current = next;
+    setLeaving(next);
+    // Fallback if animationend never fires (element hidden, tab in background).
+    window.setTimeout(() => finishRemove(name), 260);
+  }
+
+  function finishRemove(name: string) {
+    if (!leavingRef.current.has(name)) return;
+    const next = new Set(leavingRef.current);
+    next.delete(name);
+    leavingRef.current = next;
+    setLeaving(next);
+    setTags((list) => list.filter((t) => t !== name));
   }
 
   function handleTagKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "Enter" || event.key === ",") {
       event.preventDefault();
       addTag(tagInput);
-    } else if (event.key === "Backspace" && tagInput === "" && tags.length > 0) {
-      setTags(tags.slice(0, -1));
+    } else if (event.key === "Backspace" && tagInput === "") {
+      const last = [...tags].reverse().find((t) => !leaving.has(t));
+      if (last) removeTag(last);
     }
   }
 
@@ -80,9 +128,10 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) return;
     // Flush any pending tag input.
+    const kept = tags.filter((t) => !leaving.has(t));
     const finalTags = tagInput.trim()
-      ? [...tags, tagInput.trim().toLowerCase().replace(/\s+/g, "-")]
-      : tags;
+      ? [...kept, tagInput.trim().toLowerCase().replace(/\s+/g, "-")]
+      : kept;
     mutation.mutate({
       title: trimmedTitle,
       description: description.trim(),
@@ -172,14 +221,33 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           <label className="as-label" htmlFor="edit-bookmark-tags">
             Tags <span className="as-muted">(Enter or comma to add)</span>
           </label>
-          <div className="as-tag-editor">
+          <div className="as-tag-editor" ref={tagBox}>
             {tags.map((tag) => (
-              <span key={tag} className="as-tag-editor__chip">
-                <Badge variant="neutral">{tag}</Badge>
+              <span
+                key={tag}
+                className="as-tag-editor__chip"
+                data-flip={tag}
+                data-state={leaving.has(tag) ? "leaving" : fresh.has(tag) ? "entering" : undefined}
+                data-bump={bumped?.name === tag ? bumped.at : undefined}
+                onAnimationEnd={(event) => {
+                  if (event.animationName === "as-tag-out") finishRemove(tag);
+                  if (event.animationName === "as-tag-in")
+                    setFresh((current) => {
+                      const next = new Set(current);
+                      next.delete(tag);
+                      return next;
+                    });
+                }}
+              >
+                {/* Keyed by the bump time so a repeated duplicate replays the nudge. */}
+                <span className="as-tag-editor__badge" key={bumped?.name === tag ? bumped.at : 0}>
+                  <Badge variant="neutral">{tag}</Badge>
+                </span>
                 <button
                   type="button"
                   className="as-tag-editor__remove"
                   onClick={() => removeTag(tag)}
+                  disabled={leaving.has(tag)}
                   aria-label={`Remove tag ${tag}`}
                 >
                   <X size={10} />

@@ -107,7 +107,7 @@
   --geist-light-ios-tertiary-label: #3c3c434d;
   --geist-light-ios-quaternary-label: #3c3c432e;
   --geist-light-ios-text-secondary: #3c3c43e0;
-  --geist-light-ios-text-muted: #3c3c43cc;
+  --geist-light-ios-text-muted: #3c3c43d6;
   --geist-light-ios-separator: #3c3c434a;
   --geist-light-ios-opaque-separator: #c6c6c8;
   --geist-light-ios-system-fill: #78788033;
@@ -133,14 +133,17 @@
   --geist-light-ios-system-gray-6: #f2f2f7;
   --geist-light-ios-on-tint: #ffffff;
   --geist-light-ios-scrim: #00000066;
-  --geist-light-ios-glass-regular: #ffffffb8;
+  --geist-light-ios-glass-regular: #ffffffb3;
   --geist-light-ios-glass-thick: #ffffffe0;
-  --geist-light-ios-glass-thin: #ffffff8f;
-  --geist-light-ios-glass-chrome: #ffffffcc;
-  --geist-light-ios-glass-edge: #0000001a;
-  --geist-light-ios-glass-highlight: #ffffffe6;
+  --geist-light-ios-glass-thin: #ffffffa6;
+  --geist-light-ios-glass-chrome: #ffffffbf;
+  --geist-light-ios-glass-clear: #ffffff4d;
+  --geist-light-ios-glass-edge: #00000026;
+  --geist-light-ios-glass-highlight: #ffffff;
   --geist-light-ios-glass-selected: #7676801f;
-  --geist-light-ios-backdrop-scrim: #ffffffb8;
+  --geist-light-ios-backdrop-scrim: #ffffff66;
+  --geist-light-ios-backdrop-fallback-top: #c9d6ec;
+  --geist-light-ios-backdrop-fallback-bottom: #dfe5f0;
 
   --geist-dark-primary: #ededed;
   --geist-dark-secondary: #a0a0a0;
@@ -276,10 +279,13 @@
   --geist-dark-ios-glass-thick: #1c1c1ee0;
   --geist-dark-ios-glass-thin: #1c1c1e80;
   --geist-dark-ios-glass-chrome: #1c1c1ec7;
+  --geist-dark-ios-glass-clear: #1c1c1e59;
   --geist-dark-ios-glass-edge: #ffffff1f;
   --geist-dark-ios-glass-highlight: #ffffff33;
   --geist-dark-ios-glass-selected: #ffffff26;
   --geist-dark-ios-backdrop-scrim: #000000a8;
+  --geist-dark-ios-backdrop-fallback-top: #232326;
+  --geist-dark-ios-backdrop-fallback-bottom: #1c1c1e;
 
   /* Active theme. Default is light. */
   --geist-primary: var(--geist-light-primary);
@@ -416,10 +422,13 @@
   --geist-ios-glass-thick: var(--geist-light-ios-glass-thick);
   --geist-ios-glass-thin: var(--geist-light-ios-glass-thin);
   --geist-ios-glass-chrome: var(--geist-light-ios-glass-chrome);
+  --geist-ios-glass-clear: var(--geist-light-ios-glass-clear);
   --geist-ios-glass-edge: var(--geist-light-ios-glass-edge);
   --geist-ios-glass-highlight: var(--geist-light-ios-glass-highlight);
   --geist-ios-glass-selected: var(--geist-light-ios-glass-selected);
   --geist-ios-backdrop-scrim: var(--geist-light-ios-backdrop-scrim);
+  --geist-ios-backdrop-fallback-top: var(--geist-light-ios-backdrop-fallback-top);
+  --geist-ios-backdrop-fallback-bottom: var(--geist-light-ios-backdrop-fallback-bottom);
 }
 
 [data-theme="dark"] {
@@ -558,10 +567,13 @@
   --geist-ios-glass-thick: var(--geist-dark-ios-glass-thick);
   --geist-ios-glass-thin: var(--geist-dark-ios-glass-thin);
   --geist-ios-glass-chrome: var(--geist-dark-ios-glass-chrome);
+  --geist-ios-glass-clear: var(--geist-dark-ios-glass-clear);
   --geist-ios-glass-edge: var(--geist-dark-ios-glass-edge);
   --geist-ios-glass-highlight: var(--geist-dark-ios-glass-highlight);
   --geist-ios-glass-selected: var(--geist-dark-ios-glass-selected);
   --geist-ios-backdrop-scrim: var(--geist-dark-ios-backdrop-scrim);
+  --geist-ios-backdrop-fallback-top: var(--geist-dark-ios-backdrop-fallback-top);
+  --geist-ios-backdrop-fallback-bottom: var(--geist-dark-ios-backdrop-fallback-bottom);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -701,9 +713,12 @@
   --geist-ios-glass-thick: var(--geist-dark-ios-glass-thick);
   --geist-ios-glass-thin: var(--geist-dark-ios-glass-thin);
   --geist-ios-glass-chrome: var(--geist-dark-ios-glass-chrome);
+  --geist-ios-glass-clear: var(--geist-dark-ios-glass-clear);
   --geist-ios-glass-edge: var(--geist-dark-ios-glass-edge);
   --geist-ios-glass-highlight: var(--geist-dark-ios-glass-highlight);
   --geist-ios-glass-selected: var(--geist-dark-ios-glass-selected);
   --geist-ios-backdrop-scrim: var(--geist-dark-ios-backdrop-scrim);
+  --geist-ios-backdrop-fallback-top: var(--geist-dark-ios-backdrop-fallback-top);
+  --geist-ios-backdrop-fallback-bottom: var(--geist-dark-ios-backdrop-fallback-bottom);
   }
 }

@@ -5,6 +5,11 @@
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo,
     Consolas, monospace;
 
+  /* Three weights. Desktop shifts each one step lighter (app.css). */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
   --color-bg: var(--geist-background-100);
   --color-bg-subtle: var(--geist-background-200);
   --color-surface: var(--geist-background-100);

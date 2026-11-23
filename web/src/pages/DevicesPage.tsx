@@ -1,7 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  Check,
-  Copy,
   Laptop,
   MonitorSmartphone,
   Plus,
@@ -12,6 +10,7 @@ import { useState } from "react";
 import { PageHeader } from "../components/app/PageHeader";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { CopyButton } from "../components/ui/CopyButton";
 import { SwipeRow } from "../components/dashboard/SwipeRow";
 import { ActionMenu } from "../components/ui/ActionMenu";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
@@ -36,13 +35,11 @@ export function DevicesPage() {
   const { notify } = useToast();
   const [pairingOpen, setPairingOpen] = useState(false);
   const [revoking, setRevoking] = useState<Device | null>(null);
-  const [copied, setCopied] = useState(false);
 
   const devices = useQuery({ queryKey: ["devices"], queryFn: getDevices });
 
   const pairing = useMutation({
     mutationFn: createPairingCode,
-    onSuccess: () => setCopied(false),
     onError: (error) => notify(errorMessage(error), "danger"),
   });
 
@@ -56,17 +53,6 @@ export function DevicesPage() {
     },
     onError: (error) => notify(errorMessage(error), "danger"),
   });
-
-  async function copyCode() {
-    if (!pairing.data?.code) return;
-    try {
-      await navigator.clipboard.writeText(pairing.data.code);
-      setCopied(true);
-      notify("Pairing code copied.", "success");
-    } catch {
-      notify("Clipboard access was blocked.", "danger");
-    }
-  }
 
   function closePairing() {
     setPairingOpen(false);
@@ -282,14 +268,11 @@ export function DevicesPage() {
               </span>
             </div>
             <div className="as-copy-row">
-              <Button variant="secondary" onClick={copyCode}>
-                {copied ? (
-                  <Check size={16} aria-hidden="true" />
-                ) : (
-                  <Copy size={16} aria-hidden="true" />
-                )}
-                {copied ? "Copied" : "Copy code"}
-              </Button>
+              <CopyButton
+                value={() => pairing.data?.code}
+                label="Copy code"
+                message="Pairing code copied."
+              />
             </div>
             <ol className="as-steps">
               <li>Open the AstralSync extension and choose Pair device.</li>

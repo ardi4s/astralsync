@@ -31,6 +31,7 @@ import { SwipeRow } from "../components/dashboard/SwipeRow";
 import { ActionMenu, type MenuItem } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { FilterBar } from "../components/ui/FilterBar";
 import { NavBarButton } from "../components/ui/NavBarButton";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
@@ -48,7 +49,9 @@ import {
   type Layout,
 } from "../lib/layout";
 import { haptic } from "../lib/haptics";
+import { morphName, runMorph } from "../lib/layoutMorph";
 import { useToast } from "../lib/toast";
+import { useSlidingIndicator } from "../lib/useSlidingIndicator";
 import type { Bookmark as BookmarkType } from "../lib/types";
 import { MOBILE_SHELL_QUERY, PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useTransientBack } from "../lib/useTransientBack";
@@ -83,22 +86,29 @@ function useLayout(): [Layout | null, (layout: Layout) => void] {
   const [layout, setLayoutState] = useState<Layout | null>(() => readStoredLayout());
   function setLayout(next: Layout) {
     writeLayout(next);
-    setLayoutState(next);
+    // Each bookmark moves and resizes into the new layout (desktop, when supported).
+    runMorph(() => setLayoutState(next));
   }
   return [layout, setLayout];
 }
 
-function useGridColumns(): [number, (columns: number) => void] {
+/**
+ * `columns` drives the grid and changes inside a layout morph, so tiles glide to
+ * their new size; `shown` follows the slider at once so dragging never lags.
+ */
+function useGridColumns(): [number, number, (columns: number) => void] {
   const [columns, setColumnsState] = useState<number>(() => readGridColumns());
+  const [shown, setShown] = useState<number>(columns);
   function setColumns(next: number) {
     const clamped = clampGridColumns(next);
     writeGridColumns(clamped);
-    setColumnsState(clamped);
+    setShown(clamped);
+    runMorph(() => setColumnsState(clamped), { queue: true });
   }
-  return [columns, setColumns];
+  return [columns, shown, setColumns];
 }
 
-function Favicon({ url, size = 16 }: { url: string; size?: number }) {
+function Favicon({ url, size = 16, vt }: { url: string; size?: number; vt?: string }) {
   const [failed, setFailed] = useState(false);
   if (!url || failed) {
     return (
@@ -106,6 +116,7 @@ function Favicon({ url, size = 16 }: { url: string; size?: number }) {
         className="as-favicon as-favicon--placeholder"
         style={{ width: size, height: size }}
         aria-hidden="true"
+        data-vt={vt}
       />
     );
   }
@@ -116,6 +127,7 @@ function Favicon({ url, size = 16 }: { url: string; size?: number }) {
       aria-hidden="true"
       className="as-favicon"
       style={{ width: size, height: size }}
+      data-vt={vt}
       onError={() => setFailed(true)}
     />
   );
@@ -156,14 +168,17 @@ function SelectBox({
   title,
   onChange,
   className = "",
+  vt,
 }: {
   checked: boolean;
   title: string;
   onChange: () => void;
   className?: string;
+  /** Morph name, so the box slides in when select mode starts. */
+  vt?: string;
 }) {
   return (
-    <label className={`as-select-hit ${className}`.trim()}>
+    <label className={`as-select-hit ${className}`.trim()} data-vt={vt} data-vt-class={vt ? "bm-check" : undefined}>
       <input
         type="checkbox"
         className="as-checkbox"
@@ -188,7 +203,9 @@ export function BookmarksPage() {
   const phone = useMediaQuery(PHONE_QUERY);
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
   const layout = effectiveLayout(storedLayout, phone);
-  const [gridColumns, setGridColumns] = useGridColumns();
+  const layoutToggleRef = useRef<HTMLDivElement>(null);
+  const layoutPill = useSlidingIndicator(layoutToggleRef, '[aria-pressed="true"]', layout);
+  const [gridColumns, shownColumns, setGridColumns] = useGridColumns();
   const [sort, setSort] = useState<SortKey>("newest");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [selectMode, setSelectMode] = useState(false);
@@ -305,13 +322,18 @@ export function BookmarksPage() {
   }, [someSelected]);
 
   function toggleSelectMode() {
-    if (selectMode) setSelected(new Set());
-    setSelectMode(!selectMode);
+    // The checkbox column slides in and titles glide aside instead of jumping.
+    runMorph(() => {
+      if (selectMode) setSelected(new Set());
+      setSelectMode(!selectMode);
+    });
   }
 
   function exitSelectMode() {
-    setSelected(new Set());
-    setSelectMode(false);
+    runMorph(() => {
+      setSelected(new Set());
+      setSelectMode(false);
+    });
   }
 
   // Back leaves select mode instead of leaving the page.
@@ -472,7 +494,8 @@ export function BookmarksPage() {
         search={searchForm}
       />
 
-      <div className="as-library">
+      <div className={mobile ? "as-library" : "as-library as-library--full"}>
+        {mobile ? (
         <nav className="as-folder-rail" aria-label="Folders">
           <p className="as-folder-rail__title">Folders</p>
           <button
@@ -500,30 +523,39 @@ export function BookmarksPage() {
             </button>
           ))}
         </nav>
+        ) : null}
 
         <section className="as-library__main" aria-label="Bookmark list">
           {mobile ? null : (
-          <div className="as-library-toolbar">
-            {searchForm}
+          <FilterBar
+            label="Folders"
+            value={folderId}
+            onChange={(id) => updateParams({ folder: id })}
+            chips={[
+              { id: "", label: "All bookmarks", count: bookmarksQuery.data ? total : undefined },
+              ...folders.map((folder) => ({ id: folder.id, label: folder.name, count: folder.count })),
+            ]}
+            meta={countText}
+          >
+              <ActionMenu
+                label={`Sort by: ${SORT_LABELS[sort]}`}
+                title="Sort by"
+                trigger={{ kind: "dropdown", text: SORT_LABELS[sort] }}
+                items={(Object.keys(SORT_MENU_LABELS) as SortKey[]).map((key) => ({
+                  id: key,
+                  label: SORT_MENU_LABELS[key],
+                  checked: sort === key,
+                  onSelect: () => setSort(key),
+                }))}
+              />
 
-            <div className="as-library-toolbar__controls">
-              <label className="as-visually-hidden" htmlFor="bookmark-sort">
-                Sort by
-              </label>
-              <select
-                id="bookmark-sort"
-                className="as-select as-select--sm"
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortKey)}
-              >
-                {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
-                  <option key={key} value={key}>
-                    {SORT_LABELS[key]}
-                  </option>
-                ))}
-              </select>
-
-              <div className="as-layout-toggle" role="group" aria-label="View layout">
+              <div className="as-layout-toggle" role="group" aria-label="View layout" ref={layoutToggleRef}>
+                <span
+                  className="as-slide-pill as-layout-toggle__pill"
+                  aria-hidden="true"
+                  data-animate={layoutPill.animate ? "true" : undefined}
+                  style={layoutPill.style}
+                />
                 {phone ? null : (
                   <button
                     type="button"
@@ -580,17 +612,18 @@ export function BookmarksPage() {
                     min={GRID_MIN}
                     max={GRID_MAX}
                     step={1}
-                    value={gridColumns}
+                    value={shownColumns}
                     onChange={(event) => setGridColumns(Number(event.target.value))}
-                    aria-valuetext={`${gridColumns} columns`}
+                    aria-valuetext={`${shownColumns} columns`}
                   />
                   <output className="as-grid-size__value" htmlFor="bookmark-grid-columns">
-                    {gridColumns}
+                    {shownColumns}
                   </output>
                 </div>
               )}
 
               <Button
+                size="sm"
                 variant={selectMode ? "primary" : "secondary"}
                 aria-pressed={selectMode}
                 onClick={toggleSelectMode}
@@ -598,9 +631,7 @@ export function BookmarksPage() {
                 {selectMode ? "Done" : "Select"}
               </Button>
 
-              <span className="as-library-toolbar__meta">{countText}</span>
-            </div>
-          </div>
+          </FilterBar>
           )}
 
           {!mobile && selectMode && selected.size > 0 && (
@@ -678,6 +709,8 @@ export function BookmarksPage() {
                       <th scope="col" className="as-col-select">
                         <input
                           ref={selectAllRef}
+                          data-vt="bmx-all"
+                          data-vt-class="bm-check"
                           type="checkbox"
                           className="as-checkbox"
                           checked={allSelected}
@@ -686,10 +719,10 @@ export function BookmarksPage() {
                         />
                       </th>
                     )}
-                    <th scope="col">Bookmark</th>
-                    <th scope="col" className="as-col-folder">Folder</th>
-                    <th scope="col" className="as-col-tags">Tags</th>
-                    <th scope="col" className="as-col-saved">Saved</th>
+                    <th scope="col"><span data-vt="bmh-title" data-vt-class="bm-text">Bookmark</span></th>
+                    <th scope="col" className="as-col-folder"><span data-vt="bmh-folder" data-vt-class="bm-text">Folder</span></th>
+                    <th scope="col" className="as-col-tags"><span data-vt="bmh-tags" data-vt-class="bm-text">Tags</span></th>
+                    <th scope="col" className="as-col-saved"><span data-vt="bmh-saved" data-vt-class="bm-text">Saved</span></th>
                     <th scope="col" className="as-col-actions">
                       <span className="as-visually-hidden">Actions</span>
                     </th>
@@ -697,12 +730,18 @@ export function BookmarksPage() {
                 </thead>
                 <tbody>
                   {bookmarks.map((bookmark) => (
-                    <tr key={bookmark.id} data-selected={selected.has(bookmark.id) ? "true" : undefined}>
+                    <tr
+                      key={bookmark.id}
+                      data-selected={selected.has(bookmark.id) ? "true" : undefined}
+                      data-vt={morphName("bm", bookmark.id)}
+                    >
                       {selectMode && (
                         <td>
                           <input
                             type="checkbox"
                             className="as-checkbox"
+                            data-vt={morphName("bmx", bookmark.id)}
+                            data-vt-class="bm-check"
                             checked={selected.has(bookmark.id)}
                             onChange={() => toggleSelect(bookmark.id)}
                             aria-label={`Select ${bookmark.title}`}
@@ -711,9 +750,11 @@ export function BookmarksPage() {
                       )}
                       <td>
                         <div className="as-table__title-cell">
-                          <Favicon url={bookmark.faviconUrl} size={16} />
+                          <Favicon url={bookmark.faviconUrl} size={16} vt={morphName("bmi", bookmark.id)} />
                           <div>
                             <a
+                              data-vt={morphName("bmt", bookmark.id)}
+                              data-vt-class="bm-text"
                               className="as-table__title"
                               href={bookmark.url}
                               target="_blank"
@@ -722,19 +763,26 @@ export function BookmarksPage() {
                               {bookmark.title}
                             </a>
                             {bookmark.description && (
-                              <p className="as-table__desc">{bookmark.description}</p>
+                              <p className="as-table__desc" data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">{bookmark.description}</p>
                             )}
-                            <span className="as-table__url">{hostname(bookmark.url)}</span>
+                            <span className="as-table__url" data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">{hostname(bookmark.url)}</span>
                           </div>
                         </div>
                       </td>
                       <td>
-                        <Badge variant={bookmark.folderName === "Inbox" ? "info" : "neutral"}>
-                          {bookmark.folderName}
-                        </Badge>
+                        <span className="as-morph-box" data-vt={morphName("bmf", bookmark.id)} data-vt-class="bm-text">
+                          <Badge variant="neutral">
+                            <span
+                              className="as-folder-dot"
+                              data-folder={bookmark.folderName === "Inbox" ? "inbox" : undefined}
+                              aria-hidden="true"
+                            />
+                            {bookmark.folderName}
+                          </Badge>
+                        </span>
                       </td>
                       <td>
-                        <span className="as-tag-list">
+                        <span className="as-tag-list" data-vt={morphName("bmg", bookmark.id)} data-vt-class="bm-text">
                           {bookmark.tags.slice(0, 3).map((tag) => (
                             <Badge key={`${tag.name}-${tag.source}`} variant="neutral">
                               {tag.name}
@@ -744,7 +792,7 @@ export function BookmarksPage() {
                         </span>
                       </td>
                       <td>
-                        <time className="as-muted" dateTime={bookmark.createdAt}>
+                        <time className="as-muted" dateTime={bookmark.createdAt} data-vt={morphName("bmw", bookmark.id)} data-vt-class="bm-text">
                           {formatRelativeTime(bookmark.createdAt)}
                         </time>
                       </td>
@@ -772,6 +820,7 @@ export function BookmarksPage() {
                 >
                   <div
                     className={pressClass("as-bm-list__item")}
+                    data-vt={morphName("bm", bookmark.id)}
                     data-selected={selected.has(bookmark.id) ? "true" : undefined}
                     data-select-mode={selectMode ? "true" : undefined}
                     onClick={(event) => selectOnTap(event, bookmark.id)}
@@ -781,11 +830,14 @@ export function BookmarksPage() {
                         checked={selected.has(bookmark.id)}
                         title={bookmark.title}
                         onChange={() => toggleSelect(bookmark.id)}
+                        vt={morphName("bmx", bookmark.id)}
                       />
                     )}
-                    <Favicon url={bookmark.faviconUrl} size={18} />
+                    <Favicon url={bookmark.faviconUrl} size={18} vt={morphName("bmi", bookmark.id)} />
                     <div className="as-bm-list__body">
                       <a
+                        data-vt={morphName("bmt", bookmark.id)}
+                        data-vt-class="bm-text"
                         className="as-bm-list__title"
                         href={bookmark.url}
                         target="_blank"
@@ -794,20 +846,20 @@ export function BookmarksPage() {
                         {bookmark.title}
                       </a>
                       {bookmark.description && (
-                        <p className="as-bm-list__desc">{bookmark.description}</p>
+                        <p className="as-bm-list__desc" data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">{bookmark.description}</p>
                       )}
                       <div className="as-bm-list__meta">
-                        <span className="as-muted as-mono" style={{ fontSize: 12 }}>
+                        <span className="as-muted as-mono" style={{ fontSize: 12 }} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
                           {hostname(bookmark.url)}
                         </span>
-                        <span className="as-tag-list">
+                        <span className="as-tag-list" data-vt={morphName("bmg", bookmark.id)} data-vt-class="bm-text">
                           {bookmark.tags.slice(0, 3).map((tag) => (
                             <Badge key={`${tag.name}-${tag.source}`} variant="neutral">
                               {tag.name}
                             </Badge>
                           ))}
                         </span>
-                        <time className="as-muted" dateTime={bookmark.createdAt} style={{ fontSize: 12 }}>
+                        <time className="as-muted" dateTime={bookmark.createdAt} style={{ fontSize: 12 }} data-vt={morphName("bmw", bookmark.id)} data-vt-class="bm-text">
                           {formatRelativeTime(bookmark.createdAt)}
                         </time>
                       </div>
@@ -830,6 +882,7 @@ export function BookmarksPage() {
                   className={mobile ? "as-card as-card--mobile as-pressable as-pressable--card" : "as-card"}
                   data-selected={selected.has(bookmark.id) ? "true" : undefined}
                   data-select-mode={selectMode ? "true" : undefined}
+                  data-vt={morphName("bm", bookmark.id)}
                   onClick={(event) => selectOnTap(event, bookmark.id)}
                 >
                   {selectMode && (
@@ -838,6 +891,7 @@ export function BookmarksPage() {
                       checked={selected.has(bookmark.id)}
                       title={bookmark.title}
                       onChange={() => toggleSelect(bookmark.id)}
+                      vt={morphName("bmx", bookmark.id)}
                     />
                   )}
                   {mobile && !bookmark.coverUrl ? null : (
@@ -846,6 +900,7 @@ export function BookmarksPage() {
                       target="_blank"
                       rel="noreferrer"
                       className="as-card__cover-link"
+                      data-vt={morphName("bmc", bookmark.id)}
                       tabIndex={-1}
                       aria-hidden="true"
                     >
@@ -854,10 +909,12 @@ export function BookmarksPage() {
                   )}
                   <div className="as-card__body">
                     <div className="as-card__header">
-                      <Favicon url={bookmark.faviconUrl} size={14} />
-                      <span className="as-card__domain">{hostname(bookmark.url)}</span>
+                      <Favicon url={bookmark.faviconUrl} size={14} vt={morphName("bmi", bookmark.id)} />
+                      <span className="as-card__domain" data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">{hostname(bookmark.url)}</span>
                     </div>
                     <a
+                      data-vt={morphName("bmt", bookmark.id)}
+                      data-vt-class="bm-text"
                       className="as-card__title"
                       href={bookmark.url}
                       target="_blank"
@@ -865,9 +922,9 @@ export function BookmarksPage() {
                     >
                       {bookmark.title}
                     </a>
-                    {bookmark.description && <p className="as-card__desc">{bookmark.description}</p>}
+                    {bookmark.description && <p className="as-card__desc" data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">{bookmark.description}</p>}
                     <div className="as-card__footer">
-                      <span className="as-tag-list">
+                      <span className="as-tag-list" data-vt={morphName("bmg", bookmark.id)} data-vt-class="bm-text">
                         {bookmark.tags.slice(0, 2).map((tag) => (
                           <Badge key={`${tag.name}-${tag.source}`} variant="neutral">
                             {tag.name}
@@ -897,6 +954,7 @@ export function BookmarksPage() {
                   className={mobile ? "as-tile as-tile--mobile as-pressable as-pressable--card" : "as-tile"}
                   data-selected={selected.has(bookmark.id) ? "true" : undefined}
                   data-select-mode={selectMode ? "true" : undefined}
+                  data-vt={morphName("bm", bookmark.id)}
                   onClick={(event) => selectOnTap(event, bookmark.id)}
                 >
                   {selectMode && (
@@ -905,6 +963,7 @@ export function BookmarksPage() {
                       checked={selected.has(bookmark.id)}
                       title={bookmark.title}
                       onChange={() => toggleSelect(bookmark.id)}
+                      vt={morphName("bmx", bookmark.id)}
                     />
                   )}
                   {mobile && !bookmark.coverUrl ? null : (
@@ -913,6 +972,7 @@ export function BookmarksPage() {
                       target="_blank"
                       rel="noreferrer"
                       className="as-card__cover-link"
+                      data-vt={morphName("bmc", bookmark.id)}
                       tabIndex={-1}
                       aria-hidden="true"
                     >
@@ -921,6 +981,8 @@ export function BookmarksPage() {
                   )}
                   <div className="as-tile__body">
                     <a
+                      data-vt={morphName("bmt", bookmark.id)}
+                      data-vt-class="bm-text"
                       className="as-tile__title"
                       href={bookmark.url}
                       target="_blank"
@@ -930,8 +992,8 @@ export function BookmarksPage() {
                     </a>
                     <div className="as-tile__footer">
                       <span className="as-tile__domain">
-                        <Favicon url={bookmark.faviconUrl} size={12} />
-                        <span className="as-truncate">{hostname(bookmark.url)}</span>
+                        <Favicon url={bookmark.faviconUrl} size={12} vt={morphName("bmi", bookmark.id)} />
+                        <span className="as-truncate" data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">{hostname(bookmark.url)}</span>
                       </span>
                     </div>
                   </div>
