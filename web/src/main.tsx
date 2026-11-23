@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { MotionConfig } from "motion/react";
 import { BrowserRouter } from "react-router-dom";
 import "@fontsource/geist-sans/300.css";
 import "@fontsource/geist-sans/400.css";
@@ -20,7 +21,9 @@ createRoot(document.getElementById("root")!).render(
         <ThemeProvider>
           <AuthProvider>
             <ToastProvider>
-              <App />
+              <MotionConfig reducedMotion="user">
+                <App />
+              </MotionConfig>
             </ToastProvider>
           </AuthProvider>
         </ThemeProvider>

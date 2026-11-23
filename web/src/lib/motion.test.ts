@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   DURATIONS,
   SPRINGS,
+  APPEAR_STAGGER_ROWS,
+  EASE_NAV,
+  EASE_STANDARD,
+  PLAYED,
   appearDelay,
+  fade,
+  playedSpring,
+  springEase,
   sheetDismissDuration,
   spring,
   springLinear,
@@ -115,6 +122,59 @@ describe("appearDelay", () => {
   it("staggers the first rows and caps the delay", () => {
     expect(appearDelay(0)).toBe(0);
     expect(appearDelay(3)).toBe(72);
-    expect(appearDelay(40)).toBe(192);
+    expect(appearDelay(40)).toBe(168);
+  });
+});
+
+describe("playedSpring", () => {
+  const zeta = (s: { stiffness: number; damping: number; mass: number }) =>
+    s.damping / (2 * Math.sqrt(s.stiffness * s.mass));
+
+  it("keeps the damping ratio, so the overshoot does not change", () => {
+    for (const name of ["smooth", "snappy", "bouncy"] as const) {
+      expect(zeta(playedSpring(name, 400))).toBeCloseTo(zeta(SPRINGS[name]), 1);
+    }
+  });
+
+  it("settles in the time it is played over", () => {
+    const ms = Math.round(springSettleTime(playedSpring("smooth", 400)) * 1000);
+    expect(Math.abs(ms - 400)).toBeLessThan(25);
+  });
+
+  it("matches the values the plan lists", () => {
+    expect(PLAYED.smooth400).toMatchObject({ damping: 45 });
+    expect(Math.abs(PLAYED.smooth400.stiffness - 513)).toBeLessThanOrEqual(1);
+    expect(PLAYED.snappy380).toMatchObject({ stiffness: 466 });
+    expect(PLAYED.bouncy600.stiffness).toBeGreaterThan(440);
+  });
+});
+
+describe("springEase", () => {
+  it("starts and ends exactly on 0 and 1", () => {
+    for (const name of ["smooth", "snappy", "bouncy"] as const) {
+      expect(springEase(name)(0)).toBe(0);
+      expect(springEase(name)(1)).toBe(1);
+    }
+  });
+
+  it("never overshoots for smooth and peaks near 1.023 for snappy", () => {
+    const peak = (name: "smooth" | "snappy") =>
+      Math.max(...Array.from({ length: 200 }, (_, i) => springEase(name)(i / 199)));
+    expect(peak("smooth")).toBeLessThanOrEqual(1.0001);
+    expect(peak("snappy")).toBeGreaterThan(1.02);
+    expect(peak("snappy")).toBeLessThan(1.03);
+  });
+});
+
+describe("fade and easings", () => {
+  it("fades linearly over the state duration unless told otherwise", () => {
+    expect(fade()).toEqual({ duration: 0.15, ease: "linear" });
+    expect(fade(0.14).duration).toBe(0.14);
+  });
+
+  it("keeps the CSS cubic-bezier points", () => {
+    expect(EASE_STANDARD).toEqual([0.175, 0.885, 0.32, 1.1]);
+    expect(EASE_NAV).toEqual([0.32, 0.72, 0, 1]);
+    expect(APPEAR_STAGGER_ROWS).toBe(7);
   });
 });

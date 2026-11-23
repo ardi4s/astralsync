@@ -51,6 +51,18 @@ export function springOrInstant(name: SpringName, reduced: boolean | null) {
 /** The app's ease-out curve (`--as-ease-out`), as `motion` cubic-bezier points. */
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 
+/** `--ease-standard`. */
+export const EASE_STANDARD = [0.175, 0.885, 0.32, 1.1] as const;
+/** `--ease-nav`, the iOS push/pop curve. */
+export const EASE_NAV = [0.32, 0.72, 0, 1] as const;
+
+/** Entrance of a row on the first mount of a page, in seconds. */
+export const APPEAR_DURATION = 0.2;
+/** Reduced-motion fade the entrances use instead of moving. */
+export const FADE_REDUCED = 0.14;
+/** Press-in time of a pressed control, in seconds. */
+export const PRESS_IN = 0.1;
+
 /** A short tween for state changes (opacity, colour); reduced motion makes it instant. */
 export function tween(name: DurationName, reduced: boolean | null = false) {
   return { duration: reduced ? 0 : DURATIONS[name], ease: EASE_OUT } as const;
@@ -105,7 +117,47 @@ export function springDurationMs(spec: SpringSpec): number {
   return Math.round(springSettleTime(spec) * 1000);
 }
 
+/**
+ * A spring shaped for the time the old CSS played it, not its natural settle time.
+ * Keeps the damping ratio (so the overshoot is identical) and compresses time by
+ * c = natural settle / played: stiffness x c², damping x c.
+ */
+export function playedSpring(name: SpringName, ms: number) {
+  const spec = SPRINGS[name];
+  const c = springSettleTime(spec) / (ms / 1000);
+  return {
+    type: "spring",
+    stiffness: Math.round(spec.stiffness * c * c),
+    damping: Math.round(spec.damping * c * 10) / 10,
+    mass: 1,
+  } as const;
+}
+
+/** The spring stretched over a whole `duration` tween, as an easing function. 0 and 1 are exact. */
+export function springEase(name: SpringName): (t: number) => number {
+  const spec = SPRINGS[name];
+  const settle = springSettleTime(spec);
+  return (t) => (t <= 0 ? 0 : t >= 1 ? 1 : springPosition(spec, t * settle));
+}
+
+/** The springs as they were felt with the CSS curves (duration they were played over). */
+export const PLAYED = {
+  smooth400: playedSpring("smooth", 400),
+  snappy380: playedSpring("snappy", 380),
+  snappy360: playedSpring("snappy", 360),
+  bouncy600: playedSpring("bouncy", 600),
+} as const;
+
+/** The reduced-motion fade: linear, `seconds` long (default: the state duration). */
+export function fade(seconds: number = DURATIONS.state) {
+  return { duration: seconds, ease: "linear" } as const;
+}
+
+/** An instant change (reduced motion). */
+export const INSTANT = { duration: 0 } as const;
+
 /* ---- Sheets ---- */
+
 
 export const SHEET_DISMISS_MIN_MS = 120;
 export const SHEET_DISMISS_MAX_MS = 240;
@@ -134,7 +186,7 @@ export function translateYFromMatrix(transform: string | null | undefined): numb
 /* ---- Lists ---- */
 
 /** Rows past this index appear without a delay, so a long list never feels slow. */
-export const APPEAR_STAGGER_ROWS = 8;
+export const APPEAR_STAGGER_ROWS = 7;
 export const APPEAR_STAGGER_MS = 24;
 /** How long after a page mounts new rows still count as "first mount". */
 export const APPEAR_WINDOW_MS = 700;
