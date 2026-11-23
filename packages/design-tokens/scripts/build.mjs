@@ -82,41 +82,46 @@ function typographyVariables() {
     .join("\n");
 }
 
-function typographyClass(role, value) {
-  const family = value.fontFamily.includes("Mono")
-    ? "var(--font-mono)"
-    : "var(--font-sans)";
-  const letterSpacing = value.letterSpacing
-    ? `\n  letter-spacing: ${value.letterSpacing};`
-    : "";
-  return `.text-${role} {
-  font-family: ${family};
-  font-size: ${value.fontSize};
-  line-height: ${value.lineHeight};
-  font-weight: ${value.fontWeight};${letterSpacing}
-}`;
-}
-
 const typography = `${header}
 :root {
 ${typographyVariables()}
 }
+`;
 
-${Object.entries(tokens.typography)
-  .map(([role, value]) => typographyClass(role, value))
-  .join("\n\n")}
-
-/* Geist strong treatment inside named roles. */
-:where(.text-heading-72, .text-heading-64, .text-heading-56, .text-heading-48, .text-heading-40, .text-heading-32, .text-heading-24, .text-heading-20, .text-heading-16, .text-heading-14) strong {
-  font-weight: 600;
+/*
+ * Tailwind 4 theme generated from the same tokens. Breakpoints must be literal
+ * (media queries cannot read variables); type roles point at the variables above,
+ * so `text-label-13` is the Geist Label 13 size, line height and tracking. Weight
+ * is left to `font-*` utilities, because desktop shifts every weight lighter.
+ */
+function tailwindTheme() {
+  const breakpoints = Object.entries(tokens.layout.breakpoints)
+    .map(([name, value]) => `  --breakpoint-${name}: ${value};`)
+    .join("\n");
+  const text = Object.entries(tokens.typography)
+    .flatMap(([role, value]) => {
+      const lines = [
+        `  --text-${role}: var(--type-${role}-font-size);`,
+        `  --text-${role}--line-height: var(--type-${role}-line-height);`,
+      ];
+      if (value.letterSpacing) lines.push(`  --text-${role}--letter-spacing: var(--type-${role}-letter-spacing);`);
+      return lines;
+    })
+    .join("\n");
+  return `${header}
+/* Tailwind 4 theme. Import after "tailwindcss" and after a \`--*: initial\` reset. */
+@theme {
+${breakpoints}
 }
 
-:where(.text-copy-24, .text-copy-20, .text-copy-18, .text-copy-16, .text-copy-14, .text-copy-13) strong {
-  font-weight: 500;
+@theme inline {
+${text}
 }
 `;
+}
 
 writeFileSync(join(root, "src/raw.css"), raw);
 writeFileSync(join(root, "src/p3.css"), p3);
 writeFileSync(join(root, "src/typography.css"), typography);
-console.log("Generated raw.css, p3.css, typography.css");
+writeFileSync(join(root, "src/tailwind.css"), tailwindTheme());
+console.log("Generated raw.css, p3.css, typography.css, tailwind.css");

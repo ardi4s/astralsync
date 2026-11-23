@@ -1,0 +1,9 @@
+/*
+ * Start from an empty Tailwind theme. Tailwind's defaults are rem-based and the
+ * app's root font size is 14px, so its `p-4` would not be 16px; its palette
+ * would also bypass the Geist tokens. Every value below comes from
+ * @astralsync/design-tokens.
+ */
+@theme {
+  --*: initial;
+}

@@ -1,0 +1,14 @@
+/*
+ * Families and weights. Type sizes (`text-label-13`, `text-heading-32`, …) and
+ * breakpoints are generated from tokens.json into @astralsync/design-tokens/tailwind.css.
+ * Desktop draws every weight one step lighter (geist.md): the `--font-weight-*`
+ * variables change at ≥961px, so `font-medium` follows without a `web:` prefix.
+ */
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --font-weight-regular: var(--font-weight-regular);
+  --font-weight-medium: var(--font-weight-medium);
+  --font-weight-semibold: var(--font-weight-semibold);
+}

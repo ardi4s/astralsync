@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
+  DURATIONS,
   SPRINGS,
   appearDelay,
   sheetDismissDuration,
+  spring,
   springLinear,
+  springOrInstant,
   springPosition,
   springSettleTime,
   translateYFromMatrix,
+  tween,
 } from "./motion";
 
 describe("springPosition", () => {
@@ -50,6 +54,33 @@ describe("springLinear", () => {
     const css = readFileSync(new URL("../styles/ios/motion.css", import.meta.url), "utf8");
     for (const [name, spec] of Object.entries(SPRINGS)) {
       expect(css).toContain(`--as-spring-${name}: ${springLinear(spec)};`);
+    }
+  });
+});
+
+describe("motion library presets", () => {
+  it("builds spring transitions from the presets", () => {
+    expect(spring("snappy")).toEqual({ type: "spring", stiffness: 380, damping: 30, mass: 1 });
+  });
+
+  it("is instant under reduced motion", () => {
+    expect(springOrInstant("snappy", true)).toEqual({ duration: 0 });
+    expect(springOrInstant("snappy", false)).toEqual(spring("snappy"));
+    expect(tween("state", true).duration).toBe(0);
+    expect(tween("state").duration).toBe(0.15);
+  });
+
+  it("matches the duration tokens in motion.css", async () => {
+    const fsModule = "node:fs";
+    const { readFileSync } = (await import(/* @vite-ignore */ fsModule)) as {
+      readFileSync: (path: URL, encoding: string) => string;
+    };
+    const css = readFileSync(
+      new URL("../../../packages/design-tokens/src/motion.css", import.meta.url),
+      "utf8",
+    );
+    for (const [name, seconds] of Object.entries(DURATIONS)) {
+      expect(css).toContain(`--duration-${name}: ${Math.round(seconds * 1000)}ms;`);
     }
   });
 });

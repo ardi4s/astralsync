@@ -1,3 +1,34 @@
+/*
+ * Entry stylesheet: imports only.
+ *
+ * Layer order: Tailwind theme, then the token base, then the legacy app
+ * stylesheets that are being moved into `*.styles.ts`, then utilities. Utilities
+ * always win over legacy rules, so a component can move one class at a time.
+ */
+@layer theme, base, legacy, components, utilities;
+
 @import "tailwindcss";
-@import "@astralsync/design-tokens";
-@import "./app.css";
+@import "@astralsync/design-tokens" layer(base);
+
+@import "./theme/reset.css";
+@import "@astralsync/design-tokens/tailwind.css";
+@import "./theme/colors.css";
+@import "./theme/type.css";
+@import "./theme/space.css";
+@import "./theme/variants.css";
+
+@import "./pwa/glass.css";
+@import "./pwa/safe-area.css";
+
+/* Legacy, removed file by file (.kiro/specs/tailwind-migration). */
+@import "./app.css" layer(legacy);
+@import "./ios/theme.css" layer(legacy);
+@import "./ios/shell.css" layer(legacy);
+@import "./ios/components.css" layer(legacy);
+@import "./ios/library.css" layer(legacy);
+@import "./ios/ephemeral.css" layer(legacy);
+@import "./ios/home.css" layer(legacy);
+@import "./ios/settings.css" layer(legacy);
+@import "./ios/auth.css" layer(legacy);
+@import "./ios/glass.css" layer(legacy);
+@import "./ios/motion.css" layer(legacy);

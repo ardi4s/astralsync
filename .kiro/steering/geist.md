@@ -3,12 +3,17 @@
 ## Source of truth
 
 `packages/design-tokens/tokens.json` is the only source of raw visual values.
-`bun run build` in that package generates `raw.css`, `p3.css` and
-`typography.css` from it; never hand-edit those three. The other files in
-`src/` (`semantic.css`, `spacing.css`, `materials.css`, `motion.css`,
-`base.css`, `components.css`, `index.css`) are written by hand and must only
-reference the generated variables, never raw values. `bun run audit:tokens`
-checks that no raw colors appear outside the token package.
+`bun run build` in that package generates `raw.css`, `p3.css`,
+`typography.css` (variables only) and `tailwind.css` (the Tailwind `@theme`
+for type roles and breakpoints) from it; never hand-edit those four. The other
+files in `src/` (`semantic.css`, `spacing.css`, `materials.css`, `motion.css`,
+`base.css`, `components.css`, `index.css`, `tokens.css`) are written by hand
+and must only reference the generated variables, never raw values.
+`index.css` includes the element and `.as-*` component rules the extension
+still uses; `tokens.css` is variables only, for the web app.
+`bun run audit:tokens` checks that no raw colors appear outside the token
+package, and that web class strings use neither the default Tailwind palette
+nor arbitrary color values.
 
 ## Palette
 

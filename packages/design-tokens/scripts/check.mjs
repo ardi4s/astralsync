@@ -127,6 +127,38 @@ for (const path of sourceFiles) {
   }
 }
 
+/*
+ * Tailwind class strings in the web app. The token theme disables the default
+ * palette, so these would silently produce nothing; arbitrary color values would
+ * bypass the tokens altogether. Both are refused.
+ */
+const PALETTE =
+  "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black";
+const COLOR_UTILITIES =
+  "bg|text|border(?:-[xytrbl])?|ring|ring-offset|outline|fill|stroke|from|via|to|decoration|shadow|accent|caret|divide|placeholder|inset-shadow";
+const paletteClass = new RegExp(
+  `(?<![\\w-])(?:[a-z-]+:)*(?:${COLOR_UTILITIES})-(?:${PALETTE})(?:-\\d{2,3})?(?:/\\d+)?(?![\\w-])`,
+  "g",
+);
+const arbitraryColor = new RegExp(
+  `(?<![\\w-])(?:[a-z-]+:)*(?:${COLOR_UTILITIES})-\\[(?:#|rgb|hsl|oklch|oklab|lab|lch|color(?:-mix)?\\(|var\\(--geist-)[^\\]]*\\]`,
+  "g",
+);
+const webClassFiles = walk(join(repo, "web/src"), [".ts", ".tsx"]).filter((path) => !/\.test\.tsx?$/.test(path));
+for (const path of webClassFiles) {
+  const text = readFileSync(path, "utf8");
+  const label = relative(repo, path);
+  for (const [pattern, kind] of [
+    [paletteClass, "default Tailwind palette class"],
+    [arbitraryColor, "arbitrary color class"],
+  ]) {
+    for (const match of text.matchAll(pattern)) {
+      const lineNumber = text.slice(0, match.index).split("\n").length;
+      fail(`${label}:${lineNumber} ${kind} ${match[0]}`);
+    }
+  }
+}
+
 if (failures.length > 0) {
   console.error(`Token audit failed with ${failures.length} issue(s):`);
   for (const failure of failures) console.error(`  - ${failure}`);

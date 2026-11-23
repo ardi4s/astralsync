@@ -43,6 +43,51 @@ const fallback = normalise(
     .join("\n"),
 );
 
+/** `@utility name { … }` blocks with their full nested body. */
+function utilityBlocks(css: string): [string, string][] {
+  const out: [string, string][] = [];
+  for (const match of css.matchAll(/@utility\s+([a-z0-9-]+)\s*\{/g)) {
+    let depth = 1;
+    let index = (match.index ?? 0) + match[0].length;
+    const start = index;
+    while (depth > 0 && index < css.length) {
+      if (css[index] === "{") depth += 1;
+      else if (css[index] === "}") depth -= 1;
+      index += 1;
+    }
+    out.push([match[1], css.slice(start, index - 1)]);
+  }
+  return out;
+}
+
+describe("pwa glass utilities", () => {
+  const utilities = utilityBlocks(
+    readFileSync(join(dirname(fileURLToPath(import.meta.url)), "pwa", "glass.css"), "utf8"),
+  );
+
+  it("defines the glass materials", () => {
+    expect(utilities.map(([name]) => name)).toEqual(
+      expect.arrayContaining(["glass-card", "glass-thick", "glass-thin", "glass-chrome"]),
+    );
+  });
+
+  for (const [name, body] of utilities) {
+    it(`${name}: blurs, and falls back to a solid surface`, () => {
+      expect(body).toMatch(/(?<!-webkit-)backdrop-filter:\s*var\(/);
+      expect(body).toContain("-webkit-backdrop-filter");
+      expect(body).toContain(
+        "@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))",
+      );
+      const noSupport = body.slice(body.indexOf("@supports not"));
+      expect(noSupport).toContain("background: var(--color-surface)");
+      expect(body).toContain("prefers-reduced-transparency: reduce");
+      const reduced = body.slice(body.indexOf("prefers-reduced-transparency: reduce"));
+      expect(reduced).toContain("background: var(--color-surface)");
+      expect(reduced).toMatch(/(?<!-webkit-)backdrop-filter:\s*none/);
+    });
+  }
+});
+
 describe("glass fallbacks", () => {
   it("reads the iOS stylesheets", () => {
     expect(sources.length).toBeGreaterThan(5);

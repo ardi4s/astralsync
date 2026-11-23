@@ -1,0 +1,99 @@
+/*
+ * Glass materials for the PWA style (≤960px). Use them with `pwa:`, for example
+ * `pwa:glass-card pwa:border-glass-edge pwa:shadow-glass-card`.
+ *
+ * Each utility sets only fill and backdrop blur, and carries its own fallbacks:
+ * no backdrop-filter support or `prefers-reduced-transparency` → solid surface.
+ * `html.as-glass-lite` swaps --glass-blur-card / --glass-card-fill (materials.css).
+ * glassFallback.test.ts checks that every utility here keeps both fallbacks.
+ */
+
+/* Cards, grouped lists, rows. */
+@utility glass-card {
+  background: var(--glass-card-fill);
+  -webkit-backdrop-filter: var(--glass-blur-card);
+  backdrop-filter: var(--glass-blur-card);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--color-surface);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Sheets, menus, dialogs, toasts. */
+@utility glass-thick {
+  background: var(--material-glass-thick);
+  -webkit-backdrop-filter: var(--glass-blur-thick);
+  backdrop-filter: var(--glass-blur-thick);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--color-surface);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Chips, badges, search pill. */
+@utility glass-thin {
+  background: var(--material-glass-thin);
+  -webkit-backdrop-filter: var(--glass-blur-card);
+  backdrop-filter: var(--glass-blur-card);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--color-surface);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Floating chrome: tab bar, navigation-bar capsules, selection toolbar. */
+@utility glass-chrome {
+  background: var(--material-glass-fill);
+  -webkit-backdrop-filter: var(--material-glass-filter);
+  backdrop-filter: var(--material-glass-filter);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--color-surface);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Pull-to-refresh badge and other small floating controls. */
+@utility glass-float {
+  background: var(--material-glass-chrome);
+  -webkit-backdrop-filter: var(--glass-blur-chrome);
+  backdrop-filter: var(--glass-blur-chrome);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--color-surface);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Segmented-control track: a tertiary fill, blurred. */
+@utility glass-track {
+  background: var(--ios-fill-tertiary);
+  -webkit-backdrop-filter: var(--glass-blur-card);
+  backdrop-filter: var(--glass-blur-card);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--color-surface);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

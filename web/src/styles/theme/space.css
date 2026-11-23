@@ -1,0 +1,26 @@
+/*
+ * Space, shape, depth and motion from spacing.css, materials.css and motion.css.
+ * `--spacing` is the 4px Geist step, so `p-4` is `--space-4` (16px) and
+ * `gap-2` is `--space-2` (8px). z-index stays on the tokens: `z-(--z-modal)`.
+ */
+@theme inline {
+  --spacing: var(--space-1);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-full: var(--radius-full);
+
+  --shadow-raised: var(--shadow-raised);
+  --shadow-menu: var(--shadow-menu);
+  --shadow-modal: var(--shadow-modal);
+  --shadow-tooltip: var(--shadow-tooltip);
+  --shadow-focus: var(--focus-ring);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-glass-card: var(--shadow-glass-card);
+  --shadow-glass-sheet: var(--shadow-glass-sheet);
+  --shadow-glass-rim: var(--glass-rim);
+
+  --ease-standard: var(--ease-standard);
+  --ease-spring: var(--ease-spring);
+}

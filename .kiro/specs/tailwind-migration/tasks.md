@@ -25,7 +25,7 @@ files) and used Tailwind utilities in five places.
 ## Tasks
 
 - [x] 1. Steering, visual baseline script, selector inventory
-- [ ] 2. Foundation: `theme/*.css`, `pwa/*.css`, `cn.ts`, motion presets, deps, audit
+- [x] 2. Foundation: `theme/*.css`, `pwa/*.css`, `cn.ts`, motion presets, deps, audit
 - [ ] 3. Shared UI components to `*.styles.ts`
 - [ ] 4. Motion audit, then `motion`
 - [ ] 5. Toasts on `sonner`

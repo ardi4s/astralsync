@@ -1,0 +1,67 @@
+/*
+ * Semantic colors as Tailwind utilities (`bg-surface`, `text-text-muted`,
+ * `border-border`). `inline` makes each utility read the token variable where
+ * it is used, so the light/dark switch and the PWA remap (pwa-colors.css) apply.
+ */
+@theme inline {
+  --color-bg: var(--color-bg);
+  --color-bg-subtle: var(--color-bg-subtle);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-overlay: var(--color-surface-overlay);
+  --color-text: var(--color-text);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-disabled: var(--color-text-disabled);
+  --color-border: var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-strong: var(--color-border-strong);
+  --color-hover: var(--color-hover);
+  --color-active: var(--color-active);
+  --color-selected: var(--color-selected);
+  --color-primary: var(--color-primary);
+  --color-on-primary: var(--color-on-primary);
+  --color-link: var(--color-link);
+  --color-focus: var(--color-focus);
+  --color-info: var(--color-info);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-danger: var(--color-danger);
+  --color-on-danger: var(--color-on-danger);
+  --color-info-text: var(--color-info-text);
+  --color-success-text: var(--color-success-text);
+  --color-warning-text: var(--color-warning-text);
+  --color-danger-text: var(--color-danger-text);
+  --color-info-bg: var(--color-info-bg);
+  --color-success-bg: var(--color-success-bg);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-danger-bg: var(--color-danger-bg);
+  --color-code-bg: var(--color-code-bg);
+  --color-overlay: var(--color-overlay);
+
+  /* iOS roles; defined only at ≤960px, so use them with `pwa:`. */
+  --color-ios-tint: var(--ios-tint);
+  --color-ios-tint-text: var(--ios-tint-text);
+  --color-ios-tint-fill: var(--ios-tint-fill);
+  --color-ios-red: var(--ios-red);
+  --color-ios-green: var(--ios-green);
+  --color-ios-orange: var(--ios-orange);
+  --color-ios-yellow: var(--ios-yellow);
+  --color-ios-fill: var(--ios-fill);
+  --color-ios-fill-secondary: var(--ios-fill-secondary);
+  --color-ios-fill-tertiary: var(--ios-fill-tertiary);
+  --color-ios-fill-quaternary: var(--ios-fill-quaternary);
+  --color-ios-separator: var(--ios-separator);
+  --color-ios-separator-opaque: var(--ios-separator-opaque);
+
+  /* Glass fills and edges (materials.css). */
+  --color-glass-regular: var(--material-glass-regular);
+  --color-glass-thick: var(--material-glass-thick);
+  --color-glass-thin: var(--material-glass-thin);
+  --color-glass-clear: var(--material-glass-clear);
+  --color-glass-chrome: var(--material-glass-chrome);
+  --color-glass-edge: var(--material-glass-edge);
+  --color-glass-highlight: var(--material-glass-highlight);
+  --color-glass-selected: var(--material-glass-selected);
+  --color-glass-card: var(--glass-card-fill);
+}

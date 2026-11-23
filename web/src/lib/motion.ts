@@ -21,6 +21,41 @@ export const SPRINGS = {
 
 export type SpringName = keyof typeof SPRINGS;
 
+/**
+ * Durations in seconds, mirroring `--duration-*` in design-tokens motion.css
+ * (motion.test.ts keeps them in sync). The `motion` library takes seconds.
+ */
+export const DURATIONS = {
+  state: 0.15,
+  popover: 0.2,
+  overlay: 0.3,
+  morph: 0.32,
+  slide: 0.36,
+} as const;
+
+export type DurationName = keyof typeof DURATIONS;
+
+/** A `motion` spring transition from one of the presets. */
+export function spring(name: SpringName) {
+  return { type: "spring", ...SPRINGS[name] } as const;
+}
+
+/**
+ * The transition to use: the spring normally, an instant change under reduced
+ * motion. Pass the result of `useReducedMotion()`.
+ */
+export function springOrInstant(name: SpringName, reduced: boolean | null) {
+  return reduced ? ({ duration: 0 } as const) : spring(name);
+}
+
+/** The app's ease-out curve (`--as-ease-out`), as `motion` cubic-bezier points. */
+export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+/** A short tween for state changes (opacity, colour); reduced motion makes it instant. */
+export function tween(name: DurationName, reduced: boolean | null = false) {
+  return { duration: reduced ? 0 : DURATIONS[name], ease: EASE_OUT } as const;
+}
+
 /** Position of a unit-step spring (from 0 at rest to 1) after `t` seconds, zero initial velocity. */
 export function springPosition(spec: SpringSpec, t: number): number {
   if (t <= 0) return 0;

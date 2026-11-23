@@ -1,0 +1,35 @@
+/*
+ * Two styles, one markup (owner decision 2026-11-23):
+ *   web:  ≥961px, flat Geist
+ *   pwa:  ≤960px, iOS glass (a width, not display-mode, so a phone browser
+ *         looks the same as the installed app)
+ * standalone: is only for installed-app specifics.
+ */
+@custom-variant web (@media (min-width: 961px));
+@custom-variant pwa (@media (max-width: 960px));
+
+@custom-variant standalone {
+  @media (display-mode: standalone) {
+    @slot;
+  }
+  @media (display-mode: minimal-ui) {
+    @slot;
+  }
+}
+
+/* Same selectors as semantic.css: an explicit choice, or the system when unset. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
+@custom-variant glass-lite (&:where(.as-glass-lite, .as-glass-lite *));
+@custom-variant no-backdrop (@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))));
+@custom-variant coarse (@media (pointer: coarse));

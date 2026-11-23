@@ -1,0 +1,27 @@
+/*
+ * Safe areas and scrollbars: things a class name cannot express without env()
+ * or a pseudo-element. `pt-safe` clears the status bar, `pb-safe` the home
+ * indicator; `no-scrollbar` hides the bar but keeps scrolling.
+ */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left);
+}
+
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -7,6 +7,8 @@
   "exports": {
     ".": "./src/index.css",
     "./index.css": "./src/index.css",
+    "./tokens.css": "./src/tokens.css",
+    "./tailwind.css": "./src/tailwind.css",
     "./tokens.json": "./tokens.json",
     "./package.json": "./package.json"
   },
