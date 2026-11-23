@@ -18,7 +18,7 @@ export function LoadingRows({ rows = 6 }: { rows?: number }) {
   return (
     <div className={loadingList()} aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }).map((_, index) => (
-        <div className={`${loadingRow()} as-skeleton--shimmer`} key={index} />
+        <div className={loadingRow()} key={index} />
       ))}
     </div>
   );

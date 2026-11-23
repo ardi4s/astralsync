@@ -121,7 +121,7 @@ export function PullToRefresh({ enabled, onRefresh }: PullToRefreshProps) {
       role="status"
     >
       <span className="as-ptr__badge" aria-hidden="true">
-        {refreshing ? <Loader2 className="as-spin" size={18} /> : <ArrowDown className="as-ptr__arrow" size={18} />}
+        {refreshing ? <Loader2 className="animate-spin motion-reduce:animate-none" size={18} /> : <ArrowDown className="as-ptr__arrow" size={18} />}
       </span>
       <span className="as-visually-hidden">{refreshing ? "Refreshing" : ""}</span>
     </div>

@@ -260,7 +260,7 @@ export function Modal({
                 disabled={confirmDisabled || confirmPending}
                 aria-busy={confirmPending || undefined}
               >
-                {confirmPending ? <Loader2 className="as-spin" size={16} aria-hidden="true" /> : null}
+                {confirmPending ? <Loader2 className="animate-spin motion-reduce:animate-none" size={16} aria-hidden="true" /> : null}
                 {confirmLabel}
               </button>
             </div>

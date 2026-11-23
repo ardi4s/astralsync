@@ -38,7 +38,7 @@ export function StatusButton({
       <span className={statusStack()}>
         <span className={statusFace({ face: "idle" })}>{children}</span>
         <span className={statusFace({ face: "pending" })} aria-hidden="true">
-          <LoaderCircle size={14} className="as-spin" />
+          <LoaderCircle size={14} className="animate-spin motion-reduce:animate-none" />
         </span>
         <span className={statusFace({ face: "success" })} aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className={statusCheck()}>

@@ -129,7 +129,7 @@ export function ShareTargetPage() {
           {state === "extracting" || state === "saving" ? (
             <>
               <span className="as-share__status">
-                <Loader2 className="as-spin" size={18} aria-hidden="true" />
+                <Loader2 className="animate-spin motion-reduce:animate-none" size={18} aria-hidden="true" />
                 Saving to Inbox…
               </span>
               <h1 className="as-share__title" style={{ marginTop: 16 }}>

@@ -1522,16 +1522,6 @@ body {
 }
 
 /* Share target and loading motion */
-.as-spin {
-  animation: as-spin 900ms linear infinite;
-}
-
-@keyframes as-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .as-share__status svg {
   flex: 0 0 auto;
 }
@@ -1546,12 +1536,6 @@ body {
 
 .as-share__status[data-state="danger"] {
   color: var(--color-danger-text);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-spin {
-    animation: none;
-  }
 }
 
 /* Toast region */
@@ -2719,29 +2703,6 @@ summary {
   }
 }
 
-/* Loading rows: a soft highlight sweeps across, never a pulsing glow. */
-.as-skeleton--shimmer {
-  background:
-    linear-gradient(
-      90deg,
-      transparent 0%,
-      color-mix(in srgb, var(--color-bg) 55%, transparent) 50%,
-      transparent 100%
-    )
-    0 0 / 200% 100% no-repeat,
-    var(--color-hover);
-  animation: as-shimmer 1.4s linear infinite;
-}
-
-@keyframes as-shimmer {
-  from {
-    background-position: 150% 0, 0 0;
-  }
-  to {
-    background-position: -50% 0, 0 0;
-  }
-}
-
 /* Folder badge: neutral text, a dot carries the folder (Inbox is the tint). */
 .as-folder-dot {
   width: 6px;
@@ -2787,8 +2748,7 @@ summary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .as-count[data-animate="true"],
-  .as-skeleton--shimmer {
+  .as-count[data-animate="true"] {
     animation: none;
   }
 

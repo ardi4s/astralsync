@@ -3,13 +3,15 @@ import { cva } from "class-variance-authority";
 /**
  * Loading, empty and error views. Pages still render the same empty panel by
  * hand (`as-empty-panel`), so those legacy rules stay until the pages move.
- * The loading rows keep `as-skeleton--shimmer` (the sweeping highlight and its
- * keyframes) until task 4.
+ * Loading rows: a soft highlight sweeps across (`animate-shimmer`, keyframes in
+ * theme/animation.css), never a pulsing glow.
  */
 export const loadingList = cva("grid gap-2");
 
-/** Added to `as-skeleton--shimmer`, which paints the background and animates it. */
-export const loadingRow = cva("h-11 rounded-sm");
+export const loadingRow = cva([
+  "h-11 rounded-sm animate-shimmer motion-reduce:animate-none",
+  "[background:linear-gradient(90deg,transparent_0%,color-mix(in_srgb,var(--color-bg)_55%,transparent)_50%,transparent_100%)_0_0/200%_100%_no-repeat,var(--color-hover)]",
+]);
 
 export const emptyPanel = cva([
   "border border-solid border-border bg-surface rounded-md",

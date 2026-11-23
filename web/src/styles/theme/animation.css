@@ -1,0 +1,28 @@
+/*
+ * The two loops that are not gesture driven. Everything else that moves is the
+ * `motion` library (src/lib/motion.ts). Emitters add `motion-reduce:animate-none`.
+ */
+@theme {
+  --animate-spin: as-spin 900ms linear infinite;
+  --animate-shimmer: as-shimmer 1.4s linear infinite;
+
+  @keyframes as-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes as-shimmer {
+    from {
+      background-position:
+        150% 0,
+        0 0;
+    }
+
+    to {
+      background-position:
+        -50% 0,
+        0 0;
+    }
+  }
+}
