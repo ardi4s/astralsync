@@ -155,7 +155,7 @@ finger on a real touch screen.
 
 The manifest screenshots show seed bookmarks with cover images fetched from the
 linked sites (MDN, WXT, Vite, Geist). Those images belong to their owners and are
-disclosed in SUBMISSION.md under third-party assets.
+disclosed in the README under Third-party disclosures.
 
 ## Mobile redesign (iOS grammar), 2026-11-22
 

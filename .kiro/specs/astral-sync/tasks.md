@@ -274,7 +274,7 @@ requirements note.
   - _Requirements: R16.3, R16.4, R16.6_
 
 - [x] **8.2 Demo script and video script**
-  - `docs/demo.md`, `docs/video-script.md` (under 3 minutes).
+  - `docs/demo.md`; the video script is a local, git-ignored draft.
   - _Requirements: R16.5_
 
 - [x] **8.3 Screenshot evidence**
@@ -378,7 +378,7 @@ Browser evidence for 2026-11-22:
 | Security (R13) | Token/cookie/CSRF, login and pairing throttling, hashed keys, origins, validation | Rate limiting on sync/share, app CSP, encryption at rest |
 | Reliability (R14) | Tests, builds, request IDs, WAL, health | Backups, perf budget |
 | Geist (R15) | Tokens, themes, responsive, a11y, stitched seam | Full manual SR audit |
-| Kiro/submission (R16) | Spec, steering, hooks, seed, README, SUBMISSION, CI | Public video, public remote |
+| Kiro/submission (R16) | Spec, steering, hooks, seed, README (with disclosures), CI; Devpost text drafted locally | Public video, public remote |
 
 ## Kiro task protocol
 
@@ -411,7 +411,7 @@ Browser evidence for 2026-11-22:
 - [ ] Real-device check on an iPhone and an Android phone.
 
 - [x] Fluid iOS-glass mobile PWA (theme, glass pages, spring motion, push/pop
-  transitions, ambient backdrop). Plan: `docs/plans/fluid-glass-pwa.md`.
+  transitions, ambient backdrop). Plan kept locally in `docs/plans/` (git-ignored).
 - [ ] Verify on a real phone: transitions, scroll-driven titles, glass blur.
 
 ## 2026-11-23: full two-way bookmark sync (R17)
@@ -436,3 +436,7 @@ Order matters; each task is checked only when code and verification exist.
   codes per client address, 20 in total, per 15 minutes (`auth.PairingLimiter`).
   Tests in `server/internal/api/cleanup_test.go`, shown to fail without the
   fixes; Go 132 tests; E2E 61/61, 15/15, 8/8.
+- [x] **S13** Repository trimmed to what the rules require (owner decision
+  2026-11-23): `SUBMISSION.md`, `docs/video-script.md`, `docs/plans/` and
+  development screenshots not referenced by any document (`docs/screenshots/dev/`)
+  are git-ignored and kept locally. Third-party disclosures moved to the README.

@@ -365,7 +365,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 1. **R16.1** THE REPOSITORY SHALL be public on GitHub and SHALL include an OSI-approved license file visible in the repository About section.
 2. **R16.2** THE REPOSITORY SHALL contain `.kiro/` at the root with this spec, steering documents, and at least one useful Kiro hook; `.kiro/` SHALL NOT be gitignored.
 3. **R16.3** THE PROJECT SHALL include a README that explains architecture, local setup, demo credentials, testing, browser builds, and deployment.
-4. **R16.4** THE PROJECT SHALL include a `SUBMISSION.md` with the Frankenstein category rationale, Kiro usage write-up, feature list, limitations, and third-party disclosures.
+4. **R16.4** THE PROJECT SHALL provide, in the Devpost submission form (drafted locally in a git-ignored `SUBMISSION.md`; disclosures are in the README), the Frankenstein category rationale, Kiro usage write-up, feature list, limitations, and third-party disclosures.
 5. **R16.5** THE PROJECT SHALL provide a hosted demo or one-command local demo with judge-accessible credentials, plus a deterministic demo script and seeded data covering bookmark sync, history/tab capture, Promote, Share Target, and keyword search.
 6. **R16.6** THE PROJECT SHALL include a public demonstration video under 3 minutes that shows the working end-to-end flow on the intended devices.
 7. **R16.7** THE PROJECT SHALL include automated unit, integration, and browser tests, plus CI that runs the deterministic gates. Sync convergence is tested with a seeded randomized simulation (`extension/src/lib/sync/convergence.test.ts`).

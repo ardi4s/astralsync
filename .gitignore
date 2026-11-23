@@ -33,3 +33,10 @@ Thumbs.db
 # Test artifacts
 coverage/
 *.lcov
+
+# Local drafts and development material, not needed to run or judge the
+# project (owner decision 2026-11-23). Kept on disk, not in the repository.
+SUBMISSION.md
+docs/video-script.md
+docs/plans/
+docs/screenshots/dev/

@@ -112,7 +112,7 @@ The original history/tab rows remain read-only; promotion never mutates them.
 
 ### 8. Close (10s)
 
-Show the README, `.kiro/specs/astral-sync/`, and `SUBMISSION.md`. Mention:
+Show the README and `.kiro/specs/astral-sync/`. Mention:
 
 - self-hosted single binary + SQLite,
 - Geist-only visual system,

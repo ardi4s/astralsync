@@ -56,7 +56,10 @@ is `docs/demo.md`.
 - Public repository, Apache-2.0.
 - `.kiro/` at the repository root, not ignored.
 - Working demo with seeded data.
-- English README and `SUBMISSION.md`.
+- English README. The Devpost form carries the description and the Kiro
+  write-up; drafts such as `SUBMISSION.md` and the video script stay local
+  (git-ignored, owner decision 2026-11-23). Third-party disclosures live in the
+  README.
 - Public video under 3 minutes.
 - Honest disclosure of tools, pre-existing code, and third-party assets.
 - The Frankenstein category is expressed by assembly and a restrained stitched

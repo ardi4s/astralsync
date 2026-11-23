@@ -164,7 +164,7 @@ flowchart TB
 ├── docker-compose.yml
 ├── LICENSE
 ├── README.md
-└── SUBMISSION.md
+└── (SUBMISSION.md, local draft, git-ignored)
 ```
 
 The design-token package is the only source of visual constants. `web` and `extension` consume it; no app may redeclare a raw Geist value. This keeps the dashboard and extension popup on one visual system and makes theme changes mechanical.
@@ -1499,7 +1499,7 @@ Hooks must not print secrets or run destructive commands. The final repository d
 
 - If used, MCP browser automation can verify extension flows; custom agents can review migrations or accessibility.
 - Evaluate relevant Kiro powers (for example, testing or Go workflow bundles) and record which, if any, materially changed the build. Do not claim unused powers.
-- Any use must be documented honestly in `SUBMISSION.md`; no claim of tools that were not used.
+- Any use must be documented honestly in the submission write-up; no claim of tools that were not used.
 
 ## 14. Kiroween Compliance and Demo
 
@@ -1507,7 +1507,7 @@ Hooks must not print secrets or run destructive commands. The final repository d
 
 - Public GitHub repository, Apache-2.0 license visible in About.
 - `.kiro/` at root, not ignored, containing this spec, steering, and hooks.
-- English README and `SUBMISSION.md`.
+- English README; the description and Kiro write-up go in the Devpost form.
 - Working hosted demo or one-command local demo with credentials.
 - YouTube video under 3 minutes, public, no unlicensed music/trademarks.
 - Category: **Frankenstein**.

@@ -322,7 +322,6 @@ a real browser and what remains manual.
 - Spec: [`.kiro/specs/astral-sync/`](.kiro/specs/astral-sync/)
 - Steering: [`.kiro/steering/`](.kiro/steering/)
 - Hooks: [`.kiro/hooks/`](.kiro/hooks/)
-- Submission write-up: [`SUBMISSION.md`](SUBMISSION.md)
 - Demo script: [`docs/demo.md`](docs/demo.md)
 - Architecture decisions: [`docs/decisions/`](docs/decisions/)
 
@@ -332,5 +331,34 @@ a real browser and what remains manual.
 
 Apache-2.0. See [LICENSE](LICENSE).
 
-Third-party notices and pre-existing work are disclosed in
-[`SUBMISSION.md`](SUBMISSION.md).
+### Third-party disclosures
+
+No pre-existing AstralSync code. Built for this submission.
+
+The bookmark sync design is inspired by [Floccus](https://github.com/floccusaddon/floccus)
+(MPL-2.0): a three-way comparison against the last synced tree, ID mappings, a
+deletion failsafe, resumable runs, one-way strategies and notify-only mode. The
+AstralSync implementation was written independently for this project; no
+Floccus code was copied or adapted.
+
+Libraries and services used under their own licenses:
+
+- Go standard library, `github.com/google/uuid`, `modernc.org/sqlite`,
+  `golang.org/x/crypto` (bcrypt), `golang.org/x/net/html` (HTML tokenizer)
+- React, React DOM, React Router, TanStack Query, Lucide
+- Vite, TypeScript, Tailwind CSS, Vitest
+- WXT and `@wxt-dev/module-react`
+- Geist Sans and Geist Mono via Fontsource; Geist design tokens are derived from
+  Vercel's public Geist system
+- Docker, Alpine Linux
+- Playwright for local browser verification
+
+The three PWA install screenshots in `web/public/screenshots/` show the seed
+bookmarks with cover images and icons that the app downloaded from the linked
+sites (MDN, WXT, Vite, Geist, GitHub). Those images belong to their owners and
+appear only as thumbnails of the links. The app stores no such images in the
+repository itself.
+
+No unlicensed music, film clips, or trademarks are included. “Kiroween” is used
+only to identify the event.
+
