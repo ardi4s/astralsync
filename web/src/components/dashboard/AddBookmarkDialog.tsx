@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { createBookmark, getFolders } from "../../lib/api";
+import { flattenFolders } from "../../lib/folderTree";
 import { errorMessage } from "../../lib/format";
 import { useToast } from "../../lib/toast";
 import { Button } from "../ui/Button";
@@ -156,11 +157,11 @@ export function AddBookmarkDialog({
             onChange={(event) => setFolderId(event.target.value)}
           >
             <option value="">Inbox</option>
-            {foldersQuery.data?.folders
-              .filter((folder) => folder.systemKind !== "inbox")
-              .map((folder) => (
-                <option key={folder.id} value={folder.id}>
-                  {folder.name}
+            {flattenFolders(foldersQuery.data?.folders ?? [])
+              .filter((row) => row.folder.systemKind !== "inbox")
+              .map((row) => (
+                <option key={row.folder.id} value={row.folder.id}>
+                  {row.path}
                 </option>
               ))}
           </select>

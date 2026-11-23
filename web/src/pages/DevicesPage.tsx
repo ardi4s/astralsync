@@ -18,7 +18,7 @@ import { Modal } from "../components/ui/Modal";
 import { NavBarButton } from "../components/ui/NavBarButton";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { createPairingCode, getDevices, revokeDevice } from "../lib/api";
-import { errorMessage, formatDateTime, formatRelativeTime } from "../lib/format";
+import { deviceSyncSummary, errorMessage, formatDateTime, formatRelativeTime } from "../lib/format";
 import { useToast } from "../lib/toast";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import type { Device } from "../lib/types";
@@ -26,7 +26,9 @@ import type { Device } from "../lib/types";
 function deviceSubtitle(device: Device) {
   const meta = [device.browser, device.platform].filter(Boolean).join(" · ");
   const seen = device.online ? "Online now" : `Last seen ${formatRelativeTime(device.lastSeenAt)}`;
-  return meta ? `${meta} · ${seen}` : seen;
+  const line = meta ? `${meta} · ${seen}` : seen;
+  const sync = deviceSyncSummary(device.sync);
+  return sync ? `${line} · ${sync}` : line;
 }
 
 export function DevicesPage() {
@@ -220,6 +222,11 @@ export function DevicesPage() {
                           ? "Online now"
                           : `Last seen ${formatRelativeTime(device.lastSeenAt)}`}
                       </p>
+                      {device.sync ? (
+                        <p className="as-device-row__meta" data-testid="device-sync">
+                          Bookmarks: {deviceSyncSummary(device.sync)}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
                   <div className="as-device-row__actions">

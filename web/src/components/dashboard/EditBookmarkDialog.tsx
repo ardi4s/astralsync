@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { getFolders, updateBookmark } from "../../lib/api";
+import { flattenFolders } from "../../lib/folderTree";
 import { errorMessage } from "../../lib/format";
 import { useToast } from "../../lib/toast";
 import { useFlip } from "../../lib/useFlip";
@@ -209,9 +210,9 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
             value={folderId}
             onChange={(e) => setFolderId(e.target.value)}
           >
-            {foldersQuery.data?.folders.map((folder) => (
-              <option key={folder.id} value={folder.id}>
-                {folder.name}
+            {flattenFolders(foldersQuery.data?.folders ?? []).map((row) => (
+              <option key={row.folder.id} value={row.folder.id}>
+                {row.path}
               </option>
             ))}
           </select>

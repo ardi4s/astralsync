@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractSharedUrl, normalizeHttpUrl, titleFromShare } from "./format";
+import { deviceSyncSummary, extractSharedUrl, normalizeHttpUrl, titleFromShare } from "./format";
 
 describe("extractSharedUrl", () => {
   it("accepts a direct http URL", () => {
@@ -60,5 +60,24 @@ describe("titleFromShare", () => {
 
   it("falls back to the hostname", () => {
     expect(titleFromShare(null, null, "https://www.example.com/a")).toBe("example.com");
+  });
+});
+
+describe("deviceSyncSummary", () => {
+  const base = { strategy: "merge" as const, notifyOnly: false, pending: 0, ignored: 0, needsReview: false, reportedAt: "" };
+
+  it("is empty before a browser reports", () => {
+    expect(deviceSyncSummary(undefined)).toBe("");
+  });
+
+  it("describes the strategy, waiting changes and ignored items", () => {
+    expect(deviceSyncSummary(base)).toBe("Two-way");
+    expect(deviceSyncSummary({ ...base, strategy: "download", notifyOnly: true, pending: 3 })).toBe(
+      "Receives only, asks first · 3 changes waiting",
+    );
+    expect(deviceSyncSummary({ ...base, strategy: "upload", pending: 1, ignored: 2 })).toBe(
+      "Sends only · 1 change waiting · 2 not synced",
+    );
+    expect(deviceSyncSummary({ ...base, needsReview: true, pending: 9 })).toBe("Two-way · needs review");
   });
 });

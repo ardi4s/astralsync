@@ -2,6 +2,8 @@ import type {
   BookmarkListResponse,
   CreateBookmarkInput,
   CreateBookmarkResponse,
+  CreateFolderInput,
+  DeletedBookmarksResponse,
   DevicesResponse,
   Folder,
   GetBookmarksParams,
@@ -12,6 +14,7 @@ import type {
   PromoteResponse,
   TabsResponse,
   UpdateBookmarkInput,
+  UpdateFolderInput,
 } from "./types";
 
 let csrfToken: string | null = null;
@@ -120,6 +123,17 @@ export async function deleteBookmark(id: string): Promise<void> {
   await mutation(`/api/bookmarks/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
+export async function getDeletedBookmarks(): Promise<DeletedBookmarksResponse> {
+  return request<DeletedBookmarksResponse>("/api/bookmarks/deleted");
+}
+
+export async function restoreBookmark(id: string): Promise<{ bookmark: import("./types").Bookmark }> {
+  return mutation<{ bookmark: import("./types").Bookmark }>(
+    `/api/bookmarks/${encodeURIComponent(id)}/restore`,
+    { method: "POST", body: JSON.stringify({}) },
+  );
+}
+
 export async function bulkDeleteBookmarks(ids: string[]): Promise<{ deleted: number }> {
   return mutation<{ deleted: number }>("/api/bookmarks/bulk-delete", {
     method: "POST",
@@ -136,6 +150,25 @@ export async function fetchBookmarkMetadata(id: string): Promise<void> {
 
 export async function getFolders(): Promise<{ folders: Folder[] }> {
   return request<{ folders: Folder[] }>("/api/folders");
+}
+
+export async function createFolder(input: CreateFolderInput): Promise<{ folder: Folder }> {
+  return mutation<{ folder: Folder }>("/api/folders", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateFolder(id: string, input: UpdateFolderInput): Promise<{ folder: Folder }> {
+  return mutation<{ folder: Folder }>(`/api/folders/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+/** Moves the folder's contents to Inbox before removing it. */
+export async function deleteFolder(id: string): Promise<void> {
+  await mutation(`/api/folders/${encodeURIComponent(id)}`, { method: "DELETE" });
 }
 
 export async function createBookmark(

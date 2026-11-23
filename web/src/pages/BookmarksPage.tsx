@@ -14,6 +14,7 @@ import {
   Search,
   SlidersHorizontal,
   Trash2,
+  Undo2,
 } from "lucide-react";
 import {
   useEffect,
@@ -27,6 +28,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { EditBookmarkDialog } from "../components/dashboard/EditBookmarkDialog";
+import { FoldersDialog } from "../components/dashboard/FoldersDialog";
+import { RecentlyDeletedDialog } from "../components/dashboard/RecentlyDeletedDialog";
 import { SwipeRow } from "../components/dashboard/SwipeRow";
 import { ActionMenu, type MenuItem } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
@@ -48,6 +51,7 @@ import {
   writeLayout,
   type Layout,
 } from "../lib/layout";
+import { flattenFolders } from "../lib/folderTree";
 import { haptic } from "../lib/haptics";
 import { morphName, runMorph } from "../lib/layoutMorph";
 import { useToast } from "../lib/toast";
@@ -195,6 +199,8 @@ export function BookmarksPage() {
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const [adding, setAdding] = useState(params.get("new") === "1");
+  const [managingFolders, setManagingFolders] = useState(false);
+  const [showingDeleted, setShowingDeleted] = useState(false);
   const [editing, setEditing] = useState<BookmarkType | null>(null);
   const [deleting, setDeleting] = useState<BookmarkType | null>(null);
   const [confirmingBulk, setConfirmingBulk] = useState(false);
@@ -312,7 +318,8 @@ export function BookmarksPage() {
   }
 
   const bookmarks = bookmarksQuery.data?.bookmarks ?? [];
-  const folders = bookmarksQuery.data?.folders ?? [];
+  const folderRows = flattenFolders(bookmarksQuery.data?.folders ?? []);
+  const folders = folderRows.map((row) => ({ ...row.folder, name: row.path }));
   const total = bookmarksQuery.data?.total ?? 0;
   const allSelected = bookmarks.length > 0 && selected.size === bookmarks.length;
   const someSelected = selected.size > 0 && !allSelected;
@@ -371,6 +378,19 @@ export function BookmarksPage() {
         separatorBefore: index === 0,
         onSelect: () => setLayout(key),
       })),
+    {
+      id: "manage-folders",
+      label: "Manage Folders",
+      icon: <Folder size={16} aria-hidden="true" />,
+      separatorBefore: true,
+      onSelect: () => setManagingFolders(true),
+    },
+    {
+      id: "recently-deleted",
+      label: "Recently Deleted",
+      icon: <Trash2 size={16} aria-hidden="true" />,
+      onSelect: () => setShowingDeleted(true),
+    },
   ];
 
   const searchForm = (
@@ -621,6 +641,16 @@ export function BookmarksPage() {
                   </output>
                 </div>
               )}
+
+              <Button size="sm" variant="secondary" onClick={() => setManagingFolders(true)}>
+                <Folder size={14} aria-hidden="true" />
+                Folders
+              </Button>
+
+              <Button size="sm" variant="secondary" onClick={() => setShowingDeleted(true)}>
+                <Undo2 size={14} aria-hidden="true" />
+                Recently deleted
+              </Button>
 
               <Button
                 size="sm"
@@ -1035,8 +1065,8 @@ export function BookmarksPage() {
         onCancel={() => setDeleting(null)}
       >
         <p>
-          <strong>{deleting?.title}</strong> is removed from your library, and its cached cover and
-          icon are deleted. This cannot be undone.
+          <strong>{deleting?.title}</strong> is removed from your library and from every paired
+          browser. It stays in Recently deleted for 90 days, where you can restore it.
         </p>
       </ConfirmDialog>
 
@@ -1053,8 +1083,8 @@ export function BookmarksPage() {
         onCancel={() => setConfirmingBulk(false)}
       >
         <p>
-          The selected bookmarks are removed from your library, along with their cached covers and
-          icons. This cannot be undone.
+          The selected bookmarks are removed from your library and from every paired browser. They
+          stay in Recently deleted for 90 days, where you can restore them.
         </p>
       </ConfirmDialog>
 
@@ -1067,6 +1097,10 @@ export function BookmarksPage() {
       />
 
       <EditBookmarkDialog bookmark={editing} onClose={() => setEditing(null)} />
+
+      <FoldersDialog open={managingFolders} onClose={() => setManagingFolders(false)} />
+
+      <RecentlyDeletedDialog open={showingDeleted} onClose={() => setShowingDeleted(false)} />
     </>
   );
 }

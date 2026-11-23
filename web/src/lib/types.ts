@@ -8,7 +8,22 @@ export type Folder = {
   name: string;
   parentId: string | null;
   systemKind: "bar" | "menu" | "other" | "mobile" | "inbox" | "custom";
+  position: number;
+  version: number;
   count: number;
+};
+
+export type CreateFolderInput = {
+  name: string;
+  /** Omit or "" for the top level. */
+  parentId?: string;
+};
+
+export type UpdateFolderInput = {
+  name?: string;
+  /** "" moves the folder to the top level. */
+  parentId?: string;
+  position?: number;
 };
 
 export type TagSource = "manual" | "ai";
@@ -60,6 +75,17 @@ export type Device = {
   lastSeenAt: string | null;
   online: boolean;
   capabilities: string[];
+  /** Bookmark sync status the browser last reported; absent until it reports. */
+  sync?: DeviceSync;
+};
+
+export type DeviceSync = {
+  strategy: "merge" | "upload" | "download";
+  notifyOnly: boolean;
+  pending: number;
+  ignored: number;
+  needsReview: boolean;
+  reportedAt: string;
 };
 
 export type BookmarkListResponse = {
@@ -131,4 +157,20 @@ export type GetBookmarksParams = {
   q?: string;
   folderId?: string;
   sort?: string;
+};
+
+
+export type DeletedBookmark = {
+  id: string;
+  title: string;
+  url: string;
+  deletedAt: string;
+  folderName: string;
+  /** false when the old folder is gone; a restore then lands in Inbox. */
+  folderExists: boolean;
+};
+
+export type DeletedBookmarksResponse = {
+  bookmarks: DeletedBookmark[];
+  retentionDays: number;
 };

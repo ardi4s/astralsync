@@ -110,3 +110,14 @@ export function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
   return "Something went wrong. Try again.";
 }
+
+/** One line about a browser's bookmark sync, for the Devices page. */
+export function deviceSyncSummary(sync: import("./types").DeviceSync | undefined): string {
+  if (!sync) return "";
+  const strategy = { merge: "Two-way", upload: "Sends only", download: "Receives only" }[sync.strategy];
+  const parts = [sync.notifyOnly ? `${strategy}, asks first` : strategy];
+  if (sync.needsReview) parts.push("needs review");
+  else if (sync.pending > 0) parts.push(`${sync.pending} change${sync.pending === 1 ? "" : "s"} waiting`);
+  if (sync.ignored > 0) parts.push(`${sync.ignored} not synced`);
+  return parts.join(" · ");
+}
