@@ -157,7 +157,7 @@ export function ShareTargetPage() {
                   : "The bookmark is now available on every paired browser."}
               </p>
               {sharedUrl ? <code className="as-share__url">{sharedUrl}</code> : null}
-              <div className="as-share__actions">
+              <div className="as-share__actions" data-stretch-buttons="">
                 <Link className="as-button as-button--primary" to="/">
                   Back to dashboard <ArrowRight size={16} aria-hidden="true" />
                 </Link>
@@ -184,7 +184,7 @@ export function ShareTargetPage() {
                 <span className="as-mono">https://</span>. Add the bookmark manually, or share the
                 page again from its address bar.
               </p>
-              <div className="as-share__actions">
+              <div className="as-share__actions" data-stretch-buttons="">
                 <Button variant="primary" onClick={() => setAdding(true)}>
                   <Plus size={16} aria-hidden="true" /> Add manually
                 </Button>
@@ -209,7 +209,7 @@ export function ShareTargetPage() {
                 automatically.
               </p>
               {sharedUrl ? <code className="as-share__url">{sharedUrl}</code> : null}
-              <div className="as-share__actions">
+              <div className="as-share__actions" data-stretch-buttons="">
                 <Link className="as-button as-button--primary" to={loginNext}>
                   Sign in and save <ArrowRight size={16} aria-hidden="true" />
                 </Link>
@@ -231,7 +231,7 @@ export function ShareTargetPage() {
               </h1>
               <p className="as-share__description">{failure}</p>
               {sharedUrl ? <code className="as-share__url">{sharedUrl}</code> : null}
-              <div className="as-share__actions">
+              <div className="as-share__actions" data-stretch-buttons="">
                 <Button variant="primary" onClick={retry}>
                   Try again
                 </Button>

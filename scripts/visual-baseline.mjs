@@ -115,6 +115,25 @@ const SHOTS = [
     },
   },
   { name: "login", path: "/login", signedOut: true },
+  {
+    name: "confirm-delete",
+    path: "/bookmarks",
+    layout: "list",
+    setup: async (p) => {
+      await p.getByRole("button", { name: /^Actions for / }).first().click();
+      await p.getByRole("menuitem", { name: "Delete" }).or(p.getByRole("button", { name: "Delete", exact: true })).first().click();
+      await p.getByRole("alertdialog").or(p.getByRole("dialog")).last().waitFor();
+    },
+  },
+  {
+    name: "pwa-select-mode",
+    path: "/bookmarks",
+    only: "pwa",
+    layout: "list",
+    setup: async (p) => {
+      await p.getByRole("button", { name: "Select", exact: true }).click();
+    },
+  },
 ];
 
 /** Computed properties recorded per element (and ::before/::after) for the style diff. */
@@ -184,17 +203,40 @@ async function computedStyles(page) {
   }, STYLE_PROPS);
 }
 
+/**
+ * Rewrites equivalent computed values to one spelling, so only rendered changes
+ * count: Tailwind composes box-shadow from five layers (unused ones are a
+ * transparent zero shadow), and background position, size and repeat do nothing
+ * without a background image.
+ */
+function normalise(entry) {
+  const out = { ...entry };
+  const shadow = (out["box-shadow"] ?? "")
+    .split(/,(?![^(]*\))/)
+    .map((part) => part.trim())
+    .filter((part) => part && part !== "none" && !/^rgba\(0, 0, 0, 0\) 0px 0px 0px 0px$/.test(part));
+  out["box-shadow"] = shadow.length ? shadow.join(", ") : "none";
+  if (out["background-image"] === "none") {
+    delete out["background-position"];
+    delete out["background-size"];
+    delete out["background-repeat"];
+  }
+  return out;
+}
+
 function diffStyles(before, after) {
   const diffs = [];
   const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
   for (const key of keys) {
-    const a = before[key];
-    const b = after[key];
+    let a = before[key];
+    let b = after[key];
     if (!a || !b) {
       diffs.push(`${key}: ${a ? "removed" : "added"}`);
       continue;
     }
     const animated = a["animation-name"] !== "none" || b["animation-name"] !== "none";
+    a = normalise(a);
+    b = normalise(b);
     for (const prop of Object.keys(a)) {
       if (a[prop] === b[prop]) continue;
       // Motion is timing-dependent (a pill enables its transition after the first

@@ -1,0 +1,69 @@
+import { cva, type VariantProps } from "class-variance-authority";
+
+/**
+ * Button: flat Geist on the web (≥961px), an iOS pill on the PWA (≤960px).
+ *
+ * Context, set by the container rather than the caller:
+ * - `[data-large-controls]` (dialog panel, sign-in panel): 36px on the web.
+ * - `[data-dialog-footer]` at ≤640px, `[data-stretch-buttons]` on the PWA: full width.
+ *
+ * Kept as before on purpose: PWA buttons have no horizontal padding (the old
+ * rule used an undefined `--space-5`); see .kiro/specs/tailwind-migration.
+ * The press scale on the PWA still comes from `as-press` until task 4.
+ */
+export const button = cva(
+  [
+    "inline-flex items-center justify-center gap-2 border border-solid whitespace-nowrap no-underline font-sans",
+    "font-medium focus-visible:outline-none focus-visible:shadow-focus",
+    "web:transition-[background-color,border-color,color] web:duration-(--duration-state) web:ease-standard",
+    "web:rounded-sm pwa:rounded-full pwa:font-semibold pwa:[-webkit-tap-highlight-color:transparent]",
+    "web:in-data-large-controls:h-(--control-height-lg) web:in-data-large-controls:text-[14px]",
+    "max-[640px]:in-data-dialog-footer:w-full pwa:in-data-stretch-buttons:w-full",
+    "disabled:border-transparent aria-disabled:border-transparent disabled:text-text-disabled aria-disabled:text-text-disabled",
+    "web:disabled:bg-disabled-bg web:aria-disabled:bg-disabled-bg",
+    "pwa:disabled:bg-ios-fill-tertiary pwa:aria-disabled:bg-ios-fill-tertiary pwa:disabled:shadow-none pwa:aria-disabled:shadow-none",
+  ],
+  {
+    variants: {
+      variant: {
+        primary: [
+          "border-primary bg-primary text-on-primary pwa:border-transparent",
+          "web:not-disabled:hover:border-primary-hover web:not-disabled:hover:bg-primary-hover",
+          "web:not-disabled:active:border-primary-active web:not-disabled:active:bg-primary-active",
+          "pwa:not-disabled:active:brightness-92",
+        ],
+        secondary: [
+          "web:border-border web:bg-surface text-text",
+          "web:not-disabled:hover:bg-hover web:not-disabled:active:bg-active",
+          "pwa:border-glass-edge pwa:glass-thin pwa:shadow-glass-rim pwa:text-ios-tint-text",
+          "pwa:not-disabled:active:bg-ios-fill-tertiary",
+        ],
+        tertiary: [
+          "border-transparent bg-transparent text-text pwa:text-ios-tint-text",
+          "web:not-disabled:hover:bg-hover pwa:not-disabled:active:bg-ios-fill-quaternary",
+        ],
+        danger: [
+          "border-danger bg-danger text-on-danger pwa:border-transparent",
+          "web:not-disabled:hover:brightness-90",
+        ],
+      },
+      size: {
+        sm: [
+          "h-(--control-height-sm) px-(--control-padding-sm)",
+          "web:text-copy-13 pwa:min-h-9 pwa:px-4 pwa:text-[15px]/[22px]",
+        ],
+        md: [
+          "h-(--control-height-md) px-(--control-padding-md)",
+          "web:text-copy-13 pwa:min-h-11 pwa:px-0 pwa:text-[16px]/[22px]",
+        ],
+        lg: [
+          "h-(--control-height-lg) px-(--control-padding-lg)",
+          "web:text-[14px]/[18px] pwa:min-h-[50px] pwa:px-0 pwa:text-[16px]/[22px]",
+        ],
+      },
+    },
+    defaultVariants: { variant: "secondary", size: "md" },
+  },
+);
+
+export type ButtonVariants = VariantProps<typeof button>;

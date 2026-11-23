@@ -57,7 +57,7 @@ export function LoginPage() {
           <span className="as-brand__name">AstralSync</span>
         </div>
 
-        <div className="as-login__panel">
+        <div className="as-login__panel" data-large-controls="">
           <p className="as-kicker">Self-hosted vault</p>
           <h1 className="as-login__title">Sign in</h1>
           <p className="as-login__description">
@@ -65,7 +65,7 @@ export function LoginPage() {
             browser.
           </p>
 
-          <form className="as-login__form" onSubmit={handleSubmit}>
+          <form className="as-login__form" data-stretch-buttons="" onSubmit={handleSubmit}>
             <div className="as-field">
               <label className="as-label" htmlFor="login-email">
                 Email

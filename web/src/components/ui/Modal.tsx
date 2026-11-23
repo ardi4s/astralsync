@@ -219,6 +219,7 @@ export function Modal({
       <div
         ref={panelRef}
         className="as-dialog__panel"
+        data-large-controls=""
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -274,7 +275,7 @@ export function Modal({
           <p className="as-dialog__description as-dialog__description--bar">{description}</p>
         ) : null}
         {children}
-        {footer ? <div className="as-dialog__footer">{footer}</div> : null}
+        {footer ? <div className="as-dialog__footer" data-dialog-footer="">{footer}</div> : null}
       </div>
     </div>,
     document.body,

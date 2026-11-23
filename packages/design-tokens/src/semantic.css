@@ -44,6 +44,10 @@
   --color-danger-bg: var(--geist-light-red-100);
   --color-code-bg: var(--geist-gray-alpha-100);
   --color-overlay: rgb(0 0 0 / 0.4);
+  /* Button fills that have no other semantic name. */
+  --color-primary-hover: var(--geist-gray-800);
+  --color-primary-active: var(--geist-gray-700);
+  --color-disabled-bg: var(--geist-gray-100);
   --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
 }
 

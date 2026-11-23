@@ -38,6 +38,9 @@
   --color-danger-bg: var(--color-danger-bg);
   --color-code-bg: var(--color-code-bg);
   --color-overlay: var(--color-overlay);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-active: var(--color-primary-active);
+  --color-disabled-bg: var(--color-disabled-bg);
 
   /* iOS roles; defined only at ≤960px, so use them with `pwa:`. */
   --color-ios-tint: var(--ios-tint);

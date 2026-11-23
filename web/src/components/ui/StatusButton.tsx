@@ -1,5 +1,6 @@
 import { LoaderCircle } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { cn } from "../../lib/cn";
 import { Button } from "./Button";
 
 export type ButtonStatus = "idle" | "pending" | "success";
@@ -28,7 +29,11 @@ export function StatusButton({
   return (
     <Button
       {...props}
-      className={`as-status-button ${className}`.trim()}
+      className={cn(
+        "as-status-button",
+        (props.variant ?? "secondary") === "secondary" && "data-[status=success]:text-success",
+        className,
+      )}
       data-status={status}
       aria-busy={status === "pending" || undefined}
       disabled={disabled || status !== "idle"}
