@@ -222,18 +222,6 @@
     background: transparent;
   }
 
-  .as-navbar__side .as-navbtn:not(.as-navbtn--danger) {
-    color: var(--ios-tint-text);
-  }
-
-  .as-navbar__side .as-navbtn--danger {
-    color: var(--color-danger-text);
-  }
-
-  .as-navbar__side .as-navbtn:disabled {
-    color: var(--color-text-disabled);
-  }
-
   /* Large title and subtitle read as iOS labels. */
   .as-page-subtitle {
     color: var(--color-text-secondary);

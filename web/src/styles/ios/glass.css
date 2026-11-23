@@ -187,17 +187,6 @@
     padding: 0 var(--space-1);
   }
 
-  .as-navbar__side .as-navbtn {
-    min-height: 42px;
-    padding: 0 var(--space-3);
-    font-size: 15px;
-  }
-
-  .as-navbar__side .as-navbtn--icon {
-    min-width: 42px;
-    padding: 0;
-  }
-
   /* ---- Selection toolbar: same capsule as the tab bar ---- */
   .as-select-toolbar {
     right: var(--as-glass-inset-end);
@@ -273,33 +262,6 @@
     box-shadow: var(--shadow-glass);
     -webkit-backdrop-filter: var(--glass-blur-chrome);
     backdrop-filter: var(--glass-blur-chrome);
-  }
-
-  /* Sheet / dialog panel and menu: thick glass. */
-  .as-dialog__panel,
-  .as-menu {
-    border: 1px solid var(--material-glass-edge);
-    background: var(--material-glass-thick);
-    box-shadow: var(--shadow-glass-sheet);
-    -webkit-backdrop-filter: var(--glass-blur-thick);
-    backdrop-filter: var(--glass-blur-thick);
-  }
-
-  .as-dialog__panel {
-    border-radius: var(--radius-lg);
-  }
-
-  .as-menu {
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-glass);
-  }
-
-  .as-dialog__backdrop {
-    background: var(--color-overlay);
-  }
-
-  .as-sheet-action {
-    border-top-color: var(--color-border);
   }
 
   /* Toasts */
@@ -403,8 +365,6 @@
     .as-stats,
     .as-bookmarklet,
     .as-ptr__badge,
-    .as-dialog__panel,
-    .as-menu,
     .as-toast,
     .as-page-search .as-input,
     .as-button--secondary,
@@ -430,8 +390,6 @@
   .as-stats,
   .as-bookmarklet,
   .as-ptr__badge,
-  .as-dialog__panel,
-  .as-menu,
   .as-toast,
   .as-page-search .as-input,
   .as-button--secondary,

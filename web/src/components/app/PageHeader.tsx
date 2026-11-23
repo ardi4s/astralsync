@@ -101,11 +101,11 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
   return (
     <>
       <div ref={barRef} className="as-navbar" data-collapsed={collapsed ? "true" : "false"}>
-        <div className="as-navbar__side as-navbar__side--start">{leading}</div>
+        <div className="as-navbar__side as-navbar__side--start" data-navbar-side="">{leading}</div>
         <span className="as-navbar__title" aria-hidden="true">
           {title}
         </span>
-        <div className="as-navbar__side as-navbar__side--end">{trailing}</div>
+        <div className="as-navbar__side as-navbar__side--end" data-navbar-side="">{trailing}</div>
       </div>
       <header className="as-page-header as-page-header--large">
         <h1 ref={titleRef} className="as-page-title">

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { Button } from "./Button";
-import { Modal } from "./Modal";
+import { Button } from "../Button";
+import { Modal } from "../Modal";
+import { confirmBody } from "./ConfirmDialog.styles";
 
 type ConfirmDialogProps = {
   open: boolean;
@@ -40,7 +41,7 @@ export function ConfirmDialog({
         </>
       }
     >
-      <div className="as-muted">{children}</div>
+      <div className={confirmBody()}>{children}</div>
     </Modal>
   );
 }

@@ -1,60 +1,10 @@
 /*
- * iOS-style primitives (Phase A): NavBarButton, InsetList, SegmentedControl,
- * ActionMenu checks, and the phone sheet. Tokens only.
+ * What is left of the iOS primitives after the move to `*.styles.ts`: InsetList
+ * rows (pages still build them), the sheet entrance animation, and the
+ * `.as-button` rules (see below). Tokens only.
  */
 
-/* ---- NavBarButton / menu trigger in the navigation bar ---- */
-.as-navbtn {
-  display: inline-flex;
-  min-width: 44px;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  border: 0;
-  background: transparent;
-  padding: 0 var(--space-2);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 16px;
-  line-height: 22px;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: opacity 100ms var(--as-ease-out);
-}
-
-.as-navbtn:active {
-  opacity: 0.5;
-}
-
-.as-navbtn:focus-visible {
-  outline: none;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--focus-ring);
-}
-
-.as-navbtn:disabled {
-  color: var(--color-text-disabled);
-  cursor: default;
-  opacity: 1;
-}
-
-.as-navbtn--icon {
-  padding: 0;
-}
-
-.as-navbtn--strong {
-  font-weight: 600;
-}
-
-.as-navbtn--danger {
-  color: var(--color-danger-text);
-}
-
 /* ---- InsetList rows (the group, heading and footer are InsetList.styles.ts) ---- */
-
 .as-inset__header {
   margin: 0;
   color: var(--color-text-secondary);
@@ -178,76 +128,12 @@ button.as-inset__main {
   color: var(--color-danger-text);
 }
 
-/* ---- ActionMenu: checked option ---- */
-.as-menu__check,
-.as-sheet-action__check {
-  flex: 0 0 auto;
-  margin-left: auto;
-}
-
 /* ---- Sheets ---- */
-.as-dialog__grabber {
-  display: none;
-}
 
 @media (max-width: 640px) {
-  .as-dialog__panel::before {
-    display: none;
-  }
-
+  /* Layout and look: Modal.styles.ts. The entrance animation stays until task 4. */
   .as-dialog__panel {
-    padding-top: 0;
     animation: as-sheet-in var(--duration-overlay) var(--as-ease-out);
-  }
-
-  /* Dragging the grabber or header moves the sheet; scrolling stays in the body. */
-  .as-dialog__drag {
-    touch-action: none;
-  }
-
-  .as-dialog__grabber {
-    display: flex;
-    height: 24px;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .as-dialog__grabber::before {
-    width: 36px;
-    height: 5px;
-    border-radius: var(--radius-full);
-    background: var(--color-border-strong);
-    content: "";
-  }
-
-  .as-dialog__header--bar {
-    display: grid;
-    grid-template-columns: minmax(64px, 1fr) auto minmax(64px, 1fr);
-    align-items: center;
-    margin-bottom: var(--space-2);
-  }
-
-  .as-dialog__header--bar .as-dialog__title {
-    font-size: var(--type-heading-16-font-size);
-    line-height: var(--type-heading-16-line-height);
-    text-align: center;
-  }
-
-  .as-dialog__header--bar .as-navbtn {
-    margin-inline: calc(-1 * var(--space-2));
-  }
-
-  .as-dialog__header--bar .as-navbtn:first-child {
-    justify-self: start;
-  }
-
-  .as-dialog__header--bar .as-navbtn:last-child {
-    justify-self: end;
-  }
-
-  .as-dialog__description--bar {
-    margin: 0 0 var(--space-3);
-    text-align: center;
   }
 }
 
@@ -262,7 +148,6 @@ button.as-inset__main {
     animation: none;
   }
 
-  .as-navbtn,
   .as-inset__row {
     transition: none;
   }

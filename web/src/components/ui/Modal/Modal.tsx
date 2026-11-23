@@ -8,10 +8,22 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
-import { PHONE_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
-import { haptic } from "../../lib/haptics";
-import { sheetDismissDuration, translateYFromMatrix } from "../../lib/motion";
-import { useTransientBack } from "../../lib/useTransientBack";
+import { PHONE_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
+import { haptic } from "../../../lib/haptics";
+import { sheetDismissDuration, translateYFromMatrix } from "../../../lib/motion";
+import { useTransientBack } from "../../../lib/useTransientBack";
+import { navBarButton } from "../NavBarButton";
+import {
+  dialogBackdrop,
+  dialogDescription,
+  dialogDrag,
+  dialogFooter,
+  dialogGrabber,
+  dialogHeader,
+  dialogPanel,
+  dialogRoot,
+  dialogTitle,
+} from "./Modal.styles";
 import { flickVelocity, sheetOffset, shouldDismissSheet, type DragSample } from "./sheetDrag";
 
 type ModalProps = {
@@ -208,42 +220,42 @@ export function Modal({
   // the row's stacking context and sit under the fixed tab bar.
   return createPortal(
     <div
-      className="as-dialog"
+      className={dialogRoot()}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
       onKeyDown={handleKeyDown}
     >
-      <div ref={backdropRef} className="as-dialog__backdrop" aria-hidden="true" />
+      <div ref={backdropRef} className={`${dialogBackdrop()} as-dialog__backdrop`} aria-hidden="true" />
       <div
         ref={panelRef}
-        className="as-dialog__panel"
+        className={`${dialogPanel()} as-dialog__panel`}
         data-large-controls=""
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
       >
         <div
-          className="as-dialog__drag"
+          className={dialogDrag()}
           onPointerDown={onDragStart}
           onPointerMove={onDragMove}
           onPointerUp={onDragEnd}
           onPointerCancel={onDragEnd}
         >
-          <div className="as-dialog__grabber" aria-hidden="true" />
+          <div className={dialogGrabber()} aria-hidden="true" />
           {barHeader ? (
-            <div className="as-dialog__header as-dialog__header--bar">
-              <button type="button" className="as-navbtn" onClick={onClose}>
+            <div className={dialogHeader({ bar: true })} data-bar-header="">
+              <button type="button" className={navBarButton()} onClick={onClose}>
                 Cancel
               </button>
-              <h2 className="as-dialog__title" id={titleId}>
+              <h2 className={dialogTitle({ bar: true })} id={titleId}>
                 {title}
               </h2>
               <button
                 type={confirmForm ? "submit" : "button"}
                 form={confirmForm}
-                className="as-navbtn as-navbtn--strong"
+                className={navBarButton({ strong: true })}
                 onClick={confirmForm ? undefined : onConfirm}
                 disabled={confirmDisabled || confirmPending}
                 aria-busy={confirmPending || undefined}
@@ -253,12 +265,12 @@ export function Modal({
               </button>
             </div>
           ) : (
-            <div className="as-dialog__header">
+            <div className={dialogHeader()}>
               <div>
-                <h2 className="as-dialog__title" id={titleId}>
+                <h2 className={dialogTitle()} id={titleId}>
                   {title}
                 </h2>
-                {description ? <p className="as-dialog__description">{description}</p> : null}
+                {description ? <p className={dialogDescription()}>{description}</p> : null}
               </div>
               <button
                 type="button"
@@ -272,10 +284,10 @@ export function Modal({
           )}
         </div>
         {barHeader && description ? (
-          <p className="as-dialog__description as-dialog__description--bar">{description}</p>
+          <p className={dialogDescription({ bar: true })}>{description}</p>
         ) : null}
         {children}
-        {footer ? <div className="as-dialog__footer" data-dialog-footer="">{footer}</div> : null}
+        {footer ? <div className={dialogFooter()} data-dialog-footer="">{footer}</div> : null}
       </div>
     </div>,
     document.body,

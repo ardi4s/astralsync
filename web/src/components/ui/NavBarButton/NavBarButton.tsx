@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { PushLink } from "./PushLink";
+import { cn } from "../../../lib/cn";
+import { PushLink } from "../PushLink";
+import { navBarButton } from "./NavBarButton.styles";
 
 type NavBarButtonProps = {
   /** Visible text, for example "Done". Omit for an icon-only button. */
@@ -36,16 +38,12 @@ export function NavBarButton({
   transition = "back",
   "aria-label": ariaLabel,
 }: NavBarButtonProps) {
-  const classes = [
-    "as-navbtn",
+  // `as-press--bar` owns the press fade on the PWA until task 4 (ios/motion.css).
+  const classes = cn(
+    navBarButton({ icon: Boolean(icon && !children), strong: Boolean(strong), destructive: Boolean(destructive) }),
     "as-press--bar",
-    icon && !children ? "as-navbtn--icon" : "",
-    strong ? "as-navbtn--strong" : "",
-    destructive ? "as-navbtn--danger" : "",
     className,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
   const content = (
     <>
       {icon}

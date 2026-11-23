@@ -9,8 +9,20 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { PHONE_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
-import { Modal } from "./Modal";
+import { cn } from "../../../lib/cn";
+import { PHONE_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
+import { Modal } from "../Modal";
+import { navBarButton } from "../NavBarButton";
+import {
+  dropdownChevron,
+  dropdownTrigger,
+  menuCheck,
+  menuItem,
+  menuPopover,
+  menuSeparator,
+  sheetAction,
+  sheetActions,
+} from "./ActionMenu.styles";
 
 export type MenuItem = {
   id: string;
@@ -193,9 +205,9 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
       type="button"
       className={
         custom?.kind === "dropdown"
-          ? `as-dropdown ${custom.className ?? ""}`.trim()
+          ? cn(dropdownTrigger(), custom.className)
           : custom
-            ? `as-navbtn as-navbtn--menu${custom.text ? "" : " as-navbtn--icon"} ${custom.className ?? ""}`.trim()
+            ? cn(navBarButton({ icon: !custom.text, transition: "always" }), custom.className)
             : "as-row-menu"
       }
       aria-label={label}
@@ -206,8 +218,8 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
       {custom?.kind === "dropdown" ? (
         <>
           {custom.icon}
-          <span className="as-dropdown__value">{custom.text}</span>
-          <ChevronDown className="as-dropdown__chevron" size={14} aria-hidden="true" />
+          <span>{custom.text}</span>
+          <ChevronDown className={dropdownChevron()} size={14} aria-hidden="true" />
         </>
       ) : custom ? (
         <>
@@ -225,12 +237,12 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
       <>
         {trigger}
         <Modal open={open} onClose={() => setOpen(false)} title={title} description={description}>
-          <ul className="as-sheet-actions">
+          <ul className={sheetActions()}>
             {items.map((item) => (
               <li key={item.id}>
                 {item.href ? (
                   <a
-                    className="as-sheet-action"
+                    className={sheetAction()}
                     href={item.href}
                     target="_blank"
                     rel="noreferrer"
@@ -242,14 +254,14 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
                 ) : (
                   <button
                     type="button"
-                    className={`as-sheet-action${item.danger ? " as-sheet-action--danger" : ""}`}
+                    className={sheetAction({ danger: Boolean(item.danger) })}
                     aria-pressed={item.checked}
                     onClick={() => choose(item)}
                   >
                     {item.icon}
                     {item.label}
                     {item.checked ? (
-                      <Check className="as-sheet-action__check" size={16} aria-hidden="true" />
+                      <Check className={menuCheck()} size={16} aria-hidden="true" />
                     ) : null}
                   </button>
                 )}
@@ -276,7 +288,7 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
         ? createPortal(
             <div
               ref={menuRef}
-              className="as-menu as-popover"
+              className={`${menuPopover()} as-popover`}
               role="menu"
               aria-label={label}
               onKeyDown={onMenuKeyDown}
@@ -295,12 +307,12 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
             >
               {items.map((item) => (
                 <div key={item.id}>
-                  {item.separatorBefore ? <div className="as-menu__separator" role="separator" /> : null}
+                  {item.separatorBefore ? <div className={menuSeparator()} role="separator" /> : null}
                   {item.href ? (
                     <a
                       role="menuitem"
                       tabIndex={-1}
-                      className="as-menu__item"
+                      className={`${menuItem()} as-menu__item`}
                       href={item.href}
                       target="_blank"
                       rel="noreferrer"
@@ -315,13 +327,13 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
                       role={itemRole(item)}
                       aria-checked={item.checked}
                       tabIndex={-1}
-                      className={`as-menu__item${item.danger ? " as-menu__item--danger" : ""}`}
+                      className={`${menuItem({ danger: Boolean(item.danger) })} as-menu__item`}
                       onClick={() => choose(item)}
                     >
                       {item.icon}
                       {item.label}
                       {item.checked ? (
-                        <Check className="as-menu__check" size={14} aria-hidden="true" />
+                        <Check className={menuCheck()} size={14} aria-hidden="true" />
                       ) : null}
                     </button>
                   )}

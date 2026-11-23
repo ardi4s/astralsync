@@ -534,56 +534,6 @@ body {
 }
 
 /* Dropdown trigger (ActionMenu kind="dropdown"): replaces native <select>. */
-.as-dropdown {
-  display: inline-flex;
-  height: var(--control-height-sm);
-  align-items: center;
-  gap: var(--space-1);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  padding: 0 var(--space-2) 0 var(--space-3);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 13px;
-  line-height: 18px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color var(--duration-state) var(--ease-standard),
-    border-color var(--duration-state) var(--ease-standard);
-}
-
-.as-dropdown:hover {
-  border-color: var(--color-border-strong);
-  background: var(--color-hover);
-}
-
-.as-dropdown:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.as-dropdown[aria-expanded="true"] {
-  border-color: var(--color-border-strong);
-  background: var(--color-hover);
-}
-
-.as-dropdown__chevron {
-  color: var(--color-text-muted);
-  transition: transform var(--duration-state) var(--ease-standard);
-}
-
-.as-dropdown[aria-expanded="true"] .as-dropdown__chevron {
-  transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-dropdown,
-  .as-dropdown__chevron {
-    transition: none;
-  }
-}
 
 /* A two-state toggle pill, e.g. "Active only". */
 .as-toggle-chip {
@@ -1862,40 +1812,6 @@ summary {
   line-height: 18px;
 }
 
-.as-sheet-actions {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.as-sheet-action {
-  display: flex;
-  width: 100%;
-  min-height: 48px;
-  align-items: center;
-  gap: var(--space-3);
-  border: 0;
-  border-top: 1px solid var(--color-border-subtle);
-  background: transparent;
-  padding: 0 var(--space-1);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 15px;
-  line-height: 20px;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.as-sheet-action:active {
-  background: var(--color-hover);
-}
-
-.as-sheet-action--danger {
-  color: var(--color-danger-text);
-}
-
 @media (max-width: 960px) {
   /* Status bar and home indicator areas in the installed app. */
   .as-topbar {
@@ -2033,39 +1949,9 @@ summary {
 
 /* Phones: bottom sheets, one action button per row. */
 @media (max-width: 640px) {
-  .as-dialog {
-    place-items: end center;
-    padding: 0;
-  }
-
+  /* Layout and look: Modal.styles.ts. The entrance animation stays until task 4. */
   .as-dialog__panel {
-    width: 100%;
-    max-height: 92dvh;
-    border-right: 0;
-    border-bottom: 0;
-    border-left: 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    padding: var(--space-4) var(--space-4) calc(var(--space-4) + env(safe-area-inset-bottom));
-    overscroll-behavior: contain;
     animation: as-sheet-up var(--duration-popover) var(--ease-standard);
-  }
-
-  .as-dialog__panel::before {
-    display: block;
-    width: 36px;
-    height: 4px;
-    margin: calc(-1 * var(--space-3)) auto var(--space-3);
-    border-radius: var(--radius-full);
-    background: var(--color-border-strong);
-    content: "";
-  }
-
-  .as-dialog__footer {
-    flex-direction: column-reverse;
-  }
-
-  .as-dialog__footer .as-button {
-    width: 100%;
   }
 
   .as-card__actions,
@@ -2247,41 +2133,6 @@ summary {
 .as-row-menu[aria-expanded="true"] {
   background: transparent;
   color: var(--color-text);
-}
-
-.as-popover {
-  position: fixed;
-  z-index: var(--z-dropdown);
-  min-width: 220px;
-}
-
-.as-menu__item {
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.as-menu__item svg {
-  flex: 0 0 auto;
-  color: var(--color-text-secondary);
-}
-
-.as-menu__item--danger svg {
-  color: inherit;
-}
-
-.as-menu__separator {
-  height: 1px;
-  margin: var(--space-1) calc(-1 * var(--space-1));
-  background: var(--color-border-subtle);
-}
-
-.as-sheet-action svg {
-  flex: 0 0 auto;
-  color: var(--color-text-secondary);
-}
-
-.as-sheet-action--danger svg {
-  color: inherit;
 }
 
 /* The chip over a cover keeps its own position: absolute. */
