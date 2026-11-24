@@ -28,7 +28,6 @@
      the bookmarklet well and the pull-to-refresh badge. */
   .as-empty-panel,
   .as-bulk-bar,
-  .as-stats,
   .as-bookmarklet {
     border-color: var(--material-glass-edge);
     border-radius: var(--radius-lg);
@@ -95,7 +94,6 @@
     .as-select-toolbar,
     .as-empty-panel,
     .as-bulk-bar,
-    .as-stats,
     .as-bookmarklet,
     .as-page-search .as-input,
     .as-button--secondary,
@@ -110,7 +108,6 @@
   .as-select-toolbar,
   .as-empty-panel,
   .as-bulk-bar,
-  .as-stats,
   .as-bookmarklet,
   .as-page-search .as-input,
   .as-button--secondary,

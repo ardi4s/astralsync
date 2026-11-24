@@ -9,17 +9,37 @@ import {
   Plus,
 } from "lucide-react";
 import { useState } from "react";
+import { QuietLink } from "../components/ui/QuietLink";
+import { StatCard } from "../components/app/StatCard";
+import { cn } from "../lib/cn";
+import { button } from "../components/ui/Button";
 import { PushLink } from "../components/ui/PushLink";
 import { getOverview } from "../lib/api";
 import { errorMessage, formatNumber, formatRelativeTime, hostname } from "../lib/format";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { PageHeader } from "../components/app/PageHeader";
-import { RollingNumber } from "../components/ui/RollingNumber";
 import { Button } from "../components/ui/Button";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
 import { NavBarButton } from "../components/ui/NavBarButton";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
+import {
+  emptyBody,
+  emptyDescription,
+  emptyPanel,
+  emptyTitle,
+} from "../components/ui/StateViews/StateViews.styles";
+import * as styles from "./OverviewPage.styles";
+
+const {
+  home, homeStats, homeStat, homeStatValue, homeStatLabel, page, stats, grid, section,
+  sectionHeader, sectionTitle, sectionDescription, stack, recentList, recentItem, recentIcon,
+  recentMain, recentTitle, recentUrl, recentTime, deviceList, deviceRow, deviceMain, deviceName,
+  muted, status, statusDot, timeline, timelineItem, rowTitle, rowMeta, quickPanel, quickHeader,
+  quickLinks,
+} = styles;
+
+const countText = (n: number | undefined) => (typeof n === "number" ? formatNumber(n) : "—");
 
 export function OverviewPage() {
   const [adding, setAdding] = useState(false);
@@ -44,19 +64,19 @@ export function OverviewPage() {
         {overview.isError ? (
           <ErrorState message={errorMessage(overview.error)} onRetry={() => overview.refetch()} />
         ) : null}
-        <div className="as-home">
-          <section className="as-home__stats" aria-label="Vault summary">
+        <div className={home()}>
+          <section className={homeStats()} aria-label="Vault summary">
             {[
               ["Bookmarks", counts?.bookmarks],
               ["History", counts?.history],
               ["Open tabs", counts?.tabs],
               ["Devices", counts?.devices],
             ].map(([label, value]) => (
-              <div className="as-home__stat" key={label}>
-                <p className="as-home__stat-value">
+              <div className={homeStat()} key={label}>
+                <p className={homeStatValue()}>
                   {typeof value === "number" ? formatNumber(value) : "—"}
                 </p>
-                <p className="as-home__stat-label">{label}</p>
+                <p className={homeStatLabel()}>{label}</p>
               </div>
             ))}
           </section>
@@ -67,9 +87,9 @@ export function OverviewPage() {
             <InsetList
               header="Recently saved"
               headerAction={
-                <PushLink className="as-link as-link--quiet" to="/bookmarks">
+                <QuietLink to="/bookmarks">
                   See All
-                </PushLink>
+                </QuietLink>
               }
             >
               {overview.data.recentBookmarks.map((bookmark) => (
@@ -95,9 +115,9 @@ export function OverviewPage() {
           <InsetList
             header="Paired devices"
             headerAction={
-              <PushLink className="as-link as-link--quiet" to="/devices">
+              <QuietLink to="/devices">
                 See All
-              </PushLink>
+              </QuietLink>
             }
           >
             {overview.data?.devices.length ? (
@@ -120,9 +140,9 @@ export function OverviewPage() {
           <InsetList
             header="Recent activity"
             headerAction={
-              <PushLink className="as-link as-link--quiet" to="/history">
+              <QuietLink to="/history">
                 See All
-              </PushLink>
+              </QuietLink>
             }
           >
             {overview.data?.recentHistory.length ? (
@@ -155,7 +175,7 @@ export function OverviewPage() {
         description="Your curated bookmarks, recent history, and open tabs across paired browsers."
         actions={
           <>
-            <PushLink className="as-button as-button--secondary" to="/bookmarks?folder=inbox">
+            <PushLink className={button({ variant: "secondary" })} to="/bookmarks?folder=inbox">
               <Inbox size={16} aria-hidden="true" />
               Open inbox
             </PushLink>
@@ -171,70 +191,54 @@ export function OverviewPage() {
         <ErrorState message={errorMessage(overview.error)} onRetry={() => overview.refetch()} />
       ) : null}
 
-      <div className="as-overview">
-        <section className="as-stats" aria-label="Vault summary">
-          <div className="as-stat" data-appear="">
-            <p className="as-stat__label">Bookmarks</p>
-            <p className="as-stat__value"><RollingNumber value={counts ? formatNumber(counts.bookmarks) : "—"} className="[--roll-line:32px]" /></p>
-            <p className="as-stat__detail">Curated and synced</p>
-          </div>
-          <div className="as-stat" data-appear="">
-            <p className="as-stat__label">History events</p>
-            <p className="as-stat__value"><RollingNumber value={counts ? formatNumber(counts.history) : "—"} className="[--roll-line:32px]" /></p>
-            <p className="as-stat__detail">Read-only, searchable</p>
-          </div>
-          <div className="as-stat" data-appear="">
-            <p className="as-stat__label">Open tabs</p>
-            <p className="as-stat__value"><RollingNumber value={counts ? formatNumber(counts.tabs) : "—"} className="[--roll-line:32px]" /></p>
-            <p className="as-stat__detail">Ephemeral snapshots</p>
-          </div>
-          <div className="as-stat" data-appear="">
-            <p className="as-stat__label">Devices</p>
-            <p className="as-stat__value"><RollingNumber value={counts ? formatNumber(counts.devices) : "—"} className="[--roll-line:32px]" /></p>
-            <p className="as-stat__detail">Paired browsers</p>
-          </div>
+      <div className={page()}>
+        <section className={stats()} aria-label="Vault summary">
+          <StatCard label="Bookmarks" value={countText(counts?.bookmarks)} detail="Curated and synced" />
+          <StatCard label="History events" value={countText(counts?.history)} detail="Read-only, searchable" />
+          <StatCard label="Open tabs" value={countText(counts?.tabs)} detail="Ephemeral snapshots" />
+          <StatCard label="Devices" value={countText(counts?.devices)} detail="Paired browsers" />
         </section>
 
-        <div className="as-overview__grid">
-          <section className="as-section">
-            <div className="as-section__header">
+        <div className={grid()}>
+          <section className={section()}>
+            <div className={sectionHeader()}>
               <div>
-                <h2 className="as-section__title">Recently saved</h2>
-                <p className="as-section__description">Latest bookmarks across every folder.</p>
+                <h2 className={sectionTitle()}>Recently saved</h2>
+                <p className={sectionDescription()}>Latest bookmarks across every folder.</p>
               </div>
-              <PushLink className="as-link as-link--quiet" to="/bookmarks">
+              <QuietLink to="/bookmarks">
                 View all <ArrowUpRight size={14} aria-hidden="true" />
-              </PushLink>
+              </QuietLink>
             </div>
 
             {overview.isLoading ? (
               <LoadingRows rows={5} />
             ) : overview.data?.recentBookmarks.length ? (
-              <div className="as-recent-list">
+              <div className={recentList()}>
                 {overview.data.recentBookmarks.map((bookmark) => (
                   <a
-                    className="as-recent-item"
+                    className={recentItem()}
                     href={bookmark.url}
                     target="_blank"
                     rel="noreferrer"
                     key={bookmark.id}
                   >
-                    <Bookmark className="as-recent-item__icon" size={16} aria-hidden="true" />
-                    <span className="as-recent-item__main">
-                      <span className="as-recent-item__title">{bookmark.title}</span>
-                      <span className="as-recent-item__url">{hostname(bookmark.url)}</span>
+                    <Bookmark className={recentIcon()} size={16} aria-hidden="true" />
+                    <span className={recentMain()}>
+                      <span className={recentTitle()}>{bookmark.title}</span>
+                      <span className={recentUrl()}>{hostname(bookmark.url)}</span>
                     </span>
-                    <span className="as-recent-item__time">
+                    <span className={recentTime()}>
                       {formatRelativeTime(bookmark.createdAt)}
                     </span>
                   </a>
                 ))}
               </div>
             ) : (
-              <div className="as-empty-panel">
-                <div className="as-empty">
-                  <h2 className="as-empty__title">Nothing stitched here yet</h2>
-                  <p className="as-empty__description">
+              <div className={emptyPanel()}>
+                <div className={emptyBody()}>
+                  <h2 className={emptyTitle()}>Nothing stitched here yet</h2>
+                  <p className={emptyDescription()}>
                     Save a link, promote history, or share a page from Android.
                   </p>
                   <Button variant="primary" onClick={() => setAdding(true)}>
@@ -246,88 +250,84 @@ export function OverviewPage() {
             )}
           </section>
 
-          <aside className="as-stack">
-            <section className="as-section">
-              <div className="as-section__header">
+          <aside className={stack()}>
+            <section className={section()}>
+              <div className={sectionHeader()}>
                 <div>
-                  <h2 className="as-section__title">Paired devices</h2>
-                  <p className="as-section__description">Last heartbeat per browser.</p>
+                  <h2 className={sectionTitle()}>Paired devices</h2>
+                  <p className={sectionDescription()}>Last heartbeat per browser.</p>
                 </div>
-                <PushLink className="as-link as-link--quiet" to="/devices">
+                <QuietLink to="/devices">
                   Manage
-                </PushLink>
+                </QuietLink>
               </div>
 
-              <div className="as-device-mini">
+              <div className={deviceList()}>
                 {overview.data?.devices.map((device) => (
-                  <div className="as-device-mini__row" key={device.id}>
-                    <span className="as-device-mini__main">
+                  <div className={deviceRow()} key={device.id}>
+                    <span className={deviceMain()}>
                       <MonitorSmartphone
                         size={16}
-                        className="as-muted"
+                        className={muted()}
                         aria-hidden="true"
                       />
-                      <span className="as-device-mini__name">{device.name}</span>
+                      <span className={deviceName()}>{device.name}</span>
                     </span>
                     <span
-                      className="as-status"
+                      className={status()}
                       title={device.online ? "Online" : "Offline"}
                     >
-                      <span
-                        className={`as-status__dot ${
-                          device.online ? "as-status__dot--success" : ""
-                        }`}
-                      />
+                      <span className={statusDot({ online: device.online })} />
                       {formatRelativeTime(device.lastSeenAt)}
                     </span>
                   </div>
                 ))}
                 {!overview.data?.devices.length && !overview.isLoading ? (
-                  <p className="as-muted" style={{ padding: "16px 0" }}>
+                  <p className={cn(muted(), "py-4")}>
                     No devices paired yet.
                   </p>
                 ) : null}
               </div>
             </section>
 
-            <section className="as-section">
-              <div className="as-section__header">
+            <section className={section()}>
+              <div className={sectionHeader()}>
                 <div>
-                  <h2 className="as-section__title">Recent activity</h2>
-                  <p className="as-section__description">Promotable history, never full content.</p>
+                  <h2 className={sectionTitle()}>Recent activity</h2>
+                  <p className={sectionDescription()}>Promotable history, never full content.</p>
                 </div>
               </div>
 
-              <div className="as-timeline">
+              <div className={timeline()}>
                 {overview.data?.recentHistory.slice(0, 5).map((event) => (
-                  <div className="as-timeline__item" key={event.id}>
-                    <span className="as-row__title">{event.title}</span>
-                    <span className="as-row__meta">
+                  <div className={timelineItem()} key={event.id}>
+                    <span className={rowTitle()}>{event.title}</span>
+                    <span className={rowMeta()}>
                       {event.deviceName} · {formatRelativeTime(event.visitedAt)}
                     </span>
                   </div>
                 ))}
                 {!overview.data?.recentHistory.length && !overview.isLoading ? (
-                  <p className="as-muted">History appears after a browser syncs.</p>
+                  <p className={muted()}>History appears after a browser syncs.</p>
                 ) : null}
               </div>
             </section>
 
-            <section className="as-detail-panel">
-              <div className="as-inline" style={{ justifyContent: "space-between" }}>
-                <span className="as-section__title">Quick actions</span>
-                <PanelsTopLeft size={16} className="as-muted" aria-hidden="true" />
+            <section className={quickPanel()}>
+              <div className={quickHeader()}>
+                <span className={sectionTitle()}>Quick actions</span>
+                <PanelsTopLeft size={16} className={muted()} aria-hidden="true" />
               </div>
-              <div className="as-stack as-stack--tight" style={{ marginTop: 12 }}>
-                <PushLink className="as-link as-link--quiet" to="/tabs">
+              <div className={quickLinks()}>
+                <QuietLink to="/tabs">
                   <PanelsTopLeft size={14} aria-hidden="true" /> Review open tabs
-                </PushLink>
-                <PushLink className="as-link as-link--quiet" to="/history">
+                </QuietLink>
+                <QuietLink to="/history">
                   <Clock3 size={14} aria-hidden="true" /> Search history
-                </PushLink>
-                <PushLink className="as-link as-link--quiet" to="/settings">
+                </QuietLink>
+                <QuietLink to="/settings">
                   <Inbox size={14} aria-hidden="true" /> Set up share shortcuts
-                </PushLink>
+                </QuietLink>
               </div>
             </section>
           </aside>

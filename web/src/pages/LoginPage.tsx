@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { BrandMark } from "../components/app/BrandMark";
+import { StandaloneCard, StandaloneScreen } from "../components/app/StandaloneScreen";
+import { cn } from "../lib/cn";
+import { footer, form, input } from "./LoginPage.styles";
 import { Button } from "../components/ui/Button";
 import { ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -50,71 +52,61 @@ export function LoginPage() {
   }
 
   return (
-    <div className="as-standalone">
-      <div className="as-login">
-        <div className="as-share__brand">
-          <BrandMark size={24} />
-          <span className="as-brand__name">AstralSync</span>
-        </div>
+    <StandaloneScreen>
+      <StandaloneCard
+        kickerText="Self-hosted vault"
+        heading="Sign in"
+        text="Your credentials are exchanged for an HttpOnly session cookie and never stored in the browser."
+      >
+        <form className={form()} data-stretch-buttons="" onSubmit={handleSubmit}>
+          <div className="as-field">
+            <label className="as-label" htmlFor="login-email">
+              Email
+            </label>
+            <input
+              id="login-email"
+              className={cn("as-input", input())}
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+              autoFocus
+              required
+              aria-invalid={error ? "true" : undefined}
+            />
+          </div>
 
-        <div className="as-login__panel" data-large-controls="">
-          <p className="as-kicker">Self-hosted vault</p>
-          <h1 className="as-login__title">Sign in</h1>
-          <p className="as-login__description">
-            Your credentials are exchanged for an HttpOnly session cookie and never stored in the
-            browser.
-          </p>
+          <div className="as-field">
+            <label className="as-label" htmlFor="login-password">
+              Password
+            </label>
+            <input
+              id="login-password"
+              className={cn("as-input", input())}
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              autoComplete="current-password"
+              required
+              aria-invalid={error ? "true" : undefined}
+              aria-describedby={error ? "login-error" : undefined}
+            />
+            {error && (
+              <p className="as-error" id="login-error" role="alert">
+                {error}
+              </p>
+            )}
+          </div>
 
-          <form className="as-login__form" data-stretch-buttons="" onSubmit={handleSubmit}>
-            <div className="as-field">
-              <label className="as-label" htmlFor="login-email">
-                Email
-              </label>
-              <input
-                id="login-email"
-                className="as-input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-                autoFocus
-                required
-                aria-invalid={error ? "true" : undefined}
-              />
-            </div>
+          <Button variant="primary" type="submit" disabled={submitting || loading}>
+            {submitting ? "Signing in…" : "Sign in"}
+          </Button>
+        </form>
 
-            <div className="as-field">
-              <label className="as-label" htmlFor="login-password">
-                Password
-              </label>
-              <input
-                id="login-password"
-                className="as-input"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                autoComplete="current-password"
-                required
-                aria-invalid={error ? "true" : undefined}
-                aria-describedby={error ? "login-error" : undefined}
-              />
-              {error && (
-                <p className="as-error" id="login-error" role="alert">
-                  {error}
-                </p>
-              )}
-            </div>
-
-            <Button variant="primary" type="submit" disabled={submitting || loading}>
-              {submitting ? "Signing in…" : "Sign in"}
-            </Button>
-          </form>
-
-          <p className="as-login__footer">One operator. No cloud account.</p>
-        </div>
-      </div>
-    </div>
+        <p className={footer()}>One operator. No cloud account.</p>
+      </StandaloneCard>
+    </StandaloneScreen>
   );
 }

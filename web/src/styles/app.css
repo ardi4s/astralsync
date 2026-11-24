@@ -56,10 +56,6 @@ body {
   gap: var(--space-4);
 }
 
-.as-stack--tight {
-  gap: var(--space-2);
-}
-
 .as-cluster {
   display: flex;
   flex-wrap: wrap;
@@ -100,59 +96,6 @@ body {
 .as-link--quiet:hover {
   color: var(--color-text);
   text-decoration: underline;
-}
-
-/* Overview */
-.as-overview {
-  display: grid;
-  gap: var(--space-8);
-}
-
-.as-stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.as-stat {
-  min-width: 0;
-  padding: var(--space-4) var(--space-6);
-  border-right: 1px solid var(--color-border);
-}
-
-.as-stat:last-child {
-  border-right: 0;
-}
-
-.as-stat__label {
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.as-stat__value {
-  margin-top: var(--space-1);
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.96px;
-  font-variant-numeric: tabular-nums;
-}
-
-.as-stat__detail {
-  margin-top: var(--space-1);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.as-overview__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
-  align-items: start;
-  gap: var(--space-8);
 }
 
 .as-section {
@@ -234,35 +177,6 @@ body {
   font-size: 12px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.as-device-mini {
-  display: grid;
-  border-top: 1px solid var(--color-border);
-}
-
-.as-device-mini__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: 48px;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.as-device-mini__main {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.as-device-mini__name {
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 20px;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -1391,45 +1305,6 @@ body {
   line-height: 16px;
 }
 
-.as-login {
-  width: min(400px, 100%);
-}
-
-.as-login__panel {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  padding: var(--space-6);
-}
-
-.as-login__title {
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: -0.96px;
-}
-
-.as-login__description {
-  margin-top: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
-}
-
-.as-login__form {
-  display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-6);
-}
-
-.as-login__footer {
-  margin-top: var(--space-4);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-  text-align: center;
-}
-
 /* Share target and loading motion */
 .as-share__status svg {
   flex: 0 0 auto;
@@ -1493,25 +1368,6 @@ body {
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-/* Responsive composition */
-@media (max-width: 1200px) {
-  .as-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .as-stat:nth-child(2) {
-    border-right: 0;
-  }
-
-  .as-stat:nth-child(-n + 2) {
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .as-overview__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 960px) {
   .as-library {
     grid-template-columns: minmax(0, 1fr);
@@ -1546,20 +1402,6 @@ body {
 }
 
 @media (max-width: 600px) {
-  .as-stats {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .as-stat {
-    border-right: 0;
-    border-bottom: 1px solid var(--color-border);
-    padding: var(--space-3) var(--space-4);
-  }
-
-  .as-stat:last-child {
-    border-bottom: 0;
-  }
-
   .as-activity__item {
     grid-template-columns: minmax(0, 1fr);
     padding: var(--space-3) 0;
@@ -1964,9 +1806,7 @@ summary {
   /* Forms you fill in read better one step larger. */
   .as-dialog__panel .as-input,
   .as-dialog__panel .as-select,
-  .as-dialog__panel .as-button,
-  .as-login__panel .as-input,
-  .as-login__panel .as-button {
+  .as-dialog__panel .as-button {
     height: var(--control-height-lg);
     font-size: 14px;
   }

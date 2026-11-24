@@ -125,6 +125,15 @@ do not update the baseline.
 - **Hooks are data attributes now.** `data-tabbar`, `data-navbar`, `data-glass="capsule|search|nav-side|toolbar"`, `data-tab-item`, `data-glass-pill`, `data-nav-link`. `BookmarksPage` carries `data-glass="toolbar"` on the selection toolbar. `styles/pwa/refraction.css` (unlayered, so it beats utilities) holds the liquid-glass rules; `styles/pwa/shell.css` the `--as-glass-*` variables and the phone `html`/`body` background.
 - **Left for tasks 7 to 9:** `ios/page-glass.css` (select toolbar, empty/bulk/stats/bookmarklet panels, the page search pill, `.as-more`), `.as-search` in `app.css` (SearchPage form), and the shared classes that pages still emit (`as-icon-button`, `as-input`, `as-visually-hidden`, `as-link--quiet`, `as-device-row__icon`, `as-brand__name`, `as-status`, `as-inline`, `as-settings__description`).
 
+## Kept on purpose (task 7)
+
+- **New shared pieces:** `components/app/StandaloneScreen` (screen + brand + card; Login, NotFound and RequireAuth use it), `components/app/StatCard` (desktop stat cell), `components/ui/QuietLink` (old `as-link as-link--quiet`). Page classes are in `pages/<Page>.styles.ts`.
+- **ShareTargetPage still emits `as-standalone`, `as-share__*`.** So `ios/auth.css` and the `.as-standalone` rule in `app.css` stay until task 9; only the login parts were removed. `ios/home.css` keeps the Search screen rules (`as-searchbar*`) for task 9; its `as-home*` rules are gone.
+- **LoginPage keeps `as-field`, `as-label`, `as-input`, `as-error`** (design-tokens `components.css`, still used by other pages). The desktop 36px / 14px sign-in input is `web:h-(--control-height-lg) web:text-[14px]` on the input.
+- **Stat strip separators** are position rules (`last:`, `nth-2:`, `nth-[-n+2]:`) with `[border-right:0]` / `[border-bottom:…]` arbitrary properties, so the unset sides keep style `none` like the old shorthand.
+- **`as-link--quiet:hover` was never in a media query**, so `QuietLink` underlines on hover for touch too.
+- Shared rules that stay because other pages emit them: `as-kicker`, `as-stack`, `as-inline`, `as-muted`, `as-link`, `as-section*`, `as-recent-*` (SearchPage), `as-empty-panel` (several pages; its `ios/page-glass.css` block stays).
+
 ## Motion kept as CSS (task 4)
 
 Everything gesture driven or spatial moved to `motion`. What is still CSS, and why:

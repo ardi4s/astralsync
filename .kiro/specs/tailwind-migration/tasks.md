@@ -30,7 +30,7 @@ files) and used Tailwind utilities in five places.
 - [x] 4. Motion audit, then `motion`
 - [x] 5. Toasts on `sonner`
 - [x] 6. Shell and navigation
-- [ ] 7. Overview, Login, Not found
+- [x] 7. Overview, Login, Not found
 - [ ] 8. Library
 - [ ] 9. History, Tabs, Devices, Settings, More, Search, Share target
 - [ ] 10. Remove `app.css` and `styles/ios/`

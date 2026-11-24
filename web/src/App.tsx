@@ -1,6 +1,13 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { AppShellLayout } from "./components/app/AppShellLayout";
+import { StandaloneScreen } from "./components/app/StandaloneScreen";
 import { Button } from "./components/ui/Button";
+import {
+  emptyBody,
+  emptyDescription,
+  emptyTitle,
+} from "./components/ui/StateViews/StateViews.styles";
+import { cn } from "./lib/cn";
 import { useAuth } from "./lib/auth";
 import { BookmarksPage } from "./pages/BookmarksPage";
 import { DevicesPage } from "./pages/DevicesPage";
@@ -14,34 +21,36 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { ShareTargetPage } from "./pages/ShareTargetPage";
 import { TabsPage } from "./pages/TabsPage";
 
+const skeleton = () => "rounded-sm bg-hover";
+
 function RequireAuth() {
   const { me, loading, unreachable, retry } = useAuth();
   const location = useLocation();
 
   if (loading) {
     return (
-      <div className="as-standalone">
-        <div className="as-empty" aria-busy="true">
-          <div className="as-skeleton as-skeleton--title" style={{ width: 180 }} />
-          <div className="as-skeleton as-skeleton--line" style={{ width: 260 }} />
+      <StandaloneScreen>
+        <div className={emptyBody()} aria-busy="true">
+          <div className={cn(skeleton(), "h-5 w-[180px]")} />
+          <div className={cn(skeleton(), "h-3 w-[260px]")} />
         </div>
-      </div>
+      </StandaloneScreen>
     );
   }
 
   if (!me && unreachable) {
     return (
-      <div className="as-standalone">
-        <div className="as-empty" role="alert">
-          <h1 className="as-empty__title">Can&apos;t reach your server</h1>
-          <p className="as-empty__description">
+      <StandaloneScreen>
+        <div className={emptyBody()} role="alert">
+          <h1 className={emptyTitle()}>Can&apos;t reach your server</h1>
+          <p className={emptyDescription()}>
             You are still signed in. Check the connection and try again.
           </p>
           <Button variant="primary" onClick={retry}>
             Try again
           </Button>
         </div>
-      </div>
+      </StandaloneScreen>
     );
   }
 
