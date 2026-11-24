@@ -461,3 +461,46 @@ root being touched and without a stale browser silently destroying data.
     when the browser comes back online.
 18. **R17.18** THE SYSTEM SHALL keep history and tabs read-only; they never
     change bookmarks except through Promote.
+
+## Requirement 18 — Quick Capture and Search from the Browser (R18)
+
+**User story:** As the owner, I want to save a page or link into a folder of my
+vault, and find a bookmark, without opening the dashboard.
+
+Added 2026-11-24 (owner decision). Targets: Chrome, Edge and Firefox desktop.
+Safari is deferred: it has no `bookmarks` or `omnibox` API and needs macOS and
+Xcode to build.
+
+### Acceptance Criteria
+
+1. **R18.1** THE EXTENSION SHALL offer "Save to AstralSync" in the right-click
+   menu of a page and of a link. The submenu SHALL be the vault's folder tree,
+   nested, capped at 150 folders; beyond the cap it SHALL offer "More folders…".
+   It SHALL also offer "New folder…". Both open a small window, because a menu
+   cannot take typed input.
+2. **R18.2** THE EXTENSION SHALL offer a keyboard shortcut (default
+   Alt+Shift+S, changeable in the browser) that saves the active tab to Inbox.
+3. **R18.3** EVERY save SHALL end in a visible result in words: "Saved",
+   "Already saved" or "Failed", with one short line saying why when it failed.
+   The text SHALL contain no URL and no title. The toolbar badge SHALL NOT be
+   used for this; it keeps showing sync status.
+4. **R18.4** THE RESULT SHALL be shown as a small toast injected into the page
+   (Shadow DOM, one element, written only, nothing read from the page). On pages
+   where injection is impossible it SHALL fall back to the toolbar popup, and when
+   the browser refuses to open it, to the toolbar tooltip. Never to the badge.
+5. **R18.5** THE POPUP SHALL let the owner edit title, folder, tags and notes
+   before saving the active tab, and SHALL show where the page is already saved.
+6. **R18.6** THE EXTENSION SHALL answer the address-bar keyword `as` with at most
+   five matching bookmarks. Enter opens the chosen one, or the dashboard search
+   when none is chosen.
+7. **R18.7** THE EXTENSION SHALL save every http(s) tab of the current window
+   into one new folder, after confirming the count. Private windows and other
+   schemes SHALL be skipped and counted.
+8. **R18.8** THE POPUP SHALL list recent vault history and tabs with a Promote
+   button, the only write. WHEN history or tab collection is off it SHALL say so.
+9. **R18.9** THE EXTENSION SHALL cache the folder tree in `storage.local` and
+   refresh it after sync, after a save and on the alarm.
+10. **R18.10** THE EXTENSION SHALL NOT read page content, cookies or form data.
+    New permissions are `contextMenus` (valid in Firefox as an alias of `menus`) and `scripting`.
+11. **R18.11** Edge SHALL have its own build target. Firefox behaviour is
+    documented as untested until the owner has run it against a vault.

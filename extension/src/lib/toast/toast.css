@@ -1,0 +1,80 @@
+/* The in-page result toast. Injected into a Shadow DOM, so tokens are scoped to :host. */
+@import "@astralsync/design-tokens/tokens.css";
+
+.toast {
+  box-sizing: border-box;
+  display: flex;
+  width: min(340px, calc(100vw - 32px));
+  align-items: flex-start;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-overlay);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  box-shadow: var(--shadow-menu);
+  -webkit-font-smoothing: antialiased;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: var(--radius-full);
+  background: var(--color-text-muted);
+}
+
+.toast[data-kind="saved"] .dot {
+  background: var(--color-success);
+}
+
+.toast[data-kind="failed"] .dot {
+  background: var(--color-danger);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 auto;
+  gap: 2px;
+}
+
+.title {
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.2px;
+}
+
+.detail {
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.close {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  padding: 0;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

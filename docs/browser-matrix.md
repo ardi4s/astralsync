@@ -10,6 +10,10 @@ Tested on 2026-11-22 with the built PWA and the Chrome MV3 extension, and on
 | Two Chromium profiles + Chrome MV3 extension (Playwright persistent contexts) | `extension/.output/chrome-mv3`, fresh server | `scripts/e2e-extension-sync.mjs`: two-way sync of nested folders, moves, order, renames, deletions, restore, edit beats delete, failsafe with Apply once / Cancel, sync folder picker, notify-only, preview, receive only, push once, ignored items, sync log, backoff, outside-folder isolation | **Pass** | 61 checks, real MV3 service workers, real `chrome.bookmarks`. 2026-11-23. |
 | Chromium (Playwright) | `web/dist` | `scripts/e2e-folders.mjs` (folder manager, 390px) and `scripts/e2e-deleted.mjs` (Recently deleted, restore) | **Pass** | 15 + 8 checks. 2026-11-23. |
 | Chromium (Playwright, touch, 390px and 1280px) | `web/dist` | `scripts/e2e-gestures.mjs`: sheet springs up, small drag snaps back, long drag and fast flick close it, swipe left asks before deleting (cancelled), tab bar and filter pills slide, press scales to 0.96, reduced motion opens the sheet with no transform | **Pass** | 16 checks. Read-only. 2026-11-23, after the `motion` migration. |
+| Chromium + Chrome MV3 extension (Playwright persistent context) | `extension/.output/chrome-mv3`, fresh server | `scripts/e2e-extension-capture.mjs`: result toast (Saved, Already saved, Failed with a reason, close button, auto-dismiss, one at a time), fallback to the popup and toolbar tooltip, folder cache, right-click menu built from a vault with 160+ folders (no errors reported by the browser), save into nested folders from a page and from a link, picker window (search, arrow keys, new folder rules), popup quick save with tags and notes, already-saved chip and Update, omnibox suggestions (escaping, five at most) and Enter, save all tabs from the popup and from the menu window, Promote history and open tabs, Sync tab controls | **Pass** | 86 checks, real MV3 service worker. 2026-11-24. The keyboard shortcut, the native right-click menu and the address bar cannot be driven from a script: the script calls the same background functions through the messages `run-command`, `menu-click`, `omnibox-suggest` and `omnibox-enter`. What the browser does with the manifest entries (`commands`, `omnibox`, `contextMenus`) was only checked by loading without errors. |
+| Same, popup restyle | `extension/.output/chrome-mv3` | `scripts/e2e-extension-sync.mjs` re-run after the popup moved to tabs | **Pass** | 61 checks, 2026-11-24. |
+| Edge | `wxt build -b edge` (`.output/edge-mv3`) | `tsc --noEmit`, manifest check | **Build pass** | Same Chromium build as Chrome. **Not run in Edge.** |
+| Firefox quick capture | `wxt build -b firefox` | manifest check | **Build pass, not run** | Uses `browser.contextMenus` (alias of `menus`; `&` in folder names is doubled), plain-text omnibox suggestions, MV2 `browserAction`. The `scripting` permission in an MV2 manifest and `action.openPopup` were not loaded in Firefox. |
 | Chrome MV3 extension | `wxt build -b chrome` | `tsc --noEmit`, config tests, load manifest | **Build pass** | Full pairing/sync exercised as above. |
 | Firefox MV2 extension | `wxt build -b firefox` | `tsc --noEmit` | **Build pass** | Browser APIs are feature-detected. Bookmark sync was **not** run in Firefox (none on the test host); load it manually and follow the checklist below. Firefox Sync for bookmarks at the same time is discouraged: it can change bookmark IDs. |
 | Android Chrome PWA | `manifest.webmanifest` | Manifest contract, share route in mobile viewport | **Contract pass** | Physical-device share-sheet test remains manual. |
@@ -101,6 +105,19 @@ automated above. The remaining manual checks are:
 3. Open a private window; confirm no private tabs/history are sent.
 4. Disable History in Options; browse; confirm no new history rows.
 5. Load the Firefox build and repeat pairing/sync once.
+
+Quick capture, manual (Chrome, Edge, Firefox):
+
+6. Press Alt+Shift+S on a normal page: the toast says **Saved**, then **Already saved**.
+   Press it on `about:debugging` or a browser page: the words appear in the popup or the
+   toolbar tooltip.
+7. Right-click a link and a page: the **Save to AstralSync** tree matches the vault's
+   folders; saving into a nested folder shows it in the dashboard. In Firefox check that
+   a folder with `&` in its name reads correctly.
+8. Type `as zebra` in the address bar: suggestions appear (Firefox shows plain text);
+   Enter opens a bookmark, and Enter on words opens the dashboard search.
+9. In Options, change the shortcut in the browser's extension shortcut page and confirm
+   the new key works.
 
 ## Not covered
 

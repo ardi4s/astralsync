@@ -1846,3 +1846,40 @@ also used; this is documented as a limitation.
   bookmark sync until the owner presses Sync now, which looks again.
 - Each browser reviews for itself: a mass deletion approved in one browser is
   reviewed again in the next one before it removes anything there.
+
+## Addendum 2026-11-24: quick capture, right-click, omnibox (R18)
+
+Extension only; the server is unchanged. A device key already reaches
+`/api/bookmarks`, `/api/folders`, `/api/history`, `/api/tabs` and the promote
+routes. "Already saved" compares the normalized URL (`sync/url.ts`, mirror of
+`model.NormalizeURL`) with the results of `GET /api/bookmarks?q=<url>`, so no
+server filter is needed. Save all tabs creates one folder and posts each tab to
+`POST /api/bookmarks` (the vault dedupes), instead of a `sync/ops` batch: it
+needs no operation IDs and reports saved and existing counts per tab.
+
+- `src/lib/vault.ts`: `vaultFetch` with the device key, `VaultError` and fixed reason texts.
+  `src/lib/save.ts`: `saveLink` returns `{status: "saved" | "exists" | "failed", code, message}`.
+  Reason codes: `not_paired`, `unreachable`, `rejected_key`, `bad_url`, `not_found`, `server`.
+  Messages never contain a URL or title.
+- `src/lib/toast/`: `payload.ts` (words, `injectable`, `scopeToHost`), `view.ts` (the injected
+  function: open Shadow DOM, `role="status"`, transform and opacity only, reduced motion
+  respected), `show.ts` (inject, else popup, else tooltip), `lastSave.ts` (a result held for
+  the popup).
+- `src/lib/folderTree.ts` (nest, cap at 150 shallow-first, paths, name rules) and
+  `folderCache.ts` (storage cache, rewritten only when the list changed).
+- `src/lib/menu.ts` (pure menu spec, queued removeAll then create), `menuActions.ts`
+  (what a click means), `picker.ts` (window arguments), `saved.ts` (already-saved lookup,
+  tags, update), `saveTabs.ts` (plan, batch, summary), `recent.ts` (history, tabs, Promote),
+  `omnibox.ts` (suggestions, escaping, Enter target).
+- Background owns the context menu, the `commands` handler, the omnibox and the message
+  handlers. `entrypoints/picker/`: small window with a searchable tree, the new-folder
+  form and, in `mode=tabs`, the save-all-tabs confirmation.
+- Firefox: `contextMenus` stays valid as an alias of `menus` (one permission, one call),
+  `&` in folder names is doubled, MV2 `browserAction`; omnibox suggestions are plain text.
+  Not yet run against a vault.
+
+Test hooks: the keyboard shortcut, the native menu and the address bar cannot be
+driven from a script, so the background answers `run-command`, `menu-click`,
+`omnibox-suggest` and `omnibox-enter` with the same functions the browser events
+call. The popup page accepts `?tab=<id>` so it can describe another tab when it is
+opened in a tab.

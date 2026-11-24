@@ -522,23 +522,4 @@ async function runSync(mode: RunMode): Promise<SyncStatus> {
   }
 }
 
-export async function saveCurrentTab(): Promise<{ created: boolean; title: string }> {
-  const config = await getConfig();
-  if (!normalizeServerUrl(config.serverUrl) || !config.deviceToken) {
-    throw new Error("Pair this browser before saving tabs.");
-  }
-  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.url || !/^https?:\/\//i.test(tab.url)) {
-    throw new Error("This tab has no saveable http(s) URL.");
-  }
-  const result = await request<{
-    created: boolean;
-    bookmark: { title: string };
-  }>(config, "/api/bookmarks", {
-    method: "POST",
-    body: JSON.stringify({ url: tab.url, title: tab.title ?? undefined }),
-  });
-  return { created: result.created, title: result.bookmark.title };
-}
-
 export { describe };

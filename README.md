@@ -97,7 +97,7 @@ cp .env.example .env
 # Set ASTRALSYNC_OWNER_EMAIL and ASTRALSYNC_OWNER_PASSWORD
 
 bun install
-make build                 # tokens, web, Chrome and Firefox extension
+make build                 # tokens, web, Chrome, Firefox and Edge extension
 
 set -a; source .env; set +a
 cd server
@@ -170,6 +170,7 @@ authentication; no separate API token is exposed to iOS.
 cd extension
 bun run build:chrome     # .output/chrome-mv3
 bun run build:firefox    # .output/firefox-mv2
+bun run build:edge       # .output/edge-mv3 (the Chromium build, for Edge)
 ```
 
 Load the unpacked build, open **Devices** in the dashboard, generate a one-time
@@ -194,7 +195,22 @@ code, then paste it into the extension's Options page.
   [`docs/browser-matrix.md`](docs/browser-matrix.md) for the manual checklist.
 - Tab snapshots and history are opt-in in Options. Private/incognito windows are
   excluded.
-- The popup can save the current tab, run a sync, and show last-sync/error state.
+- **Quick capture** (Chrome, Edge, Firefox desktop):
+  - Right-click a page or link → **Save to AstralSync** with the vault's nested folder
+    tree (up to 150 folders; **More folders…** and **New folder…** open a small window).
+  - **Alt+Shift+S** (changeable in the browser) saves the current page to Inbox.
+  - Every save ends in words, never an icon: **Saved**, **Already saved** or **Failed**
+    with one line of why. The words appear as a small toast in the page; on pages an
+    extension cannot script they appear in the popup, or in the toolbar tooltip. The
+    toolbar badge stays the sync status. The toast writes one element and reads
+    nothing from the page, and its text never contains an address or a title.
+  - Type `as` plus a space in the address bar to search your bookmarks (five
+    suggestions; Enter opens one, or the dashboard search).
+  - The popup has three tabs: **Save** (title, folder, tags, notes, and where the page
+    is already saved, plus **Save all tabs** into one new folder), **Recent**
+    (history and open tabs with **Promote**) and **Sync**.
+  - Extra permissions: `contextMenus` and `scripting`. Safari has no bookmarks or
+    omnibox API and needs macOS and Xcode, so it stays on the bookmarklet and Shortcut.
 - Device keys are stored in `browser.storage.local`; the server stores only a
   SHA-256 hash. Revoking a device invalidates its key immediately.
 
@@ -277,7 +293,7 @@ original spec contract. Key endpoints:
 make test
 # Go: API, migrations, CSRF, pairing, folders, change feed, sync ops
 # Web: URL extraction, share target, folder tree, UI helpers (Vitest)
-# Extension: sync engine, failsafe, convergence, root picker, log (Vitest)
+# Extension: sync engine, failsafe, convergence, root picker, log, quick capture (Vitest)
 
 make typecheck
 make build
@@ -291,16 +307,22 @@ Verified in this repository (2026-11-23, after the Tailwind migration and the ph
   re-normalization migration, pairing throttling, and removal of cached images
   on every delete path.
 - `bun run test` in `web` — 298/298 (includes the scroll-edge opacity mapping and the theme-color selection).
-- `bun run test` in `extension` — 96/96, including a seeded simulation of two
+- `bun run test` in `extension` — 225/225 (2026-11-24), including a seeded simulation of two
   browsers and the dashboard editing at random (80 seeds × 8 rounds, with and
   without deletions, by default;
   `CONVERGENCE_SEEDS=800 CONVERGENCE_ROUNDS=14` was also run), fault injection
   at every batch and browser write, and a check that no title or address can
   reach the sync log.
-- `bun run build` in `web`; `bun run build:chrome` and `bun run build:firefox`
-  in `extension`.
+- `bun run build` in `web`; `bun run build:chrome`, `bun run build:firefox` and
+  `bun run build:edge` in `extension`.
 - `bun run audit:tokens` — no raw colors in app or extension source.
 - Playwright, real browsers:
+  - `scripts/e2e-extension-capture.mjs` — 86 checks in Chrome with the real MV3 service
+    worker: the result toast (shown, closed, auto-dismissed, failure reasons, fallback
+    to the popup and tooltip), the right-click menu built from a 160+ folder vault
+    (no browser errors), saving a page and a link into nested folders, the picker window
+    (search, keyboard, new folder rules), the popup's quick save, already-saved and
+    update, the omnibox suggestions and Enter, save all tabs, and Promote.
   - `scripts/e2e-extension-sync.mjs` — 61 checks with two Chrome profiles and the
     real MV3 service worker: nested folders, moves and order both ways,
     deletions and restore, edit beats delete, the failsafe with Apply once and

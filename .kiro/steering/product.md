@@ -36,12 +36,14 @@ is `docs/demo.md`.
 
 ## Browser support
 
-- Chrome and Firefox desktop: extension.
+- Chrome, Edge and Firefox desktop: extension (Edge is the Chromium build).
 - Chrome Android: installed PWA + Web Share Target only. Do not claim extension
   support.
 - Safari macOS: PWA + bookmarklet.
 - iOS Safari: PWA + Shortcut.
-- No Safari/iOS extension; no Firefox Android extension claim.
+- No Safari/iOS extension (owner decision 2026-11-24: deferred; Safari has no
+  bookmarks or omnibox API and needs macOS and Xcode); no Firefox Android
+  extension claim.
 
 ## Non-goals
 

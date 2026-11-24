@@ -103,7 +103,15 @@
   operation results 7 days; `/api/sync/ops` refuses a stale delete and a batch
   deleting more than max(5, 20%) without `confirm`.
 - Feature-detect bookmark/history/tabs APIs and report a clear warning.
-- Build both Chrome and Firefox before claiming completion.
+- Quick capture (owner decision 2026-11-24): right-click save with the nested
+  folder tree, a keyboard command, the `as` omnibox keyword, save all tabs and
+  Promote from the popup. Extra permissions: `contextMenus` (valid in Firefox as an alias of `menus`)
+  and `scripting`. The result of every save is a toast injected into the page
+  (Shadow DOM; it writes one element and reads nothing) with a popup fallback,
+  never a toolbar badge, which stays the sync status. Result texts never contain
+  a URL or title. Menus are rebuilt from a cached folder tree with removeAll then
+  create, because the MV3 service worker restarts.
+- Build Chrome, Firefox and Edge before claiming completion.
 
 ## Commands
 
@@ -114,7 +122,7 @@ make test
 make typecheck
 cd server && go test ./...
 cd web && bun run test && bun run build
-cd extension && bun run test && bun run typecheck && bun run build:chrome && bun run build:firefox
+cd extension && bun run test && bun run typecheck && bun run build:chrome && bun run build:firefox && bun run build:edge
 bun run audit:tokens
 ```
 

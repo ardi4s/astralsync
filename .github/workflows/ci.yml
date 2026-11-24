@@ -53,3 +53,4 @@ jobs:
       - run: cd extension && bun run typecheck
       - run: cd extension && bun run build:chrome
       - run: cd extension && bun run build:firefox
+      - run: cd extension && bun run build:edge

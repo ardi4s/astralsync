@@ -27,7 +27,7 @@ tokens:
 
 build: tokens
 	cd web && bun run build
-	cd extension && bun run build:chrome && bun run build:firefox
+	cd extension && bun run build:chrome && bun run build:firefox && bun run build:edge
 
 test:
 	cd server && go test ./...

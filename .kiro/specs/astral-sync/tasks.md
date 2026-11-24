@@ -445,3 +445,17 @@ Order matters; each task is checked only when code and verification exist.
   2026-11-23): `SUBMISSION.md`, `docs/video-script.md`, `docs/plans/` and
   development screenshots not referenced by any document (`docs/screenshots/dev/`)
   are git-ignored and kept locally. Third-party disclosures moved to the README.
+
+## Quick capture (R18, 2026-11-24)
+
+- [x] **Q1** Spec, steering and browser matrix first.
+- [x] **Q2** `saveLink` with typed results (R18.3).
+- [x] **Q3** Toast, shortcut and fallback (R18.2, R18.4).
+- [x] **Q4** Folder tree cache and pure tree functions (R18.9).
+- [x] **Q5** Right-click menu (R18.1).
+- [x] **Q6** Picker window and new folder (R18.1).
+- [x] **Q7** Popup quick save and already-saved (R18.5).
+- [x] **Q8** Omnibox (R18.6).
+- [x] **Q9** Save all tabs (R18.7).
+- [x] **Q10** Promote from popup (R18.8).
+- [x] **Q11** Edge build, docs, verification (R18.11). 2026-11-24: Go vet and tests, web 298/298, extension 225/225, token audit, Chrome/Firefox/Edge builds, `e2e-extension-capture` 86/86 and `e2e-extension-sync` 61/61. Firefox and Edge were not run in a browser.

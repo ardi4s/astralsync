@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { CheckCircle2, FolderTree, Link2, RefreshCw, Unplug } from "lucide-react";
 import { rootChoices, warningText, type RootChoice, type TreeNode } from "../../src/lib/rootPicker";
 import { clearLog, readLog, type LogEntry } from "../../src/lib/syncLog";
+import { readFolders } from "../../src/lib/folderCache";
 import {
   DEFAULT_CONFIG,
   getConfig,
@@ -53,7 +54,27 @@ export function Options() {
     });
     void loadRoots();
     void refreshLog();
+    void loadFolderInfo();
   }, []);
+
+  // ---- quick save folders ----
+  const [folderInfo, setFolderInfo] = useState<{ count: number; checkedAt: string | null } | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function loadFolderInfo() {
+    const cache = await readFolders();
+    setFolderInfo({ count: cache.folders.length, checkedAt: cache.checkedAt });
+  }
+
+  async function refreshFolderList() {
+    setRefreshing(true);
+    try {
+      await browser.runtime.sendMessage({ type: "refresh-folders" });
+      await loadFolderInfo();
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   // ---- log ----
   const [log, setLog] = useState<LogEntry[]>([]);
@@ -540,6 +561,27 @@ export function Options() {
             ? "History collection is on. Private windows are excluded."
             : "History collection is off. Enable it only if you want read-only timeline entries."}
         </p>
+      </section>
+
+      <section className="panel" aria-labelledby="quick-heading">
+        <h2 id="quick-heading">Quick save</h2>
+        <p className="muted">
+          Right-click a page or link and choose Save to AstralSync, press the shortcut to save the current
+          page to Inbox, or type <span className="mono">as</span> in the address bar to search your
+          bookmarks. Change the shortcut in your browser's extension shortcut settings.
+        </p>
+        <p className="mono muted" data-testid="folder-cache">
+          {folderInfo
+            ? `${folderInfo.count} folders cached${
+                folderInfo.checkedAt ? `, refreshed ${new Date(folderInfo.checkedAt).toLocaleTimeString()}` : ", not refreshed yet"
+              }`
+            : "Reading the folder cache…"}
+        </p>
+        <div className="row">
+          <button type="button" disabled={refreshing || !config.deviceToken} onClick={() => void refreshFolderList()}>
+            <RefreshCw size={16} aria-hidden="true" /> {refreshing ? "Refreshing…" : "Refresh folders"}
+          </button>
+        </div>
       </section>
 
       <section className="panel" aria-labelledby="log-heading">

@@ -9,7 +9,8 @@
     "build": "wxt build -b chrome",
     "build:chrome": "wxt build -b chrome",
     "build:firefox": "wxt build -b firefox",
-    "zip": "wxt zip -b chrome && wxt zip -b firefox",
+    "build:edge": "wxt build -b edge",
+    "zip": "wxt zip -b chrome && wxt zip -b firefox && wxt zip -b edge",
     "typecheck": "wxt prepare && tsc --noEmit",
     "test": "vitest run",
     "postinstall": "wxt prepare"

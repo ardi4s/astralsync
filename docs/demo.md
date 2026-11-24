@@ -77,11 +77,28 @@ session.
 1. **Devices → Pair a browser** creates a six-digit one-time code.
 2. Load `.output/chrome-mv3` as an unpacked extension.
 3. Open the extension's **Options**, paste the code, and pair.
-4. Open the popup. Press **Save this tab**; the popup reports the bookmark.
+4. Open the popup. On the **Save** tab, choose a folder, add tags and press **Save**; the popup shows **Saved in <folder>**.
 5. Press **Sync now**. The status shows vault bookmarks, tabs, and history.
 6. Open the browser's **Other bookmarks → AstralSync** folder. It holds the
    vault's folders (Bookmarks bar, Other bookmarks, Inbox, Mobile bookmarks) with
    the seeded bookmarks inside; personal folders were not touched.
+
+### 6a. Quick capture (45s)
+
+1. Press **Alt+Shift+S** on any web page. A small toast says **Saved** and names the
+   folder (Inbox). Press it again: **Already saved**.
+2. Right-click a link → **Save to AstralSync** → pick a nested folder. The link is
+   saved without opening it. **New folder…** and **More folders…** open a small
+   window with a searchable folder tree.
+3. Type `as` and a space in the address bar, then a word from a bookmark title. Pick a
+   suggestion to open it; Enter on plain words opens the dashboard search.
+4. Popup → **Save all tabs**: it counts the web tabs, asks for a folder name and
+   saves them into one new folder.
+5. Popup → **Recent** lists history and open tabs from the vault. **Promote** makes a
+   bookmark in Inbox; nothing else is writable there.
+
+If a page cannot be scripted (the browser's own pages, extension stores, PDFs), the
+words appear in the popup instead, or in the toolbar tooltip as a last resort.
 
 ### 6b. Two-way sync and the failsafe (40s)
 
