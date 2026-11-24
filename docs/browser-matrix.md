@@ -272,6 +272,17 @@ popover fade only, switch thumb ~0s. 390px: no palette, no layout change.
 Side effect of this run: one seeded history visit ("Go by Example: Slices") was
 promoted to Inbox in the dev database.
 
+## Service worker via vite-plugin-pwa (2026-11-23)
+
+Chromium headless, `scripts/e2e-offline.mjs` against the built `web/dist`
+(10 checks): registration with scope `/`, control after activation, `/sw.js`
+served as JavaScript with `Cache-Control: no-cache`, manifest still has
+`share_target` GET `/share-target`, `/api/auth/me` fails offline, offline
+navigation still renders, no `/api/` or `/v1/` entries and no per-route pages
+in any cache, `offline.html` precached. Routing rules are unit tested
+(`src/sw/route.test.ts`). Installability and the share sheet on a real Android
+phone remain manual.
+
 ## Two-way bookmark sync checklist (manual, per browser)
 
 Run on a fresh profile with a test vault.

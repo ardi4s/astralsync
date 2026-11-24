@@ -70,8 +70,11 @@
   URLs, codes and templates must stay selectable.
 - The PWA manifest is `web/public/manifest.webmanifest`. Its share target is
   `GET /share-target` with `title`, `text`, `url`.
-- Service worker caches the shell and falls back to `offline.html`; do not cache
-  API responses or authenticated pages.
+- Service worker is `web/src/sw.ts`, built by `vite-plugin-pwa` (`injectManifest`,
+  manifest and registration stay hand-written). It precaches hashed assets,
+  fonts, icons and `offline.html`; navigations are network-first with one shell
+  copy under `/` and `offline.html` as last fallback. The routing rules are in
+  `src/sw/route.ts`. Do not cache API responses or authenticated pages.
 
 ## Extension
 

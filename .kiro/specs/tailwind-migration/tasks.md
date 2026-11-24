@@ -34,7 +34,7 @@ files) and used Tailwind utilities in five places.
 - [x] 8. Library
 - [x] 9. History, Tabs, Devices, Settings, More, Search, Share target
 - [x] 10. Remove `app.css` and `styles/ios/`
-- [ ] 11. Service worker through `vite-plugin-pwa` (`injectManifest`)
+- [x] 11. Service worker through `vite-plugin-pwa` (`injectManifest`)
 - [ ] 12. Phone fixes: scrollbar and top edge
 
 ## Selector inventory (task 1)
