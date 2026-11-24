@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fieldError } from "../../ui/FormControl";
 import { Undo2 } from "lucide-react";
 import { getDeletedBookmarks, restoreBookmark } from "../../../lib/api";
 import { errorMessage, formatRelativeTime, hostname } from "../../../lib/format";
@@ -47,7 +48,7 @@ export function RecentlyDeletedDialog({ open, onClose }: Props) {
       }
     >
       {query.isError ? (
-        <p className="as-error" role="alert">
+        <p className={fieldError()} role="alert">
           {errorMessage(query.error)}
         </p>
       ) : query.isLoading ? (

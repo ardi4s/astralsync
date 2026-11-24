@@ -104,7 +104,7 @@ export function TabsPage() {
           }
           search={
             <input
-              className={cn("as-input", formControl(), searchPill())}
+              className={cn(formControl(), searchPill())}
               type="search"
               aria-label="Search open tabs"
               enterKeyHint="search"

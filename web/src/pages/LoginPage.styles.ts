@@ -1,10 +1,9 @@
 import { cva } from "class-variance-authority";
 
 /**
- * Sign-in form. The fields keep the shared `as-field`, `as-label`, `as-input`
- * and `as-error` classes (design-tokens components.css, shared with the
- * extension). On the web the sign-in inputs are one step larger (36px, 14px),
- * the old `.as-login__panel .as-input` rule.
+ * Sign-in form. The fields use the shared `field`, `label`, `formControl` and
+ * `fieldError` styles (`components/ui/FormControl`). On the web the sign-in
+ * inputs are one step larger (36px, 14px).
  */
 export const form = cva("mt-6 grid gap-4");
 

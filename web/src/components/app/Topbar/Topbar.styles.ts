@@ -5,8 +5,7 @@ import { cva } from "class-variance-authority";
  * is collapsed), search, status and account. At ≤960px it is hidden: the
  * navigation bar and More replace it.
  *
- * Token classes still emitted on purpose (shared form primitives): `as-input
- * as-input--search` on the field, and `as-visually-hidden`.
+ * The field is `controlBase()` plus `search-glyph` (theme/utilities.css).
  */
 export const topbar = cva([
   "sticky top-0 z-(--z-sticky) flex h-(--topbar-height) items-center justify-between gap-4 border-b border-solid border-b-border bg-bg px-(--page-gutter-desktop)",
@@ -31,7 +30,7 @@ export const brand = cva([
 export const search = cva("w-[min(360px,100%)] pwa:w-full web:relative");
 
 export const searchInput = cva([
-  "peer h-(--control-height-md) text-[14px] web:text-[13px] coarse:text-[16px] web:pr-[calc(var(--space-2)+20px+var(--space-2))]",
+  "peer search-glyph pl-8 web:text-[13px] coarse:text-[16px] web:pr-[calc(var(--space-2)+20px+var(--space-2))]",
 ]);
 
 export const searchKey = cva([

@@ -1,6 +1,6 @@
 import { cva } from "class-variance-authority";
 
-/** Fields use the shared `as-field`, `as-label`, `as-input`, `as-select` and `as-error` classes. */
+/** Fields use the shared `field`, `label`, `formControl` and `fieldError` styles. */
 export const manager = cva("grid gap-4");
 
 export const panel = cva("grid gap-4 rounded-md border border-solid border-border p-3");

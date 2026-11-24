@@ -34,7 +34,7 @@ export function DataTable({ caption, columns, children }: DataTableProps) {
               </th>
             ))}
             <th scope="col" className={th()}>
-              <span className="as-visually-hidden">Actions</span>
+              <span className="visually-hidden">Actions</span>
             </th>
           </tr>
         </thead>

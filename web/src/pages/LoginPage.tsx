@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { StandaloneCard, StandaloneScreen } from "../components/app/StandaloneScreen";
 import { cn } from "../lib/cn";
-import { formControl } from "../components/ui/FormControl";
+import { field, fieldError, formControl, label } from "../components/ui/FormControl";
 import { footer, form, input } from "./LoginPage.styles";
 import { Button } from "../components/ui/Button";
 import { ApiError } from "../lib/api";
@@ -60,13 +60,13 @@ export function LoginPage() {
         text="Your credentials are exchanged for an HttpOnly session cookie and never stored in the browser."
       >
         <form className={form()} data-stretch-buttons="" onSubmit={handleSubmit}>
-          <div className="as-field">
-            <label className="as-label" htmlFor="login-email">
+          <div className={field()}>
+            <label className={label()} htmlFor="login-email">
               Email
             </label>
             <input
               id="login-email"
-              className={cn("as-input", formControl(), input())}
+              className={cn(formControl(), input())}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -78,13 +78,13 @@ export function LoginPage() {
             />
           </div>
 
-          <div className="as-field">
-            <label className="as-label" htmlFor="login-password">
+          <div className={field()}>
+            <label className={label()} htmlFor="login-password">
               Password
             </label>
             <input
               id="login-password"
-              className={cn("as-input", formControl(), input())}
+              className={cn(formControl(), input())}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -95,7 +95,7 @@ export function LoginPage() {
               aria-describedby={error ? "login-error" : undefined}
             />
             {error && (
-              <p className="as-error" id="login-error" role="alert">
+              <p className={fieldError()} id="login-error" role="alert">
                 {error}
               </p>
             )}

@@ -1,14 +1,13 @@
 /*
  * Entry stylesheet: imports only.
  *
- * Layer order: Tailwind theme, then the token base, then the legacy app
- * stylesheets that are being moved into `*.styles.ts`, then utilities. Utilities
- * always win over legacy rules, so a component can move one class at a time.
+ * Layer order: Tailwind theme, then base (token variables, preflight, element
+ * defaults in theme/base.css), then utilities. Components are `*.styles.ts`.
  */
 @layer theme, base, components, utilities;
 
 @import "tailwindcss";
-@import "@astralsync/design-tokens" layer(base);
+@import "@astralsync/design-tokens/tokens.css" layer(base);
 
 @import "./theme/reset.css";
 @import "@astralsync/design-tokens/tailwind.css";
@@ -19,6 +18,7 @@
 @import "./theme/animation.css";
 @import "./theme/density.css";
 @import "./theme/base.css";
+@import "./theme/utilities.css";
 @import "./theme/view-transition.css";
 
 @import "./pwa/glass.css";

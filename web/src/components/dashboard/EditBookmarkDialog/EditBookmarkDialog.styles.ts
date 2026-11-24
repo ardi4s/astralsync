@@ -1,8 +1,8 @@
 import { cva } from "class-variance-authority";
 
 /**
- * Fields use the shared `as-field`, `as-label`, `as-input`, `as-select` and
- * `as-error` classes (design-token package). The tag editor is an input box
+ * Fields use the shared `field`, `label`, `formControl` and `fieldError`
+ * styles (`components/ui/FormControl`). The tag editor is an input box
  * that holds removable chips and the text field.
  */
 export const form = cva("grid gap-4");
@@ -12,7 +12,7 @@ export const optional = cva("text-text-secondary");
 export const address = cva("text-[12px] font-mono break-all text-text-secondary");
 
 /**
- * The description box. It also carries `as-input`; the web dialog sets inputs to
+ * The description box. It also carries `formControl`; the web dialog sets inputs to
  * 36px, which the box's 72px minimum height hides, as it always did.
  */
 export const textarea = cva("h-auto min-h-[72px] resize-y py-2 leading-[20px] web:h-(--control-height-lg)");

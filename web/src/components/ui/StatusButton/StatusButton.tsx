@@ -93,7 +93,7 @@ export function StatusButton({
           {successLabel}
         </motion.span>
       </span>
-      <span className="as-visually-hidden" aria-live="polite">
+      <span className="visually-hidden" aria-live="polite">
         {status === "pending" ? pendingLabel : status === "success" ? successLabel : ""}
       </span>
     </Button>

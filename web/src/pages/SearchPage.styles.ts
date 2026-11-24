@@ -15,7 +15,7 @@ export const searchIcon = cva(
   "pointer-events-none absolute top-1/2 left-3 text-text-muted [transform:translateY(-50%)]",
 );
 
-/** On top of `as-input` and `searchPill`: a 44px target, room for the icon, no focus zoom on iOS. */
+/** On top of `formControl` and `searchPill`: a 44px target, room for the icon, no focus zoom on iOS. */
 export const searchInput = cva("min-h-11 pl-[38px] text-[16px]");
 
 export const cancelButton = cva([

@@ -1,4 +1,4 @@
-import { formControl } from "../../ui/FormControl";
+import { field, fieldError, formControl, label } from "../../ui/FormControl";
 import { cn } from "../../../lib/cn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Folder as FolderIcon, FolderInput, FolderPlus, Pencil, Trash2 } from "lucide-react";
@@ -155,13 +155,13 @@ export function FoldersDialog({ open, onClose }: Props) {
             ) : null}
 
             {mode.kind === "create" || mode.kind === "rename" ? (
-              <div className="as-field">
-                <label className="as-label" htmlFor="folder-name">
+              <div className={field()}>
+                <label className={label()} htmlFor="folder-name">
                   Name
                 </label>
                 <input
                   id="folder-name"
-                  className={cn("as-input", formControl())}
+                  className={cn(formControl())}
                   type="text"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
@@ -173,13 +173,13 @@ export function FoldersDialog({ open, onClose }: Props) {
             ) : null}
 
             {mode.kind === "create" || mode.kind === "move" ? (
-              <div className="as-field">
-                <label className="as-label" htmlFor="folder-parent">
+              <div className={field()}>
+                <label className={label()} htmlFor="folder-parent">
                   {mode.kind === "move" ? `Move “${mode.folder.name}” to` : "Inside"}
                 </label>
                 <select
                   id="folder-parent"
-                  className={cn("as-select", formControl())}
+                  className={cn(formControl())}
                   value={parentId}
                   onChange={(event) => setParentId(event.target.value)}
                 >
@@ -193,7 +193,7 @@ export function FoldersDialog({ open, onClose }: Props) {
             ) : null}
 
             {error ? (
-              <p className="as-error" role="alert">
+              <p className={fieldError()} role="alert">
                 {errorMessage(error)}
               </p>
             ) : null}
@@ -216,7 +216,7 @@ export function FoldersDialog({ open, onClose }: Props) {
         )}
 
         {foldersQuery.isError ? (
-          <p className="as-error" role="alert">
+          <p className={fieldError()} role="alert">
             {errorMessage(foldersQuery.error)}
           </p>
         ) : null}

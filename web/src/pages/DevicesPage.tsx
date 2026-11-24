@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fieldError } from "../components/ui/FormControl";
 import { MonitorSmartphone, Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { PageHeader } from "../components/app/PageHeader";
@@ -192,7 +193,7 @@ export function DevicesPage() {
             </Steps>
           </div>
         ) : (
-          <p className="as-error" role="alert">
+          <p className={fieldError()} role="alert">
             {pairing.isError ? errorMessage(pairing.error) : "Enter the code in the extension."}
           </p>
         )}

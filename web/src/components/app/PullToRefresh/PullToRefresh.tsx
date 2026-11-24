@@ -168,7 +168,7 @@ export function PullToRefresh({ enabled, onRefresh }: PullToRefreshProps) {
       <span className={badge()} aria-hidden="true">
         {refreshing ? <Loader2 className="animate-spin motion-reduce:animate-none" size={18} /> : <ArrowDown ref={arrow} size={18} />}
       </span>
-      <span className="as-visually-hidden">{refreshing ? "Refreshing" : ""}</span>
+      <span className="visually-hidden">{refreshing ? "Refreshing" : ""}</span>
     </motion.div>
   );
 }

@@ -41,7 +41,24 @@ export const filterControls = cva("flex flex-none items-center gap-2");
 
 export const filterMeta = cva("text-[12px]/[16px] whitespace-nowrap text-text-muted tabular-nums");
 
-/** A labelled on/off switch in the controls slot ("Active only"). The switch itself is `as-switch` from the token package, shared with the extension. */
+/** A labelled on/off switch in the controls slot ("Active only"). The switch itself is `filterSwitchInput`. */
 export const filterSwitch = cva(
   "inline-flex h-(--control-height-sm) cursor-pointer items-center gap-2 text-[13px] text-text-secondary select-none has-[:checked]:text-text",
 );
+
+/**
+ * The switch: a native checkbox with role="switch" (keyboard, forms and on/off
+ * announcements come for free). The thumb is the `::before`; it slides on the
+ * snappy spring and stretches a little while pressed. The extension keeps its own
+ * copy in the token package.
+ */
+export const filterSwitchInput = cva([
+  "relative m-0 inline-block h-[18px] w-8 flex-[0_0_auto] cursor-pointer appearance-none rounded-full bg-border-strong",
+  "transition-[background-color] duration-(--duration-state) ease-standard",
+  "before:absolute before:top-0.5 before:left-0.5 before:size-3.5 before:origin-left before:rounded-full before:bg-bg before:shadow-raised before:content-['']",
+  "before:[transition:transform_var(--duration-slide)_var(--ease-spring)] motion-reduce:before:transition-none",
+  "active:before:[transform:scaleX(1.25)]",
+  "checked:bg-primary checked:before:origin-right checked:before:bg-on-primary checked:before:[transform:translateX(14px)]",
+  "checked:active:before:[transform:translateX(14px)_scaleX(1.25)]",
+  "focus-visible:[outline:none] focus-visible:shadow-focus disabled:cursor-not-allowed disabled:opacity-50",
+]);

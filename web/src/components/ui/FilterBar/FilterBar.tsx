@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
 import { SlidingPill } from "../SlidingPill";
 import { AnimatedCount } from "../AnimatedCount";
-import { filterBar, filterChip, filterChips, filterControls, filterCount, filterMeta, filterPill, filterSwitch } from "./FilterBar.styles";
+import { filterBar, filterChip, filterChips, filterControls, filterCount, filterMeta, filterPill, filterSwitch, filterSwitchInput } from "./FilterBar.styles";
 
 export type FilterChip = {
   id: string;
@@ -143,7 +143,7 @@ export function FilterSwitch({
 }) {
   return (
     <label className={filterSwitch()}>
-      <input type="checkbox" role="switch" className="as-switch" checked={checked} onChange={onChange} />
+      <input type="checkbox" role="switch" className={filterSwitchInput()} checked={checked} onChange={onChange} />
       {children}
     </label>
   );

@@ -1,4 +1,4 @@
-import { formControl } from "../../ui/FormControl";
+import { field, fieldError, formControl, label } from "../../ui/FormControl";
 import { cn } from "../../../lib/cn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
@@ -110,13 +110,13 @@ export function AddBookmarkDialog({
       }
     >
       <form id="add-bookmark-form" className={form()} onSubmit={handleSubmit}>
-        <div className="as-field">
-          <label className="as-label" htmlFor="bookmark-url">
+        <div className={field()}>
+          <label className={label()} htmlFor="bookmark-url">
             URL
           </label>
           <input
             id="bookmark-url"
-            className={cn("as-input", formControl())}
+            className={cn(formControl())}
             type="url"
             inputMode="url"
             value={url}
@@ -128,19 +128,19 @@ export function AddBookmarkDialog({
             aria-describedby={validation ? "bookmark-url-error" : undefined}
           />
           {validation ? (
-            <p className="as-error" id="bookmark-url-error">
+            <p className={fieldError()} id="bookmark-url-error">
               {validation}
             </p>
           ) : null}
         </div>
 
-        <div className="as-field">
-          <label className="as-label" htmlFor="bookmark-title">
+        <div className={field()}>
+          <label className={label()} htmlFor="bookmark-title">
             Title <span className={optional()}>(optional)</span>
           </label>
           <input
             id="bookmark-title"
-            className={cn("as-input", formControl())}
+            className={cn(formControl())}
             type="text"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
@@ -149,13 +149,13 @@ export function AddBookmarkDialog({
           />
         </div>
 
-        <div className="as-field">
-          <label className="as-label" htmlFor="bookmark-folder">
+        <div className={field()}>
+          <label className={label()} htmlFor="bookmark-folder">
             Folder
           </label>
           <select
             id="bookmark-folder"
-            className={cn("as-select", formControl())}
+            className={cn(formControl())}
             value={folderId}
             onChange={(event) => setFolderId(event.target.value)}
           >
@@ -171,7 +171,7 @@ export function AddBookmarkDialog({
         </div>
 
         {mutation.isError ? (
-          <p className="as-error" role="alert">
+          <p className={fieldError()} role="alert">
             {errorMessage(mutation.error)}
           </p>
         ) : null}

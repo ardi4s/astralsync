@@ -1,0 +1,30 @@
+/*
+ * Two utilities that Tailwind has no exact built-in for.
+ *
+ * visually-hidden: the token package's `.as-visually-hidden`. Tailwind's
+ * `sr-only` clips with `clip-path` and leaves the border style `solid`; this
+ * keeps `clip: rect(0,0,0,0)` and `border: 0`, with `!important` so a
+ * component's own classes (a table caption) cannot undo it.
+ *
+ * search-glyph: the magnifier in a plain (non-pill) search field. A
+ * background image cannot read CSS variables, so the stroke colour is written
+ * into the data URI (the token package's `.as-input--search`; its
+ * left padding is `pl-8` on the field).
+ */
+@utility visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@utility search-glyph {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238f8f8f' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 12px center;
+}

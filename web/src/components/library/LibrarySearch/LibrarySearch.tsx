@@ -16,14 +16,14 @@ export function LibrarySearch({
 }) {
   return (
     <form className={searchForm()} onSubmit={onSubmit} role="search">
-      <label className="as-visually-hidden" htmlFor="bookmark-search">
+      <label className="visually-hidden" htmlFor="bookmark-search">
         Search bookmarks
       </label>
       <div className={searchBox()}>
         <Search size={16} aria-hidden="true" className={searchIcon()} />
         <input
           id="bookmark-search"
-          className={cn("as-input", formControl(), searchPill(), searchInput())}
+          className={cn(formControl(), searchPill(), searchInput())}
           type="search"
           enterKeyHint="search"
           value={value}

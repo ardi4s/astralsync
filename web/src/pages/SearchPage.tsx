@@ -108,14 +108,14 @@ export function SearchPage() {
     const searchField = (
       <form className={searchbar()} onSubmit={submit} role="search">
         <div className={searchFieldBox()}>
-          <label className="as-visually-hidden" htmlFor="search-page-input">
+          <label className="visually-hidden" htmlFor="search-page-input">
             Search the vault
           </label>
           <Search size={18} className={searchIcon()} aria-hidden="true" />
           <input
             id="search-page-input"
             ref={inputRef}
-            className={cn("as-input", formControl(), searchPill(), searchInput())}
+            className={cn(formControl(), searchPill(), searchInput())}
             type="search"
             enterKeyHint="search"
             value={draft}
@@ -234,7 +234,7 @@ export function SearchPage() {
 
       <div className={stack()}>
         <form className={webForm()} onSubmit={submit} role="search">
-          <label className="as-visually-hidden" htmlFor="search-page-input">
+          <label className="visually-hidden" htmlFor="search-page-input">
             Search the vault
           </label>
           <div className={webRow()}>
@@ -242,7 +242,7 @@ export function SearchPage() {
               <Search size={18} aria-hidden="true" className={webIcon()} />
               <input
                 id="search-page-input"
-                className={cn("as-input", formControl(), webInput())}
+                className={cn(formControl(), webInput())}
                 type="search"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}

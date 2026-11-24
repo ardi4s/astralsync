@@ -1,4 +1,4 @@
-import { formControl } from "../../ui/FormControl";
+import { field, fieldError, formControl, label } from "../../ui/FormControl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
@@ -137,13 +137,13 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           <p className={address()}>{bookmark.url}</p>
         )}
 
-        <div className="as-field">
-          <label className="as-label" htmlFor="edit-bookmark-title">
+        <div className={field()}>
+          <label className={label()} htmlFor="edit-bookmark-title">
             Title
           </label>
           <input
             id="edit-bookmark-title"
-            className={cn("as-input", formControl())}
+            className={cn(formControl())}
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -153,13 +153,13 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           />
         </div>
 
-        <div className="as-field">
-          <label className="as-label" htmlFor="edit-bookmark-description">
+        <div className={field()}>
+          <label className={label()} htmlFor="edit-bookmark-description">
             Description <span className={optional()}>(optional)</span>
           </label>
           <textarea
             id="edit-bookmark-description"
-            className={cn("as-input", formControl(), textarea())}
+            className={cn(formControl(), textarea())}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
@@ -168,13 +168,13 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           />
         </div>
 
-        <div className="as-field">
-          <label className="as-label" htmlFor="edit-bookmark-folder">
+        <div className={field()}>
+          <label className={label()} htmlFor="edit-bookmark-folder">
             Folder
           </label>
           <select
             id="edit-bookmark-folder"
-            className={cn("as-select", formControl())}
+            className={cn(formControl())}
             value={folderId}
             onChange={(e) => setFolderId(e.target.value)}
           >
@@ -186,8 +186,8 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           </select>
         </div>
 
-        <div className="as-field">
-          <label className="as-label" htmlFor="edit-bookmark-tags">
+        <div className={field()}>
+          <label className={label()} htmlFor="edit-bookmark-tags">
             Tags <span className={optional()}>(Enter or comma to add)</span>
           </label>
           <div className={tagEditor()} ref={tagBox}>
@@ -234,7 +234,7 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
         </div>
 
         {mutation.isError && (
-          <p className="as-error" role="alert">
+          <p className={fieldError()} role="alert">
             {errorMessage(mutation.error)}
           </p>
         )}

@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 
 /**
  * The search field in the phone navigation bar's search slot (`PageHeader`'s
- * `search` prop): an iOS search pill. Add it next to `as-input` on the page's
+ * `search` prop): an iOS search pill. Add it next to `formControl()` on the page's
  * own `<input type="search">`. It does nothing on the web (≥961px), where the
  * slot is not used.
  *

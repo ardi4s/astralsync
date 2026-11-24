@@ -122,7 +122,7 @@ export function CopyButton({
           {copiedLabel}
         </motion.span>
       </span>
-      <span className="as-visually-hidden" aria-live="polite">
+      <span className="visually-hidden" aria-live="polite">
         {copied ? copiedLabel : ""}
       </span>
     </Button>

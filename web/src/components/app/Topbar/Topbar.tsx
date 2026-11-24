@@ -5,6 +5,7 @@ import { PAGE_SEARCH_DEBOUNCE_MS, pageSearchFor, withQuery } from "../../../lib/
 import { isSearchShortcut } from "../../../lib/searchShortcut";
 import { BrandMark } from "../BrandMark";
 import { cn } from "../../../lib/cn";
+import { controlBase } from "../../ui/FormControl";
 import { iconButton } from "../../ui/IconButton";
 import { iconTile } from "../../ui/IconTile/IconTile.styles";
 import { PressButton } from "../../ui/Pressable";
@@ -104,13 +105,13 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
         </Link>
 
         <form className={search()} onSubmit={handleSubmit} role="search">
-          <label className="as-visually-hidden" htmlFor="global-search">
+          <label className="visually-hidden" htmlFor="global-search">
             {page.label}
           </label>
           <Search size={16} aria-hidden="true" style={{ display: "none" }} />
           <input
             id="global-search"
-            className={cn("as-input as-input--search", searchInput())}
+            className={cn(controlBase(), searchInput())}
             type="search"
             name="q"
             value={query}
@@ -144,7 +145,7 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
           <span className={iconTile()} aria-hidden="true">
             <User size={16} />
           </span>
-          <span className="as-visually-hidden">Open settings</span>
+          <span className="visually-hidden">Open settings</span>
         </Link>
       </div>
     </header>

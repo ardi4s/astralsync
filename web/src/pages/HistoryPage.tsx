@@ -101,7 +101,7 @@ export function HistoryPage() {
           subtitle={history.data ? `${filtered.length} ${query ? "matching" : "visits"}` : undefined}
           search={
             <input
-              className={cn("as-input", formControl(), searchPill())}
+              className={cn(formControl(), searchPill())}
               type="search"
               aria-label="Search history"
               enterKeyHint="search"

@@ -52,7 +52,7 @@ export function BookmarkTable({
   return (
     <div className={tableWrap()}>
       <table className={table()}>
-        <caption className={`${caption()} as-visually-hidden`}>{captionText}</caption>
+        <caption className={`${caption()} visually-hidden`}>{captionText}</caption>
         <thead>
           <tr>
             {selectMode && (
@@ -80,7 +80,7 @@ export function BookmarkTable({
               <span data-vt="bmh-saved" data-vt-class="bm-text">Saved</span>
             </th>
             <th scope="col" className={th({ column: "actions" })}>
-              <span className="as-visually-hidden">Actions</span>
+              <span className="visually-hidden">Actions</span>
             </th>
           </tr>
         </thead>
