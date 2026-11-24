@@ -23,6 +23,7 @@
 
 @import "./pwa/glass.css";
 @import "./pwa/safe-area.css";
+@import "./pwa/scrollbars.css";
 @import "./pwa/view-transition.css";
 @import "./pwa/shell.css";
 @import "./pwa/refraction.css";

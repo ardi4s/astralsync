@@ -2,10 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { getBookmarks } from "../../../lib/api";
-import { useTheme } from "../../../lib/auth";
 import { holdEndFrame } from "../../../lib/holdEndFrame";
 import { EASE_OUT } from "../../../lib/motion";
-import { averageRgb, blend, parseHex, saturate, setStatusBarColor, toHex, type Rgb } from "../../../lib/statusBar";
+import { averageRgb, type Rgb } from "../../../lib/statusBar";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
 import { ambient, ambientLayer } from "./AmbientBackdrop.styles";
 
@@ -19,8 +18,6 @@ const CROSSFADE_MS = 800;
 /** How long a new cover layer takes to fade in, in seconds. */
 const FADE_IN = 0.7;
 
-/** Must match the `saturate()` of `ambientLayer` in AmbientBackdrop.styles.ts. */
-const BACKDROP_SATURATION = 1.5;
 /** Rows at the top of the canvas that sit under the status bar. */
 const TOP_ROWS = 6;
 
@@ -151,31 +148,6 @@ export function AmbientBackdrop() {
   }, [mobile, coverKey]);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  // The status bar takes the colour of the backdrop's top edge, scrim included,
-  // so the installed app reads as edge to edge. ThemeProvider sets the plain
-  // background colour first; this runs a frame later and wins.
-  const { resolved } = useTheme();
-  const topColor = layers[layers.length - 1]?.top;
-  const topKey = topColor?.join(",");
-  useEffect(() => {
-    if (!mobile) return;
-    const frame = window.requestAnimationFrame(() => {
-      const styles = getComputedStyle(document.documentElement);
-      const scrim = parseHex(styles.getPropertyValue("--geist-ios-backdrop-scrim"));
-      // No covers: the backdrop is the fallback gradient, starting at its top colour.
-      const fallback = parseHex(styles.getPropertyValue("--geist-ios-backdrop-fallback-top"))?.rgb;
-      const base = topColor ? saturate(topColor, BACKDROP_SATURATION) : fallback;
-      if (!base || !scrim) {
-        setStatusBarColor(styles.getPropertyValue("--color-bg").trim());
-        return;
-      }
-      setStatusBarColor(toHex(blend(base, scrim.rgb, scrim.alpha)));
-    });
-    return () => window.cancelAnimationFrame(frame);
-    // topKey stands in for topColor, which is a new array on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mobile, resolved, topKey]);
 
   if (!mobile) return null;
 

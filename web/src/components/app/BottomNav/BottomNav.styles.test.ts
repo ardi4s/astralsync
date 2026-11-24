@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { capsule, item, search, tabbar } from "./BottomNav.styles";
+import { capsule, search, tabbar } from "./BottomNav.styles";
 
 const classes = (value: string) => value.split(/\s+/);
 
@@ -15,7 +15,7 @@ describe("tab bar styles", () => {
     expect(bar).toContain("coarse:[body:has(input:focus,textarea:focus,select:focus)_&]:hidden");
   });
 
-  it("does not set select-none (a phone fix for task 12, not part of the move)", () => {
-    for (const value of [tabbar(), capsule(), item(), search()]) expect(classes(value)).not.toContain("select-none");
+  it("is select-none on the bar itself (its labels are controls)", () => {
+    expect(classes(tabbar())).toContain("select-none");
   });
 });

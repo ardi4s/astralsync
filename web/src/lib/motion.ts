@@ -176,6 +176,16 @@ export const LARGE_TITLE_RANGE = [0, 56];
 /** Scroll range (px) over which the small bar title fades and rises in. */
 export const BAR_TITLE_RANGE = [28, 64];
 
+/** Scroll range (px) over which the scroll-edge layer under the status bar fades in. */
+export const SCROLL_EDGE_RANGE = [0, 32];
+
+/** Opacity of the scroll-edge layer for a scroll position: 0 at the top, 1 from `range[1]` on. */
+export function scrollEdgeOpacity(scrollY: number, range: number[] = SCROLL_EDGE_RANGE): number {
+  const [from, to] = range;
+  if (!Number.isFinite(scrollY) || !(to > from)) return 0;
+  return Math.min(1, Math.max(0, (scrollY - from) / (to - from)));
+}
+
 /* ---- Lists ---- */
 
 /** Rows past this index appear without a delay, so a long list never feels slow. */

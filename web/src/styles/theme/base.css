@@ -126,15 +126,12 @@
   }
 
   /*
-   * Installed PWA: no visible scrollbars on any element inside <html>.
-   *
-   * What the old app.css really did: this block was nested inside
-   * `html { ... }` by mistake, so it compiled to `html html`, `html *` and
-   * `html *::-webkit-scrollbar`. `html html` never matches, so the intended
-   * `scrollbar-gutter: auto` on <html> never applied (the gutter stays
-   * `stable` in the installed app) and the viewport scrollbar itself was not
-   * hidden. Every descendant lost its scrollbar. Kept as it computed; the
-   * intentional scrollbar fix is task 12.
+   * Installed desktop window: nested scroll containers hide their scrollbars
+   * (<html>'s own bar stays, with the stable gutter). This is what the old
+   * app.css computed: its block was nested inside `html { ... }` by mistake, so
+   * it compiled to `html *` and the intended `html { scrollbar-gutter: auto }`
+   * never applied. Phones (≤960px) are handled properly, and for the page
+   * scroller too, in styles/pwa/scrollbars.css, which wins over this layer.
    */
   @media (display-mode: standalone), (display-mode: minimal-ui) {
     html * {

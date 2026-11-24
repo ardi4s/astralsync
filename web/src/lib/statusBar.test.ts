@@ -25,3 +25,18 @@ describe("statusBar colour helpers", () => {
     expect(toHex([0, 113, 227])).toBe("#0071e3"); // token-exception: test data
   });
 });
+
+describe("theme-color selection", () => {
+  it("uses the computed page background, trimmed", async () => {
+    const { pickThemeColor } = await import("./statusBar");
+    expect(pickThemeColor(" #f2f2f7 ", "#fff")).toBe("#f2f2f7"); // token-exception: test data
+  });
+
+  it("falls back while the variable is empty", async () => {
+    const { pickThemeColor } = await import("./statusBar");
+    expect(pickThemeColor("", "#000")).toBe("#000"); // token-exception: test data
+    expect(pickThemeColor("   ", "#000")).toBe("#000"); // token-exception: test data
+    expect(pickThemeColor(undefined, "")).toBe("");
+  });
+
+});

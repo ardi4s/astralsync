@@ -162,3 +162,20 @@ describe("fade and easings", () => {
     expect(APPEAR_STAGGER_ROWS).toBe(7);
   });
 });
+
+describe("scrollEdgeOpacity", () => {
+  it("is 0 at the top, linear over the range, 1 beyond it", async () => {
+    const { scrollEdgeOpacity, SCROLL_EDGE_RANGE } = await import("./motion");
+    expect(scrollEdgeOpacity(0)).toBe(0);
+    expect(scrollEdgeOpacity(SCROLL_EDGE_RANGE[1] / 2)).toBeCloseTo(0.5);
+    expect(scrollEdgeOpacity(SCROLL_EDGE_RANGE[1])).toBe(1);
+    expect(scrollEdgeOpacity(5000)).toBe(1);
+  });
+
+  it("clamps rubber-band (negative) and invalid input to 0", async () => {
+    const { scrollEdgeOpacity } = await import("./motion");
+    expect(scrollEdgeOpacity(-40)).toBe(0);
+    expect(scrollEdgeOpacity(Number.NaN)).toBe(0);
+    expect(scrollEdgeOpacity(10, [10, 10])).toBe(0);
+  });
+});

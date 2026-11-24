@@ -57,3 +57,20 @@ export function setStatusBarColor(color: string): void {
     .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
     .forEach((meta) => meta.setAttribute("content", color));
 }
+
+/**
+ * The colour for the status bar: the page's own `--color-bg` (at ≤960px that is
+ * the iOS system background, wider it is the Geist background), as the browser
+ * computes it for the current theme. `fallback` is used while the variable is empty.
+ */
+export function pickThemeColor(background: string | null | undefined, fallback: string): string {
+  const value = (background ?? "").trim();
+  return value || fallback;
+}
+
+/** Reads `--color-bg` from <html> and applies it to every `theme-color` meta. */
+export function syncStatusBarColor(fallback = ""): void {
+  if (typeof document === "undefined") return;
+  const background = getComputedStyle(document.documentElement).getPropertyValue("--color-bg");
+  setStatusBarColor(pickThemeColor(background, fallback));
+}

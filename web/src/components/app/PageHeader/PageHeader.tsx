@@ -2,7 +2,7 @@ import { ChevronLeft } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
-import { BAR_TITLE_RANGE, LARGE_TITLE_RANGE } from "../../../lib/motion";
+import { BAR_TITLE_RANGE, LARGE_TITLE_RANGE, scrollEdgeOpacity } from "../../../lib/motion";
 import { NavBarButton } from "../../ui/NavBarButton";
 import {
   actions as actionsClass,
@@ -14,6 +14,7 @@ import {
   navbar,
   navbarSide,
   navbarTitle,
+  scrollEdge,
   search as searchClass,
   subtitle as subtitleClass,
   title as titleClass,
@@ -107,6 +108,8 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
   const titleScale = useTransform(scrollY, LARGE_TITLE_RANGE, [1, 0.88]);
   const barOpacity = useTransform(scrollY, BAR_TITLE_RANGE, [0, 1]);
   const barY = useTransform(scrollY, BAR_TITLE_RANGE, [6, 0]);
+  // The blur and tint layer under the status bar and bar fades in as content scrolls under it.
+  const edgeOpacity = useTransform(scrollY, (y) => scrollEdgeOpacity(y));
 
   // The small title shows only once the large one has scrolled under the bar.
   useEffect(() => {
@@ -126,6 +129,7 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
   return (
     <>
       <div ref={barRef} className={navbar()} data-navbar="" data-collapsed={collapsed ? "true" : "false"}>
+        <motion.div className={scrollEdge()} aria-hidden="true" data-scroll-edge="" style={{ opacity: edgeOpacity }} />
         <div className={navbarSide({ side: "start" })} data-navbar-side="" data-glass="nav-side">{leading}</div>
         <motion.span
           className={navbarTitle()}

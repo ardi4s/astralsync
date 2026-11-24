@@ -10,11 +10,10 @@ import { cva } from "class-variance-authority";
  * (the selected tab becomes a lens inside the capsule), `data-glass-pill`.
  * Liquid-glass overrides for these live in styles/pwa/refraction.css.
  *
- * `select-none` is not set: the tab bar never had it, and adding it is a
- * behaviour change for the phone fixes (task 12).
+ * The tab bar itself is `select-none` (task 12): its labels are controls, not text.
  */
 export const tabbar = cva([
-  "pointer-events-none fixed right-(--as-glass-inset-end) bottom-(--as-glass-gap) left-(--as-glass-inset) z-(--z-sticky)",
+  "pointer-events-none fixed select-none right-(--as-glass-inset-end) bottom-(--as-glass-gap) left-(--as-glass-inset) z-(--z-sticky)",
   "flex h-(--as-glass-bar) grid-cols-[repeat(5,minmax(0,1fr))] items-stretch gap-2 border-none bg-transparent p-0",
   // The selection toolbar (BookmarksPage) takes the tab bar's place.
   "[body:has([data-select-toolbar])_&]:hidden",

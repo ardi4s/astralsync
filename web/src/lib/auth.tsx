@@ -9,7 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { ApiError, getMe, login as loginRequest, logout as logoutRequest } from "./api";
+import { syncStatusBarColor } from "./statusBar";
 import type { MeResponse } from "./types";
+import { MOBILE_SHELL_QUERY, useMediaQuery } from "./useMediaQuery";
 
 type AuthContextValue = {
   me: MeResponse | null;
@@ -127,15 +129,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [theme]);
 
-  // Keep the installed app's status bar the same colour as the page, including
-  // when the user overrides the system theme.
+  // Keep the status bar the same colour as the page: `--color-bg` as computed
+  // for the theme, which differs below and above 960px, so it also runs when the
+  // width crosses that line and when the system theme flips.
+  const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
   useEffect(() => {
-    const color = getComputedStyle(document.documentElement).getPropertyValue("--color-bg").trim();
-    if (!color) return;
-    document
-      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
-      .forEach((meta) => meta.setAttribute("content", color));
-  }, [resolved]);
+    syncStatusBarColor();
+  }, [resolved, mobile]);
 
   const value = useMemo(() => ({ theme, setTheme, resolved }), [resolved, setTheme, theme]);
 

@@ -32,20 +32,30 @@ export const subtitle = cva("text-[14px]/[20px] text-text-secondary tabular-nums
 export const search = cva("mt-2 pwa:[&_svg]:text-text-secondary");
 
 export const navbar = cva([
-  "sticky top-0 z-(--z-sticky) isolate grid min-h-[calc(44px+var(--space-2)+env(safe-area-inset-top))]",
+  "sticky top-0 z-(--z-sticky) isolate grid min-h-[calc(44px+var(--space-2)+env(safe-area-inset-top))] select-none",
   "grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-2",
   "[margin-inline:calc(-1*var(--as-gutter-start))_calc(-1*var(--as-gutter-end))]",
   "[border-bottom:0] bg-transparent",
   "pt-[calc(env(safe-area-inset-top)+var(--space-1))] pr-[calc(var(--as-gutter-end)-var(--space-2))] pb-1 pl-[calc(var(--as-gutter-start)-var(--space-2))]",
-  "data-[collapsed=true]:[border-bottom-color:transparent]",
-  // Scroll-edge effect: content softens as it passes under the status bar.
-  "before:pointer-events-none before:absolute before:-z-1 before:[inset:0_0_calc(-1*var(--space-4))] before:content-['']",
-  "before:bg-glass-thick before:[-webkit-backdrop-filter:blur(12px)] before:[backdrop-filter:blur(12px)]",
-  "before:[-webkit-mask-image:linear-gradient(to_bottom,black_55%,transparent)] before:[mask-image:linear-gradient(to_bottom,black_55%,transparent)]",
-  "before:opacity-0 before:[transition:opacity_var(--duration-state)_var(--ease-out)] before:motion-reduce:transition-none",
-  "data-[collapsed=true]:before:opacity-100",
-  "before:no-backdrop:bg-surface before:reduced-transparency:bg-surface",
-  "before:reduced-transparency:[-webkit-backdrop-filter:none] before:reduced-transparency:[backdrop-filter:none]",
+]);
+
+/**
+ * Scroll edge (iOS 26 style). One layer behind the bar, from the very top of the
+ * screen (the bar's padding already covers the status-bar inset) to 28px below
+ * the bar. It is transparent at scroll 0 and fades in with the scroll position
+ * (PageHeader sets `opacity` from `scrollEdgeOpacity`). The bottom 44px (the
+ * last 16px of the bar plus the 28px below it) dissolve through a mask, so
+ * there is no hard edge. Fallbacks (no backdrop-filter, reduced transparency,
+ * `html.as-glass-lite`): a solid page-background fill, same fade, no blur.
+ */
+export const scrollEdge = cva([
+  "pointer-events-none absolute -z-1 [inset:0_0_-28px] bg-glass-thick",
+  "[-webkit-backdrop-filter:var(--glass-blur-chrome)] [backdrop-filter:var(--glass-blur-chrome)]",
+  "[-webkit-mask-image:linear-gradient(to_bottom,black_calc(100%-44px),transparent)]",
+  "[mask-image:linear-gradient(to_bottom,black_calc(100%-44px),transparent)]",
+  "no-backdrop:bg-bg reduced-transparency:bg-bg glass-lite:bg-bg",
+  "reduced-transparency:[-webkit-backdrop-filter:none] reduced-transparency:[backdrop-filter:none]",
+  "glass-lite:[-webkit-backdrop-filter:none] glass-lite:[backdrop-filter:none]",
 ]);
 
 export const navbarTitle = cva(

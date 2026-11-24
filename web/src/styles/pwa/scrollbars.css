@@ -1,0 +1,31 @@
+/*
+ * Phones (≤960px): no visible scrollbar anywhere, installed or not (owner
+ * decision, task 12). Scrolling still works by touch, wheel and keyboard.
+ *
+ * - <html> and every element: `scrollbar-width: none` and no WebKit bar.
+ * - `scrollbar-gutter: auto` on <html>: no space is reserved for a bar
+ *   (desktop keeps `stable`, theme/base.css).
+ * - `overscroll-behavior: none` on <html>/<body>: the browser's own pull to
+ *   refresh and rubber band do not fight the app's PullToRefresh.
+ * Unlayered on purpose, so it wins over the base layer.
+ */
+@media (max-width: 960px) {
+  html {
+    scrollbar-gutter: auto;
+    overscroll-behavior: none;
+  }
+
+  body {
+    overscroll-behavior: none;
+  }
+
+  html,
+  html * {
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  html *::-webkit-scrollbar {
+    display: none;
+  }
+}
