@@ -26,6 +26,17 @@
   object-position: left center;
 }
 
+/*
+ * A named cover leaves its card, so the card's rounded overflow no longer clips
+ * it and its top corners would turn square until the morph ends. The group clips
+ * them with the card's inner radius (radius minus the 1px border).
+ */
+:root[data-morph]::view-transition-group(.bm-cover) {
+  overflow: clip;
+  border-start-start-radius: calc(var(--radius-md) - 1px);
+  border-start-end-radius: calc(var(--radius-md) - 1px);
+}
+
 /* Checkboxes slide in from the left when select mode starts, and back out. */
 :root[data-morph]::view-transition-new(.bm-check):only-child {
   animation: as-check-in var(--duration-morph) var(--ease-nav) both;

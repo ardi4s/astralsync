@@ -275,6 +275,21 @@ Follow-up: chip pill frozen at 150ms is a whole pill over the neighbouring chip
 once, grid ends at 6. Column morph 6→3 frozen at 140ms shows tiles moving
 (`motion-grid-columns-mid.png`).
 
+## Cover corners during the layout morph (2026-11-24)
+
+Bug: while a layout morph ran, the cover's top corners turned square and became
+round again afterwards. A named cover leaves its card, so the card's
+`rounded-md overflow-hidden` no longer clipped it. Fix: `CoverLink` carries
+`data-vt-class="bm-cover"` and `theme/view-transition.css` clips
+`::view-transition-group(.bm-cover)` with the card's inner radius.
+
+`scripts/e2e-morph-corners.mjs`, Chromium 1440px, 14 checks, light and dark: the
+view-transition animations paused at 120ms (grid column slider 6→5, Cards → Grid),
+the cover group computes `overflow: clip` and non-zero top radii; names are cleared
+after the morph; reduced motion ends cleanly with no page errors. Screenshots:
+`docs/screenshots/morph-corners-*-mid.png`. Not checked: Safari, Firefox (no View
+Transitions in Firefox → instant). Cover-less List and Table have no cover group.
+
 ## Interaction patterns (2026-11-23)
 
 Headless Chromium 1440px: Ctrl+K opens the palette with focus in the combobox,

@@ -60,6 +60,7 @@ export function CoverLink({
       rel="noreferrer"
       className={coverLink()}
       data-vt={vt}
+      data-vt-class="bm-cover"
       tabIndex={-1}
       aria-hidden="true"
     >
