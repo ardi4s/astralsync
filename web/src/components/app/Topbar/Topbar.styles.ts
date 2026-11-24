@@ -5,9 +5,8 @@ import { cva } from "class-variance-authority";
  * is collapsed), search, status and account. At ≤960px it is hidden: the
  * navigation bar and More replace it.
  *
- * Legacy classes still emitted on purpose: `as-icon-button` on the toggle,
- * `as-input as-input--search` on the field (both shared primitives that other
- * screens use), `as-visually-hidden`, `as-link--quiet`, `as-device-row__icon`.
+ * Token classes still emitted on purpose (shared form primitives): `as-input
+ * as-input--search` on the field, and `as-visually-hidden`.
  */
 export const topbar = cva([
   "sticky top-0 z-(--z-sticky) flex h-(--topbar-height) items-center justify-between gap-4 border-b border-solid border-b-border bg-bg px-(--page-gutter-desktop)",
@@ -20,7 +19,7 @@ export const left = cva("flex min-w-0 flex-1 items-center gap-2");
 
 export const right = cva("flex min-w-0 flex-none items-center gap-2 pwa:hidden");
 
-/** Added to `as-icon-button`: 28px, pulled 8px left, quiet until hovered. */
+/** Added to `iconButton`: 28px, pulled 8px left, quiet until hovered. */
 export const sidebarToggle = cva("-ml-2 size-(--control-height-sm) flex-none text-text-secondary hover:text-text");
 
 export const brand = cva([
@@ -53,3 +52,8 @@ export const accountMeta = cva("hidden web:grid web:gap-0 web:text-right");
 export const accountName = cva("web:text-[13px]/[16px] web:font-medium");
 
 export const accountDetail = cva("web:text-[12px]/[16px] web:text-text-muted");
+
+/** The account link: quiet text, underlined on hover. */
+export const accountLink = cva(
+  "inline-flex items-center gap-[6px] text-text-secondary no-underline hover:text-text hover:underline",
+);

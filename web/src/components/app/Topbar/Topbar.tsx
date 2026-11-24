@@ -5,8 +5,11 @@ import { PAGE_SEARCH_DEBOUNCE_MS, pageSearchFor, withQuery } from "../../../lib/
 import { isSearchShortcut } from "../../../lib/searchShortcut";
 import { BrandMark } from "../BrandMark";
 import { cn } from "../../../lib/cn";
+import { iconButton } from "../../ui/IconButton";
+import { iconTile } from "../../ui/IconTile/IconTile.styles";
 import { PressButton } from "../../ui/Pressable";
 import {
+  accountLink,
   accountDetail,
   accountMeta,
   accountName,
@@ -86,7 +89,7 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
       <div className={left()}>
         {onToggleSidebar ? (
           <PressButton
-            className={cn("as-icon-button", sidebarToggle())}
+            className={cn(iconButton(), sidebarToggle())}
             aria-controls="app-sidebar"
             aria-expanded={sidebarOpen}
             aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
@@ -133,12 +136,12 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
           <span className={statusDot()} />
           All devices synced
         </span>
-        <Link className="as-link--quiet" to="/settings">
+        <Link className={accountLink()} to="/settings">
           <span className={accountMeta()}>
             <span className={accountName()}>Owner</span>
             <span className={accountDetail()}>Self-hosted</span>
           </span>
-          <span className="as-device-row__icon" aria-hidden="true">
+          <span className={iconTile()} aria-hidden="true">
             <User size={16} />
           </span>
           <span className="as-visually-hidden">Open settings</span>

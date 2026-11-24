@@ -29,7 +29,3 @@
 /* Legacy, removed file by file (.kiro/specs/tailwind-migration). */
 @import "./app.css" layer(legacy);
 @import "./ios/theme.css" layer(legacy);
-@import "./ios/components.css" layer(legacy);
-@import "./ios/home.css" layer(legacy);
-@import "./ios/auth.css" layer(legacy);
-@import "./ios/page-glass.css" layer(legacy);

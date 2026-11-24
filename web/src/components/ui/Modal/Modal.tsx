@@ -27,6 +27,7 @@ import {
   dialogTitle,
 } from "./Modal.styles";
 import { flickVelocity, sheetOffset, sheetRelease, type DragSample } from "./sheetDrag";
+import { iconButton } from "../IconButton";
 import { PressButton } from "../Pressable";
 
 type ModalProps = {
@@ -262,14 +263,14 @@ export function Modal({
     >
       <motion.div
         ref={backdropRef}
-        className={`${dialogBackdrop()} as-dialog__backdrop`}
+        className={dialogBackdrop()}
         aria-hidden="true"
         style={{ opacity: backdropOpacity }}
       />
       <motion.div
         ref={panelRef}
         style={{ y, opacity: panelOpacity }}
-        className={`${dialogPanel()} as-dialog__panel`}
+        className={dialogPanel()}
         data-large-controls=""
         role="dialog"
         aria-modal="true"
@@ -311,7 +312,7 @@ export function Modal({
                 </h2>
                 {description ? <p className={dialogDescription()}>{description}</p> : null}
               </div>
-              <PressButton className="as-icon-button as-icon-button--sm" onClick={onClose} aria-label="Close dialog">
+              <PressButton className={iconButton({ size: "sm" })} onClick={onClose} aria-label="Close dialog">
                 <X size={16} aria-hidden="true" />
               </PressButton>
             </div>

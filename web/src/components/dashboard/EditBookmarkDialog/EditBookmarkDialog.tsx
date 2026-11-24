@@ -1,3 +1,4 @@
+import { formControl } from "../../ui/FormControl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
@@ -142,7 +143,7 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           </label>
           <input
             id="edit-bookmark-title"
-            className="as-input"
+            className={cn("as-input", formControl())}
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -158,7 +159,7 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           </label>
           <textarea
             id="edit-bookmark-description"
-            className={cn("as-input", textarea())}
+            className={cn("as-input", formControl(), textarea())}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
@@ -173,7 +174,7 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           </label>
           <select
             id="edit-bookmark-folder"
-            className="as-select"
+            className={cn("as-select", formControl())}
             value={folderId}
             onChange={(e) => setFolderId(e.target.value)}
           >

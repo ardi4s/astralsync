@@ -90,7 +90,7 @@ describe("pwa glass utilities", () => {
 
 describe("glass fallbacks", () => {
   it("reads the iOS stylesheets", () => {
-    expect(sources.length).toBeGreaterThan(5);
+    expect(sources.length).toBeGreaterThan(0);
     expect(sources.every(([, css]) => css.length > 0)).toBe(true);
   });
 

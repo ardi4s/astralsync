@@ -1,3 +1,5 @@
+import { formControl } from "../../ui/FormControl";
+import { cn } from "../../../lib/cn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { createBookmark, getFolders } from "../../../lib/api";
@@ -114,7 +116,7 @@ export function AddBookmarkDialog({
           </label>
           <input
             id="bookmark-url"
-            className="as-input"
+            className={cn("as-input", formControl())}
             type="url"
             inputMode="url"
             value={url}
@@ -138,7 +140,7 @@ export function AddBookmarkDialog({
           </label>
           <input
             id="bookmark-title"
-            className="as-input"
+            className={cn("as-input", formControl())}
             type="text"
             value={title}
             onChange={(event) => setTitle(event.target.value)}
@@ -153,7 +155,7 @@ export function AddBookmarkDialog({
           </label>
           <select
             id="bookmark-folder"
-            className="as-select"
+            className={cn("as-select", formControl())}
             value={folderId}
             onChange={(event) => setFolderId(event.target.value)}
           >

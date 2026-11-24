@@ -10,6 +10,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { StatusButton } from "../components/ui/StatusButton";
 import { cn } from "../lib/cn";
+import { formControl } from "../components/ui/FormControl";
 import { useFlash } from "../lib/useFlash";
 import { FilterBar } from "../components/ui/FilterBar";
 import { DataCell, DataRow, DataTable, ActionsCell, PageCell, muted, time } from "../components/ui/DataTable";
@@ -100,7 +101,7 @@ export function HistoryPage() {
           subtitle={history.data ? `${filtered.length} ${query ? "matching" : "visits"}` : undefined}
           search={
             <input
-              className={cn("as-input", searchPill())}
+              className={cn("as-input", formControl(), searchPill())}
               type="search"
               aria-label="Search history"
               enterKeyHint="search"

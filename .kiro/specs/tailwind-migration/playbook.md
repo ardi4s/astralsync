@@ -94,12 +94,12 @@ do not update the baseline.
 - `NavBarButton` fades in 100 ms on the web and 200 ms on the PWA (the old
   `as-press--bar` timing). The ActionMenu navigation-bar trigger asks for 100 ms
   at every width.
-- The page row of the Settings theme switch keeps `as-settings__segment-row`;
-  its full-width rule for the control moved to the call site (`pwa:w-full`).
-- Legacy classes that components still emit on purpose are listed in each
-  `*.styles.ts` header (`as-dialog__panel`, `as-dialog__backdrop`, `as-row-menu`,
-  `as-icon-button`, `as-inset__*` row parts, `as-visually-hidden`). Tasks 8 and 9
-  remove the page-owned ones. Task 4 removed the motion ones (`as-press*`,
+- The page row of the Settings theme switch is `segmentRow` (`pwa:px-4 pwa:py-2`) in
+  `pages/SettingsPage.styles.ts`; the control's full width is `pwa:w-full` at the call site.
+- The only classes the web still emits are the design-token package's
+  (`as-input`, `as-select`, `as-field`, `as-label`, `as-error`, `as-input--search`,
+  `as-switch`, `as-visually-hidden`); see "Kept on purpose (task 9)". Task 9 removed
+  `as-dialog__*`, `as-row-menu`, `as-icon-button` and the `as-inset__*` row parts. Task 4 removed the motion ones (`as-press*`,
   `as-pressable*`, `as-slide-pill`, `as-skeleton--shimmer`, `as-spin`,
   `as-copy-button*`, `as-status-button*`, `as-roll*`, `as-count`, `as-popover`,
   `as-menu__item`) and deleted `styles/ios/motion.css`.
@@ -123,31 +123,48 @@ do not update the baseline.
 - **Dead-but-computed values.** The old `.as-tabbar` was `display: flex` with a leftover `grid-template-columns: repeat(5, …)`; the style check reads it, so `tabbar` carries `grid-cols-[repeat(5,…)]`. The hidden top bar and sidebar at ≤960px keep every computed value they had.
 - **`@media` stacking.** `pwa:` and `max-[600px]:` on the same property: the later rule wins only when written `pwa:max-[600px]:` (Topbar, OfflineBanner).
 - **Hooks are data attributes now.** `data-tabbar`, `data-navbar`, `data-glass="capsule|search|nav-side|toolbar"`, `data-tab-item`, `data-glass-pill`, `data-nav-link`. `BookmarksPage` carries `data-glass="toolbar"` on the selection toolbar. `styles/pwa/refraction.css` (unlayered, so it beats utilities) holds the liquid-glass rules; `styles/pwa/shell.css` the `--as-glass-*` variables and the phone `html`/`body` background.
-- **Left for tasks 7 to 9:** `ios/page-glass.css` (select toolbar, empty/bulk/stats/bookmarklet panels, the page search pill, `.as-more`), `.as-search` in `app.css` (SearchPage form), and the shared classes that pages still emit (`as-icon-button`, `as-input`, `as-visually-hidden`, `as-link--quiet`, `as-device-row__icon`, `as-brand__name`, `as-status`, `as-inline`, `as-settings__description`).
+- **Left for tasks 7 to 9:** done in task 9; see "Kept on purpose (task 9)".
 
 ## Kept on purpose (task 7)
 
 - **New shared pieces:** `components/app/StandaloneScreen` (screen + brand + card; Login, NotFound and RequireAuth use it), `components/app/StatCard` (desktop stat cell), `components/ui/QuietLink` (old `as-link as-link--quiet`). Page classes are in `pages/<Page>.styles.ts`.
-- **ShareTargetPage still emits `as-standalone`, `as-share__*`.** So `ios/auth.css` and the `.as-standalone` rule in `app.css` stay until task 9; only the login parts were removed. `ios/home.css` keeps the Search screen rules (`as-searchbar*`) for task 9; its `as-home*` rules are gone.
+- **ShareTargetPage** moved in task 9 (`ios/auth.css` and `ios/home.css` are deleted).
 - **LoginPage keeps `as-field`, `as-label`, `as-input`, `as-error`** (design-tokens `components.css`, still used by other pages). The desktop 36px / 14px sign-in input is `web:h-(--control-height-lg) web:text-[14px]` on the input.
 - **Stat strip separators** are position rules (`last:`, `nth-2:`, `nth-[-n+2]:`) with `[border-right:0]` / `[border-bottom:…]` arbitrary properties, so the unset sides keep style `none` like the old shorthand.
 - **`as-link--quiet:hover` was never in a media query**, so `QuietLink` underlines on hover for touch too.
-- Shared rules that stay because other pages emit them: `as-kicker`, `as-stack`, `as-inline`, `as-muted`, `as-link`, `as-section*`, `as-recent-*` (SearchPage), `as-empty-panel` (several pages; its `ios/page-glass.css` block stays).
+- The shared page rules (`as-kicker`, `as-stack`, `as-section*`, `as-recent-*`, `as-empty-panel`, ...) moved in task 9: `ui/Section`, `ui/RecentList`, `StateViews`.
 
 ## Kept on purpose (task 8)
 
 - **Library is split into `components/library/*`** (`Favicon`, `CoverImage` + `CoverLink`, `SelectBox` + `SelectCheckbox`, `TagList`, `FolderDot`, `FolderRail`, `LayoutToggle`, `GridSizeControl`, `BulkBar`, `SelectToolbar`, `BookmarkTable`, `BookmarkList`, `BookmarkCards`, `BookmarkGrid`, `LibraryEmpty`, `LibrarySearch`), each with a `*.styles.ts`. `BookmarksPage` keeps the state and handlers and passes them down; the DOM order is unchanged, because the style check keys elements by structural path. The page layout is `pages/BookmarksPage.styles.ts`. The dialogs and `SwipeRow` are folders under `components/dashboard/`.
-- **History and Open tabs still use the legacy table.** `as-library*`, `as-table*`, `as-table-wrap`, `as-row-menu` and their descendant rules stay in `app.css` until task 9. `BookmarkTable.styles.ts` reproduces the table rules with utilities (no `as-table` class), so task 9 can lift them into a shared table.
-- **ActionMenu's "⋯" carries `data-row-menu`** next to the legacy `as-row-menu`. Library containers restyle it with `[&_[data-row-menu]]:…` (card halo, 30px on touch, dim until the row is hovered or focused). Any hook that used to be a class is an attribute: `data-swipe-row` (SwipeRow root, for list separators), `data-select-toolbar` (the tab bar hides itself with `body:has([data-select-toolbar])`), `data-folder-dot` / `data-folder="inbox"` (Badge gap), `data-folder-name`, `data-vt` (layout morph).
+- **History and Open tabs** use `ui/DataTable` since task 9.
+- **ActionMenu's "⋯" carries `data-row-menu`** next to its `rowMenuTrigger` classes. Library containers restyle it with `[&_[data-row-menu]]:…` (card halo, 30px on touch, dim until the row is hovered or focused). Any hook that used to be a class is an attribute: `data-swipe-row` (SwipeRow root, for list separators), `data-select-toolbar` (the tab bar hides itself with `body:has([data-select-toolbar])`), `data-folder-dot` / `data-folder="inbox"` (Badge gap), `data-folder-name`, `data-vt` (layout morph).
 - **`SwipeRow` has `grouped`, `rightColor="green"`, `leftColor="red"`.** The three other callers (History, Open tabs, Devices) set them; the old `.as-ephemeral .as-swipe__*` and `.as-devices__row .as-swipe__*` descendant rules are gone. A grouped row is transparent and turns opaque (`bg-bg-subtle`) while a swipe is open (`group-data-[state=…]/swipe:`).
 - **Hover on cards and tiles** is `group/item` on the article: `web:hover:border-border-strong web:focus-within:…` and `web:group-hover/item:[transform:scale(1.02)]` on the cover. Tailwind wraps `hover:` in `@media (hover: hover)`; the old rules were not, so a touch laptop in the web layout now needs a real pointer for the hover edge.
 - **Pressed selected row** (PWA list): `not-active:` on the selected fill keeps the old order, where the press highlight beat the selection fill.
 - **Round checkbox on the PWA.** `SelectCheckbox look="round"` is the iOS circle; its touch size (22px) is `web:coarse:` only, because at ≤960px the 24px circle always won. Table checkboxes are `look="plain"` (16px, 22px on touch).
 - **Folder rail** exists only at ≤960px, so its styles are unprefixed; the hidden "Folders" title keeps every computed value, and `top` stays as the unused sticky offset (the style check reads it).
-- **Search field in the phone navigation bar** is still styled by `.as-page-search .as-input` in `ios/page-glass.css` (shared with the Search page, task 9); the library only adds the left padding for its icon.
+- **Search field in the phone navigation bar** is `searchPill` (task 9); the library only adds the left padding for its icon.
 - **Textarea in Edit bookmark** keeps the web dialog's 36px `height` (hidden by `min-height: 72px`), as the old cascade computed it.
 - **Dialog forms keep `as-field`, `as-label`, `as-input`, `as-select`, `as-error`** (design-token package, as the sign-in form does).
 - **Extra check used for this task.** The 74-shot baseline does not open select mode on the web, the 700px tablet, grid column counts, the empty state, Recently deleted, the folder forms or Edit bookmark. A throwaway script dumped computed styles for 80 such states (light and dark, 1280, 1000, 700, 390) before and after: no difference except the wall-clock width of relative times. `scripts/e2e-grid-columns.mjs` (read-only) asserts that 2 to 8 columns give that many grid tracks.
+
+## Kept on purpose (task 9)
+
+- **New shared pieces.** `ui/InsetList` rows are cva now (`insetRow`, `insetMain`, `insetLeading`, `insetText`, `insetTitle`, `insetSubtitle`, `insetTrailing`, `insetChevron`, `insetAccessory`; the tappable area carries `data-inset-main`), `ui/DataTable`, `ui/Section`, `ui/RecentList`, `ui/StatusDot`, `ui/IconTile`, `ui/IconButton`, `ui/Steps`, `ui/CopyRow`, `ui/SearchPill`, `ui/FormControl`, `FilterBar`'s `FilterSwitch`, `StateViews`' `EmptyPanel`; `components/ephemeral/*` (History and Open tabs on the phone), `components/devices/*`, `components/settings/SettingsSection`. Page layouts: `pages/ListPage.styles.ts`, `SettingsPage.styles.ts`, `DevicesPage.styles.ts`, `SearchPage.styles.ts`, `ShareTargetPage.styles.ts`, `MorePage.styles.ts`.
+- **Stitched seam.** The bookmarklet (`bookmarklet`) and the pairing code (`pairingCode`) keep `border-dashed border-border-strong`; on the phone the bookmarklet only changes the edge colour to `border-glass-edge` (style stays dashed, as before).
+- **Search pill.** `searchPill` is on the page's own `<input>` next to `as-input`; the slot wrapper in PageHeader only recolours an icon inside it (`pwa:[&_svg]:text-text-secondary`, a higher specificity than the icon's own colour, so the old `!important` is not needed). The ✕ of the search clear button is the `search-clear` utility in `styles/pwa/search.css` (a masked pseudo-element).
+- **Form controls.** `as-input`, `as-select`, `as-field`, `as-label`, `as-error`, `as-input--search` and `as-switch` are the design-token package's classes (shared with the extension) and stay on the markup. What `app.css` added on top (13px on the web, 16px on touch, 36px / 14px in a dialog or sign-in panel) is `formControl()` (`web:in-data-large-controls:`; `data-large-controls` is on the Modal panel and the sign-in card). On a touch laptop the web 13px wins, as it did.
+- **Dead at runtime, dropped.** The `max-width: 640px` stacked-table rules (`.as-table--stack`), the `max-width: 600px` single-column device row and `.as-library` at ≤960px: History, Open tabs and the paired-browser list render their wide markup only from 961px, and the phone has its own list.
+- **`hover:` is wrapped in `@media (hover: hover)`** by Tailwind: the table row hover, the open-link hover and the icon-button hover no longer show on a touch-only device in the web layout (the old rules were not wrapped).
+- **Descendant rules became props or classes at the call site.** `.as-ephemeral .as-inset__row` is `ephemeralRow`; `.as-ephemeral .as-inset__header` is `headerClassName` on `InsetList`; `.as-settings__section > .as-alert` is the alert's own `pwa:` glass; `.as-settings .as-steps` is `Steps framed`; `.as-devices__row` is `deviceInsetRow`.
+- **Extra check used for this task.** The baseline does not cover empty and filtered History and Open tabs, the 700px and 1000px widths, the Settings sub routes, the search results and focused Cancel state, the revoke dialog, the share target states, or the pairing dialog. Throwaway scripts dumped computed styles for 252 such states (light and dark; 1280, 1000, 700, 390) and for the pairing dialog (with the pairing request mocked so nothing is written) before and after: no difference except the wall-clock width of relative times. `scripts/e2e-settings-sections.mjs` (read-only) opens every Settings route at 390 and 1280 and asserts no horizontal overflow and no console errors.
+
+### What is left of the legacy CSS after task 9
+
+- `styles/app.css` (91 lines): `html` scrollbar rules for the installed app, `body` min height, text-size-adjust, tap highlight and `touch-action` on controls, the `strong` / `b` semibold weight and `font-synthesis-weight`, the desktop (≥961px) density variables (`--control-*`, `--input-padding-x`) and the one-step-lighter font weights, and `--ease-spring`. All are global base rules or variables, not component styles.
+- `styles/ios/theme.css` (68 lines): the iOS system colour remap at ≤960px (variables only, `--ios-*`, `--color-*`).
+- Task 10 moves those into `theme/` and `pwa/` (base, density, iOS colours) and deletes both. It also updates `styles/glassFallback.test.ts`, which reads `ios/*.css` and needs at least one file there.
 
 ## Motion kept as CSS (task 4)
 

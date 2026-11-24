@@ -12,7 +12,10 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandMark } from "../components/app/BrandMark";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
-import { Button } from "../components/ui/Button";
+import { StandaloneScreen } from "../components/app/StandaloneScreen";
+import { Badge } from "../components/ui/Badge";
+import { Button, button } from "../components/ui/Button";
+import { mono } from "../components/settings/SettingsSection";
 import { createBookmark, ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import {
@@ -21,6 +24,7 @@ import {
   hostname,
   titleFromShare,
 } from "../lib/format";
+import { actions, brand, brandName, column, description, footnote, panel, shareTitle, status, url } from "./ShareTargetPage.styles";
 
 type ShareState = "extracting" | "saving" | "saved" | "missing" | "unauthorized" | "error";
 
@@ -115,80 +119,78 @@ export function ShareTargetPage() {
   }
 
   return (
-    <div className="as-standalone">
-      <div className="as-share">
-        <div className="as-share__brand">
+    <StandaloneScreen>
+      <div className={column()}>
+        <div className={brand()}>
           <BrandMark size={24} />
-          <span className="as-brand__name">AstralSync</span>
-          <span className="as-badge" style={{ marginLeft: "auto" }}>
-            Share target
-          </span>
+          <span className={brandName()}>AstralSync</span>
+          <Badge className="ml-auto">Share target</Badge>
         </div>
 
-        <div className="as-share__panel">
+        <div className={panel()}>
           {state === "extracting" || state === "saving" ? (
             <>
-              <span className="as-share__status">
+              <span className={status()}>
                 <Loader2 className="animate-spin motion-reduce:animate-none" size={18} aria-hidden="true" />
                 Saving to Inbox…
               </span>
-              <h1 className="as-share__title" style={{ marginTop: 16 }}>
+              <h1 className={shareTitle()}>
                 {sharedTitle || "Checking the shared link"}
               </h1>
-              <p className="as-share__description">
+              <p className={description()}>
                 Validating the URL, deduplicating it, and writing one bookmark. This takes a moment.
               </p>
-              {sharedUrl ? <code className="as-share__url">{sharedUrl}</code> : null}
+              {sharedUrl ? <code className={url()}>{sharedUrl}</code> : null}
             </>
           ) : null}
 
           {state === "saved" ? (
             <>
-              <span className="as-share__status" data-state="saved">
+              <span className={status()} data-state="saved">
                 <CheckCircle2 size={18} aria-hidden="true" />
                 {alreadySaved ? "Already in your vault" : "Saved to Inbox"}
               </span>
-              <h1 className="as-share__title" style={{ marginTop: 16 }}>
+              <h1 className={shareTitle()}>
                 {sharedTitle || (sharedUrl ? hostname(sharedUrl) : "Bookmark saved")}
               </h1>
-              <p className="as-share__description">
+              <p className={description()}>
                 {alreadySaved
                   ? "That link was already saved. Nothing was duplicated."
                   : "The bookmark is now available on every paired browser."}
               </p>
-              {sharedUrl ? <code className="as-share__url">{sharedUrl}</code> : null}
-              <div className="as-share__actions" data-stretch-buttons="">
-                <Link className="as-button as-button--primary" to="/">
+              {sharedUrl ? <code className={url()}>{sharedUrl}</code> : null}
+              <div className={actions()} data-stretch-buttons="">
+                <Link className={button({ variant: "primary" })} to="/">
                   Back to dashboard <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <Link className="as-button as-button--secondary" to="/bookmarks?folder=inbox">
+                <Link className={button({ variant: "secondary" })} to="/bookmarks?folder=inbox">
                   <Inbox size={16} aria-hidden="true" /> Open Inbox
                 </Link>
               </div>
-              <p className="as-share__footnote">Redirecting to your dashboard…</p>
+              <p className={footnote()}>Redirecting to your dashboard…</p>
             </>
           ) : null}
 
           {state === "missing" ? (
             <>
-              <span className="as-share__status" data-state="danger">
+              <span className={status()} data-state="danger">
                 <AlertCircle size={18} aria-hidden="true" />
                 No valid link found
               </span>
-              <h1 className="as-share__title" style={{ marginTop: 16 }}>
+              <h1 className={shareTitle()}>
                 This share did not include an http(s) URL
               </h1>
-              <p className="as-share__description">
+              <p className={description()}>
                 Android sometimes sends only text. AstralSync accepts links that begin with{" "}
-                <span className="as-mono">http://</span> or{" "}
-                <span className="as-mono">https://</span>. Add the bookmark manually, or share the
+                <span className={mono()}>http://</span> or{" "}
+                <span className={mono()}>https://</span>. Add the bookmark manually, or share the
                 page again from its address bar.
               </p>
-              <div className="as-share__actions" data-stretch-buttons="">
+              <div className={actions()} data-stretch-buttons="">
                 <Button variant="primary" onClick={() => setAdding(true)}>
                   <Plus size={16} aria-hidden="true" /> Add manually
                 </Button>
-                <Link className="as-button as-button--secondary" to="/">
+                <Link className={button({ variant: "secondary" })} to="/">
                   Back to dashboard
                 </Link>
               </div>
@@ -197,23 +199,23 @@ export function ShareTargetPage() {
 
           {state === "unauthorized" ? (
             <>
-              <span className="as-share__status" data-state="warning">
+              <span className={status()} data-state="warning">
                 <LockKeyhole size={18} aria-hidden="true" />
                 Sign in required
               </span>
-              <h1 className="as-share__title" style={{ marginTop: 16 }}>
+              <h1 className={shareTitle()}>
                 Your session expired before the share arrived
               </h1>
-              <p className="as-share__description">
+              <p className={description()}>
                 The link is still in this address. Sign in, then AstralSync will finish saving it
                 automatically.
               </p>
-              {sharedUrl ? <code className="as-share__url">{sharedUrl}</code> : null}
-              <div className="as-share__actions" data-stretch-buttons="">
-                <Link className="as-button as-button--primary" to={loginNext}>
+              {sharedUrl ? <code className={url()}>{sharedUrl}</code> : null}
+              <div className={actions()} data-stretch-buttons="">
+                <Link className={button({ variant: "primary" })} to={loginNext}>
                   Sign in and save <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <Link className="as-button as-button--secondary" to="/">
+                <Link className={button({ variant: "secondary" })} to="/">
                   Back to dashboard
                 </Link>
               </div>
@@ -222,23 +224,23 @@ export function ShareTargetPage() {
 
           {state === "error" ? (
             <>
-              <span className="as-share__status" data-state="danger">
+              <span className={status()} data-state="danger">
                 <AlertCircle size={18} aria-hidden="true" />
                 Could not save
               </span>
-              <h1 className="as-share__title" style={{ marginTop: 16 }}>
+              <h1 className={shareTitle()}>
                 The server did not accept the bookmark
               </h1>
-              <p className="as-share__description">{failure}</p>
-              {sharedUrl ? <code className="as-share__url">{sharedUrl}</code> : null}
-              <div className="as-share__actions" data-stretch-buttons="">
+              <p className={description()}>{failure}</p>
+              {sharedUrl ? <code className={url()}>{sharedUrl}</code> : null}
+              <div className={actions()} data-stretch-buttons="">
                 <Button variant="primary" onClick={retry}>
                   Try again
                 </Button>
                 <Button variant="secondary" onClick={() => setAdding(true)}>
                   Add manually
                 </Button>
-                <Link className="as-button as-button--tertiary" to="/">
+                <Link className={button({ variant: "tertiary" })} to="/">
                   Back to dashboard
                 </Link>
               </div>
@@ -246,7 +248,7 @@ export function ShareTargetPage() {
           ) : null}
         </div>
 
-        <p className="as-share__footnote">
+        <p className={footnote()}>
           Only the URL, title, and timestamps are stored. Page content is never read.
         </p>
       </div>
@@ -257,6 +259,6 @@ export function ShareTargetPage() {
         initialUrl={sharedUrl ?? ""}
         initialTitle={sharedTitle}
       />
-    </div>
+    </StandaloneScreen>
   );
 }

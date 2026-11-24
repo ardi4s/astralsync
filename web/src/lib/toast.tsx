@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { Toaster, toast } from "sonner";
+import { iconButton } from "../components/ui/IconButton";
 import { PressButton } from "../components/ui/Pressable";
 import { toast as toastClass, toaster, toastMessage, toastIconName, toastRegion, type ToastTone } from "./toast.styles";
 
@@ -22,7 +23,7 @@ export function ToastBody({ id, message, variant }: { id: string | number; messa
       <Icon size={16} aria-hidden="true" />
       <span className={toastMessage()}>{message}</span>
       <PressButton
-        className="as-icon-button as-icon-button--sm"
+        className={iconButton({ size: "sm" })}
         onClick={() => toast.dismiss(id)}
         aria-label="Dismiss notification"
       >

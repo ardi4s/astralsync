@@ -9,8 +9,7 @@ import { cva } from "class-variance-authority";
  * PWA (≤960px): a glass-thick pill that floats above the tab bar. Below 600px it
  * spans the screen with 12px side margins (sonner's `mobileOffset`).
  *
- * `as-icon-button` on the dismiss button is the shared legacy icon button
- * (still owned by design-tokens/components.css).
+ * The dismiss button is the shared `iconButton` (components/ui/IconButton).
  */
 
 /**

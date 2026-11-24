@@ -9,6 +9,7 @@ import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { StatusButton } from "../components/ui/StatusButton";
 import { cn } from "../lib/cn";
+import { formControl } from "../components/ui/FormControl";
 import { useFlash } from "../lib/useFlash";
 import { FilterBar, FilterSwitch } from "../components/ui/FilterBar";
 import { ActionsCell, DataCell, DataRow, DataTable, PageCell, mutedInline } from "../components/ui/DataTable";
@@ -103,7 +104,7 @@ export function TabsPage() {
           }
           search={
             <input
-              className={cn("as-input", searchPill())}
+              className={cn("as-input", formControl(), searchPill())}
               type="search"
               aria-label="Search open tabs"
               enterKeyHint="search"

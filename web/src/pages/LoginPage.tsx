@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { StandaloneCard, StandaloneScreen } from "../components/app/StandaloneScreen";
 import { cn } from "../lib/cn";
+import { formControl } from "../components/ui/FormControl";
 import { footer, form, input } from "./LoginPage.styles";
 import { Button } from "../components/ui/Button";
 import { ApiError } from "../lib/api";
@@ -65,7 +66,7 @@ export function LoginPage() {
             </label>
             <input
               id="login-email"
-              className={cn("as-input", input())}
+              className={cn("as-input", formControl(), input())}
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -83,7 +84,7 @@ export function LoginPage() {
             </label>
             <input
               id="login-password"
-              className={cn("as-input", input())}
+              className={cn("as-input", formControl(), input())}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

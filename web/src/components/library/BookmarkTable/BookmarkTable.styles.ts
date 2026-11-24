@@ -2,8 +2,7 @@ import { cva } from "class-variance-authority";
 
 /**
  * The library table (web; at 641–960px it is the same table with the PWA
- * badges). History and Open tabs still use the legacy `.as-table` rules until
- * task 9, so nothing here relies on those classes.
+ * badges). History and Open tabs use `components/ui/DataTable`.
  *
  * Hooks, all attributes: the row is the `group/row` (hover, focus within and
  * the last row's lost bottom border); `data-selected` marks a chosen row;

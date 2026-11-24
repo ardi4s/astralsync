@@ -4,8 +4,6 @@ import { cva } from "class-variance-authority";
  * Modal: a centred dialog on the web, a glass dialog at ≤960px, and a bottom
  * sheet at ≤640px (the phone query used by `useMediaQuery(PHONE_QUERY)`).
  *
- * `as-dialog__panel` stays as the scope of the desktop `.as-dialog__panel
- * .as-input` height rule; `as-dialog__backdrop` and it carry no static style.
  * Entrance, drag and release are `motion` values in Modal.tsx (inline
  * `transform` and `opacity`).
  *

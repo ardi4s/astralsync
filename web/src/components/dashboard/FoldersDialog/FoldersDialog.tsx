@@ -1,3 +1,5 @@
+import { formControl } from "../../ui/FormControl";
+import { cn } from "../../../lib/cn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Folder as FolderIcon, FolderInput, FolderPlus, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -159,7 +161,7 @@ export function FoldersDialog({ open, onClose }: Props) {
                 </label>
                 <input
                   id="folder-name"
-                  className="as-input"
+                  className={cn("as-input", formControl())}
                   type="text"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
@@ -177,7 +179,7 @@ export function FoldersDialog({ open, onClose }: Props) {
                 </label>
                 <select
                   id="folder-parent"
-                  className="as-select"
+                  className={cn("as-select", formControl())}
                   value={parentId}
                   onChange={(event) => setParentId(event.target.value)}
                 >

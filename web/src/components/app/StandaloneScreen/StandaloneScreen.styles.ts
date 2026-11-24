@@ -5,8 +5,6 @@ import { cva } from "class-variance-authority";
  * session check). Web: centred on the page background. PWA: a soft tinted
  * backdrop with the safe areas as minimum padding (these screens have no cover
  * backdrop of their own).
- *
- * ShareTargetPage still emits the legacy `as-standalone` until task 9.
  */
 export const standalone = cva([
   "grid min-h-dvh place-items-center p-6 bg-bg",

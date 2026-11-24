@@ -3,10 +3,23 @@ import { ArrowUpRight, Bookmark, Clock3, Search } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PushLink } from "../components/ui/PushLink";
+import { QuietLink } from "../components/ui/QuietLink";
+import { quietLink } from "../components/ui/QuietLink/QuietLink.styles";
+import {
+  recentIcon,
+  recentItem,
+  recentList,
+  recentMain,
+  recentTime,
+  recentTitle,
+  recentUrl,
+} from "../components/ui/RecentList/RecentList.styles";
+import { searchPill } from "../components/ui/SearchPill";
+import { muted, section, sectionDescription, sectionHeader, sectionTitle, stack } from "../components/ui/Section/Section.styles";
 import { PageHeader } from "../components/app/PageHeader";
 import { Badge } from "../components/ui/Badge";
-import { Button } from "../components/ui/Button";
-import { ErrorState, LoadingRows } from "../components/ui/StateViews";
+import { Button, button } from "../components/ui/Button";
+import { EmptyPanel, ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { getBookmarks, getHistory } from "../lib/api";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
 import {
@@ -15,7 +28,25 @@ import {
   readRecentSearches,
 } from "../lib/recentSearches";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
+import { cn } from "../lib/cn";
+import { formControl } from "../components/ui/FormControl";
 import { errorMessage, formatRelativeTime, hostname, normalizeHttpUrl } from "../lib/format";
+import {
+  cancelButton,
+  cluster,
+  plain,
+  resultsFor,
+  results,
+  searchFieldBox,
+  webIcon,
+  searchIcon,
+  searchInput,
+  searchbar,
+  webField,
+  webForm,
+  webInput,
+  webRow,
+} from "./SearchPage.styles";
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
@@ -75,16 +106,16 @@ export function SearchPage() {
 
   if (mobile) {
     const searchField = (
-      <form className="as-searchbar" onSubmit={submit} role="search">
-        <div className="as-searchbar__field">
+      <form className={searchbar()} onSubmit={submit} role="search">
+        <div className={searchFieldBox()}>
           <label className="as-visually-hidden" htmlFor="search-page-input">
             Search the vault
           </label>
-          <Search size={18} className="as-searchbar__icon" aria-hidden="true" />
+          <Search size={18} className={searchIcon()} aria-hidden="true" />
           <input
             id="search-page-input"
             ref={inputRef}
-            className="as-input as-searchbar__input"
+            className={cn("as-input", formControl(), searchPill(), searchInput())}
             type="search"
             enterKeyHint="search"
             value={draft}
@@ -97,7 +128,7 @@ export function SearchPage() {
         {focused ? (
           <button
             type="button"
-            className="as-searchbar__cancel"
+            className={cancelButton()}
             // Keep focus until the click lands, otherwise the button unmounts first.
             onPointerDown={(event) => event.preventDefault()}
             onClick={cancel}
@@ -111,7 +142,7 @@ export function SearchPage() {
     return (
       <>
         <PageHeader title="Search" search={searchField} />
-        <div className="as-search-results">
+        <div className={results()}>
           {!query ? (
             recent.length ? (
               <InsetList
@@ -119,7 +150,7 @@ export function SearchPage() {
                 headerAction={
                   <button
                     type="button"
-                    className="as-link as-link--quiet"
+                    className={quietLink()}
                     onClick={() => setRecent(clearRecentSearches())}
                   >
                     Clear
@@ -137,7 +168,7 @@ export function SearchPage() {
                 ))}
               </InsetList>
             ) : (
-              <p className="as-search-plain">Search your bookmarks and recent history.</p>
+              <p className={plain()}>Search your bookmarks and recent history.</p>
             )
           ) : (
             <>
@@ -149,18 +180,13 @@ export function SearchPage() {
               ) : null}
               {bookmarks.isLoading || history.isLoading ? <LoadingRows rows={4} /> : null}
               {!bookmarks.isLoading && !history.isLoading && resultCount === 0 ? (
-                <p className="as-search-plain">No results for “{query}”.</p>
+                <p className={plain()}>No results for “{query}”.</p>
               ) : null}
               {bookmarkCount ? (
                 <InsetList
                   header="Bookmarks"
                   headerAction={
-                    <PushLink
-                      className="as-link as-link--quiet"
-                      to={`/bookmarks?q=${encodeURIComponent(query)}`}
-                    >
-                      See All
-                    </PushLink>
+                    <QuietLink to={`/bookmarks?q=${encodeURIComponent(query)}`}>See All</QuietLink>
                   }
                 >
                   {bookmarks.data?.bookmarks.map((bookmark) => (
@@ -178,9 +204,7 @@ export function SearchPage() {
                 <InsetList
                   header="History"
                   headerAction={
-                    <PushLink className="as-link as-link--quiet" to="/history">
-                      See All
-                    </PushLink>
+                    <QuietLink to="/history">See All</QuietLink>
                   }
                 >
                   {historyResults.map((event) => (
@@ -208,33 +232,22 @@ export function SearchPage() {
         description="One query across curated bookmarks and the read-only history window."
       />
 
-      <div className="as-stack">
-        <form className="as-search" onSubmit={submit} role="search" style={{ width: "100%" }}>
+      <div className={stack()}>
+        <form className={webForm()} onSubmit={submit} role="search">
           <label className="as-visually-hidden" htmlFor="search-page-input">
             Search the vault
           </label>
-          <div style={{ display: "flex", gap: 8 }}>
-            <div style={{ position: "relative", flex: 1 }}>
-              <Search
-                size={18}
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  left: 12,
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  color: "var(--color-text-muted)",
-                }}
-              />
+          <div className={webRow()}>
+            <div className={webField()}>
+              <Search size={18} aria-hidden="true" className={webIcon()} />
               <input
                 id="search-page-input"
-                className="as-input"
+                className={cn("as-input", formControl(), webInput())}
                 type="search"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="Search titles, URLs, and tags"
                 autoFocus
-                style={{ paddingLeft: 38 }}
               />
             </div>
             <Button variant="primary" type="submit">
@@ -244,28 +257,22 @@ export function SearchPage() {
         </form>
 
         {!query ? (
-          <div className="as-empty-panel">
-            <div className="as-empty">
-              <span className="as-device-row__icon" aria-hidden="true">
-                <Search size={18} />
-              </span>
-              <h2 className="as-empty__title">Search without leaving the vault</h2>
-              <p className="as-empty__description">
-                Keyword search is always available. If AI is configured, semantic ranking is layered
-                on top, with keyword results as the fallback.
-              </p>
-              <PushLink className="as-button as-button--secondary" to="/bookmarks">
-                Browse bookmarks
-              </PushLink>
-            </div>
-          </div>
+          <EmptyPanel
+            icon={<Search size={18} />}
+            title="Search without leaving the vault"
+            description="Keyword search is always available. If AI is configured, semantic ranking is layered on top, with keyword results as the fallback."
+          >
+            <PushLink className={button({ variant: "secondary" })} to="/bookmarks">
+              Browse bookmarks
+            </PushLink>
+          </EmptyPanel>
         ) : null}
 
         {query ? (
           <>
-            <div className="as-cluster">
+            <div className={cluster()}>
               <Badge variant="info">{resultCount} results</Badge>
-              <span className="as-muted" style={{ fontSize: 13 }}>
+              <span className={resultsFor()}>
                 for “{query}”
               </span>
             </div>
@@ -277,43 +284,41 @@ export function SearchPage() {
               />
             ) : null}
 
-            <section className="as-section" aria-label="Bookmark results">
-              <div className="as-section__header">
+            <section className={section()} aria-label="Bookmark results">
+              <div className={sectionHeader()}>
                 <div>
-                  <h2 className="as-section__title">Bookmarks</h2>
-                  <p className="as-section__description">
+                  <h2 className={sectionTitle()}>Bookmarks</h2>
+                  <p className={sectionDescription()}>
                     {bookmarks.isLoading ? "Searching…" : `${bookmarkCount} curated matches`}
                   </p>
                 </div>
-                <PushLink className="as-link as-link--quiet" to={`/bookmarks?q=${encodeURIComponent(query)}`}>
-                  Open in bookmarks
-                </PushLink>
+                <QuietLink to={`/bookmarks?q=${encodeURIComponent(query)}`}>Open in bookmarks</QuietLink>
               </div>
 
               {bookmarks.isLoading ? <LoadingRows rows={4} /> : null}
 
               {!bookmarks.isLoading && bookmarkCount === 0 ? (
-                <p className="as-muted">No curated bookmarks matched.</p>
+                <p className={muted()}>No curated bookmarks matched.</p>
               ) : null}
 
               {bookmarkCount ? (
-                <div className="as-recent-list">
+                <div className={recentList()}>
                   {bookmarks.data?.bookmarks.map((bookmark) => (
                     <a
-                      className="as-recent-item"
+                      className={recentItem()}
                       href={normalizeHttpUrl(bookmark.url) ?? bookmark.url}
                       target="_blank"
                       rel="noreferrer"
                       key={bookmark.id}
                     >
-                      <Bookmark className="as-recent-item__icon" size={16} aria-hidden="true" />
-                      <span className="as-recent-item__main">
-                        <span className="as-recent-item__title">{bookmark.title}</span>
-                        <span className="as-recent-item__url">
+                      <Bookmark className={recentIcon()} size={16} aria-hidden="true" />
+                      <span className={recentMain()}>
+                        <span className={recentTitle()}>{bookmark.title}</span>
+                        <span className={recentUrl()}>
                           {bookmark.folderName} · {hostname(bookmark.url)}
                         </span>
                       </span>
-                      <span className="as-recent-item__time">
+                      <span className={recentTime()}>
                         {formatRelativeTime(bookmark.updatedAt)}
                       </span>
                     </a>
@@ -322,43 +327,43 @@ export function SearchPage() {
               ) : null}
             </section>
 
-            <section className="as-section" aria-label="History results">
-              <div className="as-section__header">
+            <section className={section()} aria-label="History results">
+              <div className={sectionHeader()}>
                 <div>
-                  <h2 className="as-section__title">History</h2>
-                  <p className="as-section__description">
+                  <h2 className={sectionTitle()}>History</h2>
+                  <p className={sectionDescription()}>
                     {history.isLoading ? "Searching…" : `${historyResults.length} recent matches`}
                   </p>
                 </div>
-                <PushLink className="as-link as-link--quiet" to="/history">
+                <QuietLink to="/history">
                   Open history <ArrowUpRight size={14} aria-hidden="true" />
-                </PushLink>
+                </QuietLink>
               </div>
 
               {history.isLoading ? <LoadingRows rows={4} /> : null}
 
               {!history.isLoading && historyResults.length === 0 ? (
-                <p className="as-muted">No history events matched.</p>
+                <p className={muted()}>No history events matched.</p>
               ) : null}
 
               {historyResults.length ? (
-                <div className="as-recent-list">
+                <div className={recentList()}>
                   {historyResults.map((event) => (
                     <a
-                      className="as-recent-item"
+                      className={recentItem()}
                       href={normalizeHttpUrl(event.url) ?? event.url}
                       target="_blank"
                       rel="noreferrer"
                       key={event.id}
                     >
-                      <Clock3 className="as-recent-item__icon" size={16} aria-hidden="true" />
-                      <span className="as-recent-item__main">
-                        <span className="as-recent-item__title">{event.title}</span>
-                        <span className="as-recent-item__url">
+                      <Clock3 className={recentIcon()} size={16} aria-hidden="true" />
+                      <span className={recentMain()}>
+                        <span className={recentTitle()}>{event.title}</span>
+                        <span className={recentUrl()}>
                           {event.deviceName} · {hostname(event.url)}
                         </span>
                       </span>
-                      <span className="as-recent-item__time">
+                      <span className={recentTime()}>
                         {formatRelativeTime(event.visitedAt)}
                       </span>
                     </a>
