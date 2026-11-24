@@ -35,7 +35,7 @@ files) and used Tailwind utilities in five places.
 - [x] 9. History, Tabs, Devices, Settings, More, Search, Share target
 - [x] 10. Remove `app.css` and `styles/ios/`
 - [x] 11. Service worker through `vite-plugin-pwa` (`injectManifest`)
-- [ ] 12. Phone fixes: scrollbar and top edge
+- [x] 12. Phone fixes: scrollbar and top edge (the one allowed `--update` of the visual baseline: pwa shots changed on purpose, web shots stayed identical; 74/74 pixels and styles after)
 
 ## Selector inventory (task 1)
 

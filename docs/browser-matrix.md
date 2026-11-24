@@ -283,6 +283,31 @@ in any cache, `offline.html` precached. Routing rules are unit tested
 (`src/sw/route.test.ts`). Installability and the share sheet on a real Android
 phone remain manual.
 
+## Phone scrollbar and top edge (2026-11-23)
+
+Owner request: no visible scrollbar on phones, and no visual break between the
+status bar and the navigation bar. Checked headless with
+`scripts/pwa-top-check.mjs` (Chromium, 390x844, DPR 3, touch, light and dark,
+`/`, `/bookmarks`, `/history`, `/settings`, scroll 0 and 400):
+
+- `<html>` computes `scrollbar-width: none` and `scrollbar-gutter: auto` at
+  390px; no scrollbar takes width (`innerWidth - clientWidth` is 0) and there is
+  no horizontal overflow. Desktop keeps `scrollbar-gutter: stable`
+  (visual baseline, web shots: 36/36 identical pixels and computed styles).
+- At scroll 0 the navigation bar is transparent. Scrolled, a blur and tint layer
+  fades in (opacity from `scrollEdgeOpacity`) and dissolves over 44px through a
+  mask, so the old hard edge is a soft fade. Light overview, 8px luminance change
+  in the page gutter: 19.3 before, 14.7 after; the screenshots show the step is
+  gone. Dark changed little in the headless run (4.4 to 4.1).
+- Pull to refresh still works with `overscroll-behavior: none`
+  (`e2e-gestures.mjs` 16/16); offline check 10/10.
+- Not verifiable headless: `display-mode: standalone` and
+  `env(safe-area-inset-top)` cannot be emulated in Playwright (the inset is 0),
+  so the strip under the status bar and the notch are checked by reading the code
+  (the layer is `top: 0` inside a sticky bar that pads by the inset). The
+  `theme-color` colour and how Android/iOS draw the status bar need a **manual
+  check on a real phone**, installed, light and dark.
+
 ## Two-way bookmark sync checklist (manual, per browser)
 
 Run on a fresh profile with a test vault.

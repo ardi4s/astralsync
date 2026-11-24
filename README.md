@@ -283,14 +283,14 @@ make typecheck
 make build
 ```
 
-Verified in this repository (2026-11-23):
+Verified in this repository (2026-11-23, after the Tailwind migration and the phone fixes):
 
 - `go vet ./...` and `go test ./...` — 132 tests, including folder rules,
   tombstones and the change feed, cursor expiry after a purge, idempotent sync
   batches, edit-beats-delete conflicts, the deletion guard, the URL
   re-normalization migration, pairing throttling, and removal of cached images
   on every delete path.
-- `bun run test` in `web` — 187/187.
+- `bun run test` in `web` — 298/298 (includes the scroll-edge opacity mapping and the theme-color selection).
 - `bun run test` in `extension` — 96/96, including a seeded simulation of two
   browsers and the dashboard editing at random (80 seeds × 8 rounds, with and
   without deletions, by default;
@@ -311,6 +311,13 @@ Verified in this repository (2026-11-23):
   - `scripts/e2e-deleted.mjs` — 8 checks (Recently deleted and restore).
   - `scripts/e2e-gestures.mjs` — 16 checks (sheet drag and flick, swipe to
     delete asks first, sliding pills, press, reduced motion; read-only).
+  - `scripts/e2e-offline.mjs` — 10 checks (offline shell, no authenticated
+    routes cached).
+  - `scripts/pwa-top-check.mjs` — phone scrollbar and top-edge measurements with
+    screenshots (not a pass/fail test).
+  - Visual baseline (`scripts/.visual`, run through a local wrapper): 74 screenshots,
+    Web 1280px and PWA 390px, light and dark, compared by pixels and by computed
+    styles; 74/74 on both after the phone fixes.
   - The earlier web smoke run (21 checks) and extension run (17 checks) of
     2026-11-22 used local scripts that are not in the repository.
 
@@ -348,8 +355,8 @@ was copied:
 
 Libraries used under their own licenses: the Go standard library,
 `google/uuid`, `modernc.org/sqlite` and `golang.org/x` (crypto, net, image);
-React, React Router, TanStack Query, Lucide, Vite, TypeScript, Tailwind CSS,
-Vitest, WXT; Geist Sans and Geist Mono via Fontsource, with design tokens based
+React, React Router, TanStack Query, Lucide, Vite, vite-plugin-pwa, TypeScript,
+Tailwind CSS, class-variance-authority, tailwind-merge, motion, sonner, Vitest, WXT; Geist Sans and Geist Mono via Fontsource, with design tokens based
 on Vercel's public Geist system; Docker and Alpine Linux; Playwright for testing.
 
 The PWA install screenshots show cover images and icons the app fetched from the
