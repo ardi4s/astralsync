@@ -97,5 +97,5 @@ func (s *Server) restoreBookmark(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, bookmarkResponse{Bookmark: bookmark, Created: false})
 
 	// Cached images were removed with the bookmark; fetch them again.
-	go s.enrichBookmark(bookmark.ID, principal.Owner.ID, bookmark.URL)
+	s.enrichInBackground(bookmark.ID, principal.Owner.ID, bookmark.URL)
 }

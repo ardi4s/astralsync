@@ -12,6 +12,7 @@ import (
 	neturl "net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/astralsync/astralsync/server/internal/auth"
@@ -57,6 +58,11 @@ type Server struct {
 	media      *media.Store
 	pause      time.Duration
 	handler    http.Handler
+
+	// background tracks the enrichBookmark goroutines that requests start, so
+	// a caller (the tests) can wait for them before closing the store or
+	// deleting the media directory they write to.
+	background sync.WaitGroup
 }
 
 func New(cfg config.Config, st *store.Store, manager *auth.Manager, logger *slog.Logger, web http.Handler) http.Handler {
@@ -409,7 +415,7 @@ func (s *Server) createBookmark(w http.ResponseWriter, r *http.Request) {
 
 	// Kick off background metadata fetch for new bookmarks.
 	if created {
-		go s.enrichBookmark(bookmark.ID, principal.Owner.ID, rawURL)
+		s.enrichInBackground(bookmark.ID, principal.Owner.ID, rawURL)
 	}
 }
 
@@ -542,9 +548,23 @@ func (s *Server) fetchBookmarkMetadata(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, err)
 		return
 	}
-	go s.enrichBookmark(bookmark.ID, principal.Owner.ID, bookmark.URL)
+	s.enrichInBackground(bookmark.ID, principal.Owner.ID, bookmark.URL)
 	writeJSON(w, http.StatusAccepted, map[string]string{"status": "queued"})
 }
+
+// enrichInBackground runs enrichBookmark off the request path and records it,
+// so Wait can drain it.
+func (s *Server) enrichInBackground(id, ownerID, rawURL string) {
+	s.background.Add(1)
+	go func() {
+		defer s.background.Done()
+		s.enrichBookmark(id, ownerID, rawURL)
+	}()
+}
+
+// Wait blocks until every enrichment started by a request has finished. Stop
+// accepting requests first: a new request may start more work.
+func (s *Server) Wait() { s.background.Wait() }
 
 // enrichBookmark fetches page metadata, caches its images locally, and records
 // that the bookmark has been processed. Partial results are kept.

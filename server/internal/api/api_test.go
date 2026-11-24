@@ -141,6 +141,10 @@ func buildEnv(t *testing.T, opts api.Options, tweak ...func(*config.Config)) *te
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	apiServer := api.NewServer(cfg, st, manager, logger, nil, opts)
 	server := httptest.NewServer(apiServer.Handler())
+	// Cleanups run last-in first-out: the HTTP server closes first, then the
+	// cover and icon fetches that requests started are awaited, and only then
+	// does the store close and the temp dirs (database, media) go away.
+	t.Cleanup(apiServer.Wait)
 	t.Cleanup(server.Close)
 
 	jar, err := cookiejar.New(nil)

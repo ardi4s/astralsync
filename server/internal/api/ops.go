@@ -66,7 +66,7 @@ func (s *Server) syncOps(w http.ResponseWriter, r *http.Request) {
 	for _, result := range response.Results {
 		if result.Created && !result.Replayed {
 			if rawURL, ok := urls[result.ClientOpID]; ok {
-				go s.enrichBookmark(result.ID, principal.Owner.ID, rawURL)
+				s.enrichInBackground(result.ID, principal.Owner.ID, rawURL)
 			}
 		}
 	}
