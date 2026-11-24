@@ -2,8 +2,7 @@ import { cva } from "class-variance-authority";
 
 /**
  * The library's search field, shown in the phone navigation bar's search slot.
- * The slot (`as-page-search` in PageHeader) still styles the `as-input` as an iOS
- * search pill until task 9 moves the other search field.
+ * The input wears `searchPill` (the iOS search pill) and adds the left padding for its icon.
  */
 export const searchForm = cva("w-[min(420px,100%)]");
 

@@ -2,7 +2,10 @@ import { MonitorSmartphone, Search, Settings } from "lucide-react";
 import { Navigate } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
+import { status, statusDot } from "../components/ui/StatusDot/StatusDot.styles";
+import { mono } from "../components/settings/SettingsSection";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
+import { more } from "./MorePage.styles";
 
 const VERSION = "0.1.0";
 
@@ -14,7 +17,7 @@ export function MorePage() {
   return (
     <>
       <PageHeader title="More" />
-      <div className="as-more">
+      <div className={more()}>
         <InsetList aria-label="Destinations">
           <InsetListRow
             to="/search"
@@ -37,15 +40,15 @@ export function MorePage() {
           <InsetListRow
             title="Sync"
             trailing={
-              <span className="as-status">
-                <span className="as-status__dot as-status__dot--success" />
+              <span className={status()}>
+                <span className={statusDot({ online: true })} />
                 Sync healthy
               </span>
             }
           />
           <InsetListRow
             title="Version"
-            trailing={<span className="as-mono">{VERSION}</span>}
+            trailing={<span className={mono()}>{VERSION}</span>}
           />
         </InsetList>
       </div>

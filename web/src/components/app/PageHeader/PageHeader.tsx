@@ -3,7 +3,6 @@ import { motion, useReducedMotion, useScroll, useTransform } from "motion/react"
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
 import { BAR_TITLE_RANGE, LARGE_TITLE_RANGE } from "../../../lib/motion";
-import { cn } from "../../../lib/cn";
 import { NavBarButton } from "../../ui/NavBarButton";
 import {
   actions as actionsClass,
@@ -146,7 +145,7 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
           {title}
         </motion.h1>
         {subtitle ? <p className={subtitleClass()}>{subtitle}</p> : null}
-        {search ? <div className={cn(searchClass(), "as-page-search")}>{search}</div> : null}
+        {search ? <div className={searchClass()}>{search}</div> : null}
       </header>
     </>
   );

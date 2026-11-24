@@ -1,17 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Clock3, ExternalLink, Inbox, Link2 } from "lucide-react";
+import { Clock3, Inbox } from "lucide-react";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
-import { SwipeRow } from "../components/dashboard/SwipeRow";
+import { EphemeralRow } from "../components/ephemeral/EphemeralRow";
+import { EphemeralEmpty, EphemeralScreen, EphemeralSkeleton } from "../components/ephemeral/EphemeralScreen";
 import { ActionMenu } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { StatusButton } from "../components/ui/StatusButton";
+import { cn } from "../lib/cn";
 import { useFlash } from "../lib/useFlash";
 import { FilterBar } from "../components/ui/FilterBar";
-import { InsetList, InsetListRow } from "../components/ui/InsetList";
-import { ErrorState, LoadingRows } from "../components/ui/StateViews";
+import { DataCell, DataRow, DataTable, ActionsCell, PageCell, muted, time } from "../components/ui/DataTable";
+import { InsetList } from "../components/ui/InsetList";
+import { searchPill } from "../components/ui/SearchPill";
+import { EmptyPanel, ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { getHistory, promoteHistory } from "../lib/api";
 import {
   TIME_RANGE_LABELS,
@@ -30,6 +34,7 @@ import { haptic } from "../lib/haptics";
 import { useToast } from "../lib/toast";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useUrlQuery } from "../lib/useUrlQuery";
+import { listMain, listPage } from "./ListPage.styles";
 
 export function HistoryPage() {
   const queryClient = useQueryClient();
@@ -89,13 +94,13 @@ export function HistoryPage() {
 
   if (mobile) {
     return (
-      <div className="as-ephemeral">
+      <EphemeralScreen>
         <PageHeader
           title="History"
           subtitle={history.data ? `${filtered.length} ${query ? "matching" : "visits"}` : undefined}
           search={
             <input
-              className="as-input"
+              className={cn("as-input", searchPill())}
               type="search"
               aria-label="Search history"
               enterKeyHint="search"
@@ -110,112 +115,45 @@ export function HistoryPage() {
           <ErrorState message={errorMessage(history.error)} onRetry={() => history.refetch()} />
         ) : null}
 
-        {history.isLoading ? (
-          <div className="as-ephemeral__skeleton" aria-busy="true" aria-label="Loading">
-            {Array.from({ length: 8 }).map((_, index) => (
-              <div className="as-ephemeral__skeleton-row" key={index}>
-                <span className="as-skeleton as-ephemeral__skeleton-icon" />
-                <span className="as-ephemeral__skeleton-text">
-                  <span className="as-skeleton as-ephemeral__skeleton-line" />
-                  <span className="as-skeleton as-ephemeral__skeleton-line as-ephemeral__skeleton-line--short" />
-                </span>
-              </div>
-            ))}
-          </div>
-        ) : null}
+        {history.isLoading ? <EphemeralSkeleton rows={8} /> : null}
 
         {!history.isLoading && !history.isError && filtered.length === 0 ? (
-          <div className="as-ephemeral__empty">
-            <p className="as-ephemeral__empty-title">
-              {query ? "No matching history" : "No history yet"}
-            </p>
-            <p className="as-ephemeral__empty-text">
-              {query
+          <EphemeralEmpty
+            title={query ? "No matching history" : "No history yet"}
+            text={
+              query
                 ? "Try a shorter query or a device name."
-                : "Turn on history in the extension options. Visits appear here without page content."}
-            </p>
+                : "Turn on history in the extension options. Visits appear here without page content."
+            }
+          >
             {query ? (
               <Button variant="secondary" onClick={() => setQuery("")}>
                 Clear search
               </Button>
             ) : null}
-          </div>
+          </EphemeralEmpty>
         ) : null}
 
         {filtered.length ? (
           <InsetList aria-label="History">
-            {filtered.map((event) => {
-              const safeUrl = normalizeHttpUrl(event.url) ?? event.url;
-              const title = event.title || hostname(event.url);
-              return (
-                <InsetListRow key={event.id}>
-                  <SwipeRow
-                    enabled
-                    grouped
-                    rightColor="green"
-                    leftEnabled={false}
-                    rightLabel="Promote to Inbox"
-                    rightIcon={<Inbox size={18} />}
-                    onSwipeRight={() => promote.mutate(event.id)}
-                    onSwipeLeft={() => undefined}
-                  >
-                    <div className="as-ephemeral__row" data-appear="">
-                      <a
-                        className="as-inset__main as-ephemeral__main pwa:[-webkit-tap-highlight-color:transparent] pwa:[transition:background-color_160ms_var(--ease-out)]"
-                        href={safeUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <span className="as-inset__leading" aria-hidden="true">
-                          <span className="as-ephemeral__avatar">
-                            {hostname(event.url).replace(/^www\./, "").charAt(0).toUpperCase()}
-                          </span>
-                        </span>
-                        <span className="as-inset__text">
-                          <span className="as-inset__title">{title}</span>
-                          <span className="as-inset__subtitle">
-                            {hostname(event.url)} · {event.deviceName} ·{" "}
-                            <time dateTime={event.visitedAt}>
-                              {formatRelativeTime(event.visitedAt)}
-                            </time>
-                          </span>
-                        </span>
-                      </a>
-                      <div className="as-inset__accessory">
-                        <ActionMenu
-                          label={`Actions for ${title}`}
-                          title={title}
-                          description={hostname(event.url)}
-                          items={[
-                            {
-                              id: "open",
-                              label: "Open",
-                              icon: <ExternalLink size={16} aria-hidden="true" />,
-                              href: safeUrl,
-                            },
-                            {
-                              id: "copy",
-                              label: "Copy link",
-                              icon: <Link2 size={16} aria-hidden="true" />,
-                              onSelect: () => void copyLink(safeUrl),
-                            },
-                            {
-                              id: "promote",
-                              label: "Promote to Inbox",
-                              icon: <Inbox size={16} aria-hidden="true" />,
-                              onSelect: () => promote.mutate(event.id),
-                            },
-                          ]}
-                        />
-                      </div>
-                    </div>
-                  </SwipeRow>
-                </InsetListRow>
-              );
-            })}
+            {filtered.map((event) => (
+              <EphemeralRow
+                key={event.id}
+                url={event.url}
+                title={event.title}
+                subtitle={
+                  <>
+                    {hostname(event.url)} · {event.deviceName} ·{" "}
+                    <time dateTime={event.visitedAt}>{formatRelativeTime(event.visitedAt)}</time>
+                  </>
+                }
+                onPromote={() => promote.mutate(event.id)}
+                onCopy={(url) => void copyLink(url)}
+              />
+            ))}
           </InsetList>
         ) : null}
-      </div>
+      </EphemeralScreen>
     );
   }
 
@@ -231,8 +169,8 @@ export function HistoryPage() {
         }
       />
 
-      <div className="as-library as-library--full">
-        <section className="as-library__main" aria-label="History list">
+      <div className={listPage()}>
+        <section className={listMain()} aria-label="History list">
           <FilterBar
             label="Devices"
             value={device}
@@ -263,102 +201,61 @@ export function HistoryPage() {
           {history.isLoading ? <LoadingRows rows={8} /> : null}
 
           {!history.isLoading && filtered.length === 0 ? (
-            <div className="as-empty-panel">
-              <div className="as-empty">
-                <span className="as-device-row__icon" aria-hidden="true">
-                  <Clock3 size={18} />
-                </span>
-                <h2 className="as-empty__title">
-                  {filtering ? "No matching history" : "No history yet"}
-                </h2>
-                <p className="as-empty__description">
-                  {filtering
-                    ? "Try a shorter query, another device, or a longer time range."
-                    : "Install the extension and browse normally. Visits appear here without page content."}
-                </p>
-                {filtering ? (
-                  <Button variant="secondary" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
-                    Clear filters
-                  </Button>
-                ) : null}
-              </div>
-            </div>
+            <EmptyPanel
+              icon={<Clock3 size={18} />}
+              title={filtering ? "No matching history" : "No history yet"}
+              description={
+                filtering
+                  ? "Try a shorter query, another device, or a longer time range."
+                  : "Install the extension and browse normally. Visits appear here without page content."
+              }
+            >
+              {filtering ? (
+                <Button variant="secondary" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+                  Clear filters
+                </Button>
+              ) : null}
+            </EmptyPanel>
           ) : null}
 
           {filtered.length ? (
-            <div className="as-table-wrap">
-              <table className="as-table as-table--stack">
-                <caption>Read-only history events</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Page</th>
-                    <th scope="col">Device</th>
-                    <th scope="col">Visited</th>
-                    <th scope="col">
-                      <span className="as-visually-hidden">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((event) => {
-                    const safeUrl = normalizeHttpUrl(event.url) ?? event.url;
-                    return (
-                      <tr key={event.id}>
-                        <td>
-                          <a
-                            className="as-table__title"
-                            href={safeUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {event.title || hostname(event.url)}
-                          </a>
-                          <span className="as-table__url">{hostname(event.url)}</span>
-                        </td>
-                        <td>
-                          <span className="as-muted">{event.deviceName}</span>
-                        </td>
-                        <td>
-                          <time className="as-muted" dateTime={event.visitedAt}>
-                            {formatRelativeTime(event.visitedAt)}
-                          </time>
-                        </td>
-                        <td>
-                          <div className="as-table__actions">
-                            <StatusButton
-                              variant="secondary"
-                              size="sm"
-                              onClick={() => promote.mutate(event.id)}
-                              disabled={promote.isPending && promote.variables !== event.id}
-                              status={
-                                promoted === event.id
-                                  ? "success"
-                                  : promote.isPending && promote.variables === event.id
-                                    ? "pending"
-                                    : "idle"
-                              }
-                              pendingLabel="Promoting"
-                              successLabel="Promoted"
-                            >
-                              <Inbox size={14} aria-hidden="true" /> Promote
-                            </StatusButton>
-                            <a
-                              className="as-table__link-action"
-                              href={safeUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`Open ${event.title}`}
-                            >
-                              <ArrowUpRight size={15} aria-hidden="true" />
-                            </a>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <DataTable caption="Read-only history events" columns={["Page", "Device", "Visited"]}>
+              {filtered.map((event) => {
+                const safeUrl = normalizeHttpUrl(event.url) ?? event.url;
+                return (
+                  <DataRow key={event.id}>
+                    <PageCell href={safeUrl} label={event.title || hostname(event.url)} host={hostname(event.url)} />
+                    <DataCell>
+                      <span className={muted()}>{event.deviceName}</span>
+                    </DataCell>
+                    <DataCell>
+                      <time className={time()} dateTime={event.visitedAt}>
+                        {formatRelativeTime(event.visitedAt)}
+                      </time>
+                    </DataCell>
+                    <ActionsCell href={safeUrl} openLabel={`Open ${event.title}`}>
+                      <StatusButton
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => promote.mutate(event.id)}
+                        disabled={promote.isPending && promote.variables !== event.id}
+                        status={
+                          promoted === event.id
+                            ? "success"
+                            : promote.isPending && promote.variables === event.id
+                              ? "pending"
+                              : "idle"
+                        }
+                        pendingLabel="Promoting"
+                        successLabel="Promoted"
+                      >
+                        <Inbox size={14} aria-hidden="true" /> Promote
+                      </StatusButton>
+                    </ActionsCell>
+                  </DataRow>
+                );
+              })}
+            </DataTable>
           ) : null}
         </section>
       </div>

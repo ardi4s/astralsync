@@ -1,0 +1,18 @@
+/*
+ * The clear button of a search field in the phone navigation bar: a ✕ glyph in
+ * place of the browser default. A pseudo-element with a mask cannot be written
+ * as a class, so it is a utility (`searchPill` in components/ui/SearchPill).
+ */
+@utility search-clear {
+  &::-webkit-search-cancel-button {
+    width: 18px;
+    height: 18px;
+    margin-left: var(--space-2);
+    background: var(--color-text-muted);
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 6 12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 6 12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    cursor: pointer;
+  }
+}

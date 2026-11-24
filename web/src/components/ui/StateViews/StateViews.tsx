@@ -47,6 +47,35 @@ export function EmptyState({
   );
 }
 
+/**
+ * An empty panel with its own icon. `children` (usually one button) sit right
+ * after the description, with no wrapper.
+ */
+export function EmptyPanel({
+  icon,
+  title,
+  description,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className={emptyPanel()}>
+      <div className={emptyBody()}>
+        <span className={emptyIcon()} aria-hidden="true">
+          {icon}
+        </span>
+        <h2 className={emptyTitle()}>{title}</h2>
+        <p className={emptyDescription()}>{description}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export function ErrorState({
   message,
   onRetry,

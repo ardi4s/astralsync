@@ -1,1 +1,1 @@
-export { FilterBar, nextChipIndex, overflowEdges, type FilterChip } from "./FilterBar";
+export { FilterBar, FilterSwitch, nextChipIndex, overflowEdges, type FilterChip } from "./FilterBar";

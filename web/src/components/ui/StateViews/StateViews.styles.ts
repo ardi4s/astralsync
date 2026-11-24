@@ -1,9 +1,8 @@
 import { cva } from "class-variance-authority";
 
 /**
- * Loading, empty and error views. The Library page builds its empty state from
- * these styles; pages not yet moved (task 9) still render the same panel by hand
- * (`as-empty-panel`), so those legacy rules stay until they move.
+ * Loading, empty and error views. Every page builds its empty panel from these
+ * styles (`EmptyPanel` when it needs its own icon).
  * Loading rows: a soft highlight sweeps across (`animate-shimmer`, keyframes in
  * theme/animation.css), never a pulsing glow.
  */

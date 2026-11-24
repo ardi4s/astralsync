@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import type { FormEvent } from "react";
 import { cn } from "../../../lib/cn";
+import { searchPill } from "../../ui/SearchPill/SearchPill.styles";
 import { searchBox, searchForm, searchIcon, searchInput } from "./LibrarySearch.styles";
 
 export function LibrarySearch({
@@ -21,7 +22,7 @@ export function LibrarySearch({
         <Search size={16} aria-hidden="true" className={searchIcon()} />
         <input
           id="bookmark-search"
-          className={cn("as-input", searchInput())}
+          className={cn("as-input", searchPill(), searchInput())}
           type="search"
           enterKeyHint="search"
           value={value}

@@ -1,1 +1,1 @@
-export { EmptyState, ErrorState, LoadingRows } from "./StateViews";
+export { EmptyPanel, EmptyState, ErrorState, LoadingRows } from "./StateViews";

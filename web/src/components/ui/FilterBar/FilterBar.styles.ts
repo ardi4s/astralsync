@@ -40,3 +40,8 @@ export const filterCount = cva("text-[12px] tabular-nums opacity-70");
 export const filterControls = cva("flex flex-none items-center gap-2");
 
 export const filterMeta = cva("text-[12px]/[16px] whitespace-nowrap text-text-muted tabular-nums");
+
+/** A labelled on/off switch in the controls slot ("Active only"). The switch itself is `as-switch` from the token package, shared with the extension. */
+export const filterSwitch = cva(
+  "inline-flex h-(--control-height-sm) cursor-pointer items-center gap-2 text-[13px] text-text-secondary select-none has-[:checked]:text-text",
+);

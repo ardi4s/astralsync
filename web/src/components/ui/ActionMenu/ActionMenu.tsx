@@ -23,6 +23,7 @@ import {
   menuItem,
   menuPopover,
   menuSeparator,
+  rowMenuTrigger,
   sheetAction,
   sheetActions,
 } from "./ActionMenu.styles";
@@ -214,7 +215,7 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
           ? cn(dropdownTrigger(), custom.className)
           : custom
             ? cn(navBarButton({ icon: !custom.text, transition: "always" }), custom.className)
-            : "as-row-menu"
+            : rowMenuTrigger()
       }
       data-row-menu={custom ? undefined : ""}
       aria-label={label}

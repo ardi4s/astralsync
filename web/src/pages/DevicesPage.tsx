@@ -1,35 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Laptop,
-  MonitorSmartphone,
-  Plus,
-  ShieldCheck,
-  Trash2,
-} from "lucide-react";
+import { MonitorSmartphone, Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { PageHeader } from "../components/app/PageHeader";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { CopyButton } from "../components/ui/CopyButton";
-import { SwipeRow } from "../components/dashboard/SwipeRow";
-import { ActionMenu } from "../components/ui/ActionMenu";
-import { InsetList, InsetListRow } from "../components/ui/InsetList";
+import { DeviceInsetRow } from "../components/devices/DeviceInsetRow";
+import { DeviceRow, deviceList } from "../components/devices/DeviceRow";
+import { PairingCode } from "../components/devices/PairingCode";
+import { CopyRow } from "../components/ui/CopyRow";
+import { InsetList } from "../components/ui/InsetList";
+import { muted, section, sectionDescription, sectionHeader, sectionTitle, stack } from "../components/ui/Section/Section.styles";
+import { Steps } from "../components/ui/Steps";
 import { Modal } from "../components/ui/Modal";
 import { NavBarButton } from "../components/ui/NavBarButton";
-import { ErrorState, LoadingRows } from "../components/ui/StateViews";
+import { EmptyPanel, ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { createPairingCode, getDevices, revokeDevice } from "../lib/api";
-import { deviceSyncSummary, errorMessage, formatDateTime, formatRelativeTime } from "../lib/format";
+import { errorMessage } from "../lib/format";
 import { useToast } from "../lib/toast";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import type { Device } from "../lib/types";
-
-function deviceSubtitle(device: Device) {
-  const meta = [device.browser, device.platform].filter(Boolean).join(" · ");
-  const seen = device.online ? "Online now" : `Last seen ${formatRelativeTime(device.lastSeenAt)}`;
-  const line = meta ? `${meta} · ${seen}` : seen;
-  const sync = deviceSyncSummary(device.sync);
-  return sync ? `${line} · ${sync}` : line;
-}
+import { help, vault, vaultHelp, vaultInfo, vaultRow, vaultTitle } from "./DevicesPage.styles";
 
 export function DevicesPage() {
   const isMobile = useMediaQuery(MOBILE_SHELL_QUERY);
@@ -94,14 +85,14 @@ export function DevicesPage() {
         }
       />
 
-      <div className="as-stack">
-        <section className="as-detail-panel as-devices__vault">
-          <div className="as-inline" style={{ justifyContent: "space-between", gap: 16 }}>
-            <div className="as-inline">
+      <div className={stack()}>
+        <section className={vault()}>
+          <div className={vaultRow()}>
+            <div className={vaultInfo()}>
               <ShieldCheck size={18} aria-hidden="true" />
               <div>
-                <p className="as-label">Single-owner vault</p>
-                <p className="as-help">
+                <p className={vaultTitle()}>Single-owner vault</p>
+                <p className={vaultHelp()}>
                   Web sessions use an HttpOnly cookie. Extensions use device keys.
                 </p>
               </div>
@@ -120,132 +111,49 @@ export function DevicesPage() {
         {devices.isLoading ? <LoadingRows rows={5} /> : null}
 
         {!devices.isLoading && devices.data?.devices.length === 0 ? (
-          <div className="as-empty-panel">
-            <div className="as-empty">
-              <span className="as-device-row__icon" aria-hidden="true">
-                <MonitorSmartphone size={18} />
-              </span>
-              <h2 className="as-empty__title">No browsers paired</h2>
-              <p className="as-empty__description">
-                Pair the extension to sync bookmarks both ways and stream read-only history and tabs.
-              </p>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  setPairingOpen(true);
-                  pairing.mutate();
-                }}
-              >
-                <Plus size={16} aria-hidden="true" />
-                Pair a browser
-              </Button>
-            </div>
-          </div>
+          <EmptyPanel
+            icon={<MonitorSmartphone size={18} />}
+            title="No browsers paired"
+            description="Pair the extension to sync bookmarks both ways and stream read-only history and tabs."
+          >
+            <Button
+              variant="primary"
+              onClick={() => {
+                setPairingOpen(true);
+                pairing.mutate();
+              }}
+            >
+              <Plus size={16} aria-hidden="true" />
+              Pair a browser
+            </Button>
+          </EmptyPanel>
         ) : null}
 
         {isMobile && devices.data?.devices.length ? (
           <InsetList
-            className="as-devices__list"
             header="Paired browsers"
             footer="Swipe left on a browser or use its menu to revoke it."
           >
             {devices.data.devices.map((device) => (
-              <InsetListRow key={device.id} className="as-devices__row">
-                <SwipeRow
-                  enabled
-                  grouped
-                  leftColor="red"
-                  rightEnabled={false}
-                  leftLabel="Revoke"
-                  onSwipeRight={() => undefined}
-                  onSwipeLeft={() => setRevoking(device)}
-                >
-                  <div className="as-devices__item">
-                    <div className="as-inset__main">
-                      <span className="as-inset__leading">
-                        <Laptop size={18} aria-hidden="true" />
-                      </span>
-                      <span className="as-inset__text">
-                        <span className="as-inset__title">{device.name}</span>
-                        <span className="as-inset__subtitle">{deviceSubtitle(device)}</span>
-                      </span>
-                      <span
-                        className="as-devices__status"
-                        data-online={device.online ? "true" : undefined}
-                      >
-                        {device.online ? "Online" : "Offline"}
-                      </span>
-                    </div>
-                    <div className="as-inset__accessory">
-                      <ActionMenu
-                        label={`Actions for ${device.name}`}
-                        title={device.name}
-                        items={[
-                          {
-                            id: "revoke",
-                            label: "Revoke",
-                            icon: <Trash2 size={16} aria-hidden="true" />,
-                            danger: true,
-                            onSelect: () => setRevoking(device),
-                          },
-                        ]}
-                      />
-                    </div>
-                  </div>
-                </SwipeRow>
-              </InsetListRow>
+              <DeviceInsetRow key={device.id} device={device} onRevoke={() => setRevoking(device)} />
             ))}
           </InsetList>
         ) : null}
 
         {!isMobile && devices.data?.devices.length ? (
-          <section className="as-section" aria-label="Paired browsers">
-            <div className="as-section__header">
+          <section className={section()} aria-label="Paired browsers">
+            <div className={sectionHeader()}>
               <div>
-                <h2 className="as-section__title">Paired browsers</h2>
-                <p className="as-section__description">
+                <h2 className={sectionTitle()}>Paired browsers</h2>
+                <p className={sectionDescription()}>
                   {devices.data.devices.length} total · revoke any device independently
                 </p>
               </div>
             </div>
 
-            <div className="as-device-list">
+            <div className={deviceList()}>
               {devices.data.devices.map((device) => (
-                <div className="as-device-row" key={device.id}>
-                  <div className="as-device-row__main">
-                    <span className="as-device-row__icon" aria-hidden="true">
-                      <Laptop size={18} />
-                    </span>
-                    <div className="as-device-row__text">
-                      <p className="as-device-row__name">{device.name}</p>
-                      <p className="as-device-row__meta">
-                        {[device.browser, device.platform].filter(Boolean).join(" · ")} ·{" "}
-                        {device.online
-                          ? "Online now"
-                          : `Last seen ${formatRelativeTime(device.lastSeenAt)}`}
-                      </p>
-                      {device.sync ? (
-                        <p className="as-device-row__meta" data-testid="device-sync">
-                          Bookmarks: {deviceSyncSummary(device.sync)}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="as-device-row__actions">
-                    <Badge variant={device.online ? "success" : "neutral"}>
-                      {device.online ? "Online" : "Offline"}
-                    </Badge>
-                    <Button
-                      variant="tertiary"
-                      size="sm"
-                      onClick={() => setRevoking(device)}
-                      aria-label={`Revoke ${device.name}`}
-                    >
-                      <Trash2 size={15} aria-hidden="true" />
-                      Revoke
-                    </Button>
-                  </div>
-                </div>
+                <DeviceRow key={device.id} device={device} onRevoke={() => setRevoking(device)} />
               ))}
             </div>
           </section>
@@ -264,30 +172,24 @@ export function DevicesPage() {
         }
       >
         {pairing.isPending ? (
-          <p className="as-muted" aria-busy="true">
+          <p className={muted()} aria-busy="true">
             Creating a one-time code…
           </p>
         ) : pairing.data ? (
-          <div className="as-stack">
-            <div className="as-pairing-code">
-              <span className="as-kicker">One-time code</span>
-              <span className="as-pairing-code__value">{pairing.data.code}</span>
-              <span className="as-help">
-                Expires {formatDateTime(pairing.data.expiresAt)}. Single use.
-              </span>
-            </div>
-            <div className="as-copy-row">
+          <div className={stack()}>
+            <PairingCode code={pairing.data.code} expiresAt={pairing.data.expiresAt} />
+            <CopyRow>
               <CopyButton
                 value={() => pairing.data?.code}
                 label="Copy code"
                 message="Pairing code copied."
               />
-            </div>
-            <ol className="as-steps">
+            </CopyRow>
+            <Steps>
               <li>Open the AstralSync extension and choose Pair device.</li>
               <li>Paste the code and confirm the browser name.</li>
               <li>Bookmarks sync both ways; history and tabs stay read-only.</li>
-            </ol>
+            </Steps>
           </div>
         ) : (
           <p className="as-error" role="alert">
@@ -320,7 +222,7 @@ export function DevicesPage() {
           </>
         }
       >
-        <p className="as-help">
+        <p className={help()}>
           This cannot be undone. Pair the browser again to resume syncing.
         </p>
       </Modal>

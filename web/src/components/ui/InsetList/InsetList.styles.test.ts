@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { insetGroup, insetLegacy } from "./InsetList.styles";
+import { insetGroup, insetMain, insetRow, insetTitle } from "./InsetList.styles";
 
 const classes = (value: string) => value.split(/\s+/);
 
@@ -10,8 +10,19 @@ describe("inset list styles", () => {
     expect(group).not.toContain("glass-card");
   });
 
-  it("keeps the row parts on their legacy hooks until the pages move", () => {
-    expect(insetLegacy.row).toBe("as-inset__row");
-    expect(insetLegacy.main).toBe("as-inset__main");
+  it("insets the row separator past a leading box and hides it on the last row", () => {
+    const row = classes(insetRow());
+    expect(row).toContain("data-[leading=true]:[--inset-sep:calc(var(--space-4)_+_32px_+_var(--space-3))]");
+    expect(row).toContain("not-last:after:h-px");
+  });
+
+  it("only a tappable area carries the press feedback", () => {
+    expect(classes(insetMain({ interactive: true }))).toContain("cursor-pointer");
+    expect(classes(insetMain())).not.toContain("cursor-pointer");
+  });
+
+  it("colours a destructive title", () => {
+    expect(classes(insetTitle({ destructive: true }))).toContain("text-danger-text");
+    expect(classes(insetTitle())).not.toContain("text-danger-text");
   });
 });

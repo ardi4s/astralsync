@@ -1,7 +1,7 @@
 import { CheckCircle2, Download } from "lucide-react";
 import { useInstallPrompt } from "../../../lib/useInstallPrompt";
 import { Button } from "../../ui/Button";
-import { installed as installedClass } from "./InstallControl.styles";
+import { hint, installed as installedClass } from "./InstallControl.styles";
 
 export function InstallControl() {
   const { canInstall, installed, install } = useInstallPrompt();
@@ -27,7 +27,7 @@ export function InstallControl() {
   }
 
   return (
-    <p className="as-settings__description">
+    <p className={hint()}>
       This browser has not offered installation. In Chrome for Android open the menu and choose
       Install app. In Safari on iOS use Share, then Add to Home Screen.
     </p>

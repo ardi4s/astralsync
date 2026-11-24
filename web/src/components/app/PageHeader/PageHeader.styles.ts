@@ -4,9 +4,8 @@ import { cva } from "class-variance-authority";
  * The page header. Two separate markups: the web header (title, description,
  * actions) and, at ≤960px, an iOS navigation bar plus a large title.
  *
- * `as-page-search` stays on the search field's wrapper: the pages' own field
- * (`as-input`) is styled by descendant rules in ios/page-glass.css until the
- * pages move (tasks 8 and 9).
+ * The search slot: the pages' own field wears `searchPill` (components/ui/SearchPill),
+ * and an icon inside the slot uses the secondary label colour on glass.
  *
  * The navigation bar carries `data-navbar` (the page clears the status bar when
  * it is absent), and its sides `data-navbar-side` (NavBarButton context) and
@@ -30,7 +29,7 @@ export const largeTitle = cva("text-heading-32 font-semibold");
 
 export const subtitle = cva("text-[14px]/[20px] text-text-secondary tabular-nums");
 
-export const search = cva("mt-2");
+export const search = cva("mt-2 pwa:[&_svg]:text-text-secondary");
 
 export const navbar = cva([
   "sticky top-0 z-(--z-sticky) isolate grid min-h-[calc(44px+var(--space-2)+env(safe-area-inset-top))]",

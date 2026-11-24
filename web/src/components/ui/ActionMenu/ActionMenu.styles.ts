@@ -3,15 +3,22 @@ import { cva } from "class-variance-authority";
 /**
  * ActionMenu: a trigger plus a popover (pointer devices) or a bottom sheet (phones).
  *
- * Kept as a legacy class until the pages that still use it move (task 9):
- * - `as-row-menu`, the default "⋯" trigger. It also carries `data-row-menu`: the
- *   library's cards, tiles and table restyle it from their own containers
- *   (`[&_[data-row-menu]]:…`), History and Open tabs through `.as-table tbody
- *   .as-row-menu` in app.css.
- *
+ * The default "⋯" trigger is `rowMenuTrigger`. It also carries `data-row-menu`: the
+ * library's cards, tiles and table restyle it from their own containers
+ * (`[&_[data-row-menu]]:…`).
  *
  * The popover and its items move with `motion` (usePopoverMotion in ActionMenu.tsx).
  */
+
+/**
+ * The default "⋯" trigger. Visually small; on touch the hit area reaches 44px
+ * through an invisible ::after.
+ */
+export const rowMenuTrigger = cva([
+  "relative inline-grid size-(--control-height-sm) flex-[0_0_auto] cursor-pointer place-items-center",
+  "rounded-sm border-none bg-transparent text-text-secondary hover:text-text aria-expanded:text-text",
+  "coarse:size-9 coarse:after:absolute coarse:after:-inset-2 coarse:after:content-['']",
+]);
 
 /** The popover; fixed at an inline top/left. Ignores the pointer while it closes. */
 export const menuPopover = cva([

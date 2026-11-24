@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
 import { SlidingPill } from "../SlidingPill";
 import { AnimatedCount } from "../AnimatedCount";
-import { filterBar, filterChip, filterChips, filterControls, filterCount, filterMeta, filterPill } from "./FilterBar.styles";
+import { filterBar, filterChip, filterChips, filterControls, filterCount, filterMeta, filterPill, filterSwitch } from "./FilterBar.styles";
 
 export type FilterChip = {
   id: string;
@@ -128,5 +128,23 @@ export function FilterBar({ label, chips, value, onChange, children, meta }: Fil
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** "Active only" style switch for the FilterBar controls slot. */
+export function FilterSwitch({
+  checked,
+  onChange,
+  children,
+}: {
+  checked: boolean;
+  onChange: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <label className={filterSwitch()}>
+      <input type="checkbox" role="switch" className="as-switch" checked={checked} onChange={onChange} />
+      {children}
+    </label>
   );
 }

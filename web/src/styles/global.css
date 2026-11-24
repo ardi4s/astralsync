@@ -24,13 +24,12 @@
 @import "./pwa/view-transition.css";
 @import "./pwa/shell.css";
 @import "./pwa/refraction.css";
+@import "./pwa/search.css";
 
 /* Legacy, removed file by file (.kiro/specs/tailwind-migration). */
 @import "./app.css" layer(legacy);
 @import "./ios/theme.css" layer(legacy);
 @import "./ios/components.css" layer(legacy);
-@import "./ios/ephemeral.css" layer(legacy);
 @import "./ios/home.css" layer(legacy);
-@import "./ios/settings.css" layer(legacy);
 @import "./ios/auth.css" layer(legacy);
 @import "./ios/page-glass.css" layer(legacy);

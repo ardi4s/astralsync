@@ -3,12 +3,21 @@ import type { ReactNode } from "react";
 import { cn } from "../../../lib/cn";
 import { PushLink } from "../PushLink";
 import {
+  insetAccessory,
+  insetChevron,
   insetFooter,
   insetGroup,
+  insetHeader,
   insetHeaderAction,
   insetHeading,
-  insetLegacy as legacy,
+  insetLeading,
   insetList,
+  insetMain,
+  insetRow,
+  insetSubtitle,
+  insetText,
+  insetTitle,
+  insetTrailing,
 } from "./InsetList.styles";
 
 type InsetListProps = {
@@ -21,6 +30,8 @@ type InsetListProps = {
   /** Accessible name for the list when there is no visible header. */
   "aria-label"?: string;
   className?: string;
+  /** Extra classes for the group title. */
+  headerClassName?: string;
   children: ReactNode;
 };
 
@@ -30,6 +41,7 @@ export function InsetList({
   headerAction,
   footer,
   className = "",
+  headerClassName,
   children,
   "aria-label": ariaLabel,
 }: InsetListProps) {
@@ -37,7 +49,7 @@ export function InsetList({
     <section className={cn(insetList(), className)}>
       {header || headerAction ? (
         <div className={insetHeading()}>
-          <h2 className={legacy.header}>{header}</h2>
+          <h2 className={cn(insetHeader(), headerClassName)}>{header}</h2>
           {headerAction ? <div className={insetHeaderAction()}>{headerAction}</div> : null}
         </div>
       ) : null}
@@ -95,15 +107,15 @@ export function InsetListRow({
   const body = (
     <>
       {leading ? (
-        <span className={legacy.leading}>{leading}</span>
+        <span className={insetLeading()}>{leading}</span>
       ) : null}
-      <span className={legacy.text}>
-        {title ? <span className={legacy.title}>{title}</span> : null}
-        {subtitle ? <span className={legacy.subtitle}>{subtitle}</span> : null}
+      <span className={insetText()}>
+        {title ? <span className={insetTitle({ destructive: Boolean(destructive) })}>{title}</span> : null}
+        {subtitle ? <span className={insetSubtitle()}>{subtitle}</span> : null}
       </span>
-      {trailing ? <span className={legacy.trailing}>{trailing}</span> : null}
+      {trailing ? <span className={insetTrailing()}>{trailing}</span> : null}
       {showChevron ? (
-        <ChevronRight className={legacy.chevron} size={16} aria-hidden="true" />
+        <ChevronRight className={insetChevron()} size={16} aria-hidden="true" />
       ) : null}
     </>
   );
@@ -113,14 +125,15 @@ export function InsetListRow({
     main = children;
   } else if (to) {
     main = (
-      <PushLink className={`${legacy.main} ${legacy.pressable}`} to={to} aria-label={ariaLabel}>
+      <PushLink className={insetMain({ interactive: true })} data-inset-main="" to={to} aria-label={ariaLabel}>
         {body}
       </PushLink>
     );
   } else if (href) {
     main = (
       <a
-        className={`${legacy.main} ${legacy.pressable}`}
+        className={insetMain({ interactive: true })}
+        data-inset-main=""
         href={href}
         target="_blank"
         rel="noreferrer"
@@ -131,24 +144,24 @@ export function InsetListRow({
     );
   } else if (onClick) {
     main = (
-      <button type="button" className={`${legacy.main} ${legacy.pressable}`} onClick={onClick} aria-label={ariaLabel}>
+      <button type="button" className={insetMain({ interactive: true })} data-inset-main="" onClick={onClick} aria-label={ariaLabel}>
         {body}
       </button>
     );
   } else {
-    main = <div className={legacy.main}>{body}</div>;
+    main = <div className={insetMain()}>{body}</div>;
   }
 
   return (
     <li
-      className={`${legacy.row} ${className}`.trim()}
+      className={cn(insetRow(), className)}
       data-appear=""
       data-leading={leading ? "true" : undefined}
       data-destructive={destructive ? "true" : undefined}
       data-interactive={interactive ? "true" : undefined}
     >
       {main}
-      {accessory ? <div className={legacy.accessory}>{accessory}</div> : null}
+      {accessory ? <div className={insetAccessory()}>{accessory}</div> : null}
     </li>
   );
 }

@@ -14,11 +14,22 @@ import { PageHeader } from "../components/app/PageHeader";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { CopyButton } from "../components/ui/CopyButton";
+import { CopyRow } from "../components/ui/CopyRow";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
 import { SegmentedControl } from "../components/ui/SegmentedControl";
+import { Steps } from "../components/ui/Steps";
+import {
+  SettingsAlert,
+  SettingsSection,
+  bookmarklet,
+  codeBlock,
+  help,
+  mono,
+} from "../components/settings/SettingsSection";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useAuth, useTheme, type Theme } from "../lib/auth";
 import { InstallControl } from "../components/app/InstallControl";
+import { segmentRow, settings, toolbar } from "./SettingsPage.styles";
 
 const THEMES: Array<{ id: Theme; label: string; icon: typeof Sun }> = [
   { id: "light", label: "Light", icon: Sun },
@@ -46,7 +57,7 @@ export function SettingsPage() {
   const navigate = useNavigate();
 
   const origin = window.location.origin;
-  const bookmarklet = `javascript:(()=>{const u=encodeURIComponent(location.href);const t=encodeURIComponent(document.title);window.open('${origin}/share-target?url='+u+'&title='+t,'_blank','noopener,noreferrer')})()`;
+  const bookmarkletCode = `javascript:(()=>{const u=encodeURIComponent(location.href);const t=encodeURIComponent(document.title);window.open('${origin}/share-target?url='+u+'&title='+t,'_blank','noopener,noreferrer')})()`;
   const iosTemplate = `${origin}/share-target?url=[URL-encoded page link]&title=[Page title]`;
 
   // React 19 neutralizes javascript: URLs in href props. Setting the attribute
@@ -54,9 +65,9 @@ export function SettingsPage() {
   // A callback ref also covers the mobile subpage, where the link mounts later.
   const bookmarkletRef = useCallback(
     (node: HTMLAnchorElement | null) => {
-      node?.setAttribute("href", bookmarklet);
+      node?.setAttribute("href", bookmarkletCode);
     },
-    [bookmarklet],
+    [bookmarkletCode],
   );
 
 
@@ -66,29 +77,23 @@ export function SettingsPage() {
   }
 
   const androidSection = (
-    <section className="as-settings__section" aria-labelledby="settings-android">
-      <div>
-        <h2 className="as-settings__title" id="settings-android">
-          Share from Android
-        </h2>
-        <p className="as-settings__description">
-          The PWA is a Web Share Target. After installing it to the home screen, any Android
-          share sheet can send a link straight to Inbox.
-        </p>
-      </div>
-
-      <div className="as-alert as-alert--info">
+    <SettingsSection
+      id="android"
+      title="Share from Android"
+      description="The PWA is a Web Share Target. After installing it to the home screen, any Android share sheet can send a link straight to Inbox."
+      hideTitle={isMobile}
+    >
+      <SettingsAlert>
         <Share2 size={16} aria-hidden="true" />
         <div>
-          <strong>Manifest action:</strong>{" "}
-          <span className="as-mono">/share-target</span> · method{" "}
-          <span className="as-mono">GET</span>
+          <strong>Manifest action:</strong> <span className={mono()}>/share-target</span> · method{" "}
+          <span className={mono()}>GET</span>
         </div>
-      </div>
+      </SettingsAlert>
 
       <InstallControl />
 
-      <ol className="as-steps">
+      <Steps framed>
         <li>
           Open this site in Chrome for Android and choose <strong>Add to Home screen</strong>.
         </li>
@@ -100,26 +105,21 @@ export function SettingsPage() {
           In any app, share a link and pick <strong>AstralSync</strong>. The page extracts the
           URL, saves it to Inbox, and returns to the dashboard.
         </li>
-      </ol>
-    </section>
+      </Steps>
+    </SettingsSection>
   );
 
   const bookmarkletSection = (
-    <section className="as-settings__section" aria-labelledby="settings-bookmarklet">
-      <div>
-        <h2 className="as-settings__title" id="settings-bookmarklet">
-          One-click bookmarklet
-        </h2>
-        <p className="as-settings__description">
-          Works in Safari on macOS and any desktop browser without the extension. It opens the
-          same validated share route with the current page URL and title.
-        </p>
-      </div>
-
-      <div className="as-copy-row">
+    <SettingsSection
+      id="bookmarklet"
+      title="One-click bookmarklet"
+      description="Works in Safari on macOS and any desktop browser without the extension. It opens the same validated share route with the current page URL and title."
+      hideTitle={isMobile}
+    >
+      <CopyRow>
         <a
           ref={bookmarkletRef}
-          className="as-bookmarklet"
+          className={bookmarklet()}
           href="#bookmarklet"
           draggable="true"
           title="Drag this link to your bookmarks bar"
@@ -128,13 +128,13 @@ export function SettingsPage() {
           Save to AstralSync
         </a>
         <CopyButton
-          value={bookmarklet}
+          value={bookmarkletCode}
           label="Copy code"
           icon={<Clipboard size={16} aria-hidden="true" />}
         />
-      </div>
+      </CopyRow>
 
-      <ol className="as-steps">
+      <Steps framed>
         <li>
           Make the bookmarks bar visible, then <strong>drag the stitched link</strong> onto it.
         </li>
@@ -145,23 +145,18 @@ export function SettingsPage() {
           If you are signed out, the page asks you to sign in and keeps the shared URL in the
           address.
         </li>
-      </ol>
-    </section>
+      </Steps>
+    </SettingsSection>
   );
 
   const iosSection = (
-    <section className="as-settings__section" aria-labelledby="settings-ios">
-      <div>
-        <h2 className="as-settings__title" id="settings-ios">
-          iOS Shortcut fallback
-        </h2>
-        <p className="as-settings__description">
-          Safari and iOS do not implement the Web Share Target API. A Shortcut can hand a page
-          to the same share route using the existing PWA session.
-        </p>
-      </div>
-
-      <ol className="as-steps">
+    <SettingsSection
+      id="ios"
+      title="iOS Shortcut fallback"
+      description="Safari and iOS do not implement the Web Share Target API. A Shortcut can hand a page to the same share route using the existing PWA session."
+      hideTitle={isMobile}
+    >
+      <Steps framed>
         <li>
           Install AstralSync to the Home Screen from Safari, open it, and{" "}
           <strong>sign in once</strong>.
@@ -182,25 +177,25 @@ export function SettingsPage() {
           Add <strong>Open URLs</strong> and pass the Text action. Name the shortcut{" "}
           <strong>Save to AstralSync</strong>.
         </li>
-      </ol>
+      </Steps>
 
-      <div className="as-code-block" role="group" aria-label="iOS Shortcut URL template">
+      <div className={codeBlock()} role="group" aria-label="iOS Shortcut URL template">
         {iosTemplate}
       </div>
 
-      <div className="as-copy-row">
+      <CopyRow>
         <CopyButton
           value={iosTemplate}
           label="Copy template"
           icon={<Smartphone size={16} aria-hidden="true" />}
         />
-      </div>
+      </CopyRow>
 
-      <p className="as-help">
+      <p className={help()}>
         The shortcut opens the share route in the browser. If the session has expired, sign in
         and run the shortcut again; the URL stays in the query string.
       </p>
-    </section>
+    </SettingsSection>
   );
 
   const sectionContent: Record<SectionId, ReactNode> = {
@@ -218,7 +213,7 @@ export function SettingsPage() {
       return (
         <>
           <PageHeader title={SECTIONS[section].title} backTo="/settings" backLabel="Settings" />
-          <div className="as-settings as-settings--sub">{sectionContent[section]}</div>
+          <div className={settings()}>{sectionContent[section]}</div>
         </>
       );
     }
@@ -226,12 +221,12 @@ export function SettingsPage() {
     return (
       <>
         <PageHeader title="Settings" />
-        <div className="as-settings as-settings--root">
+        <div className={settings()}>
           <InsetList
             header="Appearance"
             footer="System follows the operating system and is the default."
           >
-            <InsetListRow className="as-settings__segment-row">
+            <InsetListRow className={segmentRow()}>
               <SegmentedControl
                 className="pwa:w-full"
                 label="Theme"
@@ -280,19 +275,13 @@ export function SettingsPage() {
         actions={<Badge variant="success">Single operator</Badge>}
       />
 
-      <div className="as-settings">
-        <section className="as-settings__section" aria-labelledby="settings-appearance">
-          <div>
-            <h2 className="as-settings__title" id="settings-appearance">
-              Appearance
-            </h2>
-            <p className="as-settings__description">
-              Geist tokens drive both themes. System follows the operating system and is the
-              default.
-            </p>
-          </div>
-
-          <div className="as-toolbar" role="group" aria-label="Theme">
+      <div className={settings()}>
+        <SettingsSection
+          id="appearance"
+          title="Appearance"
+          description="Geist tokens drive both themes. System follows the operating system and is the default."
+        >
+          <div className={toolbar()} role="group" aria-label="Theme">
             {THEMES.map((option) => {
               const Icon = option.icon;
               return (
@@ -308,7 +297,7 @@ export function SettingsPage() {
               );
             })}
           </div>
-        </section>
+        </SettingsSection>
 
         {androidSection}
 
@@ -316,24 +305,18 @@ export function SettingsPage() {
 
         {iosSection}
 
-        <section className="as-settings__section" aria-labelledby="settings-session">
-          <div>
-            <h2 className="as-settings__title" id="settings-session">
-              Session
-            </h2>
-            <p className="as-settings__description">
-              Signing out revokes the server-side session. Device keys for the extension are managed
-              on the Devices page.
-            </p>
-          </div>
-
-          <div className="as-toolbar">
+        <SettingsSection
+          id="session"
+          title="Session"
+          description="Signing out revokes the server-side session. Device keys for the extension are managed on the Devices page."
+        >
+          <div className={toolbar()}>
             <Button variant="secondary" onClick={handleLogout}>
               <LogOut size={16} aria-hidden="true" />
               Sign out
             </Button>
           </div>
-        </section>
+        </SettingsSection>
       </div>
     </>
   );
