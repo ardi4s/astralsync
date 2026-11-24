@@ -5,11 +5,11 @@
  * under the `motion` animations. Desktop is untouched.
  */
 @media (max-width: 960px) {
-  html[data-nav-dir] .as-navbar {
+  html[data-nav-dir] [data-navbar] {
     view-transition-name: as-navbar;
   }
 
-  html[data-nav-dir] .as-tabbar {
+  html[data-nav-dir] [data-tabbar] {
     view-transition-name: as-tabbar;
   }
 

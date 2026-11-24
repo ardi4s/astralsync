@@ -1,10 +1,26 @@
 import { PanelLeftClose, PanelLeftOpen, Search, User } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { PAGE_SEARCH_DEBOUNCE_MS, pageSearchFor, withQuery } from "../../lib/pageSearch";
-import { isSearchShortcut } from "../../lib/searchShortcut";
-import { BrandMark } from "./BrandMark";
-import { PressButton } from "../ui/Pressable";
+import { PAGE_SEARCH_DEBOUNCE_MS, pageSearchFor, withQuery } from "../../../lib/pageSearch";
+import { isSearchShortcut } from "../../../lib/searchShortcut";
+import { BrandMark } from "../BrandMark";
+import { cn } from "../../../lib/cn";
+import { PressButton } from "../../ui/Pressable";
+import {
+  accountDetail,
+  accountMeta,
+  accountName,
+  brand,
+  left,
+  right,
+  search,
+  searchInput,
+  searchKey,
+  sidebarToggle,
+  status,
+  statusDot,
+  topbar,
+} from "./Topbar.styles";
 
 type TopbarProps = {
   sidebarOpen?: boolean;
@@ -66,11 +82,11 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
   }
 
   return (
-    <header className="as-topbar">
-      <div className="as-topbar__left">
+    <header className={topbar()}>
+      <div className={left()}>
         {onToggleSidebar ? (
           <PressButton
-            className="as-icon-button as-topbar__sidebar-toggle"
+            className={cn("as-icon-button", sidebarToggle())}
             aria-controls="app-sidebar"
             aria-expanded={sidebarOpen}
             aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
@@ -80,23 +96,18 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
             {sidebarOpen ? <PanelLeftClose size={16} aria-hidden="true" /> : <PanelLeftOpen size={16} aria-hidden="true" />}
           </PressButton>
         ) : null}
-        <Link className="as-topbar__brand" to="/" aria-label="AstralSync home">
+        <Link className={brand()} to="/" aria-label="AstralSync home">
           <BrandMark size={22} />
         </Link>
 
-        <form className="as-search" onSubmit={handleSubmit} role="search">
+        <form className={search()} onSubmit={handleSubmit} role="search">
           <label className="as-visually-hidden" htmlFor="global-search">
             {page.label}
           </label>
-          <Search
-            size={16}
-            aria-hidden="true"
-            className="as-search__icon"
-            style={{ display: "none" }}
-          />
+          <Search size={16} aria-hidden="true" style={{ display: "none" }} />
           <input
             id="global-search"
-            className="as-input as-input--search as-search__input"
+            className={cn("as-input as-input--search", searchInput())}
             type="search"
             name="q"
             value={query}
@@ -111,21 +122,21 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
             autoComplete="off"
             aria-keyshortcuts="/"
           />
-          <kbd className="as-search__key" aria-hidden="true">
+          <kbd className={searchKey()} aria-hidden="true">
             /
           </kbd>
         </form>
       </div>
 
-      <div className="as-topbar__right">
-        <span className="as-status as-topbar__status">
-          <span className="as-status__dot as-status__dot--success" />
+      <div className={right()}>
+        <span className={status()}>
+          <span className={statusDot()} />
           All devices synced
         </span>
-        <Link className="as-account as-link--quiet" to="/settings">
-          <span className="as-account__meta">
-            <span className="as-account__name">Owner</span>
-            <span className="as-account__detail">Self-hosted</span>
+        <Link className="as-link--quiet" to="/settings">
+          <span className={accountMeta()}>
+            <span className={accountName()}>Owner</span>
+            <span className={accountDetail()}>Self-hosted</span>
           </span>
           <span className="as-device-row__icon" aria-hidden="true">
             <User size={16} />

@@ -233,10 +233,6 @@
   }
 
   /* ---- Selection toolbar: replaces the tab bar while selecting ---- */
-  body:has(.as-select-toolbar) .as-tabbar {
-    display: none;
-  }
-
   .as-select-toolbar {
     position: fixed;
     right: 0;

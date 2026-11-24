@@ -1,12 +1,14 @@
 import { useEffect, useRef } from "react";
-import { buildComposedLensMap, type InnerLens } from "../../lib/liquidGlassMap";
-import { REFRACTION_CLASS, supportsRefraction } from "../../lib/glassRefraction";
+import { buildComposedLensMap, type InnerLens } from "../../../lib/liquidGlassMap";
+import { REFRACTION_CLASS, supportsRefraction } from "../../../lib/glassRefraction";
+import { glassDefs } from "./GlassFilterDefs.styles";
 
 /** Floating glass chrome that bends what is under its rim. */
 const TARGETS = [
-  ".as-tabbar__capsule",
-  ".as-tabbar__search",   ".as-navbar__side:not(:empty)",
-  ".as-select-toolbar",
+  '[data-glass="capsule"]',
+  '[data-glass="search"]',
+  '[data-glass="nav-side"]:not(:empty)',
+  '[data-glass="toolbar"]',
 ].join(",");
 const SVG_NS = "http://www.w3.org/2000/svg";
 /** Largest sideways shift at the rim, in px. */
@@ -20,8 +22,8 @@ type Entry = { id: string; key: string };
  * see another, so a separate pill lens would hide the icons or vanish.
  */
 function selectionLens(element: Element): InnerLens | undefined {
-  if (!element.classList.contains("as-tabbar__capsule")) return undefined;
-  const item = element.querySelector<HTMLElement>('.as-tabbar__item[aria-current="page"]');
+  if (element.getAttribute("data-glass") !== "capsule") return undefined;
+  const item = element.querySelector<HTMLElement>('[data-tab-item][aria-current="page"]');
   if (!item) return undefined;
   const width = item.offsetWidth;
   const height = item.offsetHeight;
@@ -33,9 +35,9 @@ function selectionLens(element: Element): InnerLens | undefined {
  * Chromium only. Each glass capsule gets its own SVG filter whose displacement map
  * is a lens drawn for that element's size and corner radius (see liquidGlassMap).
  * The element is marked `data-refract` and given `--as-refract-filter: url(#id)`;
- * glass.css turns that into a nearly clear fill plus `backdrop-filter`. Elsewhere
+ * pwa/refraction.css turns that into a nearly clear fill plus `backdrop-filter`. Elsewhere
  * (WebKit, Gecko, reduced transparency, glass-lite) nothing is marked and the plain
- * blur from materials.css stays. No dependencies.
+ * blur from the glass utilities stays. No dependencies.
  */
 export function GlassFilterDefs() {
   const svg = useRef<SVGSVGElement>(null);
@@ -150,7 +152,7 @@ export function GlassFilterDefs() {
       focusable="false"
       width="0"
       height="0"
-      style={{ position: "absolute", pointerEvents: "none" }}
+      className={glassDefs()}
     >
       <defs />
     </svg>

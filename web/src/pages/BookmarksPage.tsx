@@ -1052,7 +1052,7 @@ export function BookmarksPage() {
       </div>
 
       {mobile && selectMode ? (
-        <div className="as-select-toolbar" role="toolbar" aria-label="Selection actions">
+        <div className="as-select-toolbar" data-glass="toolbar" role="toolbar" aria-label="Selection actions">
           <button
             type="button"
             className={`as-select-toolbar__button ${BAR_PRESS}`}

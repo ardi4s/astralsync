@@ -1,0 +1,31 @@
+/*
+ * Phone shell variables and page background (≤960px).
+ *
+ * --as-glass-*  size and position of the floating tab bar and selection toolbar
+ *               (the page and toasts clear them); --as-glass-gap keeps the bar
+ *               above the home indicator.
+ * --as-ease-out the app's ease-out curve, for the few CSS transitions left.
+ *
+ * html and body are plain elements, so their background cannot be a class: the
+ * page shows the ambient backdrop through a transparent body.
+ */
+:root {
+  --as-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@media (max-width: 960px) {
+  :root {
+    --as-glass-bar: 62px;
+    --as-glass-gap: max(var(--space-3), calc(env(safe-area-inset-bottom) - var(--space-1)));
+    --as-glass-inset: max(var(--space-4), env(safe-area-inset-left));
+    --as-glass-inset-end: max(var(--space-4), env(safe-area-inset-right));
+  }
+
+  html {
+    background: var(--color-bg-subtle);
+  }
+
+  body {
+    background: transparent;
+  }
+}

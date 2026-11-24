@@ -1,12 +1,13 @@
 import { Bookmark, Clock3, Ellipsis, LayoutDashboard, PanelsTopLeft, Search } from "lucide-react";
 import { useRef, type MouseEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { haptic } from "../../lib/haptics";
-import { isPlainLeftClick } from "../../lib/navTransition";
-import { useSlidingIndicator } from "../../lib/useSlidingIndicator";
-import { useTransitionNavigate } from "../../lib/useTransitionNavigate";
-import { PressLink } from "../ui/Pressable";
-import { SlidingPill } from "../ui/SlidingPill";
+import { haptic } from "../../../lib/haptics";
+import { isPlainLeftClick } from "../../../lib/navTransition";
+import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
+import { useTransitionNavigate } from "../../../lib/useTransitionNavigate";
+import { PressLink } from "../../ui/Pressable";
+import { SlidingPill } from "../../ui/SlidingPill";
+import { capsule, item, label, search, tabbar } from "./BottomNav.styles";
 
 const tabs = [
   { id: "overview", label: "Home", href: "/", icon: LayoutDashboard, match: ["/"], exact: true },
@@ -60,33 +61,34 @@ export function BottomNav() {
   const searchActive = isActive(pathname, ["/search"]);
 
   return (
-    <nav className="as-tabbar" aria-label="Main">
-      <div className="as-tabbar__capsule pwa:relative" ref={capsuleRef}>
-        <SlidingPill className="as-tabbar__pill" speed="tabbar" rect={pill.rect} animate={pill.animate} />
+    <nav className={tabbar()} aria-label="Main" data-tabbar="">
+      <div className={capsule()} ref={capsuleRef} data-glass="capsule">
+        <SlidingPill data-glass-pill="" speed="tabbar" rect={pill.rect} animate={pill.animate} />
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const active = isActive(pathname, tab.match, tab.exact);
           return (
             <Link
               key={tab.id}
-              className="as-tabbar__item pwa:relative pwa:z-1 pwa:aria-[current=page]:bg-transparent"
+              className={item()}
+              data-tab-item=""
               to={tab.href}
               aria-current={active ? "page" : undefined}
               onClick={(event) => onTabClick(event, tab.href)}
             >
               <Icon
-                className="as-tabbar__icon"
                 size={22}
                 strokeWidth={active ? 2.3 : 1.75}
                 aria-hidden="true"
               />
-              <span className="as-tabbar__label">{tab.label}</span>
+              <span className={label()}>{tab.label}</span>
             </Link>
           );
         })}
       </div>
       <PressLink
-        className="as-tabbar__search"
+        className={search()}
+        data-glass="search"
         to="/search"
         aria-label="Search"
         aria-current={searchActive ? "page" : undefined}

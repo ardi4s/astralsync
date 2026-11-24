@@ -8,9 +8,25 @@ import {
 } from "lucide-react";
 import { useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { useSlidingIndicator } from "../../lib/useSlidingIndicator";
-import { SlidingPill } from "../ui/SlidingPill";
-import { BrandMark } from "./BrandMark";
+import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
+import { SlidingPill } from "../../ui/SlidingPill";
+import { BrandMark } from "../BrandMark";
+import {
+  brand,
+  brandMark,
+  brandName,
+  footer,
+  footerRow,
+  nav,
+  navIcon,
+  navLink,
+  navPill,
+  navSection,
+  sidebar,
+  status,
+  statusDot,
+  version,
+} from "./Sidebar.styles";
 
 type SidebarProps = {
   open: boolean;
@@ -34,53 +50,53 @@ const system = [
 export function Sidebar({ open, hidden, onClose }: SidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
-  const pill = useSlidingIndicator(navRef, '.as-nav__link[aria-current="page"]', pathname);
+  const pill = useSlidingIndicator(navRef, '[data-nav-link][aria-current="page"]', pathname);
   return (
     <aside
       id="app-sidebar"
-      className="as-sidebar"
+      className={sidebar()}
       data-open={open ? "true" : "false"}
       aria-label="Primary"
       inert={hidden}
     >
-      <NavLink className="as-brand" to="/" onClick={onClose}>
-        <span className="as-brand__mark">
+      <NavLink className={brand()} to="/" onClick={onClose}>
+        <span className={brandMark()}>
           <BrandMark size={24} />
         </span>
-        <span className="as-brand__name">AstralSync</span>
+        <span className={brandName()}>AstralSync</span>
       </NavLink>
 
-      <nav className="as-nav" aria-label="Library" ref={navRef}>
-        <SlidingPill className="as-nav__pill" rect={pill.rect} animate={pill.animate} />
+      <nav className={nav()} aria-label="Library" ref={navRef}>
+        <SlidingPill className={navPill()} rect={pill.rect} animate={pill.animate} />
         {primary.map((item) => {
           const Icon = item.icon;
           return (
-            <NavLink key={item.id} className="as-nav__link" to={item.href} end={item.end}>
-              <Icon className="as-nav__icon" size={16} aria-hidden="true" />
+            <NavLink key={item.id} className={navLink()} data-nav-link="" to={item.href} end={item.end}>
+              <Icon className={navIcon()} size={16} aria-hidden="true" />
               {item.label}
             </NavLink>
           );
         })}
 
-        <p className="as-nav__section">System</p>
+        <p className={navSection()}>System</p>
         {system.map((item) => {
           const Icon = item.icon;
           return (
-            <NavLink key={item.id} className="as-nav__link" to={item.href} end={item.end}>
-              <Icon className="as-nav__icon" size={16} aria-hidden="true" />
+            <NavLink key={item.id} className={navLink()} data-nav-link="" to={item.href} end={item.end}>
+              <Icon className={navIcon()} size={16} aria-hidden="true" />
               {item.label}
             </NavLink>
           );
         })}
       </nav>
 
-      <div className="as-sidebar__footer">
-        <div className="as-cluster" style={{ justifyContent: "space-between" }}>
-          <span className="as-status">
-            <span className="as-status__dot as-status__dot--success" />
+      <div className={footer()}>
+        <div className={footerRow()}>
+          <span className={status()}>
+            <span className={statusDot()} />
             Sync healthy
           </span>
-          <span className="as-mono as-muted" style={{ fontSize: 12 }}>
+          <span className={version()}>
             v0.1.0
           </span>
         </div>

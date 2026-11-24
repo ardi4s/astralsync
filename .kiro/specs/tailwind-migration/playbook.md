@@ -113,6 +113,18 @@ do not update the baseline.
   frame after a `motion` entrance (ActionMenu popover and items, ambient layers)
   so the at-rest pixels stay identical.
 
+## Kept on purpose (tasks 5 and 6)
+
+- **Toasts.** `lib/toast.tsx` keeps its API (`ToastProvider`, `useToast().notify(message, tone)`) on `sonner` with `<Toaster>` and `toastOptions.unstyled`. Sonner injects an unlayered stylesheet that beats utilities, so the properties it sets (`width`, `display`, `gap`, `overflow-wrap`, `z-index`) carry `!`. The Toaster mounts on the first notification, inside an empty fixed region (`toastRegion`) that is the old `.as-toast-region` kept as a parity shim: the visual check sees the same element. Drop it with the baseline refresh (task 10). Stack of three, 8px gap, same 4.2s timer.
+- **The offline banner is `display: none` on the web (≥961px).** The old `.as-offline` was hidden by default and only shown at ≤960px. Kept; whether desktop should show it is an owner decision.
+- **No `select-none` on the tab bar or navigation bar, and no `overscroll-none`.** Neither existed before (`PullToRefresh` sets `overscroll-behavior-y` on the root at runtime only). Adding them changes behaviour and `user-select`, so they belong to task 12.
+- **Single-side borders** keep the other sides' colour: `border-r border-solid border-r-border`, not `border-border` (the old rules set one side's colour; the rest stayed `currentcolor` and the style check reads all four).
+- **Tailwind spellings that differ from the old values:** `justify-self-start|end` is `flex-start|flex-end` (use `[justify-self:start]`); `items-start` on a grid is `flex-start` (use `[align-items:start]`); `outline-none` leaves a 2px outline width and the focus colour (use `[outline:none]`, old `outline: none`); `translate-*` sets `translate`, not `transform` (use `[transform:translateY(...)]`).
+- **Dead-but-computed values.** The old `.as-tabbar` was `display: flex` with a leftover `grid-template-columns: repeat(5, …)`; the style check reads it, so `tabbar` carries `grid-cols-[repeat(5,…)]`. The hidden top bar and sidebar at ≤960px keep every computed value they had.
+- **`@media` stacking.** `pwa:` and `max-[600px]:` on the same property: the later rule wins only when written `pwa:max-[600px]:` (Topbar, OfflineBanner).
+- **Hooks are data attributes now.** `data-tabbar`, `data-navbar`, `data-glass="capsule|search|nav-side|toolbar"`, `data-tab-item`, `data-glass-pill`, `data-nav-link`. `BookmarksPage` carries `data-glass="toolbar"` on the selection toolbar. `styles/pwa/refraction.css` (unlayered, so it beats utilities) holds the liquid-glass rules; `styles/pwa/shell.css` the `--as-glass-*` variables and the phone `html`/`body` background.
+- **Left for tasks 7 to 9:** `ios/page-glass.css` (select toolbar, empty/bulk/stats/bookmarklet panels, the page search pill, `.as-more`), `.as-search` in `app.css` (SearchPage form), and the shared classes that pages still emit (`as-icon-button`, `as-input`, `as-visually-hidden`, `as-link--quiet`, `as-device-row__icon`, `as-brand__name`, `as-status`, `as-inline`, `as-settings__description`).
+
 ## Motion kept as CSS (task 4)
 
 Everything gesture driven or spatial moved to `motion`. What is still CSS, and why:

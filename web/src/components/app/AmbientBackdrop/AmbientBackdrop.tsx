@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { getBookmarks } from "../../lib/api";
-import { useTheme } from "../../lib/auth";
-import { holdEndFrame } from "../../lib/holdEndFrame";
-import { EASE_OUT } from "../../lib/motion";
-import { averageRgb, blend, parseHex, saturate, setStatusBarColor, toHex, type Rgb } from "../../lib/statusBar";
-import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
+import { getBookmarks } from "../../../lib/api";
+import { useTheme } from "../../../lib/auth";
+import { holdEndFrame } from "../../../lib/holdEndFrame";
+import { EASE_OUT } from "../../../lib/motion";
+import { averageRgb, blend, parseHex, saturate, setStatusBarColor, toHex, type Rgb } from "../../../lib/statusBar";
+import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
+import { ambient, ambientLayer } from "./AmbientBackdrop.styles";
 
 /** Covers used for the backdrop, newest first. */
 const MAX_COVERS = 4;
@@ -18,7 +19,7 @@ const CROSSFADE_MS = 800;
 /** How long a new cover layer takes to fade in, in seconds. */
 const FADE_IN = 0.7;
 
-/** Must match `.as-ambient__layer { filter: saturate() }` in glass.css. */
+/** Must match the `saturate()` of `ambientLayer` in AmbientBackdrop.styles.ts. */
 const BACKDROP_SATURATION = 1.5;
 /** Rows at the top of the canvas that sit under the status bar. */
 const TOP_ROWS = 6;
@@ -179,7 +180,7 @@ export function AmbientBackdrop() {
   if (!mobile) return null;
 
   return (
-    <div className="as-ambient" aria-hidden="true">
+    <div className={ambient()} aria-hidden="true">
       {layers.map((layer) => (
         <AmbientLayer key={layer.key} src={layer.src} />
       ))}
@@ -207,5 +208,5 @@ function AmbientLayer({ src }: { src: string }) {
     // Plays once, when the layer arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return <div ref={ref} className="as-ambient__layer" style={{ backgroundImage: `url(${src})` }} />;
+  return <div ref={ref} className={ambientLayer()} style={{ backgroundImage: `url(${src})` }} />;
 }

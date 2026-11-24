@@ -15,11 +15,30 @@ import {
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import { getBookmarks } from "../../lib/api";
-import { useTheme } from "../../lib/auth";
-import { isPaletteShortcut, nextActive, rankCommands, type Command } from "../../lib/commandPalette";
-import { hostname } from "../../lib/format";
-import { DURATIONS, EASE_STANDARD, PLAYED, fade } from "../../lib/motion";
+import { getBookmarks } from "../../../lib/api";
+import { useTheme } from "../../../lib/auth";
+import { isPaletteShortcut, nextActive, rankCommands, type Command } from "../../../lib/commandPalette";
+import { hostname } from "../../../lib/format";
+import {
+  backdrop,
+  empty,
+  favicon,
+  field,
+  footer,
+  footerHint,
+  group,
+  hint,
+  icon,
+  input as inputClass,
+  item,
+  kbd,
+  label,
+  list,
+  palette,
+  panel,
+  searchIcon,
+} from "./CommandPalette.styles";
+import { DURATIONS, EASE_STANDARD, PLAYED, fade } from "../../../lib/motion";
 
 type Entry = Command & { icon: ReactNode; run: () => void };
 
@@ -125,7 +144,7 @@ export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
       hint: hostname(bookmark.url),
       keywords: [bookmark.url, bookmark.folderName, ...bookmark.tags.map((tag) => tag.name)],
       icon: bookmark.faviconUrl ? (
-        <img className="as-palette__favicon" src={bookmark.faviconUrl} alt="" aria-hidden="true" />
+        <img className={favicon()} src={bookmark.faviconUrl} alt="" aria-hidden="true" />
       ) : (
         <Bookmark {...ICON} />
       ),
@@ -177,9 +196,9 @@ export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
 
   let lastGroup = "";
   return createPortal(
-    <div className="as-palette" onKeyDown={onKeyDown}>
+    <div className={palette()} onKeyDown={onKeyDown}>
       <motion.div
-        className="as-palette__backdrop"
+        className={backdrop()}
         onClick={() => setOpen(false)}
         aria-hidden="true"
         initial={{ opacity: 0 }}
@@ -187,7 +206,7 @@ export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
         transition={reduced ? fade() : { duration: DURATIONS.popover, ease: EASE_STANDARD }}
       />
       <motion.div
-        className="as-palette__panel"
+        className={panel()}
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
@@ -195,11 +214,11 @@ export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reduced ? fade() : PLAYED.snappy380}
       >
-        <div className="as-palette__field">
-          <Search size={16} aria-hidden="true" className="as-palette__search-icon" />
+        <div className={field()}>
+          <Search size={16} aria-hidden="true" className={searchIcon()} />
           <input
             ref={input}
-            className="as-palette__input"
+            className={inputClass()}
             type="text"
             role="combobox"
             aria-expanded="true"
@@ -213,11 +232,11 @@ export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
             autoComplete="off"
             spellCheck={false}
           />
-          <kbd className="as-palette__esc">Esc</kbd>
+          <kbd className={kbd()}>Esc</kbd>
         </div>
-        <ul className="as-palette__list" id={listId} role="listbox" aria-label="Results">
+        <ul className={list()} id={listId} role="listbox" aria-label="Results">
           {results.length === 0 ? (
-            <li className="as-palette__empty" role="presentation">
+            <li className={empty()} role="presentation">
               {bookmarks.isLoading ? "Loading bookmarks…" : `No results for “${query}”`}
             </li>
           ) : (
@@ -227,7 +246,7 @@ export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
               return (
                 <li key={entry.id} role="presentation">
                   {heading ? (
-                    <div className="as-palette__group" role="presentation">
+                    <div className={group()} role="presentation">
                       {heading}
                     </div>
                   ) : null}
@@ -235,23 +254,23 @@ export function CommandPalette({ onToggleSidebar }: CommandPaletteProps) {
                     id={`${listId}-${index}`}
                     role="option"
                     aria-selected={index === active}
-                    className="as-palette__item"
+                    className={item()}
                     onMouseMove={() => index !== active && setActive(index)}
                     onClick={() => run(entry)}
                   >
-                    <span className="as-palette__icon">{entry.icon}</span>
-                    <span className="as-palette__label">{entry.label}</span>
-                    {entry.hint ? <span className="as-palette__hint">{entry.hint}</span> : null}
+                    <span className={icon()}>{entry.icon}</span>
+                    <span className={label()}>{entry.label}</span>
+                    {entry.hint ? <span className={hint()}>{entry.hint}</span> : null}
                   </div>
                 </li>
               );
             })
           )}
         </ul>
-        <div className="as-palette__footer" aria-hidden="true">
-          <span><kbd>↑</kbd><kbd>↓</kbd> to move</span>
-          <span><kbd>↵</kbd> to open</span>
-          <span><kbd>⌘K</kbd> to close</span>
+        <div className={footer()} aria-hidden="true">
+          <span className={footerHint()}><kbd className={kbd()}>↑</kbd><kbd className={kbd()}>↓</kbd> to move</span>
+          <span className={footerHint()}><kbd className={kbd()}>↵</kbd> to open</span>
+          <span className={footerHint()}><kbd className={kbd()}>⌘K</kbd> to close</span>
         </div>
       </motion.div>
     </div>,

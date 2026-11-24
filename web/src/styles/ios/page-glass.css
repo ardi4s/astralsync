@@ -1,0 +1,131 @@
+/*
+ * Page-owned phone glass that was left in glass.css when the shell moved to
+ * `*.styles.ts` (task 6). Tasks 7 to 9 move each block to its page and delete
+ * this file. Loaded last, as glass.css was, so the rules keep their order.
+ */
+
+@media (max-width: 960px) {
+  /* Selection toolbar (BookmarksPage, `data-glass="toolbar"`): same capsule as the tab bar. */
+  .as-select-toolbar {
+    border: 1px solid var(--material-glass-edge);
+    background: var(--material-glass-fill);
+    box-shadow: var(--shadow-glass);
+    -webkit-backdrop-filter: var(--material-glass-filter);
+    backdrop-filter: var(--material-glass-filter);
+  }
+
+  /* ---- Selection toolbar: same capsule as the tab bar ---- */
+  .as-select-toolbar {
+    right: var(--as-glass-inset-end);
+    bottom: var(--as-glass-gap);
+    left: var(--as-glass-inset);
+    height: var(--as-glass-bar);
+    border-radius: var(--radius-full);
+    padding: 0 var(--space-2);
+  }
+
+  /* Panels that were still solid on phones: empty states, bulk bar, stats,
+     the bookmarklet well and the pull-to-refresh badge. */
+  .as-empty-panel,
+  .as-bulk-bar,
+  .as-stats,
+  .as-bookmarklet {
+    border-color: var(--material-glass-edge);
+    border-radius: var(--radius-lg);
+    background: var(--glass-card-fill);
+    box-shadow: var(--shadow-glass-card);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+  }
+
+  /* PageHeader's search slot (`as-page-search`): the field fills the row. */
+  .as-page-search .as-input,
+  .as-page-search .as-search {
+    width: 100%;
+  }
+
+  /* Page search field: iOS search pill. */
+  .as-page-search .as-input {
+    height: 40px;
+    border: 1px solid var(--material-glass-edge);
+    border-radius: var(--radius-full);
+    background-color: var(--material-glass-thin);
+    box-shadow: var(--glass-rim);
+    -webkit-backdrop-filter: var(--glass-blur-card);
+    backdrop-filter: var(--glass-blur-card);
+    padding-right: var(--space-3);
+  }
+
+  .as-page-search .as-input:hover {
+    background-color: var(--material-glass-thin);
+  }
+
+  .as-page-search .as-input:focus-visible {
+    outline: none;
+    box-shadow: var(--glass-rim), var(--focus-ring);
+  }
+
+  .as-page-search .as-input::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  /* Clear button: ✕ glyph in place of the browser default. */
+  .as-page-search input[type="search"]::-webkit-search-cancel-button {
+    width: 18px;
+    height: 18px;
+    margin-left: var(--space-2);
+    background: var(--color-text-muted);
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 6 12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 6 12 12M18 6 6 18' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    cursor: pointer;
+  }
+
+  /* More screen: grouped sections. */
+  .as-more {
+    display: grid;
+    gap: var(--space-6);
+  }
+}
+
+/* No backdrop blur, or the user asked for less transparency: solid surfaces. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 960px) {
+    .as-select-toolbar,
+    .as-empty-panel,
+    .as-bulk-bar,
+    .as-stats,
+    .as-bookmarklet,
+    .as-page-search .as-input,
+    .as-button--secondary,
+    .as-button--secondary:hover:not(:disabled),
+    .as-badge:not([class*="as-badge--"]) {
+      background: var(--color-surface);
+    }
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
+  .as-select-toolbar,
+  .as-empty-panel,
+  .as-bulk-bar,
+  .as-stats,
+  .as-bookmarklet,
+  .as-page-search .as-input,
+  .as-button--secondary,
+  .as-button--secondary:hover:not(:disabled),
+  .as-badge:not([class*="as-badge--"]) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* The page search magnifier is set inline to the muted color for desktop;
+   on glass that tertiary label is too faint, so use the secondary label. */
+@media (max-width: 960px) {
+  .as-page-search svg {
+    color: var(--color-text-secondary) !important;
+  }
+}

@@ -1,0 +1,1 @@
+export { InstallControl } from "./InstallControl";

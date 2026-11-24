@@ -7,9 +7,9 @@ import {
   prefersReducedMotion,
   setCommittedPath,
   setHostMounted,
-} from "../../lib/navTransition";
-import { playPop } from "../../lib/navMotion";
-import { startRowAppear } from "../../lib/rowAppear";
+} from "../../../lib/navTransition";
+import { playPop } from "../../../lib/navMotion";
+import { startRowAppear } from "../../../lib/rowAppear";
 
 /**
  * Renders nothing. Tells `navTransition` that a router is present, releases a running

@@ -1,13 +1,14 @@
 import { CheckCircle2, Download } from "lucide-react";
-import { useInstallPrompt } from "../../lib/useInstallPrompt";
-import { Button } from "../ui/Button";
+import { useInstallPrompt } from "../../../lib/useInstallPrompt";
+import { Button } from "../../ui/Button";
+import { installed as installedClass } from "./InstallControl.styles";
 
 export function InstallControl() {
   const { canInstall, installed, install } = useInstallPrompt();
 
   if (installed) {
     return (
-      <p className="as-inline" role="status">
+      <p className={installedClass()} role="status">
         <CheckCircle2 size={16} aria-hidden="true" />
         AstralSync is installed on this device.
       </p>

@@ -28,8 +28,8 @@ files) and used Tailwind utilities in five places.
 - [x] 2. Foundation: `theme/*.css`, `pwa/*.css`, `cn.ts`, motion presets, deps, audit
 - [x] 3. Shared UI components to `*.styles.ts`
 - [x] 4. Motion audit, then `motion`
-- [ ] 5. Toasts on `sonner`
-- [ ] 6. Shell and navigation
+- [x] 5. Toasts on `sonner`
+- [x] 6. Shell and navigation
 - [ ] 7. Overview, Login, Not found
 - [ ] 8. Library
 - [ ] 9. History, Tabs, Devices, Settings, More, Search, Share target
@@ -44,10 +44,11 @@ Styling classes used outside CSS, each replaced when its component moves:
 | Where | Selector | Replacement |
 |---|---|---|
 | `scripts/e2e-folders.mjs` | `.as-folder-manager__name` | `[data-folder-name]` (done) |
-| `components/app/GlassFilterDefs.tsx` | `.as-tabbar__capsule`, `.as-tabbar__search`, `.as-navbar__side:not(:empty)`, `.as-select-toolbar`, `.as-tabbar__item[aria-current]` | `data-glass` attributes (task 6) |
+| `components/app/GlassFilterDefs.tsx` | `.as-tabbar__capsule`, `.as-tabbar__search`, `.as-navbar__side:not(:empty)`, `.as-select-toolbar`, `.as-tabbar__item[aria-current]` | `data-glass` attributes, `data-tab-item` (done, task 6) |
 | `components/ui/FilterBar.tsx` | `.as-filter-chip` | `[data-chip]` (done, task 3) |
-| `components/app/Sidebar.tsx` | `.as-nav__link[aria-current]` | `[data-nav-link][aria-current]` (task 6) |
-| `components/app/AmbientBackdrop.tsx` | comment on `.as-ambient__layer` | updated with the utility (task 6) |
+| `components/app/Sidebar.tsx` | `.as-nav__link[aria-current]` | `[data-nav-link][aria-current]` (done, task 6) |
+| `components/app/AmbientBackdrop.tsx` | comment on `.as-ambient__layer` | updated with the utility (done, task 6) |
+| `styles/pwa/view-transition.css`, `styles/ios/library.css` | `.as-navbar`, `.as-tabbar` | `[data-navbar]`, `[data-tabbar]` (done, task 6) |
 
 Vitest suites that read CSS files: `styles/glassFallback.test.ts`,
 `styles/glassContrast.test.ts`, `lib/motion.test.ts` (the snappy spring curve in

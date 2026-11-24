@@ -103,3 +103,17 @@ describe("glass fallbacks", () => {
     });
   }
 });
+
+describe("liquid glass refraction (pwa/refraction.css)", () => {
+  const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "pwa", "refraction.css"), "utf8");
+
+  it("only bends the backdrop where the engine, the user and the root class allow it", () => {
+    expect(css).toContain("@supports (backdrop-filter: url(#as-lens-probe))");
+    expect(css).toContain("prefers-reduced-transparency: no-preference");
+    expect(css).toContain("html.as-refract:not(.as-glass-lite) [data-refract]");
+  });
+
+  it("targets data attributes, never styling classes", () => {
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).not.toMatch(/\.as-(tabbar|navbar|select-toolbar)/);
+  });
+});

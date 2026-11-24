@@ -1,9 +1,24 @@
 import { ChevronLeft } from "lucide-react";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../lib/useMediaQuery";
-import { BAR_TITLE_RANGE, LARGE_TITLE_RANGE } from "../../lib/motion";
-import { NavBarButton } from "../ui/NavBarButton";
+import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
+import { BAR_TITLE_RANGE, LARGE_TITLE_RANGE } from "../../../lib/motion";
+import { cn } from "../../../lib/cn";
+import { NavBarButton } from "../../ui/NavBarButton";
+import {
+  actions as actionsClass,
+  copy,
+  description as descriptionClass,
+  header,
+  largeHeader,
+  largeTitle,
+  navbar,
+  navbarSide,
+  navbarTitle,
+  search as searchClass,
+  subtitle as subtitleClass,
+  title as titleClass,
+} from "./PageHeader.styles";
 
 type PageHeaderProps = {
   title: string;
@@ -43,12 +58,12 @@ export function PageHeader({
 
   if (!mobile) {
     return (
-      <header className="as-page-header">
-        <div className="as-page-header__copy">
-          <h1 className="as-page-title">{title}</h1>
-          {description ? <p className="as-page-description">{description}</p> : null}
+      <header className={header()}>
+        <div className={copy()}>
+          <h1 className={titleClass()}>{title}</h1>
+          {description ? <p className={descriptionClass()}>{description}</p> : null}
         </div>
-        {actions ? <div className="as-page-actions">{actions}</div> : null}
+        {actions ? <div className={actionsClass()}>{actions}</div> : null}
       </header>
     );
   }
@@ -111,27 +126,27 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
 
   return (
     <>
-      <div ref={barRef} className="as-navbar" data-collapsed={collapsed ? "true" : "false"}>
-        <div className="as-navbar__side as-navbar__side--start" data-navbar-side="">{leading}</div>
+      <div ref={barRef} className={navbar()} data-navbar="" data-collapsed={collapsed ? "true" : "false"}>
+        <div className={navbarSide({ side: "start" })} data-navbar-side="" data-glass="nav-side">{leading}</div>
         <motion.span
-          className="as-navbar__title pwa:transition-none"
+          className={navbarTitle()}
           aria-hidden="true"
           style={{ opacity: barOpacity, y: reduced ? 0 : barY }}
         >
           {title}
         </motion.span>
-        <div className="as-navbar__side as-navbar__side--end" data-navbar-side="">{trailing}</div>
+        <div className={navbarSide({ side: "end" })} data-navbar-side="" data-glass="nav-side">{trailing}</div>
       </div>
-      <header className="as-page-header as-page-header--large">
+      <header className={largeHeader()}>
         <motion.h1
           ref={titleRef}
-          className="as-page-title"
+          className={largeTitle()}
           style={reduced ? { opacity: titleOpacity } : { opacity: titleOpacity, scale: titleScale, transformOrigin: "left center" }}
         >
           {title}
         </motion.h1>
-        {subtitle ? <p className="as-page-subtitle">{subtitle}</p> : null}
-        {search ? <div className="as-page-search">{search}</div> : null}
+        {subtitle ? <p className={subtitleClass()}>{subtitle}</p> : null}
+        {search ? <div className={cn(searchClass(), "as-page-search")}>{search}</div> : null}
       </header>
     </>
   );

@@ -1,8 +1,9 @@
 import { ArrowDown, Loader2 } from "lucide-react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { PULL_THRESHOLD, pullDistance, shouldRefresh } from "../../lib/gestures";
-import { DURATIONS, EASE_STANDARD } from "../../lib/motion";
+import { PULL_THRESHOLD, pullDistance, shouldRefresh } from "../../../lib/gestures";
+import { badge, ptr } from "./PullToRefresh.styles";
+import { DURATIONS, EASE_STANDARD } from "../../../lib/motion";
 
 type PullToRefreshProps = {
   enabled: boolean;
@@ -156,7 +157,7 @@ export function PullToRefresh({ enabled, onRefresh }: PullToRefreshProps) {
 
   return (
     <motion.div
-      className="as-ptr"
+      className={ptr()}
       data-active={active ? "true" : undefined}
       data-armed={armed ? "true" : undefined}
       data-refreshing={refreshing ? "true" : undefined}
@@ -164,8 +165,8 @@ export function PullToRefresh({ enabled, onRefresh }: PullToRefreshProps) {
       transformTemplate={translateY}
       role="status"
     >
-      <span className="as-ptr__badge" aria-hidden="true">
-        {refreshing ? <Loader2 className="animate-spin motion-reduce:animate-none" size={18} /> : <ArrowDown ref={arrow} className="as-ptr__arrow" size={18} />}
+      <span className={badge()} aria-hidden="true">
+        {refreshing ? <Loader2 className="animate-spin motion-reduce:animate-none" size={18} /> : <ArrowDown ref={arrow} size={18} />}
       </span>
       <span className="as-visually-hidden">{refreshing ? "Refreshing" : ""}</span>
     </motion.div>
