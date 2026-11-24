@@ -26,25 +26,6 @@
     overflow: hidden;
   }
 
-  .as-devices__row .as-swipe {
-    width: 100%;
-  }
-
-  .as-devices__row .as-swipe__content {
-    background: transparent;
-  }
-
-  /* While a swipe is open the action layer is behind the row: cover it. */
-  .as-devices__row .as-swipe:not([data-state="idle"]) .as-swipe__content {
-    background: var(--color-bg-subtle);
-  }
-
-  /* Revoke: systemRed. */
-  .as-devices__row .as-swipe__bg--delete {
-    background: var(--ios-red);
-    color: var(--color-on-primary);
-  }
-
   .as-devices__item {
     display: flex;
     min-height: 48px;

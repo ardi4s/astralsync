@@ -153,6 +153,8 @@ export function DevicesPage() {
               <InsetListRow key={device.id} className="as-devices__row">
                 <SwipeRow
                   enabled
+                  grouped
+                  leftColor="red"
                   rightEnabled={false}
                   leftLabel="Revoke"
                   onSwipeRight={() => undefined}

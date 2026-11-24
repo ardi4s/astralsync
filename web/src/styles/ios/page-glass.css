@@ -5,29 +5,9 @@
  */
 
 @media (max-width: 960px) {
-  /* Selection toolbar (BookmarksPage, `data-glass="toolbar"`): same capsule as the tab bar. */
-  .as-select-toolbar {
-    border: 1px solid var(--material-glass-edge);
-    background: var(--material-glass-fill);
-    box-shadow: var(--shadow-glass);
-    -webkit-backdrop-filter: var(--material-glass-filter);
-    backdrop-filter: var(--material-glass-filter);
-  }
-
-  /* ---- Selection toolbar: same capsule as the tab bar ---- */
-  .as-select-toolbar {
-    right: var(--as-glass-inset-end);
-    bottom: var(--as-glass-gap);
-    left: var(--as-glass-inset);
-    height: var(--as-glass-bar);
-    border-radius: var(--radius-full);
-    padding: 0 var(--space-2);
-  }
-
-  /* Panels that were still solid on phones: empty states, bulk bar, stats,
+  /* Panels that were still solid on phones: empty states,
      the bookmarklet well and the pull-to-refresh badge. */
   .as-empty-panel,
-  .as-bulk-bar,
   .as-bookmarklet {
     border-color: var(--material-glass-edge);
     border-radius: var(--radius-lg);
@@ -91,9 +71,7 @@
 /* No backdrop blur, or the user asked for less transparency: solid surfaces. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media (max-width: 960px) {
-    .as-select-toolbar,
     .as-empty-panel,
-    .as-bulk-bar,
     .as-bookmarklet,
     .as-page-search .as-input,
     .as-button--secondary,
@@ -105,9 +83,7 @@
 }
 
 @media (max-width: 960px) and (prefers-reduced-transparency: reduce) {
-  .as-select-toolbar,
   .as-empty-panel,
-  .as-bulk-bar,
   .as-bookmarklet,
   .as-page-search .as-input,
   .as-button--secondary,

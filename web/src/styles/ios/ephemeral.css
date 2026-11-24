@@ -9,10 +9,6 @@
   display: block;
 }
 
-.as-ephemeral .as-swipe__content {
-  background: var(--color-surface);
-}
-
 .as-ephemeral__row {
   position: relative;
   display: flex;
@@ -112,15 +108,6 @@
 
 /* ---- Glass pass (<= 960px) ---- */
 @media (max-width: 960px) {
-  /* Rows sit transparent inside the glass .as-inset__list group. */
-  .as-ephemeral .as-swipe__content {
-    background: transparent;
-  }
-
-  /* While a swipe is open the action layer is behind the row: cover it. */
-  .as-ephemeral .as-swipe:not([data-state="idle"]) .as-swipe__content {
-    background: var(--color-bg-subtle);
-  }
 
   /* Device section headers: footnote style, aligned with the row text. */
   .as-ephemeral .as-inset__header {
@@ -129,12 +116,6 @@
     font-size: 13px;
     line-height: 18px;
     font-weight: 400;
-  }
-
-  /* Swipe right = Promote, in systemGreen. */
-  .as-ephemeral .as-swipe__bg--edit {
-    background: var(--ios-green);
-    color: var(--color-on-primary);
   }
 
   .as-ephemeral__avatar {

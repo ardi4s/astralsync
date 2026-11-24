@@ -17,7 +17,7 @@ export const tabbar = cva([
   "pointer-events-none fixed right-(--as-glass-inset-end) bottom-(--as-glass-gap) left-(--as-glass-inset) z-(--z-sticky)",
   "flex h-(--as-glass-bar) grid-cols-[repeat(5,minmax(0,1fr))] items-stretch gap-2 border-none bg-transparent p-0",
   // The selection toolbar (BookmarksPage) takes the tab bar's place.
-  "[body:has(.as-select-toolbar)_&]:hidden",
+  "[body:has([data-select-toolbar])_&]:hidden",
   // The on-screen keyboard shrinks the viewport; do not let the bar ride up.
   "coarse:[body:has(input:focus,textarea:focus,select:focus)_&]:hidden",
 ]);

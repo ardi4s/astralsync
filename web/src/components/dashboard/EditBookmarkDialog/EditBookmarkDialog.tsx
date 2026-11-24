@@ -2,15 +2,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { getFolders, updateBookmark } from "../../lib/api";
-import { flattenFolders } from "../../lib/folderTree";
-import { errorMessage } from "../../lib/format";
-import { useToast } from "../../lib/toast";
-import { EASE_STANDARD, PLAYED, fade, springEase } from "../../lib/motion";
-import type { Bookmark } from "../../lib/types";
-import { Badge } from "../ui/Badge";
-import { Button } from "../ui/Button";
-import { Modal } from "../ui/Modal";
+import { getFolders, updateBookmark } from "../../../lib/api";
+import { flattenFolders } from "../../../lib/folderTree";
+import { errorMessage } from "../../../lib/format";
+import { useToast } from "../../../lib/toast";
+import { EASE_STANDARD, PLAYED, fade, springEase } from "../../../lib/motion";
+import type { Bookmark } from "../../../lib/types";
+import { Badge } from "../../ui/Badge";
+import { Button } from "../../ui/Button";
+import { Modal } from "../../ui/Modal";
+import { cn } from "../../../lib/cn";
+import { address, form, optional, tagBadge, tagChip, tagEditor, tagField, tagRemove, textarea } from "./EditBookmarkDialog.styles";
 
 type Props = {
   bookmark: Bookmark | null;
@@ -129,11 +131,9 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
         </>
       }
     >
-      <form id="edit-bookmark-form" className="as-stack" onSubmit={handleSubmit}>
+      <form id="edit-bookmark-form" className={form()} onSubmit={handleSubmit}>
         {bookmark && (
-          <p className="as-muted" style={{ fontSize: 12, fontFamily: "var(--font-mono)", wordBreak: "break-all" }}>
-            {bookmark.url}
-          </p>
+          <p className={address()}>{bookmark.url}</p>
         )}
 
         <div className="as-field">
@@ -154,11 +154,11 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
 
         <div className="as-field">
           <label className="as-label" htmlFor="edit-bookmark-description">
-            Description <span className="as-muted">(optional)</span>
+            Description <span className={optional()}>(optional)</span>
           </label>
           <textarea
             id="edit-bookmark-description"
-            className="as-input as-textarea"
+            className={cn("as-input", textarea())}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={3}
@@ -187,14 +187,14 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
 
         <div className="as-field">
           <label className="as-label" htmlFor="edit-bookmark-tags">
-            Tags <span className="as-muted">(Enter or comma to add)</span>
+            Tags <span className={optional()}>(Enter or comma to add)</span>
           </label>
-          <div className="as-tag-editor relative" ref={tagBox}>
+          <div className={tagEditor()} ref={tagBox}>
             <AnimatePresence initial={false} mode="popLayout">
               {tags.map((tag) => (
                 <motion.span
                   key={tag}
-                  className="as-tag-editor__chip"
+                  className={tagChip()}
                   layout={reduced ? false : "position"}
                   initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -205,12 +205,12 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
                   }
                   transition={reduced ? fade() : { default: PLAYED.bouncy600, layout: PLAYED.snappy360 }}
                 >
-                  <span className="as-tag-editor__badge inline-flex" data-tag={tag}>
+                  <span className={tagBadge()} data-tag={tag}>
                     <Badge variant="neutral">{tag}</Badge>
                   </span>
                   <button
                     type="button"
-                    className="as-tag-editor__remove"
+                    className={tagRemove()}
                     onClick={() => removeTag(tag)}
                     aria-label={`Remove tag ${tag}`}
                   >
@@ -221,7 +221,7 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
             </AnimatePresence>
             <input
               id="edit-bookmark-tags"
-              className="as-tag-editor__input"
+              className={tagField()}
               type="text"
               value={tagInput}
               onChange={(e) => setTagInput(e.target.value)}

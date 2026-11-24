@@ -161,6 +161,8 @@ export function TabsPage() {
                 <InsetListRow key={tab.id}>
                   <SwipeRow
                     enabled
+                    grouped
+                    rightColor="green"
                     leftEnabled={false}
                     rightLabel="Promote to Inbox"
                     rightIcon={<Inbox size={18} />}

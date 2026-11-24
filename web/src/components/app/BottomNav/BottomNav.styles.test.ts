@@ -11,7 +11,7 @@ describe("tab bar styles", () => {
 
   it("hides while the selection toolbar or the keyboard is up", () => {
     const bar = classes(tabbar());
-    expect(bar).toContain("[body:has(.as-select-toolbar)_&]:hidden");
+    expect(bar).toContain("[body:has([data-select-toolbar])_&]:hidden");
     expect(bar).toContain("coarse:[body:has(input:focus,textarea:focus,select:focus)_&]:hidden");
   });
 

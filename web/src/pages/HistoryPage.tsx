@@ -151,6 +151,8 @@ export function HistoryPage() {
                 <InsetListRow key={event.id}>
                   <SwipeRow
                     enabled
+                    grouped
+                    rightColor="green"
                     leftEnabled={false}
                     rightLabel="Promote to Inbox"
                     rightIcon={<Inbox size={18} />}

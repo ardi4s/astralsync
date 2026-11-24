@@ -29,7 +29,6 @@
 @import "./app.css" layer(legacy);
 @import "./ios/theme.css" layer(legacy);
 @import "./ios/components.css" layer(legacy);
-@import "./ios/library.css" layer(legacy);
 @import "./ios/ephemeral.css" layer(legacy);
 @import "./ios/home.css" layer(legacy);
 @import "./ios/settings.css" layer(legacy);

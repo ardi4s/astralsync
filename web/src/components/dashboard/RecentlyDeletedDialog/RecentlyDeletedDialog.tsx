@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Undo2 } from "lucide-react";
-import { getDeletedBookmarks, restoreBookmark } from "../../lib/api";
-import { errorMessage, formatRelativeTime, hostname } from "../../lib/format";
-import { useToast } from "../../lib/toast";
-import { Button } from "../ui/Button";
-import { Modal } from "../ui/Modal";
+import { getDeletedBookmarks, restoreBookmark } from "../../../lib/api";
+import { errorMessage, formatRelativeTime, hostname } from "../../../lib/format";
+import { useToast } from "../../../lib/toast";
+import { Button } from "../../ui/Button";
+import { Modal } from "../../ui/Modal";
+import { list, meta, note, row, text, title } from "./RecentlyDeletedDialog.styles";
 
 type Props = {
   open: boolean;
@@ -50,18 +51,18 @@ export function RecentlyDeletedDialog({ open, onClose }: Props) {
           {errorMessage(query.error)}
         </p>
       ) : query.isLoading ? (
-        <p className="as-muted" aria-busy="true">
+        <p className={note()} aria-busy="true">
           Loading…
         </p>
       ) : bookmarks.length === 0 ? (
-        <p className="as-muted">Nothing was deleted in the last {days} days.</p>
+        <p className={note()}>Nothing was deleted in the last {days} days.</p>
       ) : (
-        <ul className="as-deleted__list" aria-label="Deleted bookmarks">
+        <ul className={list()} aria-label="Deleted bookmarks">
           {bookmarks.map((bookmark) => (
-            <li key={bookmark.id} className="as-deleted__row">
-              <div className="as-deleted__text">
-                <span className="as-deleted__title">{bookmark.title}</span>
-                <span className="as-deleted__meta">
+            <li key={bookmark.id} className={row()}>
+              <div className={text()}>
+                <span className={title()}>{bookmark.title}</span>
+                <span className={meta()}>
                   {hostname(bookmark.url)} · deleted {formatRelativeTime(bookmark.deletedAt)} · from{" "}
                   {bookmark.folderExists ? bookmark.folderName : `${bookmark.folderName} (gone, restores to Inbox)`}
                 </span>

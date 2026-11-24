@@ -134,6 +134,21 @@ do not update the baseline.
 - **`as-link--quiet:hover` was never in a media query**, so `QuietLink` underlines on hover for touch too.
 - Shared rules that stay because other pages emit them: `as-kicker`, `as-stack`, `as-inline`, `as-muted`, `as-link`, `as-section*`, `as-recent-*` (SearchPage), `as-empty-panel` (several pages; its `ios/page-glass.css` block stays).
 
+## Kept on purpose (task 8)
+
+- **Library is split into `components/library/*`** (`Favicon`, `CoverImage` + `CoverLink`, `SelectBox` + `SelectCheckbox`, `TagList`, `FolderDot`, `FolderRail`, `LayoutToggle`, `GridSizeControl`, `BulkBar`, `SelectToolbar`, `BookmarkTable`, `BookmarkList`, `BookmarkCards`, `BookmarkGrid`, `LibraryEmpty`, `LibrarySearch`), each with a `*.styles.ts`. `BookmarksPage` keeps the state and handlers and passes them down; the DOM order is unchanged, because the style check keys elements by structural path. The page layout is `pages/BookmarksPage.styles.ts`. The dialogs and `SwipeRow` are folders under `components/dashboard/`.
+- **History and Open tabs still use the legacy table.** `as-library*`, `as-table*`, `as-table-wrap`, `as-row-menu` and their descendant rules stay in `app.css` until task 9. `BookmarkTable.styles.ts` reproduces the table rules with utilities (no `as-table` class), so task 9 can lift them into a shared table.
+- **ActionMenu's "⋯" carries `data-row-menu`** next to the legacy `as-row-menu`. Library containers restyle it with `[&_[data-row-menu]]:…` (card halo, 30px on touch, dim until the row is hovered or focused). Any hook that used to be a class is an attribute: `data-swipe-row` (SwipeRow root, for list separators), `data-select-toolbar` (the tab bar hides itself with `body:has([data-select-toolbar])`), `data-folder-dot` / `data-folder="inbox"` (Badge gap), `data-folder-name`, `data-vt` (layout morph).
+- **`SwipeRow` has `grouped`, `rightColor="green"`, `leftColor="red"`.** The three other callers (History, Open tabs, Devices) set them; the old `.as-ephemeral .as-swipe__*` and `.as-devices__row .as-swipe__*` descendant rules are gone. A grouped row is transparent and turns opaque (`bg-bg-subtle`) while a swipe is open (`group-data-[state=…]/swipe:`).
+- **Hover on cards and tiles** is `group/item` on the article: `web:hover:border-border-strong web:focus-within:…` and `web:group-hover/item:[transform:scale(1.02)]` on the cover. Tailwind wraps `hover:` in `@media (hover: hover)`; the old rules were not, so a touch laptop in the web layout now needs a real pointer for the hover edge.
+- **Pressed selected row** (PWA list): `not-active:` on the selected fill keeps the old order, where the press highlight beat the selection fill.
+- **Round checkbox on the PWA.** `SelectCheckbox look="round"` is the iOS circle; its touch size (22px) is `web:coarse:` only, because at ≤960px the 24px circle always won. Table checkboxes are `look="plain"` (16px, 22px on touch).
+- **Folder rail** exists only at ≤960px, so its styles are unprefixed; the hidden "Folders" title keeps every computed value, and `top` stays as the unused sticky offset (the style check reads it).
+- **Search field in the phone navigation bar** is still styled by `.as-page-search .as-input` in `ios/page-glass.css` (shared with the Search page, task 9); the library only adds the left padding for its icon.
+- **Textarea in Edit bookmark** keeps the web dialog's 36px `height` (hidden by `min-height: 72px`), as the old cascade computed it.
+- **Dialog forms keep `as-field`, `as-label`, `as-input`, `as-select`, `as-error`** (design-token package, as the sign-in form does).
+- **Extra check used for this task.** The 74-shot baseline does not open select mode on the web, the 700px tablet, grid column counts, the empty state, Recently deleted, the folder forms or Edit bookmark. A throwaway script dumped computed styles for 80 such states (light and dark, 1280, 1000, 700, 390) before and after: no difference except the wall-clock width of relative times. `scripts/e2e-grid-columns.mjs` (read-only) asserts that 2 to 8 columns give that many grid tracks.
+
 ## Motion kept as CSS (task 4)
 
 Everything gesture driven or spatial moved to `motion`. What is still CSS, and why:

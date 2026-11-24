@@ -1,0 +1,79 @@
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import { hostname } from "../../../lib/format";
+import { morphName } from "../../../lib/layoutMorph";
+import type { Bookmark } from "../../../lib/types";
+import { PressArticle } from "../../ui/Pressable";
+import { CoverLink } from "../CoverImage";
+import { Favicon } from "../Favicon";
+import { SelectBox } from "../SelectBox";
+import { actions, body, domain, domainText, footer, grid, tile, title } from "./BookmarkGrid.styles";
+
+type Props = {
+  bookmarks: Bookmark[];
+  /** Requested column count (2 to 8); tiles drop columns when they would get too narrow. */
+  columns: number;
+  /** The phone shell (≤960px): glass tiles, no empty cover area. */
+  mobile: boolean;
+  selectMode: boolean;
+  selected: ReadonlySet<string>;
+  onToggle: (id: string) => void;
+  onTap: (event: MouseEvent<HTMLElement>, id: string) => void;
+  renderMenu: (bookmark: Bookmark) => ReactNode;
+};
+
+export function BookmarkGrid({ bookmarks, columns, mobile, selectMode, selected, onToggle, onTap, renderMenu }: Props) {
+  return (
+    <div className={grid()} style={{ "--as-grid-cols": columns } as CSSProperties} data-columns={columns}>
+      {bookmarks.map((bookmark) => (
+        <PressArticle
+          key={bookmark.id}
+          className={tile()}
+          data-appear={mobile ? "" : undefined}
+          data-selected={selected.has(bookmark.id) ? "true" : undefined}
+          data-select-mode={selectMode ? "true" : undefined}
+          data-vt={morphName("bm", bookmark.id)}
+          onClick={(event) => onTap(event, bookmark.id)}
+        >
+          {selectMode && (
+            <SelectBox
+              kind="chip"
+              checked={selected.has(bookmark.id)}
+              title={bookmark.title}
+              onChange={() => onToggle(bookmark.id)}
+              vt={morphName("bmx", bookmark.id)}
+            />
+          )}
+          <CoverLink
+            url={bookmark.url}
+            coverUrl={bookmark.coverUrl}
+            title={bookmark.title}
+            mobile={mobile}
+            shape="tile"
+            vt={morphName("bmc", bookmark.id)}
+          />
+          <div className={body({ bare: mobile && !bookmark.coverUrl, selecting: selectMode })}>
+            <a
+              data-vt={morphName("bmt", bookmark.id)}
+              data-vt-class="bm-text"
+              className={title()}
+              href={bookmark.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {bookmark.title}
+            </a>
+            <div className={footer()}>
+              <span className={domain()}>
+                <Favicon url={bookmark.faviconUrl} size={12} vt={morphName("bmi", bookmark.id)} />
+                <span className={domainText()} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
+                  {hostname(bookmark.url)}
+                </span>
+              </span>
+            </div>
+          </div>
+          <div className={actions()}>{renderMenu(bookmark)}</div>
+        </PressArticle>
+      ))}
+    </div>
+  );
+}

@@ -216,6 +216,7 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
             ? cn(navBarButton({ icon: !custom.text, transition: "always" }), custom.className)
             : "as-row-menu"
       }
+      data-row-menu={custom ? undefined : ""}
       aria-label={label}
       aria-haspopup={phone ? "dialog" : "menu"}
       aria-expanded={open}

@@ -1,12 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
-import { createBookmark, getFolders } from "../../lib/api";
-import { flattenFolders } from "../../lib/folderTree";
-import { errorMessage } from "../../lib/format";
-import { useToast } from "../../lib/toast";
-import { Button } from "../ui/Button";
-import { StatusButton } from "../ui/StatusButton";
-import { Modal } from "../ui/Modal";
+import { createBookmark, getFolders } from "../../../lib/api";
+import { flattenFolders } from "../../../lib/folderTree";
+import { errorMessage } from "../../../lib/format";
+import { useToast } from "../../../lib/toast";
+import { Button } from "../../ui/Button";
+import { StatusButton } from "../../ui/StatusButton";
+import { Modal } from "../../ui/Modal";
+import { form, optional } from "./AddBookmarkDialog.styles";
 
 type AddBookmarkDialogProps = {
   open: boolean;
@@ -106,7 +107,7 @@ export function AddBookmarkDialog({
         </>
       }
     >
-      <form id="add-bookmark-form" className="as-stack" onSubmit={handleSubmit}>
+      <form id="add-bookmark-form" className={form()} onSubmit={handleSubmit}>
         <div className="as-field">
           <label className="as-label" htmlFor="bookmark-url">
             URL
@@ -133,7 +134,7 @@ export function AddBookmarkDialog({
 
         <div className="as-field">
           <label className="as-label" htmlFor="bookmark-title">
-            Title <span className="as-muted">(optional)</span>
+            Title <span className={optional()}>(optional)</span>
           </label>
           <input
             id="bookmark-title"

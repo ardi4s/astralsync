@@ -1,49 +1,32 @@
-import { motion, useReducedMotion } from "motion/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  Bookmark,
-  Copy,
-  ExternalLink,
-  Folder,
-  LayoutGrid,
-  LayoutList,
-  LayoutPanelTop,
-  List,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Search,
-  SlidersHorizontal,
-  Trash2,
-  Undo2,
-} from "lucide-react";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-  type MouseEvent,
-} from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Copy, ExternalLink, Folder, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { EditBookmarkDialog } from "../components/dashboard/EditBookmarkDialog";
 import { FoldersDialog } from "../components/dashboard/FoldersDialog";
 import { RecentlyDeletedDialog } from "../components/dashboard/RecentlyDeletedDialog";
-import { SwipeRow } from "../components/dashboard/SwipeRow";
+import { BookmarkCards } from "../components/library/BookmarkCards";
+import { BookmarkGrid } from "../components/library/BookmarkGrid";
+import { BookmarkList } from "../components/library/BookmarkList";
+import { BookmarkTable } from "../components/library/BookmarkTable";
+import { BulkBar } from "../components/library/BulkBar";
+import { FolderRail } from "../components/library/FolderRail";
+import { GridSizeControl } from "../components/library/GridSizeControl";
+import { LayoutToggle } from "../components/library/LayoutToggle";
+import { LibraryEmpty } from "../components/library/LibraryEmpty";
+import { LibrarySearch } from "../components/library/LibrarySearch";
+import { SelectToolbar } from "../components/library/SelectToolbar";
 import { ActionMenu, type MenuItem } from "../components/ui/ActionMenu";
-import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { FilterBar } from "../components/ui/FilterBar";
 import { NavBarButton } from "../components/ui/NavBarButton";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { bulkDeleteBookmarks, fetchBookmarkMetadata, getBookmarks } from "../lib/api";
-import { errorMessage, formatRelativeTime, hostname } from "../lib/format";
+import { errorMessage, hostname } from "../lib/format";
 import {
-  GRID_MAX,
-  GRID_MIN,
   clampGridColumns,
   effectiveLayout,
   readGridColumns,
@@ -54,22 +37,12 @@ import {
 } from "../lib/layout";
 import { flattenFolders } from "../lib/folderTree";
 import { haptic } from "../lib/haptics";
-import { morphName, runMorph } from "../lib/layoutMorph";
+import { runMorph } from "../lib/layoutMorph";
 import { useToast } from "../lib/toast";
-import { useSlidingIndicator } from "../lib/useSlidingIndicator";
-import { PressArticle, PressButton } from "../components/ui/Pressable";
-import { DURATIONS, EASE_NAV } from "../lib/motion";
-import { SlidingPill } from "../components/ui/SlidingPill";
-
-/** Rows highlight while pressed (phone list layout); they never scale. */
-const ROW_PRESS =
-  "[-webkit-tap-highlight-color:transparent] [transition:background-color_120ms_var(--ease-out)] active:bg-hover";
-/** The select toolbar's Delete fades while pressed, like a bar button. */
-const BAR_PRESS =
-  "[-webkit-tap-highlight-color:transparent] [transition:opacity_120ms_var(--ease-out)] active:bg-transparent active:opacity-50";
 import type { Bookmark as BookmarkType } from "../lib/types";
 import { MOBILE_SHELL_QUERY, PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useTransientBack } from "../lib/useTransientBack";
+import { library, libraryMain } from "./BookmarksPage.styles";
 
 type SortKey = "newest" | "oldest" | "title_asc" | "title_desc" | "domain";
 
@@ -123,88 +96,6 @@ function useGridColumns(): [number, number, (columns: number) => void] {
   return [columns, shown, setColumns];
 }
 
-function Favicon({ url, size = 16, vt }: { url: string; size?: number; vt?: string }) {
-  const [failed, setFailed] = useState(false);
-  if (!url || failed) {
-    return (
-      <span
-        className="as-favicon as-favicon--placeholder"
-        style={{ width: size, height: size }}
-        aria-hidden="true"
-        data-vt={vt}
-      />
-    );
-  }
-  return (
-    <img
-      src={url}
-      alt=""
-      aria-hidden="true"
-      className="as-favicon"
-      style={{ width: size, height: size }}
-      data-vt={vt}
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
-function CoverImage({
-  url,
-  title,
-  compact = false,
-}: {
-  url: string;
-  title: string;
-  /** Mobile: no cover means no empty cover area. */
-  compact?: boolean;
-}) {
-  const [failed, setFailed] = useState(false);
-  if (!url || failed) {
-    if (compact) return null;
-    return (
-      <div className="as-card__cover as-card__cover--empty" aria-hidden="true">
-        <Bookmark size={20} />
-      </div>
-    );
-  }
-  return (
-    <img
-      src={url}
-      alt={`Cover for ${title}`}
-      className="as-card__cover"
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
-/** The whole padded square is the tap target, not just the 22px box. */
-function SelectBox({
-  checked,
-  title,
-  onChange,
-  className = "",
-  vt,
-}: {
-  checked: boolean;
-  title: string;
-  onChange: () => void;
-  className?: string;
-  /** Morph name, so the box slides in when select mode starts. */
-  vt?: string;
-}) {
-  return (
-    <label className={`as-select-hit ${className}`.trim()} data-vt={vt} data-vt-class={vt ? "bm-check" : undefined}>
-      <input
-        type="checkbox"
-        className="as-checkbox"
-        checked={checked}
-        onChange={onChange}
-        aria-label={`Select ${title}`}
-      />
-    </label>
-  );
-}
-
 export function BookmarksPage() {
   const [params, setParams] = useSearchParams();
   const queryClient = useQueryClient();
@@ -219,10 +110,7 @@ export function BookmarksPage() {
   const [storedLayout, setLayout] = useLayout();
   const phone = useMediaQuery(PHONE_QUERY);
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
-  const reducedMotion = useReducedMotion();
   const layout = effectiveLayout(storedLayout, phone);
-  const layoutToggleRef = useRef<HTMLDivElement>(null);
-  const layoutPill = useSlidingIndicator(layoutToggleRef, '[aria-pressed="true"]', layout);
   const [gridColumns, shownColumns, setGridColumns] = useGridColumns();
   const [sort, setSort] = useState<SortKey>("newest");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -370,10 +258,6 @@ export function BookmarksPage() {
     toggleSelect(id);
   }
 
-  function pressClass(base: string) {
-    return mobile ? `${base} ${ROW_PRESS}` : base;
-  }
-
   const viewItems: MenuItem[] = [
     ...(Object.keys(SORT_MENU_LABELS) as SortKey[]).map((key) => ({
       id: `sort-${key}`,
@@ -404,38 +288,6 @@ export function BookmarksPage() {
       onSelect: () => setShowingDeleted(true),
     },
   ];
-
-  const searchForm = (
-    <form className="as-library-toolbar__search" onSubmit={handleSearch} role="search">
-      <label className="as-visually-hidden" htmlFor="bookmark-search">
-        Search bookmarks
-      </label>
-      <div style={{ position: "relative" }}>
-        <Search
-          size={16}
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: 12,
-            top: "50%",
-            transform: "translateY(-50%)",
-            color: "var(--color-text-muted)",
-            pointerEvents: "none",
-          }}
-        />
-        <input
-          id="bookmark-search"
-          className="as-input"
-          type="search"
-          enterKeyHint="search"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Filter by title, URL, or tag"
-          style={{ paddingLeft: 36 }}
-        />
-      </div>
-    </form>
-  );
 
   const countText = bookmarksQuery.data
     ? `${total} ${total === 1 ? "bookmark" : "bookmarks"}`
@@ -523,50 +375,31 @@ export function BookmarksPage() {
             </>
           )
         }
-        search={searchForm}
+        search={<LibrarySearch value={query} onChange={setQuery} onSubmit={handleSearch} />}
       />
 
-      <div className={mobile ? "as-library" : "as-library as-library--full"}>
+      <div className={library()}>
         {mobile ? (
-        <nav className="as-folder-rail" aria-label="Folders">
-          <p className="as-folder-rail__title">Folders</p>
-          <PressButton
-            className="as-folder-link"
-            aria-current={!folderId ? "true" : undefined}
-            onClick={() => updateParams({ folder: "" })}
-          >
-            <span className="as-folder-link__name">All bookmarks</span>
-            <span className="as-folder-link__count">{bookmarksQuery.data ? total : ""}</span>
-          </PressButton>
-          {folders.map((folder) => (
-            <PressButton
-              key={folder.id}
-              className="as-folder-link"
-              aria-current={folderId === folder.id ? "true" : undefined}
-              onClick={() => updateParams({ folder: folder.id })}
-            >
-              <span className="as-folder-link__name">
-                <Folder size={14} aria-hidden="true" style={{ marginRight: 8 }} />
-                {folder.name}
-              </span>
-              <span className="as-folder-link__count">{folder.count}</span>
-            </PressButton>
-          ))}
-        </nav>
+          <FolderRail
+            folders={folders}
+            folderId={folderId}
+            total={bookmarksQuery.data ? total : undefined}
+            onSelect={(id) => updateParams({ folder: id })}
+          />
         ) : null}
 
-        <section className="as-library__main" aria-label="Bookmark list">
+        <section className={libraryMain()} aria-label="Bookmark list">
           {mobile ? null : (
-          <FilterBar
-            label="Folders"
-            value={folderId}
-            onChange={(id) => updateParams({ folder: id })}
-            chips={[
-              { id: "", label: "All bookmarks", count: bookmarksQuery.data ? total : undefined },
-              ...folders.map((folder) => ({ id: folder.id, label: folder.name, count: folder.count })),
-            ]}
-            meta={countText}
-          >
+            <FilterBar
+              label="Folders"
+              value={folderId}
+              onChange={(id) => updateParams({ folder: id })}
+              chips={[
+                { id: "", label: "All bookmarks", count: bookmarksQuery.data ? total : undefined },
+                ...folders.map((folder) => ({ id: folder.id, label: folder.name, count: folder.count })),
+              ]}
+              meta={countText}
+            >
               <ActionMenu
                 label={`Sort by: ${SORT_LABELS[sort]}`}
                 title="Sort by"
@@ -579,73 +412,9 @@ export function BookmarksPage() {
                 }))}
               />
 
-              <div className="as-layout-toggle" role="group" aria-label="View layout" ref={layoutToggleRef}>
-                <SlidingPill className="as-layout-toggle__pill" rect={layoutPill.rect} animate={layoutPill.animate} />
-                {phone ? null : (
-                  <button
-                    type="button"
-                    className="as-layout-toggle__btn"
-                    aria-pressed={layout === "table"}
-                    aria-label="Table view"
-                    title="Table view"
-                    onClick={() => setLayout("table")}
-                  >
-                    <List size={15} />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="as-layout-toggle__btn"
-                  aria-pressed={layout === "list"}
-                  aria-label="List view"
-                  title="List view"
-                  onClick={() => setLayout("list")}
-                >
-                  <LayoutList size={15} />
-                </button>
-                <button
-                  type="button"
-                  className="as-layout-toggle__btn"
-                  aria-pressed={layout === "card"}
-                  aria-label="Card view"
-                  title="Card view"
-                  onClick={() => setLayout("card")}
-                >
-                  <LayoutPanelTop size={15} />
-                </button>
-                <button
-                  type="button"
-                  className="as-layout-toggle__btn"
-                  aria-pressed={layout === "grid"}
-                  aria-label="Grid view"
-                  title="Grid view"
-                  onClick={() => setLayout("grid")}
-                >
-                  <LayoutGrid size={15} />
-                </button>
-              </div>
+              <LayoutToggle layout={layout} onChange={setLayout} phone={phone} />
 
-              {layout === "grid" && !phone && (
-                <div className="as-grid-size">
-                  <label className="as-grid-size__label" htmlFor="bookmark-grid-columns">
-                    Columns
-                  </label>
-                  <input
-                    id="bookmark-grid-columns"
-                    className="as-grid-size__slider"
-                    type="range"
-                    min={GRID_MIN}
-                    max={GRID_MAX}
-                    step={1}
-                    value={shownColumns}
-                    onChange={(event) => setGridColumns(Number(event.target.value))}
-                    aria-valuetext={`${shownColumns} columns`}
-                  />
-                  <output className="as-grid-size__value" htmlFor="bookmark-grid-columns">
-                    {shownColumns}
-                  </output>
-                </div>
-              )}
+              {layout === "grid" && !phone && <GridSizeControl value={shownColumns} onChange={setGridColumns} />}
 
               <Button size="sm" variant="secondary" onClick={() => setManagingFolders(true)}>
                 <Folder size={14} aria-hidden="true" />
@@ -665,38 +434,18 @@ export function BookmarksPage() {
               >
                 {selectMode ? "Done" : "Select"}
               </Button>
-
-          </FilterBar>
+            </FilterBar>
           )}
 
           {!mobile && selectMode && selected.size > 0 && (
-            <motion.div
-              className="as-bulk-bar"
-              role="status"
-              initial={reducedMotion ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: DURATIONS.popover, ease: EASE_NAV }}
-            >
-              <span className="as-bulk-bar__count">{selected.size} selected</span>
-              <div className="as-bulk-bar__actions">
-                {!allSelected && (
-                  <Button variant="tertiary" onClick={toggleSelectAll}>
-                    Select all
-                  </Button>
-                )}
-                <Button variant="secondary" onClick={() => setSelected(new Set())}>
-                  Clear
-                </Button>
-                <Button
-                  variant="danger"
-                  onClick={() => setConfirmingBulk(true)}
-                  disabled={bulkDeleteMutation.isPending}
-                >
-                  <Trash2 size={14} aria-hidden="true" />
-                  Delete
-                </Button>
-              </div>
-            </motion.div>
+            <BulkBar
+              count={selected.size}
+              allSelected={allSelected}
+              deleting={bulkDeleteMutation.isPending}
+              onSelectAll={toggleSelectAll}
+              onClear={() => setSelected(new Set())}
+              onDelete={() => setConfirmingBulk(true)}
+            />
           )}
 
           {bookmarksQuery.isError ? (
@@ -709,360 +458,71 @@ export function BookmarksPage() {
           {bookmarksQuery.isLoading ? <LoadingRows rows={8} /> : null}
 
           {!bookmarksQuery.isLoading && !bookmarksQuery.isError && bookmarks.length === 0 ? (
-            <div className="as-empty-panel">
-              <div className="as-empty">
-                <span className="as-device-row__icon" aria-hidden="true">
-                  <Bookmark size={18} />
-                </span>
-                <h2 className="as-empty__title">
-                  {search || folderId ? "No matching bookmarks" : "Nothing stitched here yet"}
-                </h2>
-                <p className="as-empty__description">
-                  {search || folderId
-                    ? "Try a broader search or switch folders."
-                    : "Add a link manually, or share a page from Android to land in Inbox."}
-                </p>
-                <div className="as-cluster">
-                  <Button variant="primary" onClick={() => setAdding(true)}>
-                    <Plus size={16} aria-hidden="true" />
-                    Add bookmark
-                  </Button>
-                  {(search || folderId) && (
-                    <Link className="as-button as-button--secondary" to="/bookmarks">
-                      Clear filters
-                    </Link>
-                  )}
-                </div>
-              </div>
-            </div>
+            <LibraryEmpty filtered={Boolean(search || folderId)} onAdd={() => setAdding(true)} />
           ) : null}
 
-          {/* Table layout */}
           {layout === "table" && bookmarks.length > 0 && (
-            <div className="as-table-wrap">
-              <table className="as-table as-table--library">
-                <caption className="as-visually-hidden">
-                  {search ? `Results for "${search}"` : "All curated bookmarks"}
-                </caption>
-                <thead>
-                  <tr>
-                    {selectMode && (
-                      <th scope="col" className="as-col-select">
-                        <input
-                          ref={selectAllRef}
-                          data-vt="bmx-all"
-                          data-vt-class="bm-check"
-                          type="checkbox"
-                          className="as-checkbox"
-                          checked={allSelected}
-                          onChange={toggleSelectAll}
-                          aria-label="Select all bookmarks"
-                        />
-                      </th>
-                    )}
-                    <th scope="col"><span data-vt="bmh-title" data-vt-class="bm-text">Bookmark</span></th>
-                    <th scope="col" className="as-col-folder"><span data-vt="bmh-folder" data-vt-class="bm-text">Folder</span></th>
-                    <th scope="col" className="as-col-tags"><span data-vt="bmh-tags" data-vt-class="bm-text">Tags</span></th>
-                    <th scope="col" className="as-col-saved"><span data-vt="bmh-saved" data-vt-class="bm-text">Saved</span></th>
-                    <th scope="col" className="as-col-actions">
-                      <span className="as-visually-hidden">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {bookmarks.map((bookmark) => (
-                    <tr
-                      key={bookmark.id}
-                      data-selected={selected.has(bookmark.id) ? "true" : undefined}
-                      data-vt={morphName("bm", bookmark.id)}
-                    >
-                      {selectMode && (
-                        <td>
-                          <input
-                            type="checkbox"
-                            className="as-checkbox"
-                            data-vt={morphName("bmx", bookmark.id)}
-                            data-vt-class="bm-check"
-                            checked={selected.has(bookmark.id)}
-                            onChange={() => toggleSelect(bookmark.id)}
-                            aria-label={`Select ${bookmark.title}`}
-                          />
-                        </td>
-                      )}
-                      <td>
-                        <div className="as-table__title-cell">
-                          <Favicon url={bookmark.faviconUrl} size={16} vt={morphName("bmi", bookmark.id)} />
-                          <div>
-                            <a
-                              data-vt={morphName("bmt", bookmark.id)}
-                              data-vt-class="bm-text"
-                              className="as-table__title"
-                              href={bookmark.url}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              {bookmark.title}
-                            </a>
-                            {bookmark.description && (
-                              <p className="as-table__desc" data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">{bookmark.description}</p>
-                            )}
-                            <span className="as-table__url" data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">{hostname(bookmark.url)}</span>
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <span className="as-morph-box" data-vt={morphName("bmf", bookmark.id)} data-vt-class="bm-text">
-                          <Badge variant="neutral">
-                            <span
-                              className="as-folder-dot"
-                              data-folder={bookmark.folderName === "Inbox" ? "inbox" : undefined}
-                              aria-hidden="true"
-                            />
-                            {bookmark.folderName}
-                          </Badge>
-                        </span>
-                      </td>
-                      <td>
-                        <span className="as-tag-list" data-vt={morphName("bmg", bookmark.id)} data-vt-class="bm-text">
-                          {bookmark.tags.slice(0, 3).map((tag) => (
-                            <Badge key={`${tag.name}-${tag.source}`} variant="neutral">
-                              {tag.name}
-                            </Badge>
-                          ))}
-                          {!bookmark.tags.length ? <span className="as-muted">—</span> : null}
-                        </span>
-                      </td>
-                      <td>
-                        <time className="as-muted" dateTime={bookmark.createdAt} data-vt={morphName("bmw", bookmark.id)} data-vt-class="bm-text">
-                          {formatRelativeTime(bookmark.createdAt)}
-                        </time>
-                      </td>
-                      <td>
-                        <div className="as-table__actions">
-                          {rowMenu(bookmark)}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <BookmarkTable
+              bookmarks={bookmarks}
+              caption={search ? `Results for "${search}"` : "All curated bookmarks"}
+              selectMode={selectMode}
+              selected={selected}
+              allSelected={allSelected}
+              selectAllRef={selectAllRef}
+              onToggleAll={toggleSelectAll}
+              onToggle={toggleSelect}
+              renderMenu={rowMenu}
+            />
           )}
 
-          {/* List layout. On a phone, rows swipe: right edits, left deletes. */}
+          {/* On a phone, list rows swipe: right edits, left deletes. */}
           {layout === "list" && bookmarks.length > 0 && (
-            <div className="as-bm-list">
-              {bookmarks.map((bookmark) => (
-                <SwipeRow
-                  key={bookmark.id}
-                  enabled={phone && !selectMode}
-                  onSwipeRight={() => setEditing(bookmark)}
-                  onSwipeLeft={() => setDeleting(bookmark)}
-                >
-                  <div
-                    className={pressClass("as-bm-list__item")}
-                    data-appear=""
-                    data-vt={morphName("bm", bookmark.id)}
-                    data-selected={selected.has(bookmark.id) ? "true" : undefined}
-                    data-select-mode={selectMode ? "true" : undefined}
-                    onClick={(event) => selectOnTap(event, bookmark.id)}
-                  >
-                    {selectMode && (
-                      <SelectBox
-                        checked={selected.has(bookmark.id)}
-                        title={bookmark.title}
-                        onChange={() => toggleSelect(bookmark.id)}
-                        vt={morphName("bmx", bookmark.id)}
-                      />
-                    )}
-                    <Favicon url={bookmark.faviconUrl} size={18} vt={morphName("bmi", bookmark.id)} />
-                    <div className="as-bm-list__body">
-                      <a
-                        data-vt={morphName("bmt", bookmark.id)}
-                        data-vt-class="bm-text"
-                        className="as-bm-list__title"
-                        href={bookmark.url}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        {bookmark.title}
-                      </a>
-                      {bookmark.description && (
-                        <p className="as-bm-list__desc" data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">{bookmark.description}</p>
-                      )}
-                      <div className="as-bm-list__meta">
-                        <span className="as-muted as-mono" style={{ fontSize: 12 }} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
-                          {hostname(bookmark.url)}
-                        </span>
-                        <span className="as-tag-list" data-vt={morphName("bmg", bookmark.id)} data-vt-class="bm-text">
-                          {bookmark.tags.slice(0, 3).map((tag) => (
-                            <Badge key={`${tag.name}-${tag.source}`} variant="neutral">
-                              {tag.name}
-                            </Badge>
-                          ))}
-                        </span>
-                        <time className="as-muted" dateTime={bookmark.createdAt} style={{ fontSize: 12 }} data-vt={morphName("bmw", bookmark.id)} data-vt-class="bm-text">
-                          {formatRelativeTime(bookmark.createdAt)}
-                        </time>
-                      </div>
-                    </div>
-                    <div className="as-table__actions">
-                      {rowMenu(bookmark)}
-                    </div>
-                  </div>
-                </SwipeRow>
-              ))}
-            </div>
+            <BookmarkList
+              bookmarks={bookmarks}
+              selectMode={selectMode}
+              selected={selected}
+              swipeable={phone}
+              onEdit={setEditing}
+              onDelete={setDeleting}
+              onToggle={toggleSelect}
+              onTap={selectOnTap}
+              renderMenu={rowMenu}
+            />
           )}
 
-          {/* Card layout */}
           {layout === "card" && bookmarks.length > 0 && (
-            <div className="as-bm-cards">
-              {bookmarks.map((bookmark) => (
-                <PressArticle
-                  key={bookmark.id}
-                  className={mobile ? "as-card as-card--mobile" : "as-card"}
-                  data-appear={mobile ? "" : undefined}
-                  data-selected={selected.has(bookmark.id) ? "true" : undefined}
-                  data-select-mode={selectMode ? "true" : undefined}
-                  data-vt={morphName("bm", bookmark.id)}
-                  onClick={(event) => selectOnTap(event, bookmark.id)}
-                >
-                  {selectMode && (
-                    <SelectBox
-                      className="as-card__select-wrap"
-                      checked={selected.has(bookmark.id)}
-                      title={bookmark.title}
-                      onChange={() => toggleSelect(bookmark.id)}
-                      vt={morphName("bmx", bookmark.id)}
-                    />
-                  )}
-                  {mobile && !bookmark.coverUrl ? null : (
-                    <a
-                      href={bookmark.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="as-card__cover-link"
-                      data-vt={morphName("bmc", bookmark.id)}
-                      tabIndex={-1}
-                      aria-hidden="true"
-                    >
-                      <CoverImage url={bookmark.coverUrl} title={bookmark.title} compact={mobile} />
-                    </a>
-                  )}
-                  <div className="as-card__body">
-                    <div className="as-card__header">
-                      <Favicon url={bookmark.faviconUrl} size={14} vt={morphName("bmi", bookmark.id)} />
-                      <span className="as-card__domain" data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">{hostname(bookmark.url)}</span>
-                    </div>
-                    <a
-                      data-vt={morphName("bmt", bookmark.id)}
-                      data-vt-class="bm-text"
-                      className="as-card__title"
-                      href={bookmark.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {bookmark.title}
-                    </a>
-                    {bookmark.description && <p className="as-card__desc" data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">{bookmark.description}</p>}
-                    <div className="as-card__footer">
-                      <span className="as-tag-list" data-vt={morphName("bmg", bookmark.id)} data-vt-class="bm-text">
-                        {bookmark.tags.slice(0, 2).map((tag) => (
-                          <Badge key={`${tag.name}-${tag.source}`} variant="neutral">
-                            {tag.name}
-                          </Badge>
-                        ))}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="as-card__actions">
-                    {rowMenu(bookmark)}
-                  </div>
-                </PressArticle>
-              ))}
-            </div>
+            <BookmarkCards
+              bookmarks={bookmarks}
+              mobile={mobile}
+              selectMode={selectMode}
+              selected={selected}
+              onToggle={toggleSelect}
+              onTap={selectOnTap}
+              renderMenu={rowMenu}
+            />
           )}
 
-          {/* Grid layout */}
           {layout === "grid" && bookmarks.length > 0 && (
-            <div
-              className="as-bm-grid"
-              style={{ "--as-grid-cols": gridColumns } as CSSProperties}
-              data-columns={gridColumns}
-            >
-              {bookmarks.map((bookmark) => (
-                <PressArticle
-                  key={bookmark.id}
-                  className={mobile ? "as-tile as-tile--mobile" : "as-tile"}
-                  data-appear={mobile ? "" : undefined}
-                  data-selected={selected.has(bookmark.id) ? "true" : undefined}
-                  data-select-mode={selectMode ? "true" : undefined}
-                  data-vt={morphName("bm", bookmark.id)}
-                  onClick={(event) => selectOnTap(event, bookmark.id)}
-                >
-                  {selectMode && (
-                    <SelectBox
-                      className="as-card__select-wrap"
-                      checked={selected.has(bookmark.id)}
-                      title={bookmark.title}
-                      onChange={() => toggleSelect(bookmark.id)}
-                      vt={morphName("bmx", bookmark.id)}
-                    />
-                  )}
-                  {mobile && !bookmark.coverUrl ? null : (
-                    <a
-                      href={bookmark.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="as-card__cover-link"
-                      data-vt={morphName("bmc", bookmark.id)}
-                      tabIndex={-1}
-                      aria-hidden="true"
-                    >
-                      <CoverImage url={bookmark.coverUrl} title={bookmark.title} compact={mobile} />
-                    </a>
-                  )}
-                  <div className="as-tile__body">
-                    <a
-                      data-vt={morphName("bmt", bookmark.id)}
-                      data-vt-class="bm-text"
-                      className="as-tile__title"
-                      href={bookmark.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {bookmark.title}
-                    </a>
-                    <div className="as-tile__footer">
-                      <span className="as-tile__domain">
-                        <Favicon url={bookmark.faviconUrl} size={12} vt={morphName("bmi", bookmark.id)} />
-                        <span className="as-truncate" data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">{hostname(bookmark.url)}</span>
-                      </span>
-                    </div>
-                  </div>
-                  <div className="as-card__actions">
-                    {rowMenu(bookmark)}
-                  </div>
-                </PressArticle>
-              ))}
-            </div>
+            <BookmarkGrid
+              bookmarks={bookmarks}
+              columns={gridColumns}
+              mobile={mobile}
+              selectMode={selectMode}
+              selected={selected}
+              onToggle={toggleSelect}
+              onTap={selectOnTap}
+              renderMenu={rowMenu}
+            />
           )}
         </section>
       </div>
 
       {mobile && selectMode ? (
-        <div className="as-select-toolbar" data-glass="toolbar" role="toolbar" aria-label="Selection actions">
-          <button
-            type="button"
-            className={`as-select-toolbar__button ${BAR_PRESS}`}
-            disabled={selected.size === 0 || bulkDeleteMutation.isPending}
-            onClick={() => setConfirmingBulk(true)}
-          >
-            <Trash2 size={20} aria-hidden="true" />
-            Delete{selected.size > 0 ? ` ${selected.size}` : ""}
-          </button>
-        </div>
+        <SelectToolbar
+          count={selected.size}
+          deleting={bulkDeleteMutation.isPending}
+          onDelete={() => setConfirmingBulk(true)}
+        />
       ) : null}
 
       <ConfirmDialog

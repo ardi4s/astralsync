@@ -180,68 +180,12 @@ body {
   white-space: nowrap;
 }
 
-/* Library */
+/* Page layout of History and Open tabs (the Library page is pages/BookmarksPage.styles.ts). Task 9 removes it. */
 .as-library {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   align-items: start;
   gap: var(--space-6);
-}
-
-.as-folder-rail {
-  position: sticky;
-  top: calc(var(--topbar-height) + var(--space-6));
-  display: grid;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
-.as-folder-rail__title {
-  margin: 0 var(--space-2) var(--space-1);
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.as-folder-link {
-  display: flex;
-  min-height: 32px;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  padding: 0 var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: 14px;
-  line-height: 20px;
-  text-align: left;
-}
-
-.as-folder-link:hover {
-  background: var(--color-hover);
-  color: var(--color-text);
-}
-
-.as-folder-link[aria-current="true"] {
-  background: var(--color-selected);
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
-}
-
-.as-folder-link__name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.as-folder-link__count {
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
 }
 
 .as-library__main {
@@ -250,700 +194,9 @@ body {
   min-width: 0;
 }
 
-.as-folder-manager__panel {
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-}
-
-.as-folder-manager__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
-.as-folder-manager__list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.as-folder-manager__row {
-  display: flex;
-  min-height: 36px;
-  align-items: center;
-  gap: var(--space-2);
-  padding-block: var(--space-1);
-  padding-inline-end: var(--space-2);
-}
-
-.as-folder-manager__row + .as-folder-manager__row {
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.as-folder-manager__name {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text);
-}
-
-.as-folder-manager__name > span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.as-folder-manager__count {
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
-}
-
-.as-folder-manager__tools {
-  display: flex;
-  flex-shrink: 0;
-  gap: 0;
-}
-
-.as-deleted__list {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-}
-
-.as-deleted__row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-2) var(--space-3);
-}
-
-.as-deleted__row + .as-deleted__row {
-  border-top: 1px solid var(--color-border-subtle);
-}
-
-.as-deleted__text {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-
-.as-deleted__title {
-  overflow: hidden;
-  color: var(--color-text);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.as-deleted__meta {
-  overflow: hidden;
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Dropdown trigger (ActionMenu kind="dropdown"): replaces native <select>. */
-
-/* A two-state toggle pill, e.g. "Active only". */
-.as-toggle-chip {
-  display: inline-flex;
-  height: var(--control-height-sm);
-  align-items: center;
-  gap: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  padding: 0 var(--space-3);
-  color: var(--color-text-secondary);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.as-toggle-chip:hover {
-  color: var(--color-text);
-}
-
-.as-toggle-chip[aria-pressed="true"] {
-  border-color: var(--color-border-strong);
-  background: var(--color-selected);
-  color: var(--color-text);
-  font-weight: var(--font-weight-medium);
-}
-
-.as-toggle-chip:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
 /* Full-width list pages (no rail) on desktop. */
 .as-library--full {
   grid-template-columns: minmax(0, 1fr);
-}
-
-/* ================================================================
-   Bookmark library — shared toolbar controls
-   ================================================================ */
-
-.as-library-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.as-library-toolbar__search {
-  width: min(420px, 100%);
-}
-
-.as-library-toolbar__controls {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-}
-
-.as-library-toolbar__meta {
-  color: var(--color-text-muted);
-  font-size: 12px;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Layout toggle */
-.as-layout-toggle {
-  display: flex;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-}
-
-.as-layout-toggle__btn {
-  display: grid;
-  width: var(--control-height-sm);
-  height: var(--control-height-sm);
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-
-.as-layout-toggle__btn + .as-layout-toggle__btn {
-  border-left: 1px solid var(--color-border);
-}
-
-.as-layout-toggle__btn:hover {
-  background: var(--color-hover);
-  color: var(--color-text);
-}
-
-.as-layout-toggle__btn[aria-pressed="true"] {
-  background: var(--color-selected);
-  color: var(--color-text);
-}
-
-/* Bulk action bar */
-.as-bulk-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  padding: var(--space-2) var(--space-3);
-}
-
-.as-bulk-bar__count {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: var(--font-weight-medium);
-}
-
-.as-bulk-bar__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* Favicon */
-.as-favicon {
-  display: block;
-  flex: 0 0 auto;
-  object-fit: contain;
-  border-radius: 2px;
-}
-
-.as-favicon--placeholder {
-  background: var(--color-border);
-  border-radius: 2px;
-}
-
-/* Checkbox */
-.as-checkbox {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
-  cursor: pointer;
-  accent-color: var(--color-primary);
-}
-
-/* Select — small variant */
-.as-select--sm {
-  width: auto;
-  height: var(--control-height-sm);
-  font-size: 13px;
-  padding-block: 0;
-}
-
-/* Table selected row highlight */
-.as-table tbody tr[data-selected="true"] {
-  background: var(--color-bg-subtle);
-}
-
-/* Table title cell with favicon */
-.as-table__title-cell {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-}
-
-.as-table__desc {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 16px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 400px;
-}
-
-/* Danger action */
-.as-table__link-action--danger:hover {
-  color: var(--color-danger-text) !important;
-  background: var(--color-danger-bg) !important;
-}
-
-/* Tag editor */
-.as-tag-editor {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--control-height-md);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-  padding: var(--space-1) var(--space-2);
-  cursor: text;
-}
-
-.as-tag-editor:focus-within {
-  box-shadow: var(--focus-ring);
-}
-
-.as-tag-editor__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.as-tag-editor__remove {
-  display: grid;
-  width: 16px;
-  height: 16px;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  border-radius: 2px;
-}
-
-.as-tag-editor__remove:hover {
-  color: var(--color-text);
-  background: var(--color-hover);
-}
-
-.as-tag-editor__input {
-  flex: 1;
-  min-width: 80px;
-  border: 0;
-  background: transparent;
-  color: var(--color-text);
-  font-size: 14px;
-  line-height: 20px;
-  outline: none;
-}
-
-/* Textarea */
-.as-textarea {
-  resize: vertical;
-  height: auto;
-  min-height: 72px;
-  line-height: 20px;
-  padding-block: var(--space-2);
-}
-
-/* ================================================================
-   List layout
-   ================================================================ */
-.as-bm-list {
-  display: grid;
-  border-top: 1px solid var(--color-border);
-}
-
-.as-bm-list__item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-border-subtle);
-}
-
-.as-bm-list__item[data-selected="true"] {
-  background: var(--color-bg-subtle);
-  margin-inline: calc(-1 * var(--space-2));
-  padding-inline: var(--space-2);
-}
-
-.as-bm-list__body {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.as-bm-list__title {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
-  text-decoration: none;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.as-bm-list__title:hover {
-  text-decoration: underline;
-}
-
-.as-bm-list__desc {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 18px;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.as-bm-list__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-
-/* ================================================================
-   Card layout
-   ================================================================ */
-.as-bm-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--space-4);
-}
-
-.as-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  overflow: hidden;
-}
-
-.as-card[data-selected="true"] {
-  outline: 2px solid var(--color-primary);
-  outline-offset: -2px;
-}
-
-.as-card__select-wrap {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  z-index: 1;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-bg);
-}
-
-.as-card__cover-link {
-  display: block;
-  line-height: 0;
-}
-
-.as-card__cover {
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-  display: block;
-  border-bottom: 1px solid var(--color-border);
-}
-
-.as-card__cover--empty {
-  width: 100%;
-  height: 140px;
-  display: grid;
-  place-items: center;
-  background: var(--color-bg-subtle);
-  border-bottom: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-}
-
-.as-card__body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-}
-
-.as-card__header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.as-card__domain {
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 16px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.as-card__title {
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text);
-  text-decoration: none;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
-
-.as-card__title:hover {
-  text-decoration: underline;
-}
-
-.as-card__desc {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 18px;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  flex: 1;
-}
-
-.as-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-top: auto;
-}
-
-.as-card__actions {
-  position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  z-index: 1;
-}
-
-.as-card__actions .as-row-menu {
-  color: var(--color-text);
-  filter: drop-shadow(0 0 3px var(--color-bg)) drop-shadow(0 0 1px var(--color-bg));
-}
-
-.as-card__actions .as-row-menu:hover,
-.as-card__actions .as-row-menu[aria-expanded="true"] {
-  background: transparent;
-  color: var(--color-text-secondary);
-}
-
-/* ================================================================
-   Grid layout (compact tiles, column count from the slider)
-   ================================================================ */
-.as-grid-size {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.as-grid-size__label {
-  color: var(--color-text-secondary);
-  font-size: 13px;
-  line-height: 18px;
-}
-
-.as-grid-size__slider {
-  width: 120px;
-  accent-color: var(--color-primary);
-  cursor: pointer;
-}
-
-.as-grid-size__value {
-  min-width: 1ch;
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 18px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* --as-grid-cols is the requested count. Tiles never get narrower than
-   --as-tile-min: a small floor on desktop so the slider is honoured, and a
-   larger one on phones so they drop columns instead of overflowing. */
-.as-bm-grid {
-  --as-tile-min: 64px;
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(
-      max(
-        var(--as-tile-min),
-        calc((100% - (var(--as-grid-cols) - 1) * var(--space-3)) / var(--as-grid-cols))
-      ),
-      1fr
-    )
-  );
-  gap: var(--space-3);
-}
-
-@media (max-width: 640px) {
-  .as-bm-grid {
-    --as-tile-min: 120px;
-  }
-}
-
-.as-tile {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.as-tile[data-selected="true"] {
-  outline: 2px solid var(--color-primary);
-  outline-offset: -2px;
-}
-
-.as-tile .as-card__cover,
-.as-tile .as-card__cover--empty {
-  height: auto;
-  aspect-ratio: 16 / 10;
-}
-
-.as-tile__body {
-  display: grid;
-  min-width: 0;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-3) var(--space-3);
-}
-
-.as-tile__title {
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--color-text);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: var(--font-weight-medium);
-  text-decoration: none;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow-wrap: anywhere;
-}
-
-.as-tile__title:hover {
-  text-decoration: underline;
-}
-
-.as-tile__footer {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-}
-
-.as-tile__domain {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: var(--space-1);
-  color: var(--color-text-muted);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 16px;
-}
-
-@media (hover: none) {
-  .as-card__actions,
-  .as-card__select-wrap {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-card__actions,
-  .as-card__select-wrap {
-    transition: none;
-  }
-}
-
-@media (max-width: 600px) {
-  .as-bm-cards {
-    grid-template-columns: 1fr;
-  }
-}
-
-.as-tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
 }
 
 .as-table__actions {
@@ -1372,33 +625,6 @@ body {
   .as-library {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .as-folder-rail {
-    position: static;
-    display: flex;
-    gap: var(--space-1);
-    overflow-x: auto;
-    padding-bottom: var(--space-1);
-  }
-
-  .as-folder-rail__title {
-    display: none;
-  }
-
-  .as-folder-link {
-    flex: 0 0 auto;
-    min-height: 36px;
-    border: 1px solid var(--color-border);
-    padding-inline: var(--space-3);
-  }
-
-  .as-folder-link[aria-current="true"] {
-    border-color: var(--color-border-strong);
-  }
-
-  .as-folder-link__count {
-    margin-left: var(--space-2);
-  }
 }
 
 @media (max-width: 600px) {
@@ -1443,51 +669,16 @@ summary {
   touch-action: manipulation;
 }
 
-@media (max-width: 960px) {
-  .as-bulk-bar {
-    position: sticky;
-    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-3));
-    z-index: var(--z-sticky);
-  }
-}
-
-/* Phones: bottom sheets, one action button per row. */
-@media (max-width: 640px) {
-  .as-card__actions,
-  .as-card__select-wrap {
-    opacity: 1;
-  }
-
-  /* Side padding leaves room for the enlarged tap areas, which the swipe row would otherwise clip. */
-  .as-bm-list__item {
-    align-items: center;
-    padding: var(--space-2);
-  }
-}
-
 /* Touch screens: no zoom-on-focus, comfortable targets. */
 @media (pointer: coarse) {
   .as-input,
-.as-select,
-.as-textarea,
-.as-tag-editor__input {
+  .as-select {
     font-size: 16px;
   }
 
   .as-table__link-action,
-  .as-layout-toggle__btn,
   .as-icon-button {
     min-width: 44px;
-    min-height: 44px;
-  }
-
-  .as-checkbox {
-    width: 22px;
-    height: 22px;
-    flex-basis: 22px;
-  }
-
-  .as-folder-link {
     min-height: 44px;
   }
 
@@ -1579,16 +770,6 @@ summary {
   }
 }
 
-/* The folder icon is a block-level SVG; keep it on the same line as the name. */
-.as-folder-link__name {
-  display: flex;
-  align-items: center;
-}
-
-.as-folder-link__name svg {
-  flex: 0 0 auto;
-}
-
 /* ================================================================
    Row menu, popover, selection hit area
    ================================================================ */
@@ -1612,26 +793,9 @@ summary {
   color: var(--color-text);
 }
 
-/* The chip over a cover keeps its own position: absolute. */
-.as-select-hit:not(.as-card__select-wrap) {
-  position: relative;
-}
-
-.as-select-hit {
-  display: inline-grid;
-  flex: 0 0 auto;
-  place-items: center;
-  cursor: pointer;
-}
-
-.as-card__select-wrap.as-select-hit {
-  display: grid;
-}
-
 /* Visually small, but the tap target reaches 44px. */
 @media (pointer: coarse) {
-  .as-row-menu::after,
-  .as-select-hit::after {
+  .as-row-menu::after {
     position: absolute;
     inset: -8px;
     content: "";
@@ -1641,103 +805,6 @@ summary {
     width: 36px;
     height: 36px;
   }
-
-  .as-card__actions .as-row-menu {
-    width: 30px;
-    height: 30px;
-  }
-
-  .as-card__select-wrap {
-    width: 30px;
-    height: 30px;
-  }
-}
-
-/* ================================================================
-   Swipe rows and pull to refresh
-   ================================================================ */
-.as-swipe {
-  position: relative;
-  overflow: hidden;
-}
-
-.as-swipe__content {
-  position: relative;
-  background: var(--color-bg);
-  touch-action: pan-y;
-}
-
-.as-swipe__bg {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: flex;
-  width: 50%;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 0 var(--space-4);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: var(--font-weight-medium);
-  opacity: 0;
-}
-
-.as-swipe__bg--edit {
-  left: 0;
-  justify-content: flex-start;
-  background: var(--color-bg-subtle);
-  color: var(--color-text);
-}
-
-.as-swipe__bg--delete {
-  right: 0;
-  justify-content: flex-end;
-  background: var(--color-danger-bg);
-  color: var(--color-danger-text);
-}
-
-/* The library table has five short columns; it should fit the content area at
-   a normal desktop width instead of scrolling a few pixels sideways. */
-.as-table--library {
-  table-layout: fixed;
-  min-width: 600px;
-}
-
-/* Widths by column class: the select column only exists in select mode. */
-.as-table--library .as-col-select {
-  width: 40px;
-}
-
-.as-table--library .as-col-folder {
-  width: 110px;
-}
-
-.as-table--library .as-col-tags {
-  width: 150px;
-}
-
-.as-table--library .as-col-saved {
-  width: 88px;
-}
-
-.as-table--library .as-col-actions {
-  width: 52px;
-}
-
-.as-table--library th,
-.as-table--library td {
-  overflow: hidden;
-  padding-inline: var(--space-3);
-}
-
-.as-table--library .as-table__title-cell > div {
-  min-width: 0;
-}
-
-.as-table--library .as-table__title,
-.as-table--library .as-table__url,
-.as-table--library .as-table__desc {
-  max-width: none;
 }
 
 /*
@@ -1771,11 +838,6 @@ summary {
     font-size: 13px;
   }
 
-  .as-toggle-chip {
-    padding: 0 var(--space-3);
-    font-size: 13px;
-  }
-
   /* Typography (owner decision 2026-11-23): every weight one step lighter
      (600→500, 500→400, 400→300) and a smaller, calmer scale. */
   :root {
@@ -1789,16 +851,6 @@ summary {
     line-height: 20px;
   }
 
-  .as-table--library .as-col-folder {
-    width: 132px;
-  }
-
-  .as-table--library .as-col-saved {
-    width: 104px;
-  }
-
-  .as-table--library td:has(> time),
-  .as-table--library .as-col-saved,
   .as-table td time {
     white-space: nowrap;
   }
@@ -1814,33 +866,13 @@ summary {
 
 /* Groups with a sliding selection pill (desktop, SlidingPill). */
 @media (min-width: 961px) {
-  /* Layout toggle */
-  .as-layout-toggle {
-    position: relative;
-  }
-
-  .as-layout-toggle__pill {
-    background: var(--color-selected);
-  }
-
-  .as-layout-toggle__btn {
-    position: relative;
-    z-index: 1;
-  }
-
-  .as-layout-toggle__btn[aria-pressed="true"] {
-    background: transparent;
-  }
 
   /* Sidebar navigation */
 }
 
 /* Select mode on desktop: rows change colour smoothly (the bulk bar rises in with motion). */
 @media (min-width: 961px) {
-  .as-table tbody tr,
-  .as-bm-list__item,
-  .as-card,
-  .as-tile {
+  .as-table tbody tr {
     transition:
       background-color var(--duration-state) var(--ease-standard),
       border-color var(--duration-state) var(--ease-standard);
@@ -1848,18 +880,9 @@ summary {
 }
 
 @media (min-width: 961px) and (prefers-reduced-motion: reduce) {
-  .as-table tbody tr,
-  .as-bm-list__item,
-  .as-card,
-  .as-tile {
+  .as-table tbody tr {
     transition: none;
   }
-}
-
-/* Wraps an inline badge so it can carry its own morph name. */
-.as-morph-box {
-  display: inline-flex;
-  max-width: 100%;
 }
 
 /* Desktop: "/" keycap in the search field, sticky table header, quieter row menus. */
@@ -1904,62 +927,6 @@ summary {
 
   .as-table thead th:last-child {
     border-top-right-radius: var(--radius-md);
-  }
-}
-
-/* Folder badge: neutral text, a dot carries the folder (Inbox is the tint). */
-.as-folder-dot {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 auto;
-  border-radius: var(--radius-full);
-  background: var(--color-text-muted);
-}
-
-.as-folder-dot[data-folder="inbox"] {
-  background: var(--color-info);
-}
-
-.as-badge:has(> .as-folder-dot) {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* Grid and card hover (desktop): stronger edge, cover eases in 2%. Flat, no shadow. */
-@media (min-width: 961px) {
-  .as-card .as-card__cover-link,
-  .as-tile .as-card__cover-link {
-    overflow: hidden;
-  }
-
-  .as-card .as-card__cover,
-  .as-tile .as-card__cover {
-    transition: transform var(--duration-overlay) var(--ease-nav);
-  }
-
-  .as-card:hover,
-  .as-tile:hover,
-  .as-card:focus-within,
-  .as-tile:focus-within {
-    border-color: var(--color-border-strong);
-  }
-
-  .as-card:hover .as-card__cover,
-  .as-tile:hover .as-card__cover {
-    transform: scale(1.02);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .as-card .as-card__cover,
-  .as-tile .as-card__cover {
-    transition: none;
-  }
-
-  .as-card:hover .as-card__cover,
-  .as-tile:hover .as-card__cover {
-    transform: none;
   }
 }
 

@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
-import { haptic } from "../../lib/haptics";
+import { haptic } from "../../../lib/haptics";
 import {
   SWIPE_COMMIT,
   classifyAxis,
@@ -11,8 +11,9 @@ import {
   swipeVelocity,
   type Axis,
   type SwipeSample,
-} from "../../lib/gestures";
-import { PLAYED } from "../../lib/motion";
+} from "../../../lib/gestures";
+import { PLAYED } from "../../../lib/motion";
+import { swipe, swipeContent, swipeLayer } from "./SwipeRow.styles";
 
 type SwipeRowProps = {
   /** Gestures are only wired up for touch layouts; elsewhere the row is plain. */
@@ -27,6 +28,12 @@ type SwipeRowProps = {
   /** Set false when a direction has no action; the row then does not move that way. */
   rightEnabled?: boolean;
   leftEnabled?: boolean;
+  /** The row sits inside a glass or inset group: transparent until a swipe opens. */
+  grouped?: boolean;
+  /** Colour of the layer behind a right swipe (default neutral). */
+  rightColor?: "green";
+  /** Colour of the layer behind a left swipe (default danger). */
+  leftColor?: "red";
   children: ReactNode;
 };
 
@@ -53,6 +60,9 @@ export function SwipeRow({
   leftLabel = "Delete",
   rightEnabled = true,
   leftEnabled = true,
+  grouped = false,
+  rightColor,
+  leftColor,
   children,
 }: SwipeRowProps) {
   const x = useMotionValue(0);
@@ -157,10 +167,10 @@ export function SwipeRow({
   }
 
   return (
-    <div className="as-swipe" data-state={state}>
+    <div className={swipe()} data-swipe-row="" data-state={state}>
       <motion.div
         ref={editBg}
-        className="as-swipe__bg as-swipe__bg--edit"
+        className={swipeLayer({ side: "edit", tone: rightColor ?? "neutral" })}
         aria-hidden="true"
         style={{ opacity: editOpacity }}
       >
@@ -169,7 +179,7 @@ export function SwipeRow({
       </motion.div>
       <motion.div
         ref={deleteBg}
-        className="as-swipe__bg as-swipe__bg--delete"
+        className={swipeLayer({ side: "delete", tone: leftColor ?? "danger" })}
         aria-hidden="true"
         style={{ opacity: deleteOpacity }}
       >
@@ -177,7 +187,7 @@ export function SwipeRow({
         <Trash2 size={18} />
       </motion.div>
       <motion.div
-        className="as-swipe__content"
+        className={swipeContent({ grouped })}
         style={{ x }}
         onTouchStart={onTouchStart}
         onTouchMove={onTouchMove}

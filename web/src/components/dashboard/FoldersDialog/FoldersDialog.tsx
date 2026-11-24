@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Folder as FolderIcon, FolderInput, FolderPlus, Pencil, Trash2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { createFolder, deleteFolder, getFolders, updateFolder } from "../../lib/api";
-import { errorMessage } from "../../lib/format";
-import { flattenFolders, isSystemFolder, parentChoices } from "../../lib/folderTree";
-import { useToast } from "../../lib/toast";
-import type { Folder } from "../../lib/types";
-import { Button } from "../ui/Button";
-import { Modal } from "../ui/Modal";
+import { createFolder, deleteFolder, getFolders, updateFolder } from "../../../lib/api";
+import { errorMessage } from "../../../lib/format";
+import { flattenFolders, isSystemFolder, parentChoices } from "../../../lib/folderTree";
+import { useToast } from "../../../lib/toast";
+import type { Folder } from "../../../lib/types";
+import { Button } from "../../ui/Button";
+import { Modal } from "../../ui/Modal";
+import { actions, count, list, folderName, manager, nameText, note, panel, row, tools } from "./FoldersDialog.styles";
 
 type Mode =
   | { kind: "create"; parentId: string }
@@ -126,7 +127,7 @@ export function FoldersDialog({ open, onClose }: Props) {
         </Button>
       }
     >
-      <div className="as-stack as-folder-manager">
+      <div className={manager()}>
         {mode === null ? (
           <div>
             <Button
@@ -142,9 +143,9 @@ export function FoldersDialog({ open, onClose }: Props) {
             </Button>
           </div>
         ) : (
-          <form className="as-stack as-folder-manager__panel" onSubmit={handleSubmit} aria-label="Folder form">
+          <form className={panel()} onSubmit={handleSubmit} aria-label="Folder form">
             {mode.kind === "delete" ? (
-              <p className="as-muted">
+              <p className={note()}>
                 Delete “{mode.folder.name}”? Its {mode.folder.count} bookmark
                 {mode.folder.count === 1 ? "" : "s"} and any subfolders move to Inbox. You can move them
                 back.
@@ -195,7 +196,7 @@ export function FoldersDialog({ open, onClose }: Props) {
               </p>
             ) : null}
 
-            <div className="as-folder-manager__actions">
+            <div className={actions()}>
               <Button
                 variant="tertiary"
                 onClick={() => {
@@ -218,21 +219,21 @@ export function FoldersDialog({ open, onClose }: Props) {
           </p>
         ) : null}
 
-        <ul className="as-folder-manager__list" aria-label="All folders">
+        <ul className={list()} aria-label="All folders">
           {rows.map(({ folder, depth }) => {
             const system = isSystemFolder(folder);
             return (
               <li
                 key={folder.id}
-                className="as-folder-manager__row"
+                className={row()}
                 style={{ paddingInlineStart: `calc(var(--space-2) + ${depth} * var(--space-4))` }}
               >
-                <span className="as-folder-manager__name" data-folder-name="">
+                <span className={folderName()} data-folder-name="">
                   <FolderIcon size={14} aria-hidden="true" />
-                  <span>{folder.name}</span>
+                  <span className={nameText()}>{folder.name}</span>
                 </span>
-                <span className="as-folder-manager__count">{folder.count}</span>
-                <span className="as-folder-manager__tools">
+                <span className={count()}>{folder.count}</span>
+                <span className={tools()}>
                   <Button
                     size="sm"
                     variant="tertiary"

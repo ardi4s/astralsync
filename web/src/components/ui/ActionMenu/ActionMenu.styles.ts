@@ -3,9 +3,11 @@ import { cva } from "class-variance-authority";
 /**
  * ActionMenu: a trigger plus a popover (pointer devices) or a bottom sheet (phones).
  *
- * Kept as legacy classes until the pages that style them move (tasks 8 and 9):
- * - `as-row-menu`, the default "⋯" trigger. Library cards and the table restyle
- *   it by context (`.as-card__actions .as-row-menu`, `.as-table tbody .as-row-menu`).
+ * Kept as a legacy class until the pages that still use it move (task 9):
+ * - `as-row-menu`, the default "⋯" trigger. It also carries `data-row-menu`: the
+ *   library's cards, tiles and table restyle it from their own containers
+ *   (`[&_[data-row-menu]]:…`), History and Open tabs through `.as-table tbody
+ *   .as-row-menu` in app.css.
  *
  *
  * The popover and its items move with `motion` (usePopoverMotion in ActionMenu.tsx).
