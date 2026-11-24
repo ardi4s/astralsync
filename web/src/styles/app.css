@@ -1538,16 +1538,6 @@ body {
   color: var(--color-danger-text);
 }
 
-/* Toast region */
-.as-toast-region {
-  position: fixed;
-  right: var(--space-4);
-  bottom: var(--space-4);
-  z-index: var(--z-toast);
-  display: grid;
-  gap: var(--space-2);
-}
-
 /* Design reference page */
 .as-design {
   display: grid;
@@ -1681,12 +1671,6 @@ body {
 
   .as-device-row__actions {
     justify-content: flex-start;
-  }
-
-  .as-toast-region {
-    right: var(--space-3);
-    bottom: var(--space-3);
-    left: var(--space-3);
   }
 }
 
@@ -1896,10 +1880,6 @@ summary {
 
   .as-fab:active {
     opacity: 0.85;
-  }
-
-  .as-toast-region {
-    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom) + var(--space-3));
   }
 
   .as-bulk-bar {

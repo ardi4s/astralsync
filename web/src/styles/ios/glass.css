@@ -120,10 +120,6 @@
     padding-bottom: calc(var(--as-glass-bar) + var(--as-glass-gap) + var(--space-6));
   }
 
-  .as-toast-region {
-    bottom: calc(var(--as-glass-bar) + var(--as-glass-gap) + var(--space-3));
-  }
-
   /* ---- Navigation bar: transparent, blurred top edge, glass controls ---- */
   .as-navbar {
     isolation: isolate;
@@ -264,16 +260,6 @@
     backdrop-filter: var(--glass-blur-chrome);
   }
 
-  /* Toasts */
-  .as-toast {
-    border: 1px solid var(--material-glass-edge);
-    border-radius: var(--radius-lg);
-    background: var(--material-glass-thick);
-    box-shadow: var(--shadow-glass);
-    -webkit-backdrop-filter: var(--glass-blur-thick);
-    backdrop-filter: var(--glass-blur-thick);
-  }
-
   /* Page search field: iOS search pill. */
   .as-page-search .as-input {
     height: 40px;
@@ -365,7 +351,6 @@
     .as-stats,
     .as-bookmarklet,
     .as-ptr__badge,
-    .as-toast,
     .as-page-search .as-input,
     .as-button--secondary,
     .as-button--secondary:hover:not(:disabled),
@@ -390,7 +375,6 @@
   .as-stats,
   .as-bookmarklet,
   .as-ptr__badge,
-  .as-toast,
   .as-page-search .as-input,
   .as-button--secondary,
   .as-button--secondary:hover:not(:disabled),

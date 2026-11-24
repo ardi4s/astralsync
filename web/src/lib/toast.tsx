@@ -1,65 +1,90 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { Toaster, toast } from "sonner";
 import { PressButton } from "../components/ui/Pressable";
+import { toast as toastClass, toaster, toastMessage, toastIconName, toastRegion, type ToastTone } from "./toast.styles";
 
-type ToastVariant = "info" | "success" | "danger";
-type Toast = { id: number; message: string; variant: ToastVariant };
-type ToastContextValue = { notify: (message: string, variant?: ToastVariant) => void };
+type ToastContextValue = { notify: (message: string, variant?: ToastTone) => void };
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
-let nextId = 1;
+const ICONS = { Info, CheckCircle2, AlertCircle } as const;
+const DURATION_MS = 4200;
+const MAX_TOASTS = 3;
+
+/** Ids of the toasts on screen, oldest first; the fourth one pushes the oldest out. */
+const shown: Array<string | number> = [];
+
+export function ToastBody({ id, message, variant }: { id: string | number; message: string; variant: ToastTone }) {
+  const Icon = ICONS[toastIconName[variant]];
+  return (
+    <>
+      <Icon size={16} aria-hidden="true" />
+      <span className={toastMessage()}>{message}</span>
+      <PressButton
+        className="as-icon-button as-icon-button--sm"
+        onClick={() => toast.dismiss(id)}
+        aria-label="Dismiss notification"
+      >
+        <X size={14} aria-hidden="true" />
+      </PressButton>
+    </>
+  );
+}
+
+function show(message: string, variant: ToastTone) {
+  const forget = (t: { id: string | number }) => {
+    const at = shown.indexOf(t.id);
+    if (at >= 0) shown.splice(at, 1);
+  };
+  const id = toast.custom((toastId) => <ToastBody id={toastId} message={message} variant={variant} />, {
+    duration: DURATION_MS,
+    onDismiss: forget,
+    onAutoClose: forget,
+  });
+  shown.push(id);
+  while (shown.length > MAX_TOASTS) toast.dismiss(shown.shift());
+}
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<Toast[]>([]);
+  // The Toaster mounts on the first notification, so an idle page carries no live-region markup.
+  const [mounted, setMounted] = useState(false);
+  const queue = useRef<Array<[string, ToastTone]>>([]);
+  const mountedRef = useRef(false);
+  mountedRef.current = mounted;
 
-  const dismiss = useCallback((id: number) => {
-    setToasts((current) => current.filter((toast) => toast.id !== id));
+  useEffect(() => {
+    // Children's effects run first, so the Toaster is subscribed by now.
+    if (!mounted) return;
+    for (const [message, variant] of queue.current.splice(0)) show(message, variant);
+  }, [mounted]);
+
+  const notify = useCallback((message: string, variant: ToastTone = "info") => {
+    queue.current.push([message, variant]);
+    setMounted(true);
+    // Already mounted: no state change, so flush straight away.
+    if (mountedRef.current) for (const [m, v] of queue.current.splice(0)) show(m, v);
   }, []);
-
-  const notify = useCallback(
-    (message: string, variant: ToastVariant = "info") => {
-      const id = nextId++;
-      setToasts((current) => [...current.slice(-2), { id, message, variant }]);
-      window.setTimeout(() => dismiss(id), 4200);
-    },
-    [dismiss],
-  );
 
   const value = useMemo(() => ({ notify }), [notify]);
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="as-toast-region" aria-live="polite" aria-atomic="false">
-        {toasts.map((toast) => {
-          const Icon =
-            toast.variant === "success"
-              ? CheckCircle2
-              : toast.variant === "danger"
-                ? AlertCircle
-                : Info;
-          return (
-            <div className="as-toast" key={toast.id} role="status">
-              <Icon size={16} aria-hidden="true" />
-              <span style={{ flex: 1 }}>{toast.message}</span>
-              <PressButton
-                className="as-icon-button as-icon-button--sm"
-                onClick={() => dismiss(toast.id)}
-                aria-label="Dismiss notification"
-              >
-                <X size={14} aria-hidden="true" />
-              </PressButton>
-            </div>
-          );
-        })}
+      <div className={toastRegion()}>
+        {mounted ? (
+          <Toaster
+            position="bottom-right"
+            expand
+            visibleToasts={MAX_TOASTS}
+            gap={8}
+            className={toaster()}
+            offset={{ right: "var(--space-4)", bottom: "var(--toast-bottom)" }}
+            mobileOffset={{ left: "var(--space-3)", right: "var(--space-3)", bottom: "var(--toast-bottom)" }}
+            style={{ "--width": "360px" } as React.CSSProperties}
+            toastOptions={{ unstyled: true, classNames: { toast: toastClass() } }}
+          />
+        ) : null}
       </div>
     </ToastContext.Provider>
   );
