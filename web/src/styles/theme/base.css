@@ -1,0 +1,57 @@
+/*
+ * Page-wide element basics that no component owns. Everything is in the base
+ * layer, so any utility wins. Tokens only.
+ */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+    /* Only Geist Sans 300/400/500/600 and Mono 300/400 are bundled (main.tsx).
+       Never synthesise a missing weight. */
+    font-synthesis-weight: none;
+  }
+
+  /* The browser default bold (700) for <strong>/<b> has no font file, so Chrome
+     faked it by smearing the 600 glyphs. Use the real semibold. */
+  strong,
+  b {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  /*
+   * Installed PWA: no visible scrollbars on any element inside <html>.
+   *
+   * What the old app.css really did: this block was nested inside
+   * `html { ... }` by mistake, so it compiled to `html html`, `html *` and
+   * `html *::-webkit-scrollbar`. `html html` never matches, so the intended
+   * `scrollbar-gutter: auto` on <html> never applied (the gutter stays
+   * `stable` in the installed app) and the viewport scrollbar itself was not
+   * hidden. Every descendant lost its scrollbar. Kept as it computed; the
+   * intentional scrollbar fix is task 12.
+   */
+  @media (display-mode: standalone), (display-mode: minimal-ui) {
+    html * {
+      scrollbar-width: none;
+    }
+
+    html *::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}

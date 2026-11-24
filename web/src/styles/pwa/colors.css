@@ -7,7 +7,7 @@
  * keeps working. The remap below therefore only references those active
  * variables. `:root:root` (0,2,0) matches the specificity of semantic.css's
  * prefers-color-scheme block, so this file wins in every theme state because
- * it loads later.
+ * it is not in a layer.
  *
  * Text roles use accessible alphas (ios-text-secondary / ios-text-muted) and
  * the *-text / *-fill variants of tint colors: plain systemBlue, systemRed

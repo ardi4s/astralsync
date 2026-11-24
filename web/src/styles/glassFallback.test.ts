@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Every selector that blurs what is behind it must also appear in the file's
- * `prefers-reduced-transparency` block (in any ios stylesheet), where it drops to a solid surface or
+ * `prefers-reduced-transparency` block (in any `pwa/` stylesheet except glass.css, whose utilities are checked one by one below), where it drops to a solid surface or
  * loses the blur. Steering requires a fallback for every glass rule.
  */
-const dir = join(dirname(fileURLToPath(import.meta.url)), "ios");
+const dir = join(dirname(fileURLToPath(import.meta.url)), "pwa");
 
 function normalise(selector: string): string {
   return selector.replace(/\s+/g, " ").trim();
@@ -30,7 +30,7 @@ function blurSelectors(css: string): string[] {
 }
 
 const sources = readdirSync(dir)
-  .filter((name) => name.endsWith(".css"))
+  .filter((name) => name.endsWith(".css") && name !== "glass.css")
   .map((name) => [name, readFileSync(join(dir, name), "utf8")] as const);
 
 /** Text from the first `prefers-reduced-transparency` query to the end, per file. */
@@ -89,7 +89,7 @@ describe("pwa glass utilities", () => {
 });
 
 describe("glass fallbacks", () => {
-  it("reads the iOS stylesheets", () => {
+  it("reads the pwa stylesheets", () => {
     expect(sources.length).toBeGreaterThan(0);
     expect(sources.every(([, css]) => css.length > 0)).toBe(true);
   });

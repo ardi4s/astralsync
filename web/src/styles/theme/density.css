@@ -1,0 +1,23 @@
+/*
+ * Desktop density (≥961px, owner decision 2026-11-23): toolbar controls 28px,
+ * page buttons and inputs 32px, dialog and sign-in forms 36px, 13px labels.
+ * Phones keep 44px touch targets from the component styles.
+ *
+ * Typography (owner decision 2026-11-23): every weight one step lighter
+ * (600→500, 500→400, 400→300).
+ */
+@media (min-width: 961px) {
+  :root {
+    --control-height-sm: 28px;
+    --control-height-md: 32px;
+    --control-height-lg: 36px;
+    --control-padding-sm: 10px;
+    --control-padding-md: 12px;
+    --control-padding-lg: 14px;
+    --input-padding-x: 10px;
+
+    --font-weight-regular: 300;
+    --font-weight-medium: 400;
+    --font-weight-semibold: 500;
+  }
+}

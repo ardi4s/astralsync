@@ -5,7 +5,7 @@
  * stylesheets that are being moved into `*.styles.ts`, then utilities. Utilities
  * always win over legacy rules, so a component can move one class at a time.
  */
-@layer theme, base, legacy, components, utilities;
+@layer theme, base, components, utilities;
 
 @import "tailwindcss";
 @import "@astralsync/design-tokens" layer(base);
@@ -17,6 +17,8 @@
 @import "./theme/space.css";
 @import "./theme/variants.css";
 @import "./theme/animation.css";
+@import "./theme/density.css";
+@import "./theme/base.css";
 @import "./theme/view-transition.css";
 
 @import "./pwa/glass.css";
@@ -25,7 +27,4 @@
 @import "./pwa/shell.css";
 @import "./pwa/refraction.css";
 @import "./pwa/search.css";
-
-/* Legacy, removed file by file (.kiro/specs/tailwind-migration). */
-@import "./app.css" layer(legacy);
-@import "./ios/theme.css" layer(legacy);
+@import "./pwa/colors.css";
