@@ -182,3 +182,9 @@ Everything gesture driven or spatial moved to `motion`. What is still CSS, and w
 The visual check (`scripts/visual-baseline.mjs`) treats `animation-name` and
 `animation-duration` like `transition-*` on elements that are animated on
 either side: keyframes replaced by `motion` leave no CSS animation at rest.
+
+## Task 10 result
+
+- `app.css` and `styles/ios/` are gone. The web imports `@astralsync/design-tokens/tokens.css` (variables only). Element defaults are in `theme/base.css` (`@layer base`), desktop density and weights in `theme/density.css`, the iOS colour remap in `pwa/colors.css`, `visually-hidden` and `search-glyph` in `theme/utilities.css`.
+- The installed-app scrollbar block of the old `app.css` was nested inside `html { }`, so it compiled to `html *` rules only: every element lost its scrollbar, `<html>` kept `scrollbar-gutter: stable`. `theme/base.css` reproduces exactly that; task 12 fixes it on purpose.
+- The token package's `as-input`, `as-select`, `as-field`, `as-label`, `as-error`, `as-switch`, `as-visually-hidden` are no longer emitted: `ui/FormControl` (`formControl`, `controlBase`, `field`, `label`, `fieldError`), `FilterBar`'s `filterSwitchInput`, and the `visually-hidden` utility. The extension still uses the token package's classes.

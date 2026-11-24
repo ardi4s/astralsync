@@ -33,7 +33,7 @@ files) and used Tailwind utilities in five places.
 - [x] 7. Overview, Login, Not found
 - [x] 8. Library
 - [x] 9. History, Tabs, Devices, Settings, More, Search, Share target
-- [ ] 10. Remove `app.css` and `styles/ios/`
+- [x] 10. Remove `app.css` and `styles/ios/`
 - [ ] 11. Service worker through `vite-plugin-pwa` (`injectManifest`)
 - [ ] 12. Phone fixes: scrollbar and top edge
 
@@ -52,7 +52,7 @@ Styling classes used outside CSS, each replaced when its component moves:
 
 Vitest suites that read CSS files: `styles/glassFallback.test.ts`,
 `styles/glassContrast.test.ts`, `lib/motion.test.ts` (the snappy spring curve in
-`theme/animation.css`, since task 4). They move with tasks 2 and 10.
+`theme/animation.css`, since task 4). They moved with tasks 2 and 10 (`glassFallback.test.ts` reads `pwa/*.css`; `glassContrast.test.ts` reads `tokens.json` only).
 
 ## Running the visual check
 

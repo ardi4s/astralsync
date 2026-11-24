@@ -51,8 +51,13 @@
   glass). `standalone:` is only for installed-app specifics, never for the
   phone look itself. `dark:` follows `data-theme` and the system setting.
 - Hand-written CSS is allowed only in `web/src/styles/theme/` (`@theme`,
-  `@custom-variant`) and `web/src/styles/pwa/` (`@utility` for glass with its
-  fallbacks, safe areas, scrollbars). Keep each file small and single-purpose.
+  `@custom-variant`, `base.css` element defaults in `@layer base`, `density.css`
+  desktop control sizes and weights, `utilities.css` for `visually-hidden` and
+  `search-glyph`) and `web/src/styles/pwa/` (`@utility` for glass with its
+  fallbacks, safe areas, scrollbars, and `colors.css`, the iOS colour remap at
+  ≤960px). `global.css` is imports only and pulls tokens from
+  `@astralsync/design-tokens/tokens.css` (variables only). Keep each file small
+  and single-purpose.
 - Motion uses the `motion` library (`web/src/lib/motion.ts` holds the spring and
   duration presets; `PLAYED` are the springs as the old CSS played them). No CSS
   keyframes or transitions for gesture-driven motion. Kept as CSS on purpose
