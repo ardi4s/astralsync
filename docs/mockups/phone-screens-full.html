@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AstralSync phone screens, full floating set</title>
+<!-- Static prototype. Not product code. Five screens in 390x844 frames.
+     ?theme=dark or ?theme=light forces a theme; otherwise it follows the system. -->
+<style>
+  :root {
+    --page: #dedede; --bg: #f2f2f2; --surface: #fff; --ink: #111; --ink-2: #5c5c5c; --ink-3: #8a8a8a;
+    --line: #dcdcdc; --fill: #e9e9e9; --on-ink: #fff; --ok: #2f7d4a; --danger: #c62828;
+    --chrome: rgba(250,250,250,.72); --chrome-solid: #fafafa; --chrome-line: rgba(0,0,0,.08);
+    --scrim: rgba(0,0,0,.35);
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Geist Mono", Menlo, monospace;
+  }
+  :root[data-theme="dark"] {
+    --page: #0b0b0b; --bg: #000; --surface: #121212; --ink: #f4f4f4; --ink-2: #a3a3a3; --ink-3: #727272;
+    --line: #2a2a2a; --fill: #1c1c1c; --on-ink: #000; --ok: #6fbf8a; --danger: #ff6b6b;
+    --chrome: rgba(24,24,24,.72); --chrome-solid: #181818; --chrome-line: rgba(255,255,255,.1);
+    --scrim: rgba(0,0,0,.6);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --page: #0b0b0b; --bg: #000; --surface: #121212; --ink: #f4f4f4; --ink-2: #a3a3a3; --ink-3: #727272;
+      --line: #2a2a2a; --fill: #1c1c1c; --on-ink: #000; --ok: #6fbf8a; --danger: #ff6b6b;
+      --chrome: rgba(24,24,24,.72); --chrome-solid: #181818; --chrome-line: rgba(255,255,255,.1);
+      --scrim: rgba(0,0,0,.6);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--page); color: var(--ink); font: 400 16px/1.4 var(--sans); -webkit-font-smoothing: antialiased; padding: 32px 16px 56px; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: inherit; }
+  svg { stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; width: 22px; height: 22px; flex: none; }
+
+  .board { display: flex; flex-wrap: wrap; gap: 40px 32px; justify-content: center; }
+  figure { width: 390px; }
+  figcaption { margin-top: 12px; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+  figcaption b { color: var(--ink); font-weight: 600; }
+  .phone { position: relative; width: 390px; height: 844px; border-radius: 44px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); isolation: isolate; }
+  .scroll { position: absolute; inset: 0; overflow-y: auto; padding: 56px 20px 120px; scrollbar-width: none; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .clock { position: absolute; top: 18px; left: 32px; font: 600 15px/1 var(--sans); z-index: 5; }
+
+  /* Navigation bar (glass) for pushed screens */
+  .nav { position: absolute; top: 0; left: 0; right: 0; z-index: 4; height: 96px; padding: 48px 12px 0; display: flex; align-items: center; justify-content: space-between;
+    background: var(--chrome-solid); border-bottom: 1px solid var(--chrome-line); }
+  @supports (backdrop-filter: blur(1px)) { .nav { background: var(--chrome); backdrop-filter: blur(20px) saturate(1.2); -webkit-backdrop-filter: blur(20px) saturate(1.2); } }
+  @media (prefers-reduced-transparency: reduce) { .nav, .pill, .search, .sheet { background: var(--chrome-solid) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
+  .nav .t { font-weight: 600; font-size: 17px; position: absolute; left: 50%; transform: translateX(-50%); top: 58px; max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav .l, .nav .r { display: flex; align-items: center; gap: 2px; }
+  .ib { height: 40px; min-width: 40px; padding: 0 8px; display: inline-flex; align-items: center; gap: 4px; justify-content: center; border-radius: 20px; font-size: 16px; }
+  .with-nav .scroll { padding-top: 112px; }
+
+  h1 { font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -.03em; }
+  h2 { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .status { margin-top: 2px; display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 14px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .add { width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; margin-top: 2px; }
+  .add svg { width: 20px; height: 20px; }
+  .ledger { margin-top: 22px; display: grid; grid-template-columns: repeat(4, 1fr); border-block: 1px solid var(--line); }
+  .ledger div { padding: 14px 0 12px 12px; }
+  .ledger div + div { border-left: 1px dashed var(--line); }
+  .ledger div:first-child { padding-left: 0; }
+  .num { display: block; font: 500 26px/30px var(--mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .lab { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); }
+  section { margin-top: 32px; }
+  .sec { display: flex; align-items: baseline; justify-content: space-between; }
+  .more { font-size: 14px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+  .badge { font: 500 12px/20px var(--mono); min-width: 20px; padding: 0 6px; text-align: center; border-radius: 10px; background: var(--ink); color: var(--on-ink); }
+
+  /* Covers are placeholders for /api/bookmarks/{id}/cover */
+  .cv { background: color-mix(in srgb, var(--ink) 8%, var(--surface)); border: 1px solid var(--line); display: grid; place-items: center; overflow: hidden; font-weight: 600; letter-spacing: -.04em; }
+  .cv.b { background: color-mix(in srgb, var(--ink) 14%, var(--surface)); }
+  .cv.c { background: color-mix(in srgb, var(--ink) 20%, var(--surface)); }
+  .rail { margin: 12px -20px 0; padding: 0 20px; display: flex; gap: 12px; overflow: hidden; }
+  .tile { flex: none; width: 148px; }
+  .tile .cv { width: 148px; height: 104px; border-radius: 10px; font-size: 44px; }
+  .tile b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-weight: 500; font-size: 14px; line-height: 18px; }
+  .tile > span { display: block; font: 12px/16px var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Folder tiles: a mosaic of their own covers instead of a colour */
+  .folders { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .folder { border-top: 1px solid var(--line); padding-top: 10px; }
+  .mosaic { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2px; width: 100%; height: 84px; border-radius: 10px; overflow: hidden; }
+  .mosaic .cv { border: 0; border-radius: 0; font-size: 18px; }
+  .folder b { display: block; margin-top: 8px; font-weight: 500; font-size: 15px; line-height: 20px; }
+  .folder span { font: 12px/16px var(--mono); color: var(--ink-3); }
+
+  /* Flat rows */
+  .list { margin-top: 8px; border-top: 1px solid var(--line); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .fav { width: 36px; height: 36px; border-radius: 8px; font-size: 15px; flex: none; }
+  .thumb { width: 52px; height: 52px; border-radius: 10px; flex: none; }
+  .thumb.mosaic { height: 52px; }
+  .thumb.mosaic .cv { font-size: 10px; }
+  .grow { min-width: 0; flex: 1; }
+  .grow b { display: block; font-weight: 500; font-size: 15px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grow span { display: block; font-size: 13px; line-height: 18px; color: var(--ink-2); }
+  .grow span.mono { font: 12px/18px var(--mono); color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .promote { flex: none; min-height: 36px; padding: 0 12px; border-radius: 18px; border: 1px solid var(--ink); font-size: 13px; font-weight: 500; }
+  .kebab { color: var(--ink-2); }
+  .chev { color: var(--ink-3); width: 18px; height: 18px; }
+  .chips { display: flex; gap: 8px; margin-top: 14px; overflow: hidden; }
+  .chip { flex: none; height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+  .field { margin-top: 16px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--fill); color: var(--ink-3); }
+  .field.mono { font-family: var(--mono); font-size: 14px; color: var(--ink); }
+
+  /* Chrome glass: tab bar and search */
+  .tabbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 8px 16px 22px; display: flex; gap: 10px; justify-content: center; background: linear-gradient(to top, var(--bg) 45%, transparent); pointer-events: none; }
+  .pill, .search { pointer-events: auto; background: var(--chrome-solid); border: 1px solid var(--chrome-line); box-shadow: 0 6px 24px rgba(0,0,0,.12); }
+  @supports (backdrop-filter: blur(1px)) { .pill, .search { background: var(--chrome); backdrop-filter: blur(20px) saturate(1.2); -webkit-backdrop-filter: blur(20px) saturate(1.2); } }
+  .pill { display: flex; flex: 1; max-width: 340px; border-radius: 28px; padding: 4px; }
+  .pill span { flex: 1; text-align: center; padding: 6px 0 5px; border-radius: 24px; font-size: 11px; line-height: 14px; color: var(--ink-2); }
+  .pill span svg { display: block; margin: 0 auto 2px; }
+  .pill span[aria-current] { color: var(--ink); background: var(--fill); }
+  .search { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; }
+
+  /* Sheet */
+  .scrim { position: absolute; inset: 0; background: var(--scrim); z-index: 6; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; padding: 8px 20px 28px; border-radius: 28px 28px 0 0; background: var(--chrome-solid); border-top: 1px solid var(--chrome-line); }
+  @supports (backdrop-filter: blur(1px)) { .sheet { background: var(--chrome); backdrop-filter: blur(24px) saturate(1.2); -webkit-backdrop-filter: blur(24px) saturate(1.2); } }
+  .grab { width: 36px; height: 5px; border-radius: 3px; background: var(--ink-3); opacity: .5; margin: 0 auto 14px; }
+  .sheet h3 { font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.02em; }
+  .preview { margin-top: 16px; display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+  .preview .cv { width: 72px; height: 54px; border-radius: 8px; font-size: 22px; flex: none; }
+  .fieldrow { display: flex; align-items: center; justify-content: space-between; height: 48px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .fieldrow span:last-child { color: var(--ink-2); display: inline-flex; align-items: center; gap: 4px; }
+  .hint { margin-top: 10px; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .btn { margin-top: 16px; width: 100%; height: 48px; border-radius: 24px; background: var(--ink); color: var(--on-ink); font-weight: 600; font-size: 16px; }
+
+  /* Detail */
+  .hero { height: 220px; border-radius: 14px; font-size: 96px; }
+  .title { margin-top: 16px; font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.03em; }
+  .url { margin-top: 4px; font: 13px/18px var(--mono); color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+  .meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .desc { margin-top: 16px; font-size: 15px; line-height: 22px; color: var(--ink); }
+  .note { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 14px; line-height: 20px; color: var(--ink-2); }
+  .note b { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); margin-bottom: 2px; }
+  .actions { margin-top: 20px; display: flex; gap: 10px; }
+  .actions .btn { margin: 0; flex: 1; }
+  .btn.ghost { background: none; color: var(--ink); border: 1px solid var(--line); }
+  .btn.del { background: none; color: var(--danger); border: 1px solid var(--line); flex: none; width: 48px; display: grid; place-items: center; }
+
+  /* ACCENT VARIANT: one marker-yellow, used only as a fill with ink on top. Never as text or icon colour. */
+  :root { --mark: #F2D230; --on-mark: #111; }
+  .add, .badge, .btn { background: var(--mark); color: var(--on-mark); }
+  .btn.ghost { background: none; color: var(--ink); }
+  .btn.del { background: none; color: var(--danger); }
+  .chip[aria-pressed="true"] { background: var(--mark); color: var(--on-mark); border-color: var(--mark); }
+  .pill span[aria-current] { background: var(--mark); color: var(--on-mark); }
+  .add[style] { background: none !important; }
+  .hl { background: var(--mark); color: var(--on-mark); border-radius: 2px; padding: 0 1px; }
+
+  /* DUO VARIANT. Yellow = do / selected. Green = live / moving between planes (sync, Promote).
+     Both are fills with ink on top, never text or icon colour. */
+  :root { --go: #7BE24F; --on-go: #0b0b0b; }
+  .live { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px 0 8px; border-radius: 12px; background: var(--go); color: var(--on-go); font-weight: 600; font-size: 12px; }
+  .live .dot { width: 6px; height: 6px; background: var(--on-go); }
+  .status { gap: 8px; white-space: nowrap; }
+  .head > div { min-width: 0; flex: 1; }
+  .promote { background: var(--go); color: var(--on-go); border: 0; font-weight: 600; display: inline-flex; align-items: center; height: 36px; min-height: 0; }
+  .grow span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* active tab goes back to neutral so yellow is only for actions */
+  .pill span[aria-current] { background: var(--fill); color: var(--ink); }
+
+  /* iOS corner scale: device 56, sheet 38, grouped list 22, cover 16, control capsule */
+  .phone { border-radius: 56px; }
+  .sheet { border-radius: 38px 38px 0 0; }
+  .pill { border-radius: 32px; }
+  .pill span { border-radius: 28px; }
+  .list { background: var(--surface); border: 0; border-radius: 22px; padding: 0 16px; margin-top: 12px; }
+  .list .row:last-child { border-bottom: 0; }
+  .folder { border-top: 0; padding-top: 0; }
+  .mosaic { border-radius: 16px; }
+  .thumb.mosaic { border-radius: 12px; }
+  .tile .cv { border-radius: 16px; }
+  .thumb { border-radius: 14px; }
+  .fav { border-radius: 10px; }
+  .hero { border-radius: 24px; }
+  .preview { border-radius: 20px; }
+  .field { border-radius: 14px; height: 46px; }
+  .btn { height: 52px; border-radius: 26px; }
+  .btn.del { width: 52px; }
+  .chip { border-radius: 16px; }
+  .promote { border-radius: 18px; }
+  .badge { border-radius: 12px; }
+  @supports (corner-shape: squircle) {
+    .phone, .sheet, .pill, .list, .mosaic, .tile .cv, .thumb, .fav, .hero, .preview, .field, .btn { corner-shape: squircle; }
+  }
+
+  /* TRIO VARIANT. Background is pure white / pure black. Colour lives only in components, as fills.
+     Blue = interactive (primary, links, back, active tab). Yellow = needs attention (Inbox, selected filter).
+     Green = live / moving data (Synced, Promote). Red = delete only. */
+  :root { --blue: #007AFF; --blue-text: #0B63CE; --blue-tint: rgba(0,122,255,.12); --on-blue: #fff;
+          --page: #e9e9e9; --bg: #fff; --surface: #fff; --fill: #f2f2f2; --line: #e6e6e6; }
+  :root[data-theme="dark"] { --blue: #0A84FF; --blue-text: #4DA3FF; --blue-tint: rgba(10,132,255,.2);
+          --page: #0b0b0b; --bg: #000; --surface: #000; --fill: #1c1c1e; --line: #262626; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --blue: #0A84FF; --blue-text: #4DA3FF; --blue-tint: rgba(10,132,255,.2);
+          --page: #0b0b0b; --bg: #000; --surface: #000; --fill: #1c1c1e; --line: #262626; } }
+
+  /* Blue components */
+  .add { background: var(--blue); color: var(--on-blue); }
+  .btn { background: var(--blue); color: var(--on-blue); }
+  .btn.ghost { background: var(--blue-tint); color: var(--blue-text); border: 0; }
+  .btn.del { background: var(--fill); color: var(--danger); border: 0; }
+  .more { color: var(--blue-text); text-decoration: none; font-weight: 500; }
+  .url { color: var(--blue-text); text-decoration: none; }
+  .nav .ib, .sheet .ib { color: var(--blue-text); }
+  .pill span[aria-current] { background: var(--blue-tint); color: var(--blue-text); }
+  /* Yellow components */
+  .badge { background: var(--mark); color: var(--on-mark); }
+  .chip[aria-pressed="true"] { background: var(--mark); color: var(--on-mark); border-color: var(--mark); }
+
+  /* Less boxy: flat rows again, round everything that is a shape */
+  .list { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 0; margin-top: 8px; }
+  .list .row:last-child { border-bottom: 1px solid var(--line); }
+  .mosaic { gap: 3px; background: none; border-radius: 0; overflow: visible; height: 96px; }
+  .mosaic .cv { border: 0; border-radius: 10px; }
+  .thumb.mosaic { gap: 2px; height: 52px; }
+  .thumb.mosaic .cv { border-radius: 6px; }
+  .tile .cv { border-radius: 24px; }
+  .hero { border-radius: 30px; }
+  .preview { border-radius: 24px; }
+  .field { border-radius: 23px; height: 46px; }
+  .thumb:not(.mosaic) { border-radius: 18px; }
+  .fav { border-radius: 50%; }
+  .phone { border-radius: 56px; }
+  .pill { border-radius: 32px; }
+  .chip { border-radius: 16px; }
+  .cv { border-color: transparent; }
+  .preview { border-color: var(--line); }
+  @supports (corner-shape: squircle) { .mosaic .cv, .thumb { corner-shape: squircle; } }
+
+  /* ROUND VARIANT. Radius is proportional to the short side, like iOS: big shapes ~ 28-32%, controls are capsules. */
+  .phone { border-radius: 64px; }
+  .sheet { border-radius: 46px 46px 0 0; padding-bottom: 32px; }
+  .tile .cv { border-radius: 32px; }
+  .hero { border-radius: 40px; }
+  .preview { border-radius: 30px; padding: 12px; }
+  .preview .cv { border-radius: 20px; }
+  .field { border-radius: 999px; height: 48px; padding: 0 18px; }
+  .btn, .btn.del { border-radius: 999px; height: 54px; }
+  .btn.del { width: 54px; }
+  .chip, .badge, .promote, .live, .pill, .pill span, .search, .add { border-radius: 999px; }
+  .pill { padding: 5px; }
+  .thumb:not(.mosaic) { border-radius: 20px; width: 56px; height: 56px; }
+  .fav { border-radius: 50%; width: 40px; height: 40px; corner-shape: round; }
+  .mosaic { gap: 4px; height: 100px; }
+  .mosaic .cv { border-radius: 16px; }
+  .thumb.mosaic { gap: 3px; width: 56px; height: 56px; }
+  .thumb.mosaic .cv { border-radius: 9px; }
+  .nav .ib { background: var(--fill); border-radius: 999px; height: 38px; min-width: 38px; padding: 0 12px; }
+  .nav .l, .nav .r { gap: 8px; }
+  .nav .r .ib { padding: 0 12px; width: auto; }
+  .nav .r .ib:has(svg:only-child) { padding: 0; width: 38px; }
+  .nav { padding-left: 16px; padding-right: 16px; }
+  .sheet .ib { background: var(--fill); border-radius: 999px; height: 36px; padding: 0 14px; margin-right: 0 !important; }
+  .chips .chip { height: 34px; padding: 0 14px; }
+  @supports (corner-shape: squircle) {
+    .phone, .sheet, .tile .cv, .hero, .preview, .preview .cv, .thumb, .mosaic .cv { corner-shape: squircle; }
+  }
+
+  /* GLASS VARIANT. Nav bar and tab bar are floating capsules of nearly clear glass with a lens at the rim
+     (same idea as web/src/styles/pwa/refraction.css; the SVG filters are built per element by the script below).
+     No hairlines anywhere in lists or the stat row: spacing separates things. */
+  :root { --glass-clear: rgba(255,255,255,.14); --glass-nav: rgba(255,255,255,.26);
+          --rim: inset 0 1.5px 0 rgba(255,255,255,.95), inset 0 0 0 .5px rgba(255,255,255,.8), inset 0 -1px 0 rgba(0,0,0,.05), 0 0 0 .5px rgba(0,0,0,.09);
+          --lift: 0 10px 30px rgba(0,0,0,.10); }
+  :root[data-theme="dark"] { --glass-clear: rgba(255,255,255,.05); --glass-nav: rgba(255,255,255,.09);
+          --rim: inset 0 1.5px 0 rgba(255,255,255,.28), inset 0 0 0 .5px rgba(255,255,255,.14), inset 0 -1px 0 rgba(0,0,0,.4);
+          --lift: 0 10px 30px rgba(0,0,0,.5); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glass-clear: rgba(255,255,255,.05); --glass-nav: rgba(255,255,255,.09);
+          --rim: inset 0 1.5px 0 rgba(255,255,255,.28), inset 0 0 0 .5px rgba(255,255,255,.14), inset 0 -1px 0 rgba(0,0,0,.4);
+          --lift: 0 10px 30px rgba(0,0,0,.5); } }
+
+  .pill, .search, .add, .nav .l .ib, .nav .r {
+    background: var(--glass-clear); border: 0; box-shadow: var(--rim), var(--lift);
+    -webkit-backdrop-filter: var(--rf, ) blur(4px) saturate(1.6); backdrop-filter: var(--rf, ) blur(4px) saturate(1.6);
+  }
+  .nav .l .ib, .nav .r { background: var(--glass-nav); box-shadow: var(--rim), 0 6px 20px rgba(0,0,0,.07); }
+  .add { background: var(--glass-nav); color: var(--blue-text); }
+  .add svg { stroke-width: 2.2; }
+  .tabbar { background: none; }
+  .nav { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .nav::before { content: ""; position: absolute; inset: 0 0 -24px; z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, var(--bg) 35%, transparent); }
+  .nav .ib { background: none; height: 40px; }
+  .nav .r { padding: 0 4px; gap: 0; height: 40px; border-radius: 999px; }
+  .nav .l .ib { padding: 0 14px 0 8px; }
+  .pill span[aria-current] { background: var(--blue-tint); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 .5px rgba(255,255,255,.35); }
+  .pill span[aria-current], .pill span { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pill span { color: var(--ink); opacity: .8; font-weight: 500; } .pill span[aria-current] { opacity: 1; color: var(--blue-text); }
+  .search { color: var(--ink); }
+  @media (prefers-reduced-transparency: reduce) { .pill, .search, .add, .nav .l .ib, .nav .r { background: var(--chrome-solid); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+  /* No rules */
+  .ledger { border: 0; margin-top: 20px; }
+  .ledger div, .ledger div + div { border: 0; padding: 4px 0 0; }
+  .num { font-size: 28px; line-height: 32px; }
+  .list, .list .row, .list .row:last-child { border: 0; }
+  .row { padding: 9px 0; }
+  .list { margin-top: 6px; }
+  .fieldrow { border: 0; height: 52px; }
+  .note { border: 0; padding-top: 4px; }
+  .sheet { border-top: 0; }
+
+  /* FLOAT VARIANT.
+     1. Every capsule is a true capsule: corner-shape round (squircle on a 999px radius turned them into rounded squares).
+     2. Chrome floats: inset from the screen edges, layered shadows, content scrolls underneath.
+     3. The sheet floats too, inset 8px with a radius concentric to the device corner (64 - 8 = 56).
+     4. Shadows deepen once content scrolls under the chrome. Chrome rises in on load; presses give. Reduced motion turns it all off. */
+  .pill, .pill span, .search, .add, .btn, .btn.del, .field, .chip, .badge, .promote, .live, .nav .ib, .nav .r, .sheet .ib, .grab { corner-shape: round; }
+
+  :root { --float-1: 0 1px 2px rgba(0,0,0,.06), 0 6px 14px rgba(0,0,0,.07), 0 18px 36px rgba(0,0,0,.08);
+          --float-2: 0 2px 4px rgba(0,0,0,.08), 0 10px 22px rgba(0,0,0,.12), 0 28px 56px rgba(0,0,0,.16); }
+  :root[data-theme="dark"] { --float-1: 0 1px 2px rgba(0,0,0,.5), 0 8px 18px rgba(0,0,0,.5), 0 22px 44px rgba(0,0,0,.55);
+          --float-2: 0 2px 4px rgba(0,0,0,.6), 0 12px 26px rgba(0,0,0,.65), 0 32px 64px rgba(0,0,0,.7); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --float-1: 0 1px 2px rgba(0,0,0,.5), 0 8px 18px rgba(0,0,0,.5), 0 22px 44px rgba(0,0,0,.55);
+          --float-2: 0 2px 4px rgba(0,0,0,.6), 0 12px 26px rgba(0,0,0,.65), 0 32px 64px rgba(0,0,0,.7); } }
+
+  .pill, .search, .add, .nav .l .ib, .nav .r { box-shadow: var(--rim), var(--float-1); position: relative; }
+  .pill::after, .search::after, .nav .l .ib::after, .nav .r::after, .add::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1; pointer-events: none;
+    box-shadow: var(--float-2); opacity: 0; transition: opacity .25s ease; }
+  .phone[data-scrolled] :is(.pill, .search, .add, .nav .l .ib, .nav .r)::after { opacity: 1; }
+
+  .tabbar { padding: 8px 16px 30px; gap: 12px; }
+  .nav { padding-left: 18px; padding-right: 18px; }
+
+  .sheet { left: 8px; right: 8px; bottom: 8px; border-radius: 56px; border: 0; padding: 12px 24px 28px;
+           box-shadow: var(--rim), 0 30px 80px rgba(0,0,0,.28); }
+  @supports (corner-shape: squircle) { .sheet { corner-shape: squircle; } }
+
+  @keyframes rise { from { transform: translateY(16px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .tabbar .pill, .tabbar .search, .nav .l .ib, .nav .r, .add { animation: rise .55s cubic-bezier(.2,.9,.25,1.05) both; }
+    .tabbar .search { animation-delay: .06s; } .nav .r { animation-delay: .05s; }
+    .sheet { animation: rise .6s cubic-bezier(.2,.9,.25,1.05) both; }
+    .pill span, .search, .add, .btn, .promote, .chip { transition: transform .18s cubic-bezier(.3,1.4,.5,1); }
+    .pill span:active, .search:active, .add:active, .btn:active, .promote:active, .chip:active { transform: scale(.94); }
+  }
+
+  /* FULL SET. Floating = functional layer above content (iOS Liquid Glass): nav capsules, tab bar + search island,
+     toolbar, menu, alert, toast, sheet. Content (rows, covers) never floats and never has rules. */
+  :root { --glass-dense: rgba(255,255,255,.62); }
+  :root[data-theme="dark"] { --glass-dense: rgba(44,44,46,.62); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --glass-dense: rgba(44,44,46,.62); } }
+
+  /* Scroll edge: soft blur under floating controls instead of a divider */
+  .edge { position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+  .edge.top { top: 0; height: 110px; opacity: 0; transition: opacity .25s ease;
+    background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent); mask-image: linear-gradient(to bottom, #000 45%, transparent); }
+  .phone[data-scrolled] .edge.top, .with-nav .edge.top { opacity: 1; }
+  .edge.bot { bottom: 0; height: 130px; background: linear-gradient(to top, var(--bg) 8%, transparent 100%);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to top, #000 50%, transparent); mask-image: linear-gradient(to top, #000 50%, transparent); }
+  .nav { z-index: 4; } .tabbar { z-index: 4; }
+  .nav::before { display: none; }
+  .phone:not(:has(.tabbar)):not(.sel) .edge.bot { display: none; }
+  .sel .tabbar { display: none; }
+
+  h3.day { margin-top: 26px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .count { font: 500 12px/18px var(--mono); padding: 0 8px; border-radius: 999px; background: var(--fill); color: var(--ink-2); }
+  .foot { margin-top: 18px; font-size: 13px; line-height: 18px; color: var(--ink-3); }
+  .pbtn { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--go); color: var(--on-go); display: grid; place-items: center; corner-shape: round; }
+  .pbtn svg { width: 18px; height: 18px; stroke-width: 2.2; }
+  .ic { width: 40px; height: 40px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; flex: none; corner-shape: round; }
+  .seg { margin-top: 10px; display: flex; padding: 4px; border-radius: 999px; background: var(--fill); }
+  .seg span { flex: 1; text-align: center; height: 38px; line-height: 38px; border-radius: 999px; font-size: 14px; color: var(--ink-2); }
+  .seg .on { background: var(--chrome-solid); color: var(--ink); font-weight: 600; box-shadow: var(--rim), 0 2px 6px rgba(0,0,0,.08); }
+  .center { text-align: center; } .center .okc { margin: 0 auto; width: 56px; height: 56px; border-radius: 50%; background: var(--go); color: var(--on-go); display: grid; place-items: center; corner-shape: round; }
+  .okc svg { width: 28px; height: 28px; stroke-width: 2.6; }
+
+  /* Menu, toolbar, toast, alert */
+  .scrim.soft { background: rgba(0,0,0,.08); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  .menu, .toolbar, .toast, .alert { position: absolute; z-index: 8; background: var(--glass-dense);
+    -webkit-backdrop-filter: var(--rf, ) blur(18px) saturate(1.8); backdrop-filter: var(--rf, ) blur(18px) saturate(1.8);
+    box-shadow: var(--rim), var(--float-2); }
+  .menu { width: 248px; border-radius: 28px; padding: 8px; corner-shape: squircle; }
+  .mi { display: flex; align-items: center; justify-content: space-between; flex-direction: row-reverse; height: 46px; padding: 0 14px; border-radius: 20px; font-size: 16px; }
+  .mi svg { width: 20px; height: 20px; color: var(--ink-2); }
+  .mi.gap { margin-top: 8px; } .mi.del, .mi.del svg { color: var(--danger); }
+  .toolbar { left: 24px; right: 24px; bottom: 30px; border-radius: 999px; display: flex; justify-content: space-around; padding: 8px 6px; corner-shape: round; }
+  .toolbar span { flex: 1; text-align: center; font-size: 11px; line-height: 14px; padding: 4px 0; color: var(--blue-text); }
+  .toolbar span svg { display: block; margin: 0 auto 2px; } .toolbar .del { color: var(--danger); }
+  .sel .row::before { content: ""; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--ink-3); corner-shape: round; }
+  .sel .list .row:nth-child(-n+2)::before { display: none; }
+  .sel .list .row:nth-child(3)::before, .sel .list .row:nth-child(4)::before, .sel .list .row:nth-child(6)::before { background: var(--blue); border-color: var(--blue); box-shadow: inset 0 0 0 4px var(--blue); }
+  .sel .kebab, .sel .scroll .row svg.kebab { display: none; }
+  .sel .nav .ib { color: var(--blue-text); }
+  .toast { left: 50%; transform: translateX(-50%); bottom: 100px; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 8px; border-radius: 999px; font-size: 15px; font-weight: 500; white-space: nowrap; corner-shape: round; }
+  .toast .tick { width: 32px; height: 32px; border-radius: 50%; background: var(--go); color: var(--on-go); display: grid; place-items: center; corner-shape: round; }
+  .toast .tick svg { width: 18px; height: 18px; stroke-width: 2.6; } .toast .undo { color: var(--blue-text); padding: 0 12px 0 6px; }
+  .scrim { z-index: 7; }
+  .alert { left: 50%; top: 50%; transform: translate(-50%,-50%); width: 300px; border-radius: 40px; padding: 26px 20px 20px; text-align: center; corner-shape: squircle; }
+  .alert h3 { font-size: 19px; line-height: 24px; font-weight: 600; letter-spacing: -.02em; }
+  .alert p { margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+  .ab { margin-top: 20px; display: flex; gap: 10px; } .ab .btn { margin: 0; flex: 1; height: 48px; font-size: 16px; }
+  .btn.ghost { background: var(--fill); color: var(--ink); }
+  .btn.dng { background: var(--danger); color: #fff; } 
+  :root[data-theme="dark"] .btn.dng { color: #000; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.dng { color: #000; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu { animation: rise .35s cubic-bezier(.2,.9,.25,1.05) both; transform-origin: top right; }
+    .alert { animation: pop .4s cubic-bezier(.2,.9,.25,1.05) both; } .toast { animation: rise-x .5s cubic-bezier(.2,.9,.25,1.05) both; }
+  }
+  @keyframes pop { from { transform: translate(-50%,-50%) scale(.92); opacity: 0; } to { transform: translate(-50%,-50%); opacity: 1; } }
+  @keyframes rise-x { from { transform: translate(-50%,14px) scale(.96); opacity: 0; } to { transform: translate(-50%,0); opacity: 1; } }
+
+  /* Tab bar minimises on scroll down and returns on scroll up: crossfade + scale, transform and opacity only. */
+  .tabbar .pill { animation-fill-mode: backwards; transform-origin: left center;
+    transition: opacity .25s ease, transform .45s cubic-bezier(.2,.9,.25,1.05); }
+  .pill.mini { position: absolute; left: 16px; bottom: 30px; flex: none; width: auto; max-width: none; padding: 5px; animation: none;
+    opacity: 0; transform: scale(.85) translateX(-10px); pointer-events: none; }
+  .pill.mini span { flex: none; padding: 6px 20px 5px; background: var(--blue-tint); color: var(--blue-text); opacity: 1; }
+  .phone[data-down] .tabbar .pill:not(.mini) { opacity: 0; transform: scale(.6) translateX(-70px); pointer-events: none; }
+  .phone[data-down] .pill.mini { opacity: 1; transform: none; pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) { .tabbar .pill { transition: none; } }
+</style>
+</head>
+<body>
+<script>
+  const t = new URLSearchParams(location.search).get("theme");
+  if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+</script>
+
+<div class="board">
+<figure>
+<div class="phone">
+  <span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i>
+  <div class="scroll">
+    <header class="head">
+      <div><h1>Vault</h1><p class="status"><span class="live"><span class="dot"></span>Synced</span>Chrome on macOS · 2 min ago</p></div>
+      <span class="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+    </header>
+    <div class="ledger">
+      <div><span class="num">10</span><span class="lab">Bookmarks</span></div>
+      <div><span class="num">8</span><span class="lab">History</span></div>
+      <div><span class="num">4</span><span class="lab">Open tabs</span></div>
+      <div><span class="num">2</span><span class="lab">Browsers</span></div>
+    </div>
+    <section>
+      <div class="sec"><h2>Inbox <span class="badge">3</span></h2><a class="more">Sort</a></div>
+      <div class="rail">
+        <div class="tile"><div class="cv"><span>M</span></div><b>MDN: Web Share Target API</b><span>developer.mozilla.org</span></div>
+        <div class="tile"><div class="cv b"><span>W</span></div><b>WXT: Web Extension Framework</b><span>wxt.dev</span></div>
+        <div class="tile"><div class="cv c"><span>g</span></div><b>Go by Example</b><span>gobyexample.com</span></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec"><h2>Folders</h2><a class="more">See all</a></div>
+      <div class="folders">
+        <div class="folder"><div class="mosaic"><div class="cv">V</div><div class="cv b">G</div><div class="cv c">W</div><div class="cv">M</div></div><b>Dev</b><span>24 items</span></div>
+        <div class="folder"><div class="mosaic"><div class="cv b">G</div><div class="cv">F</div><div class="cv">A</div><div class="cv c">D</div></div><b>Design</b><span>18 items</span></div>
+        <div class="folder"><div class="mosaic"><div class="cv">K</div><div class="cv c">S</div><div class="cv b">R</div><div class="cv">L</div></div><b>Reading</b><span>15 items</span></div>
+        <div class="folder"><div class="mosaic"><div class="cv c">T</div><div class="cv">N</div><div class="cv b">X</div><div class="cv">P</div></div><b>Tools</b><span>27 items</span></div>
+      </div>
+    </section>
+    <section>
+      <div class="sec"><h2>From other browsers</h2><a class="more">See all</a></div>
+      <div class="list">
+        <div class="row"><div class="cv fav">G</div><div class="grow"><b>Go by Example: Slices</b><span>Chrome on macOS · 1 hr ago</span></div><span class="promote">Promote</span></div>
+        <div class="row"><div class="cv fav">M</div><div class="grow"><b>MDN: Web Share Target API</b><span>Chrome on macOS · 2 hr ago</span></div><span class="promote">Promote</span></div>
+      </div>
+    </section>
+  </div>
+  <div class="tabbar"><div class="pill">
+    <span aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span>
+    <span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span>
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span>
+  </div><div class="pill mini" aria-hidden="true"><span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span></div><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div></div>
+</div>
+<figcaption><b>1. Home.</b> Chrome melayang di atas konten. Tidak ada garis, hanya blur lembut (scroll edge) saat konten lewat.</figcaption>
+</figure>
+<figure>
+<div class="phone">
+  <span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i>
+  <div class="scroll">
+    <header class="head"><div><h1>Library</h1><p class="status">10 bookmarks in 5 folders</p></div>
+      <span class="add" style="background:none;border:1px solid var(--line);color:var(--ink)"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/><path d="M16 13v4M14 15h4"/></svg></span></header>
+    <div class="field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>Search bookmarks</div>
+    <div class="list" style="margin-top:16px">
+      <div class="row"><div class="thumb mosaic"><div class="cv">M</div><div class="cv b">W</div><div class="cv c">g</div><div class="cv"></div></div><div class="grow"><b>Inbox</b><span>3 to sort</span></div><span class="badge">3</span><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><div class="thumb mosaic"><div class="cv">V</div><div class="cv b">G</div><div class="cv c">W</div><div class="cv">M</div></div><div class="grow"><b>Dev</b><span>24 items · 3 folders</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><div class="thumb mosaic"><div class="cv b">G</div><div class="cv">F</div><div class="cv">A</div><div class="cv c">D</div></div><div class="grow"><b>Design</b><span>18 items</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><div class="thumb mosaic"><div class="cv">K</div><div class="cv c">S</div><div class="cv b">R</div><div class="cv">L</div></div><div class="grow"><b>Reading</b><span>15 items</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><div class="thumb mosaic"><div class="cv c">T</div><div class="cv">N</div><div class="cv b">X</div><div class="cv">P</div></div><div class="grow"><b>Tools</b><span>27 items</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+    <div class="list" style="margin-top:24px">
+      <div class="row"><svg viewBox="0 0 24 24" style="color:var(--ink-2)"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><div class="grow"><b>Recently deleted</b><span>2 items · kept 90 days</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="pill">
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span>
+    <span aria-current="page"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span>
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span>
+  </div><div class="pill mini" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span></div><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div></div>
+</div>
+<figcaption><b>2. Library.</b> Baris tanpa garis. Tab bar adalah kapsul menjorok dengan pulau pencarian terpisah.</figcaption>
+</figure>
+<figure>
+<div class="phone with-nav">
+  <span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i>
+  <div class="nav"><div class="l"><span class="ib"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>Library</span></div><span class="t">Dev</span><div class="r"><span class="ib">Select</span><span class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span></div></div>
+  <div class="scroll">
+    <div class="chips"><span class="chip" aria-pressed="true">All</span><span class="chip">go</span><span class="chip">web</span><span class="chip">sqlite</span><span class="chip">docs</span></div>
+    <div class="list" style="margin-top:14px">
+      <div class="row"><svg viewBox="0 0 24 24" style="color:var(--ink-2)"><path d="M3 7h6l2 2h10v10H3z"/></svg><div class="grow"><b>Go</b><span>6 items</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><svg viewBox="0 0 24 24" style="color:var(--ink-2)"><path d="M3 7h6l2 2h10v10H3z"/></svg><div class="grow"><b>Web platform</b><span>9 items</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><div class="cv thumb">M</div><div class="grow"><b>MDN: Web Share Target API</b><span class="mono">developer.mozilla.org</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv b thumb">W</div><div class="grow"><b>WXT: Web Extension Framework</b><span class="mono">wxt.dev</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv c thumb">g</div><div class="grow"><b>Go by Example</b><span class="mono">gobyexample.com</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv thumb">S</div><div class="grow"><b>SQLite Write-Ahead Logging</b><span class="mono">sqlite.org</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv b thumb">V</div><div class="grow"><b>Vite: Next Generation Tooling</b><span class="mono">vite.dev</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="pill">
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span>
+    <span aria-current="page"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span>
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span>
+  </div><div class="pill mini" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span></div><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div></div>
+</div>
+<figcaption><b>3. Dalam folder.</b> Kapsul navbar melayang di atas daftar.</figcaption>
+</figure>
+<figure>
+<div class="phone with-nav">
+  <span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i>
+  <div class="nav"><div class="l"><span class="ib"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>Library</span></div><span class="t">Dev</span><div class="r"><span class="ib">Select</span><span class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span></div></div>
+  <div class="scroll">
+    <div class="chips"><span class="chip" aria-pressed="true">All</span><span class="chip">go</span><span class="chip">web</span><span class="chip">sqlite</span><span class="chip">docs</span></div>
+    <div class="list" style="margin-top:14px">
+      <div class="row"><svg viewBox="0 0 24 24" style="color:var(--ink-2)"><path d="M3 7h6l2 2h10v10H3z"/></svg><div class="grow"><b>Go</b><span>6 items</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><svg viewBox="0 0 24 24" style="color:var(--ink-2)"><path d="M3 7h6l2 2h10v10H3z"/></svg><div class="grow"><b>Web platform</b><span>9 items</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><div class="cv thumb">M</div><div class="grow"><b>MDN: Web Share Target API</b><span class="mono">developer.mozilla.org</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv b thumb">W</div><div class="grow"><b>WXT: Web Extension Framework</b><span class="mono">wxt.dev</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv c thumb">g</div><div class="grow"><b>Go by Example</b><span class="mono">gobyexample.com</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv thumb">S</div><div class="grow"><b>SQLite Write-Ahead Logging</b><span class="mono">sqlite.org</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv b thumb">V</div><div class="grow"><b>Vite: Next Generation Tooling</b><span class="mono">vite.dev</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="pill">
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span>
+    <span aria-current="page"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span>
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span>
+  </div><div class="pill mini" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span></div><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div></div>
+<div class="scrim soft"></div><div class="menu" data-r="28" style="top:292px;right:22px">
+<div class="mi"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg><span>Edit</span></div><div class="mi"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span>Move to folder</span></div>
+<div class="mi"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg><span>Copy link</span></div><div class="mi"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 8l4-4 4 4M5 13v7h14v-7"/></svg><span>Share</span></div>
+<div class="mi gap del"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span>Delete</span></div></div></div>
+<figcaption><b>4. Menu ⋯.</b> Menu glass melayang dari tombolnya, latar diburamkan. Hapus dipisah spasi, bukan garis.</figcaption>
+</figure>
+<figure>
+<div class="phone with-nav sel">
+  <span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i>
+  <div class="nav"><div class="l"><span class="ib">Select all</span></div><span class="t">3 selected</span><div class="r"><span class="ib">Done</span></div></div><div class="scroll">
+    <div class="chips"><span class="chip" aria-pressed="true">All</span><span class="chip">go</span><span class="chip">web</span><span class="chip">sqlite</span><span class="chip">docs</span></div>
+    <div class="list" style="margin-top:14px">
+      <div class="row"><svg viewBox="0 0 24 24" style="color:var(--ink-2)"><path d="M3 7h6l2 2h10v10H3z"/></svg><div class="grow"><b>Go</b><span>6 items</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><svg viewBox="0 0 24 24" style="color:var(--ink-2)"><path d="M3 7h6l2 2h10v10H3z"/></svg><div class="grow"><b>Web platform</b><span>9 items</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div>
+      <div class="row"><div class="cv thumb">M</div><div class="grow"><b>MDN: Web Share Target API</b><span class="mono">developer.mozilla.org</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv b thumb">W</div><div class="grow"><b>WXT: Web Extension Framework</b><span class="mono">wxt.dev</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv c thumb">g</div><div class="grow"><b>Go by Example</b><span class="mono">gobyexample.com</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv thumb">S</div><div class="grow"><b>SQLite Write-Ahead Logging</b><span class="mono">sqlite.org</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+      <div class="row"><div class="cv b thumb">V</div><div class="grow"><b>Vite: Next Generation Tooling</b><span class="mono">vite.dev</span></div><svg class="kebab" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></div>
+    </div>
+  </div>
+  <div class="tabbar"><div class="pill">
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span>
+    <span aria-current="page"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span>
+    <span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span>
+    <span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span>
+  </div><div class="pill mini" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span></div><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div></div>
+<div class="toolbar" data-r="999"><span><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg>Move</span><span><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/></svg>Tag</span><span><svg viewBox="0 0 24 24"><path d="M12 4v11M8 8l4-4 4 4M5 13v7h14v-7"/></svg>Share</span><span class="del"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</span></div></div>
+<figcaption><b>5. Mode Select.</b> Tab bar diganti toolbar kapsul melayang. Lingkaran pilih di kiri.</figcaption>
+</figure>
+<figure>
+<div class="phone with-nav">
+  <span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i>
+  <div class="nav"><div class="l"><span class="ib"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>Dev</span></div><div class="r"><span class="ib" aria-label="Open"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg></span><span class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span></div></div>
+  <div class="scroll">
+    <div class="cv hero">M</div>
+    <h1 class="title">MDN: Web Share Target API</h1>
+    <a class="url">developer.mozilla.org/en-US/docs/Web/Manifest/share_target</a>
+    <div class="meta"><span class="chip">Dev</span><span class="chip">web</span><span class="chip">docs</span></div>
+    <p class="desc">The share_target member of the web app manifest lets an installed web app receive shared data from other apps.</p>
+    <div class="note"><b>Note</b>Check GET vs POST handling for the Android share path.</div>
+    <div class="note" style="border-top:0;padding-top:0;margin-top:10px"><b>Saved</b>From Chrome on macOS · 5 hr ago</div>
+    <div class="actions"><button class="btn">Open</button><button class="btn ghost">Edit</button><button class="btn del" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
+  </div>
+</div>
+<figcaption><b>6. Detail.</b> Navbar melayang di atas cover.</figcaption>
+</figure>
+<figure>
+<div class="phone with-nav">
+  <span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i>
+  <div class="nav"><div class="l"><span class="ib"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>Dev</span></div><div class="r"><span class="ib" aria-label="Open"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg></span><span class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span></div></div>
+  <div class="scroll">
+    <div class="cv hero">M</div>
+    <h1 class="title">MDN: Web Share Target API</h1>
+    <a class="url">developer.mozilla.org/en-US/docs/Web/Manifest/share_target</a>
+    <div class="meta"><span class="chip">Dev</span><span class="chip">web</span><span class="chip">docs</span></div>
+    <p class="desc">The share_target member of the web app manifest lets an installed web app receive shared data from other apps.</p>
+    <div class="note"><b>Note</b>Check GET vs POST handling for the Android share path.</div>
+    <div class="note" style="border-top:0;padding-top:0;margin-top:10px"><b>Saved</b>From Chrome on macOS · 5 hr ago</div>
+    <div class="actions"><button class="btn">Open</button><button class="btn ghost">Edit</button><button class="btn del" aria-label="Delete"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>
+  </div>
+<div class="scrim"></div><div class="alert" data-r="40"><h3>Delete this bookmark?</h3><p>It stays in Recently deleted for 90 days.</p><div class="ab"><button class="btn ghost">Cancel</button><button class="btn dng">Delete</button></div></div></div>
+<figcaption><b>7. Konfirmasi hapus.</b> Alert glass melayang di tengah, sudut selaras. Hapus tetap meminta konfirmasi.</figcaption>
+</figure>
+<figure>
+<div class="phone">
+  <span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i>
+  <div class="scroll" aria-hidden="true">
+    <header class="head"><div><h1>Vault</h1><p class="status"><span class="live"><span class="dot"></span>Synced</span>Chrome on macOS · 2 min ago</p></div></header>
+    <div class="ledger">
+      <div><span class="num">10</span><span class="lab">Bookmarks</span></div>
+      <div><span class="num">8</span><span class="lab">History</span></div>
+      <div><span class="num">4</span><span class="lab">Open tabs</span></div>
+      <div><span class="num">2</span><span class="lab">Browsers</span></div>
+    </div>
+  </div>
+  <div class="scrim"></div>
+  <div class="sheet" role="dialog" aria-label="Add bookmark">
+    <div class="grab"></div>
+    <div class="sec"><h3>Add bookmark</h3><span class="ib" style="margin-right:-8px">Cancel</span></div>
+    <div class="field mono"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"/></svg>https://developer.mozilla.org/…</div>
+    <div class="preview"><div class="cv">M</div><div class="grow"><b>MDN: Web Share Target API</b><span class="mono">developer.mozilla.org</span></div></div>
+    <p class="hint">Cover and icon are fetched once by your server, not by this phone.</p>
+    <div class="fieldrow" style="margin-top:8px"><span>Folder</span><span>Inbox <svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></div>
+    <div class="fieldrow"><span>Tags</span><span>web, docs</span></div>
+    <div class="fieldrow"><span>Note</span><span style="color:var(--ink-3)">Optional</span></div>
+    <button class="btn">Save to Inbox</button>
+  </div>
+</div>
+<figcaption><b>8. Add bookmark.</b> Sheet melayang, jarak 8px dari tepi, radius 56 selaras dengan sudut device.</figcaption>
+</figure>
+<figure><div class="phone "><span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i><div class="scroll"><header class="head"><div><h1>History</h1><p class="status">Read-only · 8 events</p></div></header>
+<div class="field" style="margin-top:14px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>Search history</div>
+<div class="chips"><span class="chip" aria-pressed="true">All</span><span class="chip">Chrome on macOS</span><span class="chip">Firefox on Linux</span></div>
+<h3 class="day">Today</h3><div class="list"><div class="row"><div class="cv fav">G</div><div class="grow"><b>Go by Example: Slices</b><span>Chrome on macOS · 2:14 PM</span></div><span class="pbtn" aria-label="Promote"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div><div class="row"><div class="cv fav">M</div><div class="grow"><b>MDN: Web Share Target API</b><span>Chrome on macOS · 1:02 PM</span></div><span class="pbtn" aria-label="Promote"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div><div class="row"><div class="cv fav">W</div><div class="grow"><b>WXT Content Scripts</b><span>Chrome on macOS · 11:40 AM</span></div><span class="pbtn" aria-label="Promote"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div></div><h3 class="day">Yesterday</h3><div class="list"><div class="row"><div class="cv fav">S</div><div class="grow"><b>SQLite: WAL</b><span>Firefox on Linux · 9:15 PM</span></div><span class="pbtn" aria-label="Promote"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div><div class="row"><div class="cv fav">G</div><div class="grow"><b>Geist Colors</b><span>Chrome on macOS · 4:48 PM</span></div><span class="pbtn" aria-label="Promote"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div></div></div><div class="tabbar"><div class="pill"><span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span><span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span><span aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span><span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span><span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span></div><div class="pill mini" aria-hidden="true"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span></div><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div></div><div class="toast" data-r="999"><span class="tick"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span>Promoted to Inbox</span><span class="undo">Undo</span></div></div><figcaption><b>9. History.</b> Dikelompokkan per hari tanpa garis. Promote jadi tombol bulat hijau. Toast melayang di atas tab bar.</figcaption></figure>
+<figure><div class="phone "><span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i><div class="scroll"><header class="head"><div><h1>Open tabs</h1><p class="status">Snapshot from Chrome on macOS · 3 min ago</p></div></header>
+<h3 class="day">Chrome on macOS <span class="count">4</span></h3><div class="list"><div class="row"><div class="cv fav">M</div><div class="grow"><b>MDN: Web Share Target API</b><span>developer.mozilla.org</span></div><span class="pbtn" aria-label="Promote"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div><div class="row"><div class="cv fav">V</div><div class="grow"><b>Vite: Next Generation Tooling</b><span>vite.dev</span></div><span class="pbtn" aria-label="Promote"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div><div class="row"><div class="cv fav">G</div><div class="grow"><b>Geist Design System</b><span>vercel.com</span></div><span class="pbtn" aria-label="Promote"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div><div class="row"><div class="cv fav">K</div><div class="grow"><b>Kiroween 2026</b><span>kiroween.devpost.com</span></div><span class="pbtn" aria-label="Promote"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span></div></div><p class="foot">Tabs are read-only. Promote one to keep it in your Inbox.</p></div><div class="tabbar"><div class="pill"><span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span><span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span><span aria-current="page"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span><span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span></div><div class="pill mini" aria-hidden="true"><span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span></div><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div></div></div><figcaption><b>10. Tabs.</b> Snapshot read-only per browser, Promote untuk menyimpan.</figcaption></figure>
+<figure><div class="phone "><span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i><div class="scroll"><header class="head"><div><h1>More</h1></div></header>
+<div class="list" style="margin-top:14px"><div class="row"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="14" height="10" rx="2"/><path d="M8 19h4M10 15v4M19 9h2v10h-4"/></svg></div><div class="grow"><b>Devices</b><span>2 browsers · 1 online</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div><div class="row"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div><div class="grow"><b>Recently deleted</b><span>2 items · kept 90 days</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div><div class="row"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11M8 8l4-4 4 4M5 13v7h14v-7"/></svg></div><div class="grow"><b>Share setup</b><span>Bookmarklet and iOS Shortcut</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div><div class="row"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></div><div class="grow"><b>Settings</b><span>Sync, history and tabs</span></div><svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></div></div><h3 class="day">Appearance</h3>
+<div class="seg" data-r="999"><span>System</span><span class="on">Light</span><span>Dark</span></div>
+<p class="foot" style="margin-top:28px;color:var(--danger)">Sign out</p></div><div class="tabbar"><div class="pill"><span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span><span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span><span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span><span aria-current="page"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span></div><div class="pill mini" aria-hidden="true"><span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span></div><div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div></div></div><figcaption><b>11. More.</b> Daftar ikon tanpa garis dan segmented control kapsul.</figcaption></figure>
+<figure><div class="phone "><span class="clock">9:41</span><i class="edge top"></i><i class="edge bot"></i><div class="scroll" style="padding-top:72px"><div class="center"><span class="okc"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><h1 style="font-size:28px;line-height:34px;margin-top:14px">Saved to Inbox</h1>
+<p class="status" style="justify-content:center">From Android share · just now</p></div>
+<div class="cv hero" style="height:190px;margin-top:22px;font-size:80px">M</div>
+<div class="title" style="font-size:22px;line-height:28px">MDN: Web Share Target API</div><div class="url" style="text-decoration:none">developer.mozilla.org</div>
+<div class="actions" style="margin-top:26px"><button class="btn">Move to folder</button><button class="btn ghost">Open vault</button></div>
+<p class="foot" style="margin-top:18px">Saved links are matched by address, so sharing the same page twice never duplicates it.</p></div></div><figcaption><b>12. Share target.</b> Halaman setelah berbagi dari Android.</figcaption></figure>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<script>
+/* One lens filter per floating glass shape. Rounded-rect signed distance: capsules use R = min(w,h)/2, menus and alerts use data-r. */
+(function () {
+  if (!CSS.supports("backdrop-filter", "url(#x)")) return;
+  const NS = "http://www.w3.org/2000/svg", defs = document.getElementById("defs");
+  function map(w, h, R) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d"), img = g.createImageData(w, h), hw = w / 2, hh = h / 2, k = Math.min(R, hw, hh) * 0.75;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const px = x + .5 - hw, py = y + .5 - hh, qx = Math.abs(px) - (hw - R), qy = Math.abs(py) - (hh - R);
+      const ox = Math.max(qx, 0), oy = Math.max(qy, 0), outer = Math.hypot(ox, oy), depth = -(outer + Math.min(Math.max(qx, qy), 0) - R);
+      let nx, ny; if (outer > 0) { nx = Math.sign(px) * ox / outer; ny = Math.sign(py) * oy / outer; } else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
+      const m = depth >= k ? 0 : Math.pow(1 - Math.max(depth, 0) / k, 2.2), i = (y * w + x) * 4;
+      img.data[i] = 128 + 127 * nx * m; img.data[i + 1] = 128 + 127 * ny * m; img.data[i + 2] = 128; img.data[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0); return c.toDataURL();
+  }
+  let n = 0;
+  document.querySelectorAll(".pill, .search, .add, .nav .l .ib, .nav .r, .toolbar, .toast, .menu, .alert").forEach((el) => {
+    const w = el.offsetWidth, h = el.offsetHeight; if (!w || !h) return;
+    const R = el.dataset.r ? Math.min(+el.dataset.r, w / 2, h / 2) : Math.min(w, h) / 2;
+    const id = "lens" + n++, f = document.createElementNS(NS, "filter");
+    f.setAttribute("id", id); f.setAttribute("filterUnits", "userSpaceOnUse"); f.setAttribute("primitiveUnits", "userSpaceOnUse");
+    f.setAttribute("x", 0); f.setAttribute("y", 0); f.setAttribute("width", w); f.setAttribute("height", h); f.setAttribute("color-interpolation-filters", "sRGB");
+    f.innerHTML = '<feImage href="' + map(w, h, R) + '" x="0" y="0" width="' + w + '" height="' + h + '" result="m"/>' +
+      '<feDisplacementMap in="SourceGraphic" in2="m" scale="' + Math.round(Math.min(w, h, 90) * 0.34) + '" xChannelSelector="R" yChannelSelector="G"/>';
+    defs.appendChild(f); el.style.setProperty("--rf", "url(#" + id + ")");
+  });
+})();
+document.querySelectorAll(".scroll").forEach((sc) => {
+  const ph = sc.closest(".phone");
+  sc.addEventListener("scroll", () => ph.toggleAttribute("data-scrolled", sc.scrollTop > 8), { passive: true });
+});
+
+const lastY = new WeakMap();
+document.querySelectorAll(".scroll").forEach((sc) => {
+  const ph = sc.closest(".phone");
+  sc.addEventListener("scroll", () => {
+    const y = sc.scrollTop, prev = lastY.get(sc) || 0;
+    if (y > prev + 4 && y > 60) ph.setAttribute("data-down", ""); else if (y < prev - 4) ph.removeAttribute("data-down");
+    lastY.set(sc, y);
+  }, { passive: true });
+});
+</script>
+</body>
+</html>

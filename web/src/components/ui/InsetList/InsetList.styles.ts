@@ -10,19 +10,21 @@ import { cva } from "class-variance-authority";
  */
 export const insetList = cva("grid gap-2");
 
-export const insetHeading = cva("flex items-center justify-between gap-3 px-4");
+export const insetHeading = cva("flex items-center justify-between gap-3 px-4 pwa:px-0");
 
 export const insetHeaderAction = cva("flex items-center text-[14px]");
 
 export const insetGroup = cva([
-  "m-0 list-none overflow-hidden border border-solid border-border bg-surface p-0 rounded-md",
-  "pwa:rounded-lg pwa:border-glass-edge pwa:glass-card pwa:shadow-glass-card",
+  "m-0 list-none overflow-hidden p-0 pwa:overflow-visible",
+  "web:rounded-md web:border web:border-solid web:border-border web:bg-surface",
 ]);
 
-export const insetFooter = cva("m-0 px-4 text-[13px]/[18px] text-text-secondary");
+export const insetFooter = cva("m-0 px-4 text-[13px]/[18px] text-text-secondary pwa:px-0");
 
 /** The group title. Literal 500 on every width, as before. */
-export const insetHeader = cva("m-0 text-[13px]/[18px] font-[500] text-text-secondary");
+export const insetHeader = cva(
+  "m-0 text-[13px]/[18px] font-[500] text-text-secondary pwa:text-phone-section pwa:font-bold pwa:text-text",
+);
 
 /**
  * One row. The hairline separator is inset to the text edge (`--inset-sep`), and
@@ -32,18 +34,19 @@ export const insetRow = cva([
   "relative flex min-h-12 items-center",
   "[transition:background-color_120ms_var(--as-ease-out)] motion-reduce:transition-none",
   "data-[leading=true]:[--inset-sep:calc(var(--space-4)_+_32px_+_var(--space-3))]",
-  "not-last:after:absolute not-last:after:right-0 not-last:after:bottom-0",
-  "not-last:after:left-[var(--inset-sep,var(--space-4))] not-last:after:h-px",
-  "not-last:after:bg-border-subtle not-last:after:content-[''] not-last:after:pointer-events-none",
-  "pwa:not-last:after:bg-border",
+  "web:not-last:after:absolute web:not-last:after:right-0 web:not-last:after:bottom-0",
+  "web:not-last:after:left-[var(--inset-sep,var(--space-4))] web:not-last:after:h-px",
+  "web:not-last:after:bg-border-subtle web:not-last:after:content-[''] web:not-last:after:pointer-events-none",
   "has-[a[data-inset-main]:active,button[data-inset-main]:active]:bg-hover",
-  "pwa:has-[a[data-inset-main]:active,button[data-inset-main]:active]:bg-ios-fill-tertiary",
+  // Phone: no rules. The row is a rounded press target, pulled out by its own padding so the text keeps the page gutter.
+  "pwa:-mx-3 pwa:min-h-14 pwa:rounded-cover pwa:corner-squircle",
+  "pwa:has-[a[data-inset-main]:active,button[data-inset-main]:active]:bg-field",
 ]);
 
 /** The tappable (or plain) area of a row. */
 export const insetMain = cva(
   [
-    "flex w-full min-h-12 min-w-0 flex-1 items-center gap-3 border-none bg-transparent px-4 py-2",
+    "flex w-full min-h-12 min-w-0 flex-1 items-center gap-3 border-none bg-transparent px-4 py-2 pwa:min-h-14 pwa:rounded-cover pwa:corner-squircle pwa:px-3",
     "text-left text-text no-underline",
     "focus-visible:[outline:none] focus-visible:[box-shadow:inset_var(--focus-ring)]",
   ],
@@ -61,7 +64,9 @@ export const insetMain = cva(
   },
 );
 
-export const insetLeading = cva("grid size-8 flex-[0_0_32px] place-items-center text-text-secondary");
+export const insetLeading = cva(
+  "grid size-8 flex-[0_0_32px] place-items-center text-text-secondary pwa:size-10 pwa:flex-[0_0_40px] pwa:rounded-full pwa:bg-field",
+);
 
 export const insetText = cva("grid min-w-0 flex-1 gap-0.5");
 
@@ -80,4 +85,4 @@ export const insetTrailing = cva(
 
 export const insetChevron = cva("flex-[0_0_auto] text-text-muted pwa:text-ios-fill");
 
-export const insetAccessory = cva("flex flex-[0_0_auto] items-center pr-2");
+export const insetAccessory = cva("flex flex-[0_0_auto] items-center pr-2 pwa:pr-3");

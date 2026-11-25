@@ -45,7 +45,7 @@ async function open(viewport, columns, mobile = false) {
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: /sign in/i }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
-  await page.goto(`${base}/bookmarks`);
+  await page.goto(`${base}/bookmarks${mobile ? "?all=1" : ""}`);
   await page.locator("[data-columns]").waitFor();
   await page.waitForTimeout(400);
   return { context, page };

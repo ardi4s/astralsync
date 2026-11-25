@@ -3,7 +3,9 @@ import { hostname } from "../../../lib/format";
 import { morphName } from "../../../lib/layoutMorph";
 import type { Bookmark } from "../../../lib/types";
 import { PressArticle } from "../../ui/Pressable";
+import { CardSurface } from "../CardSurface";
 import { CoverLink } from "../CoverImage";
+import { TitleLink } from "../TitleLink";
 import { Favicon } from "../Favicon";
 import { SelectBox } from "../SelectBox";
 import { actions, body, domain, domainText, footer, grid, tile, title } from "./BookmarkGrid.styles";
@@ -34,44 +36,45 @@ export function BookmarkGrid({ bookmarks, columns, mobile, selectMode, selected,
           data-vt={morphName("bm", bookmark.id)}
           onClick={(event) => onTap(event, bookmark.id)}
         >
-          {selectMode && (
-            <SelectBox
-              kind="chip"
-              checked={selected.has(bookmark.id)}
+          <CardSurface>
+            {selectMode && (
+              <SelectBox
+                kind="chip"
+                checked={selected.has(bookmark.id)}
+                title={bookmark.title}
+                onChange={() => onToggle(bookmark.id)}
+                vt={morphName("bmx", bookmark.id)}
+              />
+            )}
+            <CoverLink
+              url={bookmark.url}
+              coverUrl={bookmark.coverUrl}
               title={bookmark.title}
-              onChange={() => onToggle(bookmark.id)}
-              vt={morphName("bmx", bookmark.id)}
+              mobile={mobile}
+              detailTo={mobile ? `/bookmarks/${encodeURIComponent(bookmark.id)}` : undefined}
+              shape="tile"
+              vt={morphName("bmc", bookmark.id)}
             />
-          )}
-          <CoverLink
-            url={bookmark.url}
-            coverUrl={bookmark.coverUrl}
-            title={bookmark.title}
-            mobile={mobile}
-            shape="tile"
-            vt={morphName("bmc", bookmark.id)}
-          />
-          <div className={body({ bare: mobile && !bookmark.coverUrl, selecting: selectMode })}>
-            <a
-              data-vt={morphName("bmt", bookmark.id)}
-              data-vt-class="bm-text"
-              className={title()}
-              href={bookmark.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {bookmark.title}
-            </a>
-            <div className={footer()}>
-              <span className={domain()}>
-                <Favicon url={bookmark.faviconUrl} size={12} vt={morphName("bmi", bookmark.id)} />
-                <span className={domainText()} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
-                  {hostname(bookmark.url)}
+            <div className={body({ bare: mobile && !bookmark.coverUrl, selecting: selectMode })}>
+              <TitleLink
+                vt={morphName("bmt", bookmark.id)}
+                className={title()}
+                url={bookmark.url}
+                detailTo={mobile ? `/bookmarks/${encodeURIComponent(bookmark.id)}` : undefined}
+              >
+                {bookmark.title}
+              </TitleLink>
+              <div className={footer()}>
+                <span className={domain()}>
+                  <Favicon url={bookmark.faviconUrl} size={12} vt={morphName("bmi", bookmark.id)} />
+                  <span className={domainText()} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
+                    {hostname(bookmark.url)}
+                  </span>
                 </span>
-              </span>
+              </div>
             </div>
-          </div>
-          <div className={actions()}>{renderMenu(bookmark)}</div>
+            <div className={actions()}>{renderMenu(bookmark)}</div>
+          </CardSurface>
         </PressArticle>
       ))}
     </div>

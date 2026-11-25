@@ -3,18 +3,16 @@ import { Inbox, MonitorSmartphone, PanelsTopLeft } from "lucide-react";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
+import { GroupHeading } from "../components/ephemeral/GroupHeading";
 import { EphemeralRow } from "../components/ephemeral/EphemeralRow";
 import { EphemeralEmpty, EphemeralScreen, EphemeralSkeleton } from "../components/ephemeral/EphemeralScreen";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { StatusButton } from "../components/ui/StatusButton";
-import { cn } from "../lib/cn";
-import { formControl } from "../components/ui/FormControl";
 import { useFlash } from "../lib/useFlash";
 import { FilterBar, FilterSwitch } from "../components/ui/FilterBar";
 import { ActionsCell, DataCell, DataRow, DataTable, PageCell, mutedInline } from "../components/ui/DataTable";
 import { InsetList } from "../components/ui/InsetList";
-import { searchPill } from "../components/ui/SearchPill";
 import { statusDot } from "../components/ui/StatusDot/StatusDot.styles";
 import { EmptyPanel, ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { getTabs, promoteTab } from "../lib/api";
@@ -24,7 +22,7 @@ import { haptic } from "../lib/haptics";
 import { useToast } from "../lib/toast";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useUrlQuery } from "../lib/useUrlQuery";
-import { listMain, listPage } from "./ListPage.styles";
+import { footnote, listMain, listPage } from "./ListPage.styles";
 
 export function TabsPage() {
   const queryClient = useQueryClient();
@@ -83,15 +81,6 @@ export function TabsPage() {
     return [...byDevice.entries()];
   }, [filtered]);
 
-  async function copyLink(url: string) {
-    try {
-      await navigator.clipboard.writeText(url);
-      notify("Link copied.", "success");
-    } catch {
-      notify("Could not copy the link.", "danger");
-    }
-  }
-
   if (mobile) {
     return (
       <EphemeralScreen>
@@ -101,17 +90,6 @@ export function TabsPage() {
             tabs.data
               ? `${filtered.length} ${query ? "matching" : filtered.length === 1 ? "tab" : "tabs"}`
               : undefined
-          }
-          search={
-            <input
-              className={cn(formControl(), searchPill())}
-              type="search"
-              aria-label="Search open tabs"
-              enterKeyHint="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search"
-            />
           }
         />
 
@@ -139,24 +117,30 @@ export function TabsPage() {
         ) : null}
 
         {groups.map(([deviceId, group]) => (
-          <InsetList key={deviceId} header={group.name} headerClassName="px-4 font-[400]">
-            {group.tabs.map((tab) => (
-              <EphemeralRow
-                key={tab.id}
-                url={tab.url}
-                title={tab.title}
-                active={tab.active}
-                subtitle={
-                  <>
-                    {hostname(tab.url)} · {formatRelativeTime(tab.lastSeenAt)}
-                  </>
-                }
-                onPromote={() => promote.mutate(tab.id)}
-                onCopy={(url) => void copyLink(url)}
-              />
-            ))}
-          </InsetList>
+          <section key={deviceId} aria-label={group.name}>
+            <GroupHeading total={group.tabs.length}>{group.name}</GroupHeading>
+            <InsetList aria-label={`Open tabs on ${group.name}`}>
+              {group.tabs.map((tab) => (
+                <EphemeralRow
+                  key={tab.id}
+                  url={tab.url}
+                  title={tab.title}
+                  active={tab.active}
+                  subtitle={<span className="font-mono">{hostname(tab.url)}</span>}
+                  pending={promote.isPending && promote.variables === tab.id}
+                  done={promoted === tab.id}
+                  onPromote={() => promote.mutate(tab.id)}
+                />
+              ))}
+            </InsetList>
+          </section>
         ))}
+
+        {groups.length > 0 ? (
+          <p className={footnote()}>
+            Tabs are read-only. Promote one to keep it in your Inbox.
+          </p>
+        ) : null}
       </EphemeralScreen>
     );
   }

@@ -1,8 +1,11 @@
 import { cva } from "class-variance-authority";
+import { floatingGlass } from "../FloatingGlass/FloatingGlass.styles";
 
 /**
  * Phone tab bar (mounted only at ≤960px): a floating glass capsule with five
- * tabs, and Search as a round button beside it.
+ * tabs, and Search as a round button beside it. Scrolling down shrinks the
+ * capsule to a compact one with the active tab (`mini`); both float on the
+ * `shadow-float` token and deepen it once content scrolls under them.
  *
  * Hooks for other code, all data attributes: `data-tabbar` (the nav itself, and the
  * view-transition name in pwa/view-transition.css), `data-glass="capsule"` and
@@ -23,7 +26,25 @@ export const tabbar = cva([
 
 export const capsule = cva([
   "pointer-events-auto relative grid min-w-0 flex-[1_1_auto] grid-cols-[repeat(5,minmax(0,1fr))] rounded-full p-1",
-  "glass-chrome border border-solid border-glass-edge shadow-glass",
+  "origin-left",
+  ...floatingGlass,
+]);
+
+/** The tab bar minimised to the tab you are on. Tapping it opens the bar again. */
+export const mini = cva([
+  "pointer-events-auto absolute inset-y-0 left-0 flex cursor-pointer items-center gap-2 rounded-full px-5",
+  "origin-left text-text [-webkit-tap-highlight-color:transparent]",
+  "focus-visible:shadow-focus focus-visible:outline-none",
+  ...floatingGlass,
+]);
+
+export const miniLabel = cva("text-[13px]/[16px] font-[600]");
+
+/** Soft fade where content passes under the floating bar, instead of a rule. */
+export const edge = cva([
+  "pointer-events-none fixed inset-x-0 bottom-0 z-(--z-sticky) bg-linear-to-t from-bg/70 via-bg/35 to-transparent",
+  "h-[calc(var(--as-glass-bar)+var(--as-glass-gap)+var(--space-8))]",
+  "[body:has([data-select-toolbar])_&]:hidden",
 ]);
 
 export const item = cva([
@@ -38,8 +59,16 @@ export const item = cva([
 export const label = cva("max-w-full truncate");
 
 export const search = cva([
-  "pointer-events-auto grid w-(--as-glass-bar) flex-[0_0_var(--as-glass-bar)] place-items-center rounded-full",
-  "glass-chrome border border-solid border-glass-edge shadow-glass",
-  "text-text-secondary [-webkit-tap-highlight-color:transparent] aria-[current=page]:text-text active:opacity-60",
+  "pointer-events-auto relative grid w-(--as-glass-bar) flex-[0_0_var(--as-glass-bar)] place-items-center rounded-full",
+  "text-text-secondary [-webkit-tap-highlight-color:transparent] aria-[current=page]:text-text",
   "focus-visible:shadow-focus focus-visible:outline-none",
+  ...floatingGlass,
 ]);
+
+/**
+ * A focusable field nobody sees. iOS only raises the keyboard for a focus() made
+ * inside the tap itself, and the Search page mounts a moment later, so the Search
+ * button focuses this first and the page's own field takes the focus over (the
+ * keyboard stays up). 16px so Safari does not zoom; off-screen, not `display: none`.
+ */
+export const keyboardBridge = cva("pointer-events-none fixed top-0 left-0 size-px border-0 p-0 text-[16px] opacity-0");

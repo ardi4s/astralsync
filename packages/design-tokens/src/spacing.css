@@ -15,6 +15,10 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 9999px;
+  /* Phone shape scale (≤960px). Controls are capsules (`rounded-full`), never these. */
+  --radius-cover: 32px;
+  --radius-hero: 40px;
+  --radius-sheet: 56px;
 
   --control-height-sm: 32px;
   --control-height-md: 40px;

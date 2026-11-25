@@ -12,9 +12,9 @@ import { cva } from "class-variance-authority";
  *
  * The layer colours default to neutral (edit) and danger (delete); the Open
  * tabs and History swipe-to-promote is green and Devices' revoke is red, in
- * white text.
+ * the paired ink colour (live and danger fills).
  */
-export const swipe = cva("group/swipe relative overflow-hidden");
+export const swipe = cva("group/swipe relative overflow-hidden pwa:rounded-cover pwa:corner-squircle");
 
 export const swipeContent = cva("relative [touch-action:pan-y]", {
   variants: {
@@ -39,8 +39,8 @@ export const swipeLayer = cva(
       },
       tone: {
         neutral: "",
-        green: "bg-ios-green text-on-primary",
-        red: "bg-ios-red text-on-primary",
+        green: "bg-live text-on-live",
+        red: "bg-danger text-on-danger",
         danger: "bg-danger-bg text-danger-text",
       },
     },

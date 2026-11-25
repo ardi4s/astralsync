@@ -297,6 +297,7 @@ export function ActionMenu({ label, title, description, items, trigger: custom }
             <div
               ref={menuRef}
               className={menuPopover()}
+              data-glass="menu"
               role="menu"
               aria-label={label}
               onKeyDown={onMenuKeyDown}

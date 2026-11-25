@@ -9,6 +9,7 @@ import {
 } from "./components/ui/StateViews/StateViews.styles";
 import { cn } from "./lib/cn";
 import { useAuth } from "./lib/auth";
+import { BookmarkDetailPage } from "./pages/BookmarkDetailPage";
 import { BookmarksPage } from "./pages/BookmarksPage";
 import { DevicesPage } from "./pages/DevicesPage";
 import { HistoryPage } from "./pages/HistoryPage";
@@ -72,6 +73,7 @@ export function App() {
         <Route element={<AppShellLayout />}>
           <Route index element={<OverviewPage />} />
           <Route path="bookmarks" element={<BookmarksPage />} />
+          <Route path="bookmarks/:id" element={<BookmarkDetailPage />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="tabs" element={<TabsPage />} />
           <Route path="devices" element={<DevicesPage />} />

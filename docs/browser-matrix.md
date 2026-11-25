@@ -357,3 +357,201 @@ Run on a fresh profile with a test vault.
 6. Options → Sync folder → pick another folder; confirm; it fills with the vault
    and the old folder stays untouched.
 7. A bookmark outside the sync folder never appears in the dashboard.
+
+## Phone redesign (2026-11-24)
+
+Reference: `docs/mockups/phone-screens-full.html`. Checked in Chromium (Playwright,
+390x844 at 2x with touch, light and dark) against a local server with the
+built `web/dist`.
+
+- Screens rendered and read: Home (Vault), Library (folder list), a folder,
+  All bookmarks, Detail, History, Open tabs, More, Share target (saved,
+  already saved, no link), Recently deleted, the add sheet, the row menu, the
+  delete alert and the selection toolbar. No horizontal overflow on any of them.
+- Pages are pure white (`rgb(255, 255, 255)`) and pure black (`rgb(0, 0, 0)`).
+- `scripts/e2e-*.mjs`, run on the built app: folders 15/15, deleted 8/8, gestures
+  16/16, offline 10/10, settings sections 18/18, grid columns 25/25, morph
+  corners 14/14. `e2e-gestures.mjs` and `e2e-grid-columns.mjs` now open the
+  phone list at `/bookmarks?all=1`, because the phone Library opens on the
+  folder list.
+- Visual baseline: Web 1280px, light and dark, 36/36 identical to the baseline
+  recorded before the redesign, in pixels and in computed styles (desktop did
+  not change). The baseline was then re-recorded with the new phone screens
+  (Library root, a folder, Detail added): 80 screenshots, 80/80 on a second
+  run. Both runs used the Chromium build that recorded the baseline; the
+  `headless_shell` build shifts text widths by under 1px and fails every shot.
+- Unit tests: web 365/365, extension 225/225, Go cached pass, `bun run
+  audit:tokens` passes.
+
+Not verified:
+
+- A real iPhone, Safari or WebKit. `corner-shape: squircle` and the lens
+  refraction on the chrome are Chromium features; elsewhere they fall back to
+  ordinary rounded corners and plain blur.
+- The white symbol on the blue folder is weak in light mode (accepted by the
+  owner). White text on the blue fill is about 4.0:1 in light and 3.7:1 in dark,
+  so labels on it stay 16px or larger at weight 600 or more.
+- Android Chrome installed, and the status-bar colour (see the notes above).
+- The Library has no tag filter chips: the API has no tag filter.
+- History and Open tabs rows on a phone no longer have a "⋯" menu (Open and
+  Copy link); a tap opens the link and Promote is the round button or a swipe.
+
+## Phone search (2026-11-24)
+
+Pages on the phone have no search field; the Search button beside the tab bar is
+the only way in. Checked in Chromium at 390px, light and dark, on the built app:
+no visible search field on Library, History or Tabs; tapping the Search button
+opens `/search` with the page's field focused; typing `go` and Enter shows
+Bookmarks, History and Open tabs; the History and Tabs chips narrow the results
+(`/search?q=go&in=tabs`); See All opens Library "Results" with a back button to Search.
+
+Not verified: that the keyboard really rises on an iPhone or Android phone. The
+button focuses a hidden field inside the tap and the page's field then takes the
+focus (the usual way to keep the iOS keyboard up); Playwright can confirm the
+focus, not the keyboard. The phone visual baseline in `scripts/.visual` is out of
+date for Library, History, Tabs, More and Search and needs recording again.
+
+## One glass for the top capsules, tab bar and Search button (2026-11-24)
+
+Computed style read in Chromium at 390px on the built app, light and dark, at rest and
+scrolled: the navigation-bar capsules, the tab bar capsule and the round Search button
+have the same background, the same backdrop filter (lens, blur, saturate), the same 1px border and the same shadows, and all four deepen their
+shadow together once the page scrolls (`data-scrolled`). Before this, the top capsules used
+a denser fill (0.65 / 0.5) and a different shadow. Sizes differ (44px against 62px).
+Not verified on an iPhone: how the lens and blur compare with iOS system chrome there.
+
+Made clearer the same day (owner: "super bening"): the glass fill is 0.10 white (light) and
+0.14 (dark), down from 0.30 and 0.35, and the blur is 4px with saturate(1.8), up from 2px, so
+content passing under the bars softens instead of competing with the tab labels. Read back
+in Chromium: `rgba(255, 255, 255, 0.1)` / `rgba(28, 28, 30, 0.14)` and `blur(4px) saturate(1.8)`
+on all four elements.
+
+Refraction against blur, checked with black and white stripes behind the bars (a worst
+case, `/tmp` script, not in the repository): at 2px the stripes bend visibly at the rim
+of the tab bar and the Search circle but stay readable across the middle; at 9px the lens
+still ran but the blur after it smoothed the bend away and the stripes became grey haze,
+so 9px was dropped; 4px keeps the bend at the rim and softens the middle. The lens runs
+before the blur in the filter (`url(#lens) blur() saturate()`), so more blur always costs
+refraction. The lens is Chromium only. On a white page clear glass looks white;
+the lens, the rim and the shadow are what show it. Not compared with a real iPhone.
+
+Why the bars still looked frosted on a phone (owner screenshot, Android Chrome, 2026-11-24):
+two things sat between the glass and the content. (1) Where the lens is not drawn, the bars
+fell back to `glass-chrome`: 0.75 white with blur(30px). They now use `glass-floating`, the
+same clear fill and 4px blur with or without the lens. (2) The scroll-edge strip behind the
+top capsules was dense glass with blur(30px), and the fade behind the tab bar went to solid
+page colour, so the lens only bent a smear. Both are now a soft fade of the page colour (75%
+to 0% at the top, 70% to 0% at the bottom) with no blur. Checked in Chromium, light and dark,
+mid-scroll: a cover and the green Promote button show through the "+" button and the Search
+circle and bend at the rim. Side effect: the small "Vault" title at the top can now overlap
+content passing under it. Not verified: why the lens was not drawn on that phone (the code
+needs a Chromium brand and `CSS.supports("backdrop-filter", "url(#…)")`); the fallback is
+now clear too, so it should look the same either way.
+
+## Liquid glass for the bars, after the owner's reference (2026-11-24)
+
+The navigation-bar capsules, the tab bar, its compact form and the Search button now use the
+physical lens of the liquidglass.archisvaze.com export the owner sent: Snell's-law refraction
+(IOR 3) over a squircle rim, a saturated rim and a specular highlight, no blur, a 10% tint and
+a 20px inner glow (`web/src/lib/liquidGlass.ts`, `GlassFilterDefs`, `refraction.css`). The
+selection toolbar and menus keep the gentler lens because they hold text.
+
+- Checked against the export: at 280x80 with a 40px radius the port gives a displacement scale
+  of 173.535, the same as the export (IOR 3, 39px rim, slab 60px = 0.75 of the height). Unit test.
+- Tint: 10%, not the export's 5%. `glassContrast.test.ts` (label on clear glass over the worst
+  case backdrop, 4.5:1) fails below about 10%; the test was not loosened.
+- Scale ratio: 0.5 of the physical shift. At 1.0, on 44 to 62px tall bars, text under the rim
+  broke into ink-like slivers and the Search button showed blobs; 0.5 bends letters like glass
+  and keeps the middle clear. Read from Chromium screenshots at 4x, light and dark, on the Home
+  list scrolled under the bars.
+- Known roughness: a small dash can show near the top of the Search circle where the shift flips
+  sign; tab labels sit over crisp content now that there is no blur, so a line of text can run
+  behind "Home".
+- Chromium only. Elsewhere the bars use `glass-floating`: the same 10% tint with a 4px blur
+  and no bend. Not compared with an iPhone.
+
+Blur added after the owner asked for "a little" (2026-11-24): a 1px Gaussian blur inside the
+filter, before the displacement (as the demo does), so the middle softens and the bend at the
+rim stays readable (`GLASS_BLUR` in `liquidGlass.ts`). Tried 0, 1, 2 and 3.5 on the Library list
+under the tab bar, Chromium, light, 3x: 0 left jagged slivers of text; 1 keeps mirrored letters
+at the rim but smooth; 2 turned the bend into streaks; 3.5 looked frosted and lost the bend.
+The "no blur" lines above describe the version before this one.
+
+## Squircle corners on iPhone (2026-11-24)
+
+On an iPhone the cards had plainly rounder corners than on Android: WebKit has no
+`corner-shape: squircle`, so it drew the circular radius. Now `corner-squircle` falls back to a
+`-webkit-mask-box-image` of a squircle-cornered square (superellipse, exponent 4) scaled to the
+radius token, with the circular `border-radius` zeroed so the mask is the shape (a mask can only
+remove pixels, and the squircle covers more than a circular corner).
+
+- Checked in Chromium by applying the shipped fallback rule (read from the built stylesheet) to
+  boxes of 156x108, 342x140, 300x300 (radius 32) and 342x214 (radius 40) and comparing with
+  `corner-shape: squircle` at 3x: 41 to 112 pixels differ (anti-aliasing at the edge), against
+  5,600 to 8,700 for the plain circular radius.
+- Not verified in WebKit itself: no WebKit can run on the build machine (missing system libraries,
+  no sudo). Whether iOS Safari draws `-webkit-mask-box-image` with an SVG data URL this way is
+  expected, not tested. Look at the Library cards on the phone.
+- Shapes with an outer shadow (sheets, alerts, menus, toasts) use `corner-squircle-native` and
+  stay circular in WebKit, since a mask would clip the shadow. A test fails if the mask is put on
+  a shape that has a `shadow-*` class.
+
+## Top scroll edge: solid at the top (2026-11-24)
+
+Owner screenshot from Android showed text scrolled under the status bar cut raw at the top edge,
+and the lighter fade (75% at the top) let 25% of the text run into the clock on iOS. The scroll
+edge layer (`PageHeader.styles.ts`) is now the page colour at 100% at the top edge, 55% at 45% of
+its height and clear at the bottom, with a solid `::before` exactly `env(safe-area-inset-top)`
+high. Checked in Chromium at 390px, light and dark, Library scrolled 420px: the top line fades out
+instead of being cut, the gradient reads `rgb(255,255,255) 0%, 0.55 at 45%, transparent 100%`
+(dark: black). Android Chrome gives an inset of 0, so only the gradient shows there.
+
+Not verified: the solid inset zone on an iPhone (Playwright always reports an inset of 0, the
+`::before` measured 0px), and how it looks on the Android phone. The Android status bar cannot be
+made transparent in a stable installed PWA: only `theme-color`, set to the page colour by
+`syncStatusBarColor()`. Not done yet: the inline script that sets `theme-color` before first paint,
+and an 8px (instead of 4px) gap above the navigation capsules.
+
+Revised the same day (owner: a faint seam was still visible at the cut): the scroll edge now goes
+100% at the top, 75% at `env(safe-area-inset-top)` (the cut under the status bar), 50% 28px below
+that, then clear at the bottom of the layer; the navigation capsules sit 8px below the inset
+(was 4px). Read back in Chromium at 390px (inset 0): `100% at 0px, 0.75 at 0px, 0.5 at 28px,
+transparent at 100%`, layer 84px high, capsule top at 8px, light and dark. On an inset of 0
+(Android) the layer simply starts at 75%. The iPhone case was only imitated by overriding the
+gradient with a 47px inset: no seam at the cut, nothing readable under the first 47px. Not
+checked on a real iPhone or on the Android phone.
+
+Correction to the paragraph above (owner: the seam got worse): with an inset of 0 (Android) the 100%
+and 75% stops met at 0px, so the layer began at 75% and a quarter of a cropped line showed at the
+edge. The 75% stop is now at `max(env(safe-area-inset-top), 12px)` and the 50% stop 28px after it.
+Read back in Chromium at 390px, light and dark: `100% at 0px, 75% at 12px, 50% at 40px, clear at
+84px`; contrast of the page text in the top 6px is 9/255 (light) and 0/255 (dark), so no line is
+cropped visible at the edge. On an iPhone the 75% stop sits at the inset. Not checked on a phone.
+
+Smoother again (owner screenshot, Android, grid layout: the cover images still showed a line at the
+cut): the scroll edge is now an S-curve (smoothstep, 9 stops) instead of three linear pieces: 100%
+from the top to `max(env(safe-area-inset-top), 6px)`, then 96, 84, 68, 50, 32, 16, 4, 0% over the rest
+of the layer, so the fade starts and ends flat. Read back in Chromium at 390px, light and dark; the
+Library grid scrolled 330px shows no cover edge at the top, the covers appear gradually. Not checked
+on the phone. The screenshot was taken at 2:32 WIB, about four minutes after the previous build,
+so it may still have been the build with the 75% start: an installed PWA keeps running its old
+bundle until it is closed and opened again.
+
+Capsules lower on Android (owner): navbar top padding is `max(env(safe-area-inset-top) + 8px, 16px)`
+(was inset + 8px, before that inset + 4px). On Android (inset 0) the capsules sit 16px from the top;
+on an iPhone they stay 8px under the status bar. Read back in Chromium at 390px: capsule top 16px,
+bottom 60px, bar 64px high, large title at 68px (each page moves 8px down). Not checked on a phone.
+
+## Bookmark cards on the phone: one soft card with elevation (2026-11-24)
+
+The Library's Card and Grid layouts and the Home Inbox now draw each bookmark as one card (owner: "bagi dua":
+cover on top, title and host below). Fill `bg-card`: `#f7f7f8` light, `#121214` dark (was `#f2f2f2`/`#1c1c1e` in the
+mockup). Elevation is iOS-like: a three-layer soft shadow in light, a lighter fill plus a 1px top light in dark
+(a shadow barely shows on black). No border. Two layers: the frame (squircle by `corner-shape`, plus the shadow) and
+a surface inside it (fill, clip, the squircle as a mask for WebKit), because a mask clips an outer shadow.
+Read back in Chromium at 390px, light and dark: frame radius 32px, squircle, surface `rgb(247,247,248)` /
+`rgb(18,18,20)`, `overflow: hidden`, cover radius 0 (the surface rounds its top corners); the shadow is not clipped
+in the Home rail (it carries padding for it). Mockup: `docs/mockups/card-layouts.html`.
+
+Not verified: WebKit (the mask path); a long host still truncates in the two-column Grid ("lab.thethinker.de…").
+The visual baseline for the phone is out of date again.

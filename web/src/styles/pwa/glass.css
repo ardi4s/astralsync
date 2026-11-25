@@ -68,6 +68,26 @@
   }
 }
 
+/*
+ * The floating chrome that stays clear: the navigation-bar capsules, the tab bar (and its
+ * compact form) and the round Search button. The same fill and blur whether or not the lens
+ * draws (refraction.css only adds the bend), so an engine without the lens still gets clear
+ * glass instead of the dense frosted `glass-chrome` it used to fall back to.
+ */
+@utility glass-floating {
+  background: var(--material-glass-clear);
+  -webkit-backdrop-filter: var(--glass-blur-clear);
+  backdrop-filter: var(--glass-blur-clear);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--color-surface);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* Pull-to-refresh badge and other small floating controls. */
 @utility glass-float {
   background: var(--material-glass-chrome);

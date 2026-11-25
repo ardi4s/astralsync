@@ -1,27 +1,24 @@
 import { cva } from "class-variance-authority";
 
 /**
- * List layout. On the web a flat list under a hairline; on the PWA one glass
- * group whose rows sit transparent inside it (no nested blur) and whose title
- * link is stretched over the whole row, so a tap anywhere opens the bookmark.
- * The menu and the checkbox sit above that link (`z-1`).
+ * List layout. On the web a flat list under a hairline; on the PWA flat rows
+ * with no rules, each a rounded press target whose title link is stretched over
+ * the whole row, so a tap anywhere opens the bookmark. The menu and the checkbox
+ * sit above that link (`z-1`).
  *
- * `SwipeRow` marks itself `data-swipe-row`; the hairline between swiping rows
- * is a sibling rule on the list.
+ * `SwipeRow` marks itself `data-swipe-row`.
  */
 export const list = cva([
-  "grid border-t border-solid border-t-border",
-  "pwa:overflow-hidden pwa:rounded-lg pwa:border pwa:border-glass-edge pwa:glass-card pwa:shadow-glass-card",
-  "pwa:[&>[data-swipe-row]+[data-swipe-row]]:border-t pwa:[&>[data-swipe-row]+[data-swipe-row]]:border-t-border-subtle",
+  "grid web:border-t web:border-solid web:border-t-border",
 ]);
 
 export const item = cva(
   [
-    "flex items-start gap-3 border-b border-solid border-b-border-subtle py-3",
+    "flex items-start gap-3 web:border-b web:border-solid web:border-b-border-subtle py-3",
     "web:data-[selected=true]:-mx-2 web:data-[selected=true]:bg-bg-subtle web:data-[selected=true]:px-2",
     "web:transition-[background-color,border-color] web:duration-(--duration-state) web:ease-standard web:motion-reduce:transition-none",
-    "pwa:relative pwa:min-h-14 pwa:items-center pwa:bg-transparent pwa:px-4",
-    "pwa:data-[selected=true]:not-active:bg-ios-fill-tertiary",
+    "pwa:relative pwa:min-h-16 pwa:items-center pwa:rounded-cover pwa:corner-squircle pwa:bg-transparent pwa:px-3",
+    "pwa:data-[selected=true]:not-active:bg-primary-tint",
     // Pressing a row highlights it; it never scales.
     "pwa:[-webkit-tap-highlight-color:transparent] pwa:[transition:background-color_120ms_var(--ease-out)] pwa:active:bg-hover",
   ],

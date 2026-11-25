@@ -3,6 +3,7 @@ import { forwardRef } from "react";
 import { Link } from "react-router-dom";
 import { cn } from "../../../lib/cn";
 import { usePress } from "../../../lib/usePress";
+import { PushLink } from "../PushLink";
 import { pressable } from "./Pressable.styles";
 
 /** A `<button>` that scales down while pressed on the phone layout (usePress). */
@@ -35,4 +36,12 @@ export function PressLink({ className, ...props }: React.ComponentProps<typeof M
 export function PressArticle({ className, ...props }: HTMLMotionProps<"article">) {
   const press = usePress();
   return <motion.article className={cn(pressable(), className)} {...press} {...props} />;
+}
+
+const MotionPushLink = motion.create(PushLink);
+
+/** A link that plays the phone push transition and scales down while pressed. */
+export function PressPushLink({ className, ...props }: React.ComponentProps<typeof MotionPushLink>) {
+  const press = usePress();
+  return <MotionPushLink className={cn(pressable(), className)} {...press} {...props} />;
 }

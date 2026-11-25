@@ -1,58 +1,70 @@
-import { MonitorSmartphone, Search, Settings } from "lucide-react";
-import { Navigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { Navigate, useNavigate } from "react-router-dom";
+import { IconRows, type IconRow } from "../components/app/IconRows";
 import { PageHeader } from "../components/app/PageHeader";
-import { InsetList, InsetListRow } from "../components/ui/InsetList";
-import { status, statusDot } from "../components/ui/StatusDot/StatusDot.styles";
-import { mono } from "../components/settings/SettingsSection";
+import { Button } from "../components/ui/Button";
+import { SegmentedControl } from "../components/ui/SegmentedControl";
+import { getOverview } from "../lib/api";
+import { useAuth, useTheme, type Theme } from "../lib/auth";
+import { formatNumber } from "../lib/format";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
-import { more } from "./MorePage.styles";
+import { appearance, heading, more, signOut } from "./MorePage.styles";
 
-const VERSION = "0.1.0";
+const THEMES: Array<{ value: Theme; label: string }> = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
 /** Mobile-only destination for everything that is not a tab. On desktop the sidebar has these. */
 export function MorePage() {
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
+  const { theme, setTheme } = useTheme();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const overview = useQuery({ queryKey: ["overview"], queryFn: getOverview, enabled: mobile });
   if (!mobile) return <Navigate to="/" replace />;
+
+  const browsers = overview.data?.counts.devices;
+  const items: IconRow[] = [
+    {
+      to: "/devices",
+      kind: "devices",
+      title: "Devices",
+      subtitle: browsers === undefined ? undefined : `${formatNumber(browsers)} ${browsers === 1 ? "browser" : "browsers"} paired`,
+    },
+    { to: "/bookmarks?deleted=1", kind: "deleted", title: "Recently deleted", subtitle: "Kept for 90 days" },
+    { to: "/settings", kind: "settings", title: "Settings", subtitle: "Share target and bookmarklet" },
+  ];
+
+  async function handleLogout() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
 
   return (
     <>
       <PageHeader title="More" />
       <div className={more()}>
-        <InsetList aria-label="Destinations">
-          <InsetListRow
-            to="/search"
-            leading={<Search size={18} aria-hidden="true" />}
-            title="Search"
-          />
-          <InsetListRow
-            to="/devices"
-            leading={<MonitorSmartphone size={18} aria-hidden="true" />}
-            title="Devices"
-          />
-          <InsetListRow
-            to="/settings"
-            leading={<Settings size={18} aria-hidden="true" />}
-            title="Settings"
-          />
-        </InsetList>
+        <IconRows label="Destinations" items={items} />
 
-        <InsetList aria-label="About">
-          <InsetListRow
-            title="Sync"
-            trailing={
-              <span className={status()}>
-                <span className={statusDot({ online: true })} />
-                Sync healthy
-              </span>
-            }
+        <section className={appearance()} aria-label="Appearance">
+          <h2 className={heading()}>Appearance</h2>
+          <SegmentedControl
+            className="pwa:w-full"
+            label="Theme"
+            value={theme}
+            onChange={(value) => setTheme(value)}
+            options={THEMES}
           />
-          <InsetListRow
-            title="Version"
-            trailing={<span className={mono()}>{VERSION}</span>}
-          />
-        </InsetList>
+        </section>
+
+        <div className={signOut()}>
+          <Button variant="secondary" size="lg" onClick={handleLogout}>
+            Sign out
+          </Button>
+        </div>
       </div>
     </>
   );
 }
-

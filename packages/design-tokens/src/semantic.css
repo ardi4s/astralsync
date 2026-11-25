@@ -9,6 +9,10 @@
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
+  /* Phone only (≤960px): large titles and section titles. Desktop never uses them,
+     so density.css does not shift them. */
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800;
 
   --color-bg: var(--geist-background-100);
   --color-bg-subtle: var(--geist-background-200);

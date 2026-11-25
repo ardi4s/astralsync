@@ -4,10 +4,10 @@ import { emptyPanel, errorAlert, loadingRow } from "./StateViews.styles";
 const classes = (value: string) => value.split(/\s+/);
 
 describe("state view styles", () => {
-  it("makes the empty panel a card on the PWA only", () => {
+  it("makes the empty panel a bordered card on the web only", () => {
     const panel = classes(emptyPanel());
-    expect(panel).toEqual(expect.arrayContaining(["bg-surface", "pwa:glass-card", "pwa:border-glass-edge"]));
-    expect(panel).not.toContain("glass-card");
+    expect(panel).toEqual(expect.arrayContaining(["web:bg-surface", "web:border", "web:rounded-md"]));
+    expect(panel.some((name) => name.includes("glass"))).toBe(false);
   });
 
   it("colors the error alert from danger tokens", () => {

@@ -1,7 +1,8 @@
 import { ChevronLeft } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
+import { isScrolled } from "../../../lib/tabBarScroll";
 import { BAR_TITLE_RANGE, LARGE_TITLE_RANGE, scrollEdgeOpacity } from "../../../lib/motion";
 import { NavBarButton } from "../../ui/NavBarButton";
 import {
@@ -24,8 +25,8 @@ type PageHeaderProps = {
   title: string;
   description?: string;
   actions?: ReactNode;
-  /** Mobile only. Short line under the large title, such as a count. */
-  subtitle?: string;
+  /** Mobile only. Short line under the large title, such as a count or a sync status. */
+  subtitle?: ReactNode;
   /** Mobile only. Left slot of the navigation bar. Overrides the back button. */
   navLeading?: ReactNode;
   /** Mobile only. Right slot of the navigation bar. Use `NavBarButton` / `ActionMenu` with `trigger`. */
@@ -36,6 +37,8 @@ type PageHeaderProps = {
   backTo?: string;
   /** Mobile only. Text next to the back chevron. Defaults to "Back". */
   backLabel?: string;
+  /** Mobile only. Navigation bar only: no large title (the page draws its own heading, as the Detail screen does). */
+  bare?: boolean;
 };
 
 /**
@@ -53,6 +56,7 @@ export function PageHeader({
   search,
   backTo,
   backLabel,
+  bare,
 }: PageHeaderProps) {
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
 
@@ -73,6 +77,7 @@ export function PageHeader({
       title={title}
       subtitle={subtitle}
       search={search}
+      bare={bare}
       leading={
         navLeading ??
         (backTo ? (
@@ -89,16 +94,18 @@ export function PageHeader({
 
 type MobileHeaderProps = {
   title: string;
-  subtitle?: string;
+  subtitle?: ReactNode;
   search?: ReactNode;
   leading: ReactNode;
   trailing: ReactNode;
+  bare?: boolean;
 };
 
-function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHeaderProps) {
+function MobileHeader({ title, subtitle, search, leading, trailing, bare }: MobileHeaderProps) {
   const barRef = useRef<HTMLDivElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   // Scroll-linked, like UIKit: the large title fades and shrinks towards its
   // leading edge over the first 56 px, the bar title fades and rises in from
   // 28 to 64 px. Reduced motion keeps the fades and drops the movement.
@@ -110,9 +117,12 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
   const barY = useTransform(scrollY, BAR_TITLE_RANGE, [6, 0]);
   // The blur and tint layer under the status bar and bar fades in as content scrolls under it.
   const edgeOpacity = useTransform(scrollY, (y) => scrollEdgeOpacity(y));
+  // Once content is under the capsules their shadow deepens, as the tab bar's does.
+  useMotionValueEvent(scrollY, "change", (y) => setScrolled(isScrolled(y)));
 
   // The small title shows only once the large one has scrolled under the bar.
   useEffect(() => {
+    if (bare) return;
     const heading = titleRef.current;
     const bar = barRef.current;
     if (!heading || !bar || typeof IntersectionObserver === "undefined") return;
@@ -124,23 +134,23 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
     );
     observer.observe(heading);
     return () => observer.disconnect();
-  }, []);
+  }, [bare]);
 
   return (
     <>
       <div ref={barRef} className={navbar()} data-navbar="" data-collapsed={collapsed ? "true" : "false"}>
         <motion.div className={scrollEdge()} aria-hidden="true" data-scroll-edge="" style={{ opacity: edgeOpacity }} />
-        <div className={navbarSide({ side: "start" })} data-navbar-side="" data-glass="nav-side">{leading}</div>
+        <div className={navbarSide({ side: "start" })} data-navbar-side="" data-glass="nav-side" data-scrolled={scrolled}>{leading}</div>
         <motion.span
           className={navbarTitle()}
           aria-hidden="true"
           style={{ opacity: barOpacity, y: reduced ? 0 : barY }}
         >
-          {title}
+          {bare ? "" : title}
         </motion.span>
-        <div className={navbarSide({ side: "end" })} data-navbar-side="" data-glass="nav-side">{trailing}</div>
+        <div className={navbarSide({ side: "end" })} data-navbar-side="" data-glass="nav-side" data-scrolled={scrolled}>{trailing}</div>
       </div>
-      <header className={largeHeader()}>
+      {bare ? null : <header className={largeHeader()}>
         <motion.h1
           ref={titleRef}
           className={largeTitle()}
@@ -148,9 +158,9 @@ function MobileHeader({ title, subtitle, search, leading, trailing }: MobileHead
         >
           {title}
         </motion.h1>
-        {subtitle ? <p className={subtitleClass()}>{subtitle}</p> : null}
+        {subtitle ? <div className={subtitleClass()}>{subtitle}</div> : null}
         {search ? <div className={searchClass()}>{search}</div> : null}
-      </header>
+      </header>}
     </>
   );
 }

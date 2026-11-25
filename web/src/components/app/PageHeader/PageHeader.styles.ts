@@ -25,37 +25,44 @@ export const largeHeader = cva(
   "grid grid-cols-[minmax(0,1fr)] flex-wrap items-start justify-between gap-1 pt-1 pb-3",
 );
 
-export const largeTitle = cva("text-heading-32 font-semibold");
+/** Phone hierarchy: Geist at 40px and weight 800, tight tracking (tokens: phone-title). */
+export const largeTitle = cva("text-phone-title font-heavy");
 
 export const subtitle = cva("text-[14px]/[20px] text-text-secondary tabular-nums");
 
 export const search = cva("mt-2 pwa:[&_svg]:text-text-secondary");
 
+/**
+ * The bar's top padding: 8px under the status bar where the page is drawn under it (iOS, the inset is
+ * its height), and at least 16px where the viewport starts below the status bar (Android, inset 0), so
+ * the capsules do not sit hard against it.
+ */
 export const navbar = cva([
-  "sticky top-0 z-(--z-sticky) isolate grid min-h-[calc(44px+var(--space-2)+env(safe-area-inset-top))] select-none",
+  "sticky top-0 z-(--z-sticky) isolate grid min-h-[calc(44px+var(--space-4)+var(--space-1))] select-none",
   "grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-2",
   "[margin-inline:calc(-1*var(--as-gutter-start))_calc(-1*var(--as-gutter-end))]",
   "[border-bottom:0] bg-transparent",
-  "pt-[calc(env(safe-area-inset-top)+var(--space-1))] pr-[calc(var(--as-gutter-end)-var(--space-2))] pb-1 pl-[calc(var(--as-gutter-start)-var(--space-2))]",
+  "pt-[max(calc(env(safe-area-inset-top)+var(--space-2)),var(--space-4))] pr-[calc(var(--as-gutter-end)-var(--space-2))] pb-1 pl-[calc(var(--as-gutter-start)-var(--space-2))]",
 ]);
 
 /**
- * Scroll edge (iOS 26 style). One layer behind the bar, from the very top of the
- * screen (the bar's padding already covers the status-bar inset) to 28px below
- * the bar. It is transparent at scroll 0 and fades in with the scroll position
- * (PageHeader sets `opacity` from `scrollEdgeOpacity`). The bottom 44px (the
- * last 16px of the bar plus the 28px below it) dissolve through a mask, so
- * there is no hard edge. Fallbacks (no backdrop-filter, reduced transparency,
- * `html.as-glass-lite`): a solid page-background fill, same fade, no blur.
+ * Scroll edge (iOS 26 style). One layer behind the bar, from the very top of the screen to 28px
+ * below the bar. It is transparent at scroll 0 and fades in with the scroll position (PageHeader
+ * sets `opacity` from `scrollEdgeOpacity`). It is the page colour, with no blur and no glass: the
+ * capsules over it are clear glass that bends what is under them, and a blurred strip would hide that.
+ *
+ * The fade is an S-curve (smoothstep, 9 stops) so it has no kink where one linear piece meets the
+ * next, which read as a seam between the status bar and the app:
+ *   - 100% from the very top to C = max(env(safe-area-inset-top), 6px): the status bar where iOS draws
+ *     the page under it, and a short hold on Android, where the viewport starts below the bar and
+ *     crops whatever scrolls past its edge;
+ *   - then 1 - (3t^2 - 2t^3) of the page colour down to clear at the bottom of the layer, t going
+ *     from 0 at C to 1 at the bottom. It starts and ends flat, so neither end shows an edge.
+ * Roughly 100% at the top, 73% under the middle of a capsule, 50% half-way, 0% at the bottom.
  */
 export const scrollEdge = cva([
-  "pointer-events-none absolute -z-1 [inset:0_0_-28px] bg-glass-thick",
-  "[-webkit-backdrop-filter:var(--glass-blur-chrome)] [backdrop-filter:var(--glass-blur-chrome)]",
-  "[-webkit-mask-image:linear-gradient(to_bottom,black_calc(100%-44px),transparent)]",
-  "[mask-image:linear-gradient(to_bottom,black_calc(100%-44px),transparent)]",
-  "no-backdrop:bg-bg reduced-transparency:bg-bg glass-lite:bg-bg",
-  "reduced-transparency:[-webkit-backdrop-filter:none] reduced-transparency:[backdrop-filter:none]",
-  "glass-lite:[-webkit-backdrop-filter:none] glass-lite:[backdrop-filter:none]",
+  "pointer-events-none absolute -z-1 [inset:0_0_-28px]",
+  "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_max(env(safe-area-inset-top),6px),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.125_+_87.5%),transparent_100%)]",
 ]);
 
 export const navbarTitle = cva(
@@ -68,8 +75,13 @@ export const navbarTitle = cva(
 export const navbarSide = cva(
   [
     "flex w-max max-w-full min-w-0 items-center gap-1",
-    "not-empty:min-h-11 not-empty:gap-0 not-empty:rounded-full not-empty:px-1",
-    "not-empty:glass-chrome not-empty:border not-empty:border-solid not-empty:border-glass-edge not-empty:shadow-glass",
+    "not-empty:relative not-empty:min-h-11 not-empty:gap-0 not-empty:rounded-full not-empty:px-1",
+    // The same material as the tab bar and the Search button (components/app/FloatingGlass),
+    // written with `not-empty:` because the slot is empty until a page fills it. A test keeps them equal.
+    "not-empty:glass-floating not-empty:border not-empty:border-solid not-empty:border-glass-edge not-empty:shadow-float",
+    "not-empty:after:pointer-events-none not-empty:after:absolute not-empty:after:inset-0 not-empty:after:-z-1 not-empty:after:rounded-[inherit] not-empty:after:content-['']",
+    "not-empty:after:opacity-0 not-empty:after:shadow-float-deep not-empty:after:transition-opacity not-empty:after:duration-(--duration-overlay) not-empty:after:ease-standard",
+    "motion-reduce:not-empty:after:transition-none not-empty:data-[scrolled=true]:after:opacity-100",
   ],
   {
     variants: {

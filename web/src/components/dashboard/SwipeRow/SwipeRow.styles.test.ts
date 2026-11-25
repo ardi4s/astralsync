@@ -15,7 +15,7 @@ describe("swipe row styles", () => {
   it("the action layers default to neutral and danger, with green and red tones", () => {
     expect(classes(swipeLayer({ side: "edit" }))).toContain("bg-bg-subtle");
     expect(classes(swipeLayer({ side: "delete", tone: "danger" }))).toContain("bg-danger-bg");
-    expect(classes(swipeLayer({ side: "edit", tone: "green" }))).toContain("bg-ios-green");
-    expect(classes(swipeLayer({ side: "delete", tone: "red" }))).toContain("bg-ios-red");
+    expect(classes(swipeLayer({ side: "edit", tone: "green" }))).toContain("bg-live");
+    expect(classes(swipeLayer({ side: "delete", tone: "red" }))).toContain("bg-danger");
   });
 });

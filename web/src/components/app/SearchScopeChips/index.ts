@@ -1,0 +1,1 @@
+export { SearchScopeChips } from "./SearchScopeChips";

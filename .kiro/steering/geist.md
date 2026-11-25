@@ -27,6 +27,16 @@ nor arbitrary color values.
   dark mode). No purple gradients, glows, gradient text, or horror palette.
 - Backgrounds are black/white with gray surfaces. Borders are hairlines, not
   heavy dividers.
+- **Phone palette (≤960px, owner decision 2026-11-24).** Pages are pure white
+  and pure black. Colour lives only in components, as fills with a paired `on-*`
+  colour on top, never as text or icon colour: blue (`phone-blue`, Apple
+  systemBlue) for actions, links and the selected tab; yellow (`phone-yellow`)
+  for what needs a look, such as the Inbox badge and the selected filter; green
+  (`phone-green`) for data moving between planes, such as Synced and Promote;
+  red only for delete. Link text uses `phone-blue-text`, which reaches 4.5:1.
+  White on the `phone-blue` fill is about 4.0:1 in light and 3.7:1 in dark, so
+  button labels stay 16px or larger at weight 600 or more
+  (`phonePalette.test.ts` holds the budget). No gradients, no tinted pages.
 
 ## Type
 
@@ -41,6 +51,15 @@ nor arbitrary color values.
   literal weights.)
 - Do not introduce a serif or display face. Do not use all-caps tracked labels
   beyond the small kicker scale.
+- **Phone hierarchy (≤960px, owner decision 2026-11-24: Geist only, no display
+  face).** Flat type is the failure to avoid, so the phone leans on contrast of
+  weight and size inside one family. Roles in `tokens.json`: `phone-title` 40/40
+  at 800, `phone-detail` 32/34 at 800, `phone-section` 22/26 at 700,
+  `phone-row` 16/21 at 600, `phone-copy` 17/26 at 400, `phone-meta` 13/18 at 400,
+  and `phone-stat` (Geist Mono, 34/36 at 500, tabular) for the stat row. Weights
+  700 and 800 exist only on the phone (`font-bold`, `font-heavy`); desktop does
+  not use them. Hosts, URLs, times and counts are Geist Mono. Do not set every
+  secondary line in the same grey: meta is `text-text-secondary`, hosts are mono.
 - Numbers in stats and tables use tabular figures.
 
 ## Space and shape
@@ -48,20 +67,49 @@ nor arbitrary color values.
 - Spacing uses `--space-*`; no arbitrary gaps when a token exists.
 - Radii use `--radius-sm/md/lg/full`; controls are 6–8px, cards 10–12px.
 - Cards are flat with a 1px border. Shadows only for dialogs/popovers.
-- **Mobile (≤960px) uses the iOS glass system (owner-approved 2026-11-22);
-  desktop (≥961px) stays Geist and flat.** On mobile: iOS system colors
-  (systemBlue tint, systemGreen/Red for actions), glass on cards, grouped lists,
-  chips, sheets, navigation bar and tab bar, and a soft ambient cover backdrop
-  behind content. Written as `pwa:` utilities next to the `web:` ones in each
-  component's `*.styles.ts` (owner decision 2026-11-23: one markup, two styles).
-  Use only `--material-glass-*`, `--glass-*` and `--shadow-glass` tokens through
-  the `glass-*` utilities in `web/src/styles/pwa/`; no raw colors. Every glass
-  utility needs a solid fallback for no `backdrop-filter` and
-  `prefers-reduced-transparency`, and `html.as-glass-lite` must downgrade blur.
-  Motion is spring-based through the `motion` library (`web/src/lib/motion.ts`
-  presets), interruptible, and only animates `transform` and `opacity`; reduced
-  motion becomes a crossfade.
-- Tables use 1px separators, generous row height, and no zebra stripes.
+- **Mobile (≤960px) is a floating-glass system (owner-approved 2026-11-22,
+  reworked 2026-11-24); desktop (≥961px) stays Geist and flat.** The reference is
+  `docs/mockups/phone-screens-full.html`. Rules:
+  - Two layers. Content (rows, folders) is flat on the page: no glass, **no hairlines
+    or table rules** between rows, in the stat row or in forms. The one exception is the
+    bookmark card (Library Card and Grid layouts, the Home Inbox): one soft filled squircle
+    (`bg-card`, barely off the page colour) with the cover flush on top and the title and
+    host below, lifted by an iOS-style shadow (`shadow-card`), never a border. It is built
+    in two layers (`web/src/components/library/CardSurface`) because a WebKit mask clips an
+    outer shadow. Spacing and the scroll-edge blur separate things.
+  - Only the functional layer floats and is glass: navigation-bar capsules, the
+    tab bar with its separate search circle, the selection toolbar, sheets, menus,
+    alerts and toasts. Never glass on glass.
+  - Every control is a capsule (`rounded-full`): buttons, chips, badges, fields,
+    segmented controls. Large shapes use the radius scale: cover 24 to 40, sheet
+    56, device 64, with corners concentric to the one outside. Large shapes are
+    squircles on every phone (the owner prefers the Android look on iPhone too): `corner-squircle`
+    is `corner-shape: squircle` in Chromium and, in WebKit, a 9-slice mask of a squircle-cornered
+    square with the circular radius zeroed (`web/src/styles/pwa/shape.css`). A mask clips outer
+    shadows, so shapes with a shadow (sheets, menus, toasts) use `corner-squircle-native`, which is
+    still a plain radius in WebKit. Never on a capsule (it turns a 999px radius into a rounded square).
+  - Floating means inset from the screen edge, layered shadow that deepens once
+    content scrolls under it, and the tab bar minimises to its active tab when
+    scrolling down. Chrome fades in with `transform` and `opacity` only.
+  - The navigation-bar capsules, the tab bar (and its compact form) and the round Search
+    button are one material, not four lookalikes: they share the classes in
+    `web/src/components/app/FloatingGlass/FloatingGlass.styles.ts` (glass fill, glass edge,
+    `shadow-float`, and the deeper shadow once content scrolls under). Do not give one of
+    them its own fill or shadow; `FloatingGlass.styles.test.ts` fails if they drift. The lens
+    refraction is the same for all four too: the physical lens in `web/src/lib/liquidGlass.ts`
+    (Snell's law, specular rim, a 1px blur before the bend, scale ratio 0.5). The selection toolbar and menus keep a
+    gentler lens and a denser fill because they hold text.
+  - Use `--material-glass-*`, `--glass-*` and `--shadow-glass` tokens through the
+    `glass-*` utilities in `web/src/styles/pwa/`; no raw colors. Every glass
+    utility needs a solid fallback for no `backdrop-filter` and
+    `prefers-reduced-transparency`, and `html.as-glass-lite` must downgrade blur.
+    The lens refraction is Chromium-only and falls back to plain blur elsewhere.
+  - Written as `pwa:` utilities next to the `web:` ones in each component's
+    `*.styles.ts` (one markup, two styles). Motion is spring-based through the
+    `motion` library (`web/src/lib/motion.ts`), interruptible, and only animates
+    `transform` and `opacity`; reduced motion becomes a crossfade.
+- Tables (desktop) use 1px separators, generous row height, and no zebra stripes.
+  The phone has no rules at all (see above).
 
 ## The stitched seam
 

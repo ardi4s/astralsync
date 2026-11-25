@@ -112,6 +112,10 @@ export async function getBookmarks(params: GetBookmarksParams): Promise<Bookmark
   return request<BookmarkListResponse>(`/api/bookmarks${suffix}`);
 }
 
+export async function getBookmark(id: string): Promise<{ bookmark: import("./types").Bookmark }> {
+  return request<{ bookmark: import("./types").Bookmark }>(`/api/bookmarks/${encodeURIComponent(id)}`);
+}
+
 export async function updateBookmark(id: string, input: UpdateBookmarkInput): Promise<{ bookmark: import("./types").Bookmark }> {
   return mutation<{ bookmark: import("./types").Bookmark }>(`/api/bookmarks/${encodeURIComponent(id)}`, {
     method: "PATCH",

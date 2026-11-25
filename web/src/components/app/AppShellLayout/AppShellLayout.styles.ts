@@ -5,8 +5,8 @@ import { cva } from "class-variance-authority";
  * and the `<main>` content area.
  *
  * Web (≥961px): a full-width grid; the sidebar column closes to 0 when
- * `data-sidebar="collapsed"`. PWA (≤960px): one column, transparent so the
- * ambient backdrop shows through, and the content clears the floating tab bar
+ * `data-sidebar="collapsed"`. PWA (≤960px): one column on the plain page colour
+ * (pure white or black), and the content clears the floating tab bar
  * (`--as-glass-bar`, `--as-glass-gap`, pwa/shell.css).
  *
  * `--as-gutter-start/end` are read by the navigation bar (PageHeader) and by
@@ -21,10 +21,10 @@ export const shell = cva([
   "mx-auto grid min-h-dvh max-w-(--app-max) grid-cols-[var(--sidebar-width)_minmax(0,1fr)] bg-bg",
   "web:max-w-none web:[transition:grid-template-columns_var(--duration-popover)_var(--ease-standard)]",
   "web:data-[sidebar=collapsed]:grid-cols-[0_minmax(0,1fr)] web:motion-reduce:transition-none",
-  "pwa:grid-cols-[minmax(0,1fr)] pwa:bg-transparent",
+  "pwa:grid-cols-[minmax(0,1fr)]",
 ]);
 
-export const main = cva("min-w-0 bg-bg pwa:bg-transparent");
+export const main = cva("min-w-0 bg-bg");
 
 export const page = cva([
   "mx-auto w-full max-w-(--content-max) px-(--page-gutter-desktop) pt-8 pb-16 web:max-w-none",

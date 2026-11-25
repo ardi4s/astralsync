@@ -8,4 +8,5 @@ import { cva } from "class-variance-authority";
 export const quietLink = cva([
   "inline-flex items-center gap-[6px] text-text-secondary no-underline",
   "underline-offset-2 decoration-1 hover:text-text hover:underline",
+  "pwa:font-medium pwa:text-link pwa:hover:text-link pwa:hover:no-underline",
 ]);

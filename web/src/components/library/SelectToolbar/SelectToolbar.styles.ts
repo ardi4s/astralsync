@@ -10,13 +10,13 @@ import { cva } from "class-variance-authority";
 export const selectToolbar = cva([
   "fixed right-(--as-glass-inset-end) bottom-(--as-glass-gap) left-(--as-glass-inset) z-[calc(var(--z-sticky)+1)]",
   "flex h-(--as-glass-bar) items-center justify-center rounded-full border border-solid border-glass-edge px-2 py-0",
-  "glass-chrome shadow-glass",
+  "glass-chrome shadow-float",
   "coarse:[body:has(input:focus,textarea:focus,select:focus)_&]:hidden",
 ]);
 
 /** Delete fades while pressed, like a bar button. */
 export const selectToolbarButton = cva([
-  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border-none bg-transparent px-4",
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-none bg-transparent px-5",
   "text-[15px] font-[500] text-danger-text tabular-nums",
   "focus-visible:[outline:none] focus-visible:shadow-focus",
   "disabled:pointer-events-none disabled:cursor-default disabled:text-text-muted",

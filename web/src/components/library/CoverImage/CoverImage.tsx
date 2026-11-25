@@ -1,5 +1,6 @@
 import { Bookmark } from "lucide-react";
 import { useState } from "react";
+import { PushLink } from "../../ui/PushLink";
 import { cover, coverLink } from "./CoverImage.styles";
 
 export function CoverImage({
@@ -44,7 +45,10 @@ export function CoverLink({
   mobile,
   shape,
   vt,
+  detailTo,
 }: {
+  /** Phone: open the Detail screen instead of the site. */
+  detailTo?: string;
   url: string;
   coverUrl: string;
   title: string;
@@ -53,6 +57,21 @@ export function CoverLink({
   vt: string;
 }) {
   if (mobile && !coverUrl) return null;
+  if (detailTo) {
+    return (
+      <PushLink
+        to={detailTo}
+        direction="forward"
+        className={coverLink()}
+        data-vt={vt}
+        data-vt-class="bm-cover"
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        <CoverImage url={coverUrl} title={title} shape={shape} compact={mobile} />
+      </PushLink>
+    );
+  }
   return (
     <a
       href={url}

@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Outlet } from "react-router-dom";
 import { useSidebar } from "../../../lib/sidebar";
 import { COARSE_QUERY, MOBILE_SHELL_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
-import { AmbientBackdrop } from "../AmbientBackdrop";
+import { FolderClipDefs } from "../FolderIcon";
 import { GlassFilterDefs } from "../GlassFilterDefs";
 import { BottomNav } from "../BottomNav";
 import { CommandPalette } from "../CommandPalette";
@@ -23,8 +23,8 @@ export function AppShellLayout() {
 
   return (
     <>
-      {mobile ? <AmbientBackdrop /> : null}
       {mobile ? <GlassFilterDefs /> : null}
+      {mobile ? <FolderClipDefs /> : null}
       <NavTransitionHost />
       <a className={skipLink()} href="#main">
         Skip to content

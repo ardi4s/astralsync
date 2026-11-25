@@ -3,7 +3,9 @@ import { hostname } from "../../../lib/format";
 import { morphName } from "../../../lib/layoutMorph";
 import type { Bookmark } from "../../../lib/types";
 import { PressArticle } from "../../ui/Pressable";
+import { CardSurface } from "../CardSurface";
 import { CoverLink } from "../CoverImage";
+import { TitleLink } from "../TitleLink";
 import { Favicon } from "../Favicon";
 import { SelectBox } from "../SelectBox";
 import { TagList } from "../TagList";
@@ -33,50 +35,51 @@ export function BookmarkCards({ bookmarks, mobile, selectMode, selected, onToggl
           data-vt={morphName("bm", bookmark.id)}
           onClick={(event) => onTap(event, bookmark.id)}
         >
-          {selectMode && (
-            <SelectBox
-              kind="chip"
-              checked={selected.has(bookmark.id)}
-              title={bookmark.title}
-              onChange={() => onToggle(bookmark.id)}
-              vt={morphName("bmx", bookmark.id)}
-            />
-          )}
-          <CoverLink
-            url={bookmark.url}
-            coverUrl={bookmark.coverUrl}
-            title={bookmark.title}
-            mobile={mobile}
-            shape="card"
-            vt={morphName("bmc", bookmark.id)}
-          />
-          <div className={body({ bare: mobile && !bookmark.coverUrl, selecting: selectMode })}>
-            <div className={header()}>
-              <Favicon url={bookmark.faviconUrl} size={14} vt={morphName("bmi", bookmark.id)} />
-              <span className={domain()} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
-                {hostname(bookmark.url)}
-              </span>
-            </div>
-            <a
-              data-vt={morphName("bmt", bookmark.id)}
-              data-vt-class="bm-text"
-              className={title()}
-              href={bookmark.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {bookmark.title}
-            </a>
-            {bookmark.description && (
-              <p className={description()} data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">
-                {bookmark.description}
-              </p>
+          <CardSurface>
+            {selectMode && (
+              <SelectBox
+                kind="chip"
+                checked={selected.has(bookmark.id)}
+                title={bookmark.title}
+                onChange={() => onToggle(bookmark.id)}
+                vt={morphName("bmx", bookmark.id)}
+              />
             )}
-            <div className={footer()}>
-              <TagList tags={bookmark.tags} limit={2} vt={morphName("bmg", bookmark.id)} />
+            <CoverLink
+              url={bookmark.url}
+              coverUrl={bookmark.coverUrl}
+              title={bookmark.title}
+              mobile={mobile}
+              detailTo={mobile ? `/bookmarks/${encodeURIComponent(bookmark.id)}` : undefined}
+              shape="card"
+              vt={morphName("bmc", bookmark.id)}
+            />
+            <div className={body({ bare: mobile && !bookmark.coverUrl, selecting: selectMode })}>
+              <div className={header()}>
+                <Favicon url={bookmark.faviconUrl} size={14} vt={morphName("bmi", bookmark.id)} />
+                <span className={domain()} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
+                  {hostname(bookmark.url)}
+                </span>
+              </div>
+              <TitleLink
+                vt={morphName("bmt", bookmark.id)}
+                className={title()}
+                url={bookmark.url}
+                detailTo={mobile ? `/bookmarks/${encodeURIComponent(bookmark.id)}` : undefined}
+              >
+                {bookmark.title}
+              </TitleLink>
+              {bookmark.description && (
+                <p className={description()} data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">
+                  {bookmark.description}
+                </p>
+              )}
+              <div className={footer()}>
+                <TagList tags={bookmark.tags} limit={2} vt={morphName("bmg", bookmark.id)} />
+              </div>
             </div>
-          </div>
-          <div className={actions()}>{renderMenu(bookmark)}</div>
+            <div className={actions()}>{renderMenu(bookmark)}</div>
+          </CardSurface>
         </PressArticle>
       ))}
     </div>

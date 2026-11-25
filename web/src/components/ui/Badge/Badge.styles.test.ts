@@ -8,9 +8,11 @@ describe("badge styles", () => {
     expect(badge()).toBe(badge({ variant: "neutral" }));
   });
 
-  it("uses thin glass only for the neutral badge on the PWA", () => {
-    expect(classes(badge({ variant: "neutral" }))).toContain("pwa:glass-thin");
-    expect(classes(badge({ variant: "info" }))).not.toContain("pwa:glass-thin");
+  it("is a flat grey fill without glass or outline for the neutral badge on the PWA", () => {
+    expect(classes(badge({ variant: "neutral" }))).toContain("pwa:bg-field");
+    expect(classes(badge({ variant: "neutral" }))).toContain("pwa:border-transparent");
+    expect(classes(badge({ variant: "neutral" }))).not.toContain("pwa:glass-thin");
+    expect(classes(badge({ variant: "info" }))).not.toContain("pwa:bg-field");
   });
 
   it("tints status variants and dashes the ai one", () => {

@@ -57,6 +57,19 @@
   --color-ios-separator: var(--ios-separator);
   --color-ios-separator-opaque: var(--ios-separator-opaque);
 
+  /* Phone palette (owner decision 2026-11-24). Fills only, with the paired
+     `on-*` colour on top; never as text or icon colour. Defined at ≤960px, so
+     use them with `pwa:`. attention = needs a look (Inbox badge, selected
+     filter). live = data moving between planes (Synced, Promote). */
+  --color-attention: var(--phone-yellow);
+  --color-on-attention: var(--phone-on-yellow);
+  --color-live: var(--phone-green);
+  --color-on-live: var(--phone-on-green);
+  --color-primary-tint: var(--phone-blue-tint);
+  --color-field: var(--phone-fill);
+  /* The soft fill of a bookmark card: barely off the page colour, the elevation does the rest. */
+  --color-card: var(--phone-card);
+
   /* Glass fills and edges (materials.css). */
   --color-glass-regular: var(--material-glass-regular);
   --color-glass-thick: var(--material-glass-thick);

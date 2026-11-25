@@ -1,10 +1,9 @@
-import { ExternalLink, Inbox, Link2 } from "lucide-react";
+import { Inbox } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../../../lib/cn";
-import { hostname, normalizeHttpUrl } from "../../../lib/format";
+import { hostInitial, hostname, normalizeHttpUrl } from "../../../lib/format";
 import { statusDot } from "../../ui/StatusDot/StatusDot.styles";
 import { SwipeRow } from "../../dashboard/SwipeRow";
-import { ActionMenu } from "../../ui/ActionMenu";
 import {
   InsetListRow,
   insetAccessory,
@@ -14,6 +13,7 @@ import {
   insetText,
   insetTitle,
 } from "../../ui/InsetList";
+import { PromoteButton } from "../PromoteButton";
 import { activeDot, avatar, ephemeralMain, ephemeralRow, rowBox } from "./EphemeralRow.styles";
 
 type Props = {
@@ -25,10 +25,11 @@ type Props = {
   /** Shows a dot and "Active ·" before the host. */
   active?: boolean;
   onPromote: () => void;
-  onCopy: (url: string) => void;
+  pending?: boolean;
+  done?: boolean;
 };
 
-export function EphemeralRow({ url, title, subtitle, active, onPromote, onCopy }: Props) {
+export function EphemeralRow({ url, title, subtitle, active, onPromote, pending, done }: Props) {
   const safeUrl = normalizeHttpUrl(url) ?? url;
   const host = hostname(url);
   const name = title || host;
@@ -53,7 +54,7 @@ export function EphemeralRow({ url, title, subtitle, active, onPromote, onCopy }
             rel="noreferrer"
           >
             <span className={insetLeading()} aria-hidden="true">
-              <span className={avatar()}>{host.replace(/^www\./, "").charAt(0).toUpperCase()}</span>
+              <span className={avatar()}>{hostInitial(url)}</span>
             </span>
             <span className={insetText()}>
               <span className={insetTitle()}>{name}</span>
@@ -68,31 +69,7 @@ export function EphemeralRow({ url, title, subtitle, active, onPromote, onCopy }
             </span>
           </a>
           <div className={insetAccessory()}>
-            <ActionMenu
-              label={`Actions for ${name}`}
-              title={name}
-              description={host}
-              items={[
-                {
-                  id: "open",
-                  label: "Open",
-                  icon: <ExternalLink size={16} aria-hidden="true" />,
-                  href: safeUrl,
-                },
-                {
-                  id: "copy",
-                  label: "Copy link",
-                  icon: <Link2 size={16} aria-hidden="true" />,
-                  onSelect: () => onCopy(safeUrl),
-                },
-                {
-                  id: "promote",
-                  label: "Promote to Inbox",
-                  icon: <Inbox size={16} aria-hidden="true" />,
-                  onSelect: onPromote,
-                },
-              ]}
-            />
+            <PromoteButton shape="round" name={name} pending={pending} done={done} onPromote={onPromote} />
           </div>
         </div>
       </SwipeRow>

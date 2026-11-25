@@ -47,6 +47,8 @@ type ModalProps = {
   confirmPending?: boolean;
   /** id of a form to submit when the confirm button is pressed. */
   confirmForm?: string;
+  /** Phone: a centred alert card (scale-in, no drag) instead of a bottom sheet. */
+  alert?: boolean;
 };
 
 type Drag = { pointerId: number; startY: number; offset: number; samples: DragSample[] };
@@ -81,6 +83,7 @@ export function Modal({
   confirmDisabled,
   confirmPending,
   confirmForm,
+  alert = false,
 }: ModalProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -90,11 +93,14 @@ export function Modal({
   const shell = useMediaQuery(MOBILE_SHELL_QUERY);
   const reduced = useReducedMotion();
   const barHeader = phone && Boolean(confirmLabel);
+  const alertMode = phone && alert;
+  const sheet = phone && !alert;
   // The sheet's position and the backdrop's dimming: one value each, shared by
   // the entrance, the drag and the release, so a grab mid-spring starts from
   // where the sheet is on screen.
   const y = useMotionValue(0);
   const panelOpacity = useMotionValue(1);
+  const scale = useMotionValue(1);
   const backdropOpacity = useMotionValue(1);
   const running = useRef<AnimationPlaybackControls[]>([]);
 
@@ -117,7 +123,7 @@ export function Modal({
       backdropOpacity.jump(0);
       play(animate(backdropOpacity, 1, { duration: DURATIONS.overlay, ease: EASE_OUT }));
     }
-    if (phone && panel) {
+    if (sheet && panel) {
       if (reduced) {
         panelOpacity.jump(0);
         play(animate(panelOpacity, 1, fade(FADE_REDUCED)));
@@ -125,9 +131,22 @@ export function Modal({
         y.jump(panel.offsetHeight);
         play(animate(y, 0, PLAYED.smooth400));
       }
+    } else if (alertMode) {
+      // An alert pops in from slightly smaller; reduced motion only fades.
+      panelOpacity.jump(0);
+      if (reduced) {
+        play(animate(panelOpacity, 1, fade(FADE_REDUCED)));
+      } else {
+        scale.jump(0.9);
+        play(
+          animate(scale, 1, PLAYED.snappy380),
+          animate(panelOpacity, 1, { duration: DURATIONS.popover, ease: EASE_OUT }),
+        );
+      }
     }
     return () => {
       stopAll();
+      scale.jump(1);
       y.jump(0);
       panelOpacity.jump(1);
       backdropOpacity.jump(1);
@@ -186,7 +205,7 @@ export function Modal({
   }
 
   function onDragStart(event: PointerEvent<HTMLDivElement>) {
-    if (!phone || event.button > 0) return;
+    if (!sheet || event.button > 0) return;
     // Buttons and links in the header stay taps.
     if ((event.target as Element).closest("button, a, input, select, textarea")) return;
     if (reduced) return;
@@ -254,7 +273,7 @@ export function Modal({
   // the row's stacking context and sit under the fixed tab bar.
   return createPortal(
     <div
-      className={dialogRoot()}
+      className={dialogRoot({ alert })}
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -269,8 +288,8 @@ export function Modal({
       />
       <motion.div
         ref={panelRef}
-        style={{ y, opacity: panelOpacity }}
-        className={dialogPanel()}
+        style={{ y, opacity: panelOpacity, scale }}
+        className={dialogPanel({ alert })}
         data-large-controls=""
         role="dialog"
         aria-modal="true"
@@ -283,7 +302,7 @@ export function Modal({
           onPointerUp={onDragEnd}
           onPointerCancel={onDragEnd}
         >
-          <div className={dialogGrabber()} aria-hidden="true" />
+          {alertMode ? null : <div className={dialogGrabber()} aria-hidden="true" />}
           {barHeader ? (
             <div className={dialogHeader({ bar: true })} data-bar-header="">
               <button type="button" className={navBarButton()} onClick={onClose}>
@@ -305,16 +324,18 @@ export function Modal({
               </button>
             </div>
           ) : (
-            <div className={dialogHeader()}>
+            <div className={dialogHeader({ alert })}>
               <div>
                 <h2 className={dialogTitle()} id={titleId}>
                   {title}
                 </h2>
                 {description ? <p className={dialogDescription()}>{description}</p> : null}
               </div>
-              <PressButton className={iconButton({ size: "sm" })} onClick={onClose} aria-label="Close dialog">
-                <X size={16} aria-hidden="true" />
-              </PressButton>
+              {alertMode ? null : (
+                <PressButton className={iconButton({ size: "sm" })} onClick={onClose} aria-label="Close dialog">
+                  <X size={16} aria-hidden="true" />
+                </PressButton>
+              )}
             </div>
           )}
         </div>
@@ -322,7 +343,7 @@ export function Modal({
           <p className={dialogDescription({ bar: true })}>{description}</p>
         ) : null}
         {children}
-        {footer ? <div className={dialogFooter()} data-dialog-footer="">{footer}</div> : null}
+        {footer ? <div className={dialogFooter({ alert })} data-dialog-footer="">{footer}</div> : null}
       </motion.div>
     </div>,
     document.body,

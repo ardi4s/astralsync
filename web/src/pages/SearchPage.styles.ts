@@ -9,10 +9,13 @@ import { cva } from "class-variance-authority";
 // ---- PWA ----
 export const searchbar = cva("flex items-center gap-2");
 
+/** The field and the scope chips under it. */
+export const searchStack = cva("grid gap-3");
+
 export const searchFieldBox = cva("relative min-w-0 flex-1");
 
 export const searchIcon = cva(
-  "pointer-events-none absolute top-1/2 left-3 text-text-muted [transform:translateY(-50%)]",
+  "pointer-events-none absolute top-1/2 left-3 text-text-secondary [transform:translateY(-50%)]",
 );
 
 /** On top of `formControl` and `searchPill`: a 44px target, room for the icon, no focus zoom on iOS. */

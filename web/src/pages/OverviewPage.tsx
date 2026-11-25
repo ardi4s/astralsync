@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUpRight,
   Bookmark,
@@ -11,11 +11,20 @@ import {
 import { useState } from "react";
 import { QuietLink } from "../components/ui/QuietLink";
 import { StatCard } from "../components/app/StatCard";
+import { StatLedger } from "../components/app/StatLedger";
+import { FolderTiles, homeFolders } from "../components/app/FolderTiles";
+import { HomeSection } from "../components/app/HomeSection";
+import { InboxRail } from "../components/app/InboxRail";
+import { SyncStatus } from "../components/app/SyncStatus";
+import { PromoteButton } from "../components/ephemeral/PromoteButton";
 import { cn } from "../lib/cn";
 import { button } from "../components/ui/Button";
 import { PushLink } from "../components/ui/PushLink";
-import { getOverview } from "../lib/api";
-import { errorMessage, formatNumber, formatRelativeTime, hostname } from "../lib/format";
+import { getBookmarks, getFolders, getOverview, promoteHistory } from "../lib/api";
+import { errorMessage, formatNumber, formatRelativeTime, hostInitial, hostname } from "../lib/format";
+import { haptic } from "../lib/haptics";
+import { summarizeSync } from "../lib/syncStatus";
+import { useToast } from "../lib/toast";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { PageHeader } from "../components/app/PageHeader";
 import { Button } from "../components/ui/Button";
@@ -32,7 +41,7 @@ import {
 import * as styles from "./OverviewPage.styles";
 
 const {
-  home, homeStats, homeStat, homeStatValue, homeStatLabel, page, stats, grid, section,
+  home, page, stats, grid, section,
   sectionHeader, sectionTitle, sectionDescription, stack, recentList, recentItem, recentIcon,
   recentMain, recentTitle, recentUrl, recentTime, deviceList, deviceRow, deviceMain, deviceName,
   muted, status, statusDot, timeline, timelineItem, rowTitle, rowMeta, quickPanel, quickHeader,
@@ -43,16 +52,51 @@ const countText = (n: number | undefined) => (typeof n === "number" ? formatNumb
 
 export function OverviewPage() {
   const [adding, setAdding] = useState(false);
+  const [promoted, setPromoted] = useState<ReadonlySet<string>>(() => new Set());
+  const queryClient = useQueryClient();
+  const { notify } = useToast();
   const overview = useQuery({ queryKey: ["overview"], queryFn: getOverview });
 
   const counts = overview.data?.counts;
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
 
+  // Phone Home only: the Inbox rail and folder tiles. Desktop does not read them.
+  const folders = useQuery({ queryKey: ["folders"], queryFn: getFolders, enabled: mobile });
+  const inbox = folders.data?.folders.find((folder) => folder.systemKind === "inbox");
+  const inboxItems = useQuery({
+    queryKey: ["bookmarks", "inbox", inbox?.id],
+    queryFn: () => getBookmarks({ folderId: inbox?.id }),
+    enabled: mobile && Boolean(inbox),
+  });
+  const shownFolders = homeFolders(folders.data?.folders ?? []);
+  const fromBrowsers = (overview.data?.recentHistory ?? []).slice(0, 4);
+
+  const promote = useMutation({
+    mutationFn: promoteHistory,
+    onSuccess: async (_result, id) => {
+      setPromoted((current) => new Set(current).add(id));
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["history"] }),
+        queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+        queryClient.invalidateQueries({ queryKey: ["folders"] }),
+        queryClient.invalidateQueries({ queryKey: ["overview"] }),
+      ]);
+      notify("Promoted to Inbox.", "success");
+      haptic("success");
+    },
+    onError: (error) => notify(errorMessage(error), "danger"),
+  });
+
   if (mobile) {
     return (
       <>
         <PageHeader
-          title="Overview"
+          title="Vault"
+          subtitle={
+            overview.data ? (
+              <SyncStatus summary={summarizeSync(overview.data.devices, overview.data.lastSyncAt)} />
+            ) : undefined
+          }
           navTrailing={
             <NavBarButton
               aria-label="Add bookmark"
@@ -65,103 +109,62 @@ export function OverviewPage() {
           <ErrorState message={errorMessage(overview.error)} onRetry={() => overview.refetch()} />
         ) : null}
         <div className={home()}>
-          <section className={homeStats()} aria-label="Vault summary">
-            {[
-              ["Bookmarks", counts?.bookmarks],
-              ["History", counts?.history],
-              ["Open tabs", counts?.tabs],
-              ["Devices", counts?.devices],
-            ].map(([label, value]) => (
-              <div className={homeStat()} key={label}>
-                <p className={homeStatValue()}>
-                  {typeof value === "number" ? formatNumber(value) : "—"}
-                </p>
-                <p className={homeStatLabel()}>{label}</p>
-              </div>
-            ))}
-          </section>
+          <StatLedger
+            stats={[
+              { label: "Bookmarks", to: "/bookmarks", value: counts?.bookmarks },
+              { label: "History", to: "/history", value: counts?.history },
+              { label: "Open tabs", to: "/tabs", value: counts?.tabs },
+              { label: "Browsers", to: "/devices", value: counts?.devices },
+            ]}
+          />
 
-          {overview.isLoading ? (
-            <LoadingRows rows={4} />
-          ) : overview.data?.recentBookmarks.length ? (
-            <InsetList
-              header="Recently saved"
-              headerAction={
-                <QuietLink to="/bookmarks">
-                  See All
-                </QuietLink>
-              }
-            >
-              {overview.data.recentBookmarks.map((bookmark) => (
-                <InsetListRow
-                  key={bookmark.id}
-                  leading={<Bookmark size={18} aria-hidden="true" />}
-                  title={bookmark.title}
-                  subtitle={`${hostname(bookmark.url)} · ${formatRelativeTime(bookmark.createdAt)}`}
-                  href={bookmark.url}
-                />
-              ))}
-            </InsetList>
-          ) : (
-            <InsetList header="Recently saved">
-              <InsetListRow
-                title="Nothing saved yet"
-                subtitle="Add a link, promote history, or share a page."
-                onClick={() => setAdding(true)}
-              />
-            </InsetList>
-          )}
-
-          <InsetList
-            header="Paired devices"
-            headerAction={
-              <QuietLink to="/devices">
-                See All
-              </QuietLink>
-            }
+          <HomeSection
+            title="Inbox"
+            count={inbox?.count}
+            action={<QuietLink to={inbox ? `/bookmarks?folder=${encodeURIComponent(inbox.id)}` : "/bookmarks"}>Sort</QuietLink>}
           >
-            {overview.data?.devices.length ? (
-              overview.data.devices.map((device) => (
-                <InsetListRow
-                  key={device.id}
-                  leading={<MonitorSmartphone size={18} aria-hidden="true" />}
-                  title={device.name}
-                  trailing={`${device.online ? "Online" : "Offline"} · ${formatRelativeTime(device.lastSeenAt)}`}
-                  to="/devices"
-                />
-              ))
+            {inboxItems.isLoading || folders.isLoading ? (
+              <LoadingRows rows={1} />
             ) : (
-              <InsetListRow
-                title={overview.isLoading ? "Loading…" : "No devices paired yet"}
-              />
+              <InboxRail bookmarks={(inboxItems.data?.bookmarks ?? []).slice(0, 10)} />
             )}
-          </InsetList>
+          </HomeSection>
 
-          <InsetList
-            header="Recent activity"
-            headerAction={
-              <QuietLink to="/history">
-                See All
-              </QuietLink>
-            }
-          >
-            {overview.data?.recentHistory.length ? (
-              overview.data.recentHistory.slice(0, 5).map((event) => (
-                <InsetListRow
-                  key={event.id}
-                  leading={<Clock3 size={18} aria-hidden="true" />}
-                  title={event.title}
-                  subtitle={`${event.deviceName} · ${formatRelativeTime(event.visitedAt)}`}
-                  to="/history"
-                />
-              ))
+          {shownFolders.length > 0 ? (
+            <HomeSection title="Folders" action={<QuietLink to="/bookmarks">See all</QuietLink>}>
+              <FolderTiles folders={shownFolders} />
+            </HomeSection>
+          ) : null}
+
+          <HomeSection title="From other browsers" action={<QuietLink to="/history">See all</QuietLink>}>
+            {overview.isLoading ? (
+              <LoadingRows rows={3} />
             ) : (
-              <InsetListRow
-                title={overview.isLoading ? "Loading…" : "No history yet"}
-                subtitle={overview.isLoading ? undefined : "History appears after a browser syncs."}
-              />
+              <InsetList aria-label="From other browsers">
+                {fromBrowsers.length ? (
+                  fromBrowsers.map((event) => (
+                    <InsetListRow
+                      key={event.id}
+                      leading={<span className="text-[15px] font-bold text-text">{hostInitial(event.url)}</span>}
+                      title={event.title}
+                      subtitle={`${event.deviceName} · ${formatRelativeTime(event.visitedAt)}`}
+                      href={event.url}
+                      accessory={
+                        <PromoteButton
+                          name={event.title}
+                          pending={promote.isPending && promote.variables === event.id}
+                          done={promoted.has(event.id)}
+                          onPromote={() => promote.mutate(event.id)}
+                        />
+                      }
+                    />
+                  ))
+                ) : (
+                  <InsetListRow title="No history yet" subtitle="History appears after a browser syncs." />
+                )}
+              </InsetList>
             )}
-          </InsetList>
+          </HomeSection>
         </div>
         <AddBookmarkDialog open={adding} onClose={() => setAdding(false)} />
       </>

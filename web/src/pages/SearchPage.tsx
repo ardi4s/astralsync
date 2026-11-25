@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, Bookmark, Clock3, Search } from "lucide-react";
+import { ArrowUpRight, Bookmark, Clock3, PanelsTopLeft, Search } from "lucide-react";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PushLink } from "../components/ui/PushLink";
@@ -17,10 +17,13 @@ import {
 import { searchPill } from "../components/ui/SearchPill";
 import { muted, section, sectionDescription, sectionHeader, sectionTitle, stack } from "../components/ui/Section/Section.styles";
 import { PageHeader } from "../components/app/PageHeader";
+import { SearchScopeChips } from "../components/app/SearchScopeChips";
 import { Badge } from "../components/ui/Badge";
 import { Button, button } from "../components/ui/Button";
 import { EmptyPanel, ErrorState, LoadingRows } from "../components/ui/StateViews";
-import { getBookmarks, getHistory } from "../lib/api";
+import { getBookmarks, getHistory, getTabs } from "../lib/api";
+import { matchesText } from "../lib/ephemeralFilters";
+import { parseScope, scopeIncludes, type SearchScope } from "../lib/searchScope";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
 import {
   addRecentSearch,
@@ -42,6 +45,7 @@ import {
   searchIcon,
   searchInput,
   searchbar,
+  searchStack,
   webField,
   webForm,
   webInput,
@@ -57,20 +61,33 @@ export function SearchPage() {
   const [recent, setRecent] = useState<string[]>(() => readRecentSearches());
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // "What to search" is a phone feature: the chips under the field. The web searches bookmarks and history.
+  const scope: SearchScope = mobile ? parseScope(params.get("in")) : "all";
+
   const bookmarks = useQuery({
     queryKey: ["bookmarks", "search", query],
     queryFn: () => getBookmarks({ q: query }),
-    enabled: query.length > 0,
+    enabled: query.length > 0 && scopeIncludes(scope, "bookmarks"),
   });
   const history = useQuery({
     queryKey: ["history"],
     queryFn: getHistory,
-    enabled: query.length > 0,
+    enabled: query.length > 0 && scopeIncludes(scope, "history"),
   });
+  const tabs = useQuery({
+    queryKey: ["tabs"],
+    queryFn: getTabs,
+    enabled: mobile && query.length > 0 && scopeIncludes(scope, "tabs"),
+  });
+
+  const tabResults = useMemo(() => {
+    if (!mobile || !scopeIncludes(scope, "tabs") || !query.trim()) return [];
+    return (tabs.data?.tabs ?? []).filter((tab) => matchesText(tab, query)).slice(0, 20);
+  }, [mobile, scope, tabs.data?.tabs, query]);
 
   const historyResults = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    if (!needle) return [];
+    if (!needle || !scopeIncludes(scope, "history")) return [];
     return (history.data?.events ?? [])
       .filter(
         (event) =>
@@ -78,12 +95,19 @@ export function SearchPage() {
           event.url.toLowerCase().includes(needle),
       )
       .slice(0, 20);
-  }, [history.data?.events, query]);
+  }, [history.data?.events, query, scope]);
+
+  /** The address for a query, keeping the chosen scope. */
+  function withScope(q: string, chosen: SearchScope = scope): URLSearchParams {
+    const next = new URLSearchParams();
+    if (q.trim()) next.set("q", q.trim());
+    if (mobile && chosen !== "all") next.set("in", chosen);
+    return next;
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next = new URLSearchParams();
-    if (draft.trim()) next.set("q", draft.trim());
+    const next = withScope(draft);
     setParams(next, { replace: true });
     if (mobile && draft.trim()) setRecent(addRecentSearch(draft));
     if (mobile) inputRef.current?.blur();
@@ -91,18 +115,23 @@ export function SearchPage() {
 
   function runRecent(value: string) {
     setDraft(value);
-    setParams(new URLSearchParams({ q: value }), { replace: true });
+    setParams(withScope(value), { replace: true });
     setRecent(addRecentSearch(value));
   }
 
   function cancel() {
     setDraft("");
-    setParams(new URLSearchParams(), { replace: true });
+    setParams(withScope(""), { replace: true });
     inputRef.current?.blur();
   }
 
-  const bookmarkCount = bookmarks.data?.bookmarks.length ?? 0;
-  const resultCount = bookmarkCount + historyResults.length;
+  function chooseScope(next: SearchScope) {
+    setParams(withScope(query, next), { replace: true });
+  }
+
+  const shownBookmarks = scopeIncludes(scope, "bookmarks") ? (bookmarks.data?.bookmarks ?? []) : [];
+  const bookmarkCount = shownBookmarks.length;
+  const resultCount = bookmarkCount + historyResults.length + tabResults.length;
 
   if (mobile) {
     const searchField = (
@@ -122,7 +151,9 @@ export function SearchPage() {
             onChange={(event) => setDraft(event.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
-            placeholder="Search titles, URLs, and tags"
+            placeholder="Search your vault"
+            // The tab bar's search button already raised the keyboard; this takes the focus over.
+            autoFocus={!query}
           />
         </div>
         {focused ? (
@@ -141,7 +172,15 @@ export function SearchPage() {
 
     return (
       <>
-        <PageHeader title="Search" search={searchField} />
+        <PageHeader
+          title="Search"
+          search={
+            <div className={searchStack()}>
+              {searchField}
+              <SearchScopeChips value={scope} onChange={chooseScope} />
+            </div>
+          }
+        />
         <div className={results()}>
           {!query ? (
             recent.length ? (
@@ -168,7 +207,7 @@ export function SearchPage() {
                 ))}
               </InsetList>
             ) : (
-              <p className={plain()}>Search your bookmarks and recent history.</p>
+              <p className={plain()}>Search your bookmarks, history and open tabs.</p>
             )
           ) : (
             <>
@@ -178,8 +217,8 @@ export function SearchPage() {
                   onRetry={() => bookmarks.refetch()}
                 />
               ) : null}
-              {bookmarks.isLoading || history.isLoading ? <LoadingRows rows={4} /> : null}
-              {!bookmarks.isLoading && !history.isLoading && resultCount === 0 ? (
+              {bookmarks.isLoading || history.isLoading || tabs.isLoading ? <LoadingRows rows={4} /> : null}
+              {!bookmarks.isLoading && !history.isLoading && !tabs.isLoading && resultCount === 0 ? (
                 <p className={plain()}>No results for “{query}”.</p>
               ) : null}
               {bookmarkCount ? (
@@ -189,7 +228,7 @@ export function SearchPage() {
                     <QuietLink to={`/bookmarks?q=${encodeURIComponent(query)}`}>See All</QuietLink>
                   }
                 >
-                  {bookmarks.data?.bookmarks.map((bookmark) => (
+                  {shownBookmarks.map((bookmark) => (
                     <InsetListRow
                       key={bookmark.id}
                       leading={<Bookmark size={18} aria-hidden="true" />}
@@ -214,6 +253,22 @@ export function SearchPage() {
                       title={event.title}
                       subtitle={`${event.deviceName} · ${hostname(event.url)}`}
                       href={normalizeHttpUrl(event.url) ?? event.url}
+                    />
+                  ))}
+                </InsetList>
+              ) : null}
+              {tabResults.length ? (
+                <InsetList
+                  header="Open tabs"
+                  headerAction={<QuietLink to="/tabs">See All</QuietLink>}
+                >
+                  {tabResults.map((tab) => (
+                    <InsetListRow
+                      key={tab.id}
+                      leading={<PanelsTopLeft size={18} aria-hidden="true" />}
+                      title={tab.title || hostname(tab.url)}
+                      subtitle={`${tab.deviceName} · ${hostname(tab.url)}`}
+                      href={normalizeHttpUrl(tab.url) ?? tab.url}
                     />
                   ))}
                 </InsetList>

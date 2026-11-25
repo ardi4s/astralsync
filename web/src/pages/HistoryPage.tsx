@@ -3,19 +3,17 @@ import { Clock3, Inbox } from "lucide-react";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { PageHeader } from "../components/app/PageHeader";
+import { GroupHeading } from "../components/ephemeral/GroupHeading";
 import { EphemeralRow } from "../components/ephemeral/EphemeralRow";
 import { EphemeralEmpty, EphemeralScreen, EphemeralSkeleton } from "../components/ephemeral/EphemeralScreen";
 import { ActionMenu } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { StatusButton } from "../components/ui/StatusButton";
-import { cn } from "../lib/cn";
-import { formControl } from "../components/ui/FormControl";
 import { useFlash } from "../lib/useFlash";
 import { FilterBar } from "../components/ui/FilterBar";
 import { DataCell, DataRow, DataTable, ActionsCell, PageCell, muted, time } from "../components/ui/DataTable";
 import { InsetList } from "../components/ui/InsetList";
-import { searchPill } from "../components/ui/SearchPill";
 import { EmptyPanel, ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { getHistory, promoteHistory } from "../lib/api";
 import {
@@ -27,10 +25,12 @@ import {
 } from "../lib/ephemeralFilters";
 import {
   errorMessage,
+  formatClock,
   formatRelativeTime,
   hostname,
   normalizeHttpUrl,
 } from "../lib/format";
+import { groupByDay } from "../lib/dayGroups";
 import { haptic } from "../lib/haptics";
 import { useToast } from "../lib/toast";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
@@ -84,14 +84,7 @@ export function HistoryPage() {
   );
   const filtering = Boolean(query || device || range !== "all");
 
-  async function copyLink(url: string) {
-    try {
-      await navigator.clipboard.writeText(url);
-      notify("Link copied.", "success");
-    } catch {
-      notify("Could not copy the link.", "danger");
-    }
-  }
+  const days = useMemo(() => (mobile ? groupByDay(filtered, (event) => event.visitedAt) : []), [mobile, filtered]);
 
   if (mobile) {
     return (
@@ -99,17 +92,6 @@ export function HistoryPage() {
         <PageHeader
           title="History"
           subtitle={history.data ? `${filtered.length} ${query ? "matching" : "visits"}` : undefined}
-          search={
-            <input
-              className={cn(formControl(), searchPill())}
-              type="search"
-              aria-label="Search history"
-              enterKeyHint="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search"
-            />
-          }
         />
 
         {history.isError ? (
@@ -135,25 +117,28 @@ export function HistoryPage() {
           </EphemeralEmpty>
         ) : null}
 
-        {filtered.length ? (
-          <InsetList aria-label="History">
-            {filtered.map((event) => (
-              <EphemeralRow
-                key={event.id}
-                url={event.url}
-                title={event.title}
-                subtitle={
-                  <>
-                    {hostname(event.url)} · {event.deviceName} ·{" "}
-                    <time dateTime={event.visitedAt}>{formatRelativeTime(event.visitedAt)}</time>
-                  </>
-                }
-                onPromote={() => promote.mutate(event.id)}
-                onCopy={(url) => void copyLink(url)}
-              />
-            ))}
-          </InsetList>
-        ) : null}
+        {days.map((day) => (
+          <section key={day.key} aria-label={day.label}>
+            <GroupHeading>{day.label}</GroupHeading>
+            <InsetList aria-label={`History, ${day.label}`}>
+              {day.items.map((event) => (
+                <EphemeralRow
+                  key={event.id}
+                  url={event.url}
+                  title={event.title}
+                  subtitle={
+                    <>
+                      {event.deviceName} · <time dateTime={event.visitedAt}>{formatClock(event.visitedAt)}</time>
+                    </>
+                  }
+                  pending={promote.isPending && promote.variables === event.id}
+                  done={promoted === event.id}
+                  onPromote={() => promote.mutate(event.id)}
+                />
+              ))}
+            </InsetList>
+          </section>
+        ))}
       </EphemeralScreen>
     );
   }

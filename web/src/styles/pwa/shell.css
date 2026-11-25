@@ -6,8 +6,8 @@
  *               above the home indicator.
  * --as-ease-out the app's ease-out curve, for the few CSS transitions left.
  *
- * html and body are plain elements, so their background cannot be a class: the
- * page shows the ambient backdrop through a transparent body.
+ * html is a plain element, so its background cannot be a class: it takes the
+ * page colour (pure white or black on the phone).
  */
 :root {
   --as-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -22,10 +22,6 @@
   }
 
   html {
-    background: var(--color-bg-subtle);
-  }
-
-  body {
-    background: transparent;
+    background: var(--color-bg);
   }
 }

@@ -2,7 +2,9 @@ import { cva } from "class-variance-authority";
 
 /**
  * Modal: a centred dialog on the web, a glass dialog at ≤960px, and a bottom
- * sheet at ≤640px (the phone query used by `useMediaQuery(PHONE_QUERY)`).
+ * sheet at ≤640px (the phone query used by `useMediaQuery(PHONE_QUERY)`). The
+ * sheet floats: inset 8px from the edges, corners `rounded-sheet`. With `alert`
+ * the phone gets a centred glass card instead (ConfirmDialog).
  *
  * Entrance, drag and release are `motion` values in Modal.tsx (inline
  * `transform` and `opacity`).
@@ -11,22 +13,49 @@ import { cva } from "class-variance-authority";
  * `data-dialog-footer` on the footer (Button), `data-bar-header` on the
  * Cancel/Done header (NavBarButton).
  */
-export const dialogRoot = cva("fixed inset-0 z-(--z-modal) grid place-items-center p-4 max-[640px]:[place-items:end_center] max-[640px]:p-0");
+export const dialogRoot = cva("fixed inset-0 z-(--z-modal) grid place-items-center p-4", {
+  variants: {
+    // A sheet floats 8px off the screen edges; an alert sits in the middle.
+    alert: {
+      false: "max-[640px]:[place-items:end_center] max-[640px]:p-2",
+      true: "max-[640px]:[place-items:center] max-[640px]:p-6",
+    },
+  },
+  defaultVariants: { alert: false },
+});
 
 export const dialogBackdrop = cva("absolute inset-0 bg-overlay");
 
-export const dialogPanel = cva([
-  "relative z-1 max-h-[calc(100dvh-var(--space-8))] w-[min(560px,100%)] overflow-y-auto rounded-md border border-solid border-border",
-  "bg-surface-overlay p-6 shadow-modal",
-  "pwa:rounded-lg pwa:border-glass-edge pwa:glass-thick pwa:shadow-glass-sheet",
-  "max-[640px]:max-h-[92dvh] max-[640px]:w-full max-[640px]:overscroll-contain",
-  "max-[640px]:px-4 max-[640px]:pt-0 max-[640px]:pb-[calc(var(--space-4)+env(safe-area-inset-bottom))]",
-  // Never rendered: the old sheet handle (`::before`) was hidden by a later rule
-  // but kept its computed size. Reproduced so the style check stays identical;
-  // delete with the legacy files (task 10).
-  "max-[640px]:before:mx-auto max-[640px]:before:-mt-3 max-[640px]:before:mb-3 max-[640px]:before:hidden",
-  "max-[640px]:before:h-1 max-[640px]:before:w-9 max-[640px]:before:rounded-full max-[640px]:before:bg-border-strong",
-]);
+export const dialogPanel = cva(
+  [
+    "relative z-1 max-h-[calc(100dvh-var(--space-8))] w-[min(560px,100%)] overflow-y-auto rounded-md border border-solid border-border",
+    "bg-surface-overlay p-6 shadow-modal",
+    "pwa:border-glass-edge pwa:glass-thick pwa:shadow-float-deep pwa:corner-squircle-native pwa:min-[641px]:rounded-hero",
+    "max-[640px]:overscroll-contain",
+    // Never rendered: the old sheet handle (`::before`) was hidden by a later rule
+    // but kept its computed size. Reproduced so the style check stays identical;
+    // delete with the legacy files (task 10).
+    "max-[640px]:before:mx-auto max-[640px]:before:-mt-3 max-[640px]:before:mb-3 max-[640px]:before:hidden",
+    "max-[640px]:before:h-1 max-[640px]:before:w-9 max-[640px]:before:rounded-full max-[640px]:before:bg-border-strong",
+  ],
+  {
+    variants: {
+      alert: {
+        // Phone sheet: inset by the root, corners from the radius scale (concentric with the 64px device corner).
+        false: [
+          "max-[640px]:max-h-[92dvh] max-[640px]:w-full max-[640px]:rounded-sheet",
+          "max-[640px]:px-4 max-[640px]:pt-0 max-[640px]:pb-[calc(var(--space-4)+env(safe-area-inset-bottom))]",
+        ],
+        // Phone alert: a narrow glass card in the middle of the screen.
+        true: [
+          "max-[640px]:max-h-[80dvh] max-[640px]:w-[min(320px,100%)] max-[640px]:rounded-hero max-[640px]:px-5 max-[640px]:py-6",
+          "max-[640px]:text-center",
+        ],
+      },
+    },
+    defaultVariants: { alert: false },
+  },
+);
 
 /** The strip you drag to dismiss a sheet: the grabber and the header. */
 export const dialogDrag = cva("max-[640px]:touch-none");
@@ -42,8 +71,9 @@ export const dialogHeader = cva("", {
       false: "mb-4 flex items-start justify-between gap-4",
       true: "mb-2 grid grid-cols-[minmax(64px,1fr)_auto_minmax(64px,1fr)] items-center justify-between gap-4",
     },
+    alert: { true: "max-[640px]:mb-2 max-[640px]:justify-center", false: "" },
   },
-  defaultVariants: { bar: false },
+  defaultVariants: { bar: false, alert: false },
 });
 
 export const dialogTitle = cva("font-semibold tracking-[-0.4px]", {
@@ -61,4 +91,13 @@ export const dialogDescription = cva("text-[14px]/[20px] text-text-secondary", {
   defaultVariants: { bar: false },
 });
 
-export const dialogFooter = cva("mt-6 flex flex-wrap justify-end gap-2 max-[640px]:flex-col-reverse");
+export const dialogFooter = cva("mt-6 flex flex-wrap justify-end gap-2", {
+  variants: {
+    alert: {
+      false: "max-[640px]:flex-col-reverse",
+      // Two capsules side by side, like an iOS alert.
+      true: "max-[640px]:mt-5 max-[640px]:flex-row max-[640px]:flex-nowrap max-[640px]:[&>*]:flex-1",
+    },
+  },
+  defaultVariants: { alert: false },
+});

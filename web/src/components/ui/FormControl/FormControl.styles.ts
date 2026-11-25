@@ -17,7 +17,7 @@ export const controlBase = cva([
   "h-(--control-height-md) w-full rounded-sm border border-solid border-border bg-surface px-(--input-padding-x) py-0 font-sans text-[14px]/[20px] text-text",
   "transition-[border-color,background-color] duration-(--duration-state) ease-standard placeholder:text-text-muted",
   "[&:hover:not([aria-invalid=true])]:border-border-strong aria-[invalid=true]:border-danger focus-visible:[outline:none] focus-visible:shadow-focus",
-  "max-[600px]:min-h-11",
+  "max-[600px]:min-h-11 pwa:rounded-full",
 ]);
 
 export const formControl = cva([

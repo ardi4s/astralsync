@@ -30,30 +30,31 @@
     --color-hover: var(--geist-ios-quaternary-system-fill);
     --color-active: var(--geist-ios-tertiary-system-fill);
     --color-selected: var(--geist-ios-secondary-system-fill);
-    --color-primary: var(--geist-ios-system-blue-fill);
-    --color-on-primary: var(--geist-ios-on-tint);
-    --color-link: var(--geist-ios-system-blue-text);
-    --color-focus: var(--geist-ios-system-blue);
-    --color-info: var(--geist-ios-system-blue-text);
+    --color-primary: var(--geist-phone-blue);
+    --color-on-primary: var(--geist-phone-on-blue);
+    --color-link: var(--geist-phone-blue-text);
+    --color-focus: var(--geist-phone-blue);
+    --color-info: var(--geist-phone-blue-text);
     --color-success: var(--geist-ios-system-green-text);
     --color-warning: var(--geist-ios-system-orange-text);
     --color-danger: var(--geist-ios-system-red-fill);
     --color-on-danger: var(--geist-ios-on-tint);
-    --color-info-text: var(--geist-ios-system-blue-text);
+    --color-info-text: var(--geist-phone-blue-text);
     --color-success-text: var(--geist-ios-system-green-text);
     --color-warning-text: var(--geist-ios-system-orange-text);
     --color-danger-text: var(--geist-ios-system-red-text);
-    --color-info-bg: color-mix(in srgb, var(--geist-ios-system-blue) 14%, transparent);
+    --color-info-bg: color-mix(in srgb, var(--geist-phone-blue) 14%, transparent);
     --color-success-bg: color-mix(in srgb, var(--geist-ios-system-green) 16%, transparent);
     --color-warning-bg: color-mix(in srgb, var(--geist-ios-system-orange) 16%, transparent);
     --color-danger-bg: color-mix(in srgb, var(--geist-ios-system-red) 14%, transparent);
     --color-code-bg: var(--geist-ios-tertiary-system-fill);
     --color-overlay: var(--geist-ios-scrim);
 
-    /* Names for the pages that need an iOS role directly. */
-    --ios-tint: var(--geist-ios-system-blue);
-    --ios-tint-text: var(--geist-ios-system-blue-text);
-    --ios-tint-fill: var(--geist-ios-system-blue-fill);
+    /* Names for the pages that need an iOS role directly. The tint family now
+       follows the phone blue (owner decision 2026-11-24). */
+    --ios-tint: var(--geist-phone-blue);
+    --ios-tint-text: var(--geist-phone-blue-text);
+    --ios-tint-fill: var(--geist-phone-blue);
     --ios-red: var(--geist-ios-system-red);
     --ios-green: var(--geist-ios-system-green);
     --ios-orange: var(--geist-ios-system-orange);
@@ -64,5 +65,14 @@
     --ios-fill-quaternary: var(--geist-ios-quaternary-system-fill);
     --ios-separator: var(--geist-ios-separator);
     --ios-separator-opaque: var(--geist-ios-opaque-separator);
+
+    /* Phone palette: fills with a paired `on-*` colour. See theme/colors.css. */
+    --phone-yellow: var(--geist-phone-yellow);
+    --phone-on-yellow: var(--geist-phone-on-yellow);
+    --phone-green: var(--geist-phone-green);
+    --phone-on-green: var(--geist-phone-on-green);
+    --phone-blue-tint: var(--geist-phone-blue-tint);
+    --phone-fill: var(--geist-phone-fill);
+    --phone-card: var(--geist-phone-card);
   }
 }

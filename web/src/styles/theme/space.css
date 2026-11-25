@@ -10,6 +10,9 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-full: var(--radius-full);
+  --radius-cover: var(--radius-cover);
+  --radius-hero: var(--radius-hero);
+  --radius-sheet: var(--radius-sheet);
 
   --shadow-raised: var(--shadow-raised);
   --shadow-menu: var(--shadow-menu);
@@ -19,6 +22,10 @@
   --shadow-glass: var(--shadow-glass);
   --shadow-glass-card: var(--shadow-glass-card);
   --shadow-glass-sheet: var(--shadow-glass-sheet);
+  --shadow-float: var(--shadow-float);
+  --shadow-float-deep: var(--shadow-float-deep);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-rim: var(--shadow-card-rim);
   --shadow-glass-rim: var(--glass-rim);
 
   --ease-standard: var(--ease-standard);

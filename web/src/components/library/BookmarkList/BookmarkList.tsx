@@ -6,6 +6,7 @@ import { SwipeRow } from "../../dashboard/SwipeRow";
 import { Favicon } from "../Favicon";
 import { SelectBox } from "../SelectBox";
 import { TagList } from "../TagList";
+import { TitleLink } from "../TitleLink";
 import { actions, body, description, host, item, list, meta, time, title } from "./BookmarkList.styles";
 
 type Props = {
@@ -14,6 +15,8 @@ type Props = {
   selected: ReadonlySet<string>;
   /** Rows swipe on a phone: right edits, left deletes. */
   swipeable: boolean;
+  /** Phone: the title opens the Detail screen instead of the site. */
+  detail?: boolean;
   onEdit: (bookmark: Bookmark) => void;
   onDelete: (bookmark: Bookmark) => void;
   onToggle: (id: string) => void;
@@ -26,6 +29,7 @@ export function BookmarkList({
   selectMode,
   selected,
   swipeable,
+  detail = false,
   onEdit,
   onDelete,
   onToggle,
@@ -60,16 +64,14 @@ export function BookmarkList({
             )}
             <Favicon url={bookmark.faviconUrl} size={18} vt={morphName("bmi", bookmark.id)} />
             <div className={body()}>
-              <a
-                data-vt={morphName("bmt", bookmark.id)}
-                data-vt-class="bm-text"
+              <TitleLink
+                vt={morphName("bmt", bookmark.id)}
                 className={title()}
-                href={bookmark.url}
-                target="_blank"
-                rel="noreferrer"
+                url={bookmark.url}
+                detailTo={detail ? `/bookmarks/${encodeURIComponent(bookmark.id)}` : undefined}
               >
                 {bookmark.title}
-              </a>
+              </TitleLink>
               {bookmark.description && (
                 <p className={description()} data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">
                   {bookmark.description}

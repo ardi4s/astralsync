@@ -9,6 +9,14 @@ yourself. No cloud account, no telemetry, no page content.
 
 ![Overview](docs/screenshots/overview.png)
 
+On a phone (≤960px) the installed app has its own layout:
+
+<p>
+  <img src="docs/screenshots/phone-home.png" width="240" alt="Home on a phone: Vault, sync status, stat row, Inbox covers and glass folders">
+  <img src="docs/screenshots/phone-library.png" width="240" alt="Library on a phone: a folder list with the Inbox first">
+  <img src="docs/screenshots/phone-detail.png" width="240" alt="Bookmark detail on a phone: cover, title, address, folder and tags, Open, Edit, Delete">
+</p>
+
 ## What works
 
 - **Curated bookmarks** with folders, tags, search, and share-to-Inbox.
@@ -37,14 +45,38 @@ yourself. No cloud account, no telemetry, no page content.
   tags, notes, bulk select (via a Select button), and one plain "⋯" menu per bookmark. Deleting always asks
   first. Covers and icons are fetched once by your server and served from it, so
   viewing the library never contacts the saved sites.
-- **Phone app feel** when installed: a navigation bar per screen with a large
-  title, a bottom tab bar whose More tab opens a More screen, bottom sheets you
-  can drag down to dismiss, swipe a row right to edit (or promote, in History
-  and Tabs) or left to delete (with confirmation), and pull down to refresh.
-  Every gesture has a menu equivalent. On phones (≤960px) the layout also adds a
-  translucent glass effect and spring transitions; reduced motion and reduced
-  transparency are honored.
-  Desktop layout is unchanged.
+- **Phone layout** when installed (≤960px), redesigned 2026-11-24:
+  - Pure white or pure black pages. Colour appears only in components, as fills:
+    Apple blue for actions, yellow for what needs a look (the Inbox count), green
+    for data moving between browsers and the vault (Synced, Promote), red only for
+    delete.
+  - Full-capsule controls, no rules and no cards. Spacing and a soft edge blur
+    separate things. Stats are a flat row of numbers.
+  - Floating glass chrome: navigation-bar capsules, a tab bar with a separate
+    search circle that shrinks to the active tab while you scroll down, sheets,
+    menus, alerts, the selection toolbar and toasts.
+  - Geist only, with a strong weight and size hierarchy. Folders are glass folder
+    icons with a symbol in the middle.
+  - Home is Vault (sync status, stat row, Inbox, folders, "From other
+    browsers"). Library opens on the folder list. Tapping a bookmark opens a
+    Detail screen with Open, Edit and Delete (Delete asks first). History is
+    grouped by day and Open tabs by browser, each row with a round Promote
+    button. There is no search field on any page: the round Search button next to
+    the tab bar opens Search with the keyboard already up, and chips under the field
+    choose what to search (All, Bookmarks, History, Tabs). More holds Devices,
+    Recently deleted, Settings, the theme and Sign out.
+  - Bottom sheets you can drag down to dismiss, swipe a row right to edit (or
+    promote, in History and Tabs) or left to delete (with confirmation), and pull
+    down to refresh. Every gesture has a button or menu equivalent. Spring
+    transitions move only `transform` and `opacity`; reduced motion and reduced
+    transparency are honored.
+  - Not yet tested on an iPhone or in Safari. The lens refraction on the chrome is a
+    Chromium feature and falls back to plain blur elsewhere. Squircle corners are
+    `corner-shape: squircle` in Chromium and a mask of the same curve in WebKit; sheets,
+    menus and toasts keep ordinary rounded corners in WebKit because a mask would clip
+    their shadow.
+  - Desktop (≥961px) is unchanged: Web 1280px screenshots are pixel- and
+    style-identical to the baseline from before the redesign.
 - **Device management**, live/offline heartbeats, and revocation.
 - **Geist design system** with light, dark, and system themes, semantic tokens,
   keyboard-visible focus, reduced-motion support, and a restrained stitched-seam
@@ -299,14 +331,14 @@ make typecheck
 make build
 ```
 
-Verified in this repository (2026-11-23, after the Tailwind migration and the phone fixes):
+Verified in this repository (2026-11-24, after the phone redesign):
 
 - `go vet ./...` and `go test ./...` — 132 tests, including folder rules,
   tombstones and the change feed, cursor expiry after a purge, idempotent sync
   batches, edit-beats-delete conflicts, the deletion guard, the URL
   re-normalization migration, pairing throttling, and removal of cached images
   on every delete path.
-- `bun run test` in `web` — 298/298 (includes the scroll-edge opacity mapping and the theme-color selection).
+- `bun run test` in `web` — 409/409 (includes the scroll-edge opacity mapping, the theme-color selection, the phone palette contrast budget, the shape rules, the tab-bar scroll logic, day grouping and the Detail screen).
 - `bun run test` in `extension` — 225/225 (2026-11-24), including a seeded simulation of two
   browsers and the dashboard editing at random (80 seeds × 8 rounds, with and
   without deletions, by default;
@@ -333,13 +365,19 @@ Verified in this repository (2026-11-23, after the Tailwind migration and the ph
   - `scripts/e2e-deleted.mjs` — 8 checks (Recently deleted and restore).
   - `scripts/e2e-gestures.mjs` — 16 checks (sheet drag and flick, swipe to
     delete asks first, sliding pills, press, reduced motion; read-only).
+  - `scripts/e2e-grid-columns.mjs` — 25 checks (2 to 8 columns at 1280px; 390px
+    has no slider), `scripts/e2e-morph-corners.mjs` — 14 checks and
+    `scripts/e2e-settings-sections.mjs` — 18 checks.
   - `scripts/e2e-offline.mjs` — 10 checks (offline shell, no authenticated
     routes cached).
   - `scripts/pwa-top-check.mjs` — phone scrollbar and top-edge measurements with
     screenshots (not a pass/fail test).
-  - Visual baseline (`scripts/.visual`, run through a local wrapper): 74 screenshots,
-    Web 1280px and PWA 390px, light and dark, compared by pixels and by computed
-    styles; 74/74 on both after the phone fixes.
+  - Visual baseline (`scripts/.visual`, git-ignored, local): 80 screenshots, Web
+    1280px and PWA 390px, light and dark, compared by pixels and by computed
+    styles; 80/80 on both after the phone redesign. Before re-recording, the 36 Web
+    screenshots matched the old baseline 36/36 in pixels and styles, so the
+    redesign did not change the desktop. It needs the same Chromium build that
+    recorded the baseline (a different build shifts text widths by under 1px).
   - The earlier web smoke run (21 checks) and extension run (17 checks) of
     2026-11-22 used local scripts that are not in the repository.
 
@@ -372,8 +410,12 @@ was copied:
 - [Shiori](https://github.com/go-shiori/shiori) (MIT) for how cover images are
   chosen and built.
 - Faved and DesignBookmark Motion for a few interface patterns.
+- [liquid-glass](https://github.com/archisvaze/liquid-glass) by archisvaze (MIT) for the
+  refraction of the phone's glass bars: the Snell's-law displacement map over a squircle
+  rim and the specular rim light. `web/src/lib/liquidGlass.ts` is a typed rewrite for any
+  box size, checked against the demo's export (same displacement scale at 280x80).
 - The phone layout borrows some familiar iOS patterns (tab bar, sheets, a glass
-  effect). No Apple fonts, icons or assets are included.
+  effect, the system blue). No Apple fonts, icons or assets are included.
 
 Libraries used under their own licenses: the Go standard library,
 `google/uuid`, `modernc.org/sqlite` and `golang.org/x` (crypto, net, image);

@@ -54,10 +54,14 @@
   `@custom-variant`, `base.css` element defaults in `@layer base`, `density.css`
   desktop control sizes and weights, `utilities.css` for `visually-hidden` and
   `search-glyph`) and `web/src/styles/pwa/` (`@utility` for glass with its
-  fallbacks, safe areas, scrollbars, and `colors.css`, the iOS colour remap at
-  ≤960px). `global.css` is imports only and pulls tokens from
+  fallbacks, safe areas, scrollbars, and `colors.css`, the phone colour remap at
+  ≤960px: pure white and black pages, blue, yellow and green fills with their
+  `on-*` colours, owner decision 2026-11-24). `global.css` is imports only and pulls tokens from
   `@astralsync/design-tokens/tokens.css` (variables only). Keep each file small
   and single-purpose.
+- Fonts are Fontsource static weights imported in `web/src/main.tsx`: Geist Sans
+  300 to 600 for both layouts, 700 and 800 for the phone titles only, Geist Mono
+  300, 400 and 500. Adding a weight means adding its import there.
 - Motion uses the `motion` library (`web/src/lib/motion.ts` holds the spring and
   duration presets; `PLAYED` are the springs as the old CSS played them). No CSS
   keyframes or transitions for gesture-driven motion. Kept as CSS on purpose

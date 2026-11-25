@@ -35,6 +35,14 @@ export function formatDateTime(value: string | null | undefined): string {
   }).format(date);
 }
 
+/** "2:14 PM": the time of day, for rows already grouped under a day. */
+export function formatClock(value: string | null | undefined): string {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit" }).format(date);
+}
+
 export function formatNumber(value: number): string {
   return new Intl.NumberFormat("en").format(value);
 }
@@ -45,6 +53,12 @@ export function hostname(value: string): string {
   } catch {
     return value;
   }
+}
+
+/** First letter of a site's host, upper case: the stand-in for a missing favicon or cover. */
+export function hostInitial(value: string): string {
+  const host = hostname(value).replace(/^www\./, "");
+  return host.charAt(0).toUpperCase() || "?";
 }
 
 export function pathname(value: string): string {

@@ -64,24 +64,46 @@
   --glass-blur-chrome: blur(30px) saturate(180%);
   --glass-blur-card: blur(20px) saturate(170%);
   --glass-blur-thick: blur(40px) saturate(180%);
+  /* The frosted front of a folder icon: soft enough to leave the solid shape behind it readable. */
+  --glass-blur-folder: blur(9px) saturate(150%);
   --material-glass-filter: var(--glass-blur-chrome);
   /* Chromium only: light blur after the per-element lens filter (see glass.css). */
-  --glass-blur-clear: blur(2px) saturate(170%);
+  --glass-blur-clear: blur(4px) saturate(180%);
 
   /* Fill used by cards and rows; the lite switch swaps it for a denser one. */
   --glass-card-fill: var(--material-glass-regular);
 
   /* Inner top light line, then a faint bottom line. */
   --glass-rim: inset 0 1px 0 var(--material-glass-highlight);
+  /* The soft glow inside the rim of clear glass (liquid glass reference: inset 0 0 20px -5px white). */
+  --glass-inner-glow: inset 0 0 20px -5px var(--material-glass-highlight);
   --shadow-glass-card: var(--glass-rim), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 16px -8px rgb(0 0 0 / 0.14);
   --shadow-glass: var(--glass-rim), 0 8px 24px -6px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.08);
   --shadow-glass-sheet: var(--glass-rim), 0 -8px 40px -8px rgb(0 0 0 / 0.25);
+
+  /* Floating chrome (phone). `float` at rest; `float-deep` fades in once content scrolls under it. */
+  --shadow-float:
+    var(--glass-rim), var(--glass-inner-glow), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 14px rgb(0 0 0 / 0.07), 0 18px 36px rgb(0 0 0 / 0.08);
+  --shadow-float-deep:
+    0 2px 4px rgb(0 0 0 / 0.08), 0 10px 22px rgb(0 0 0 / 0.12), 0 28px 56px rgb(0 0 0 / 0.16);
+
+  /* Cards (phone): iOS-style elevation. `card` is the soft outer shadow of the whole card; `card-rim` is the
+     1px light along the top edge of its surface. In dark the shadow is nearly lost on black, so the lighter
+     fill and the rim carry the depth. */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.03), 0 3px 10px rgb(0 0 0 / 0.04), 0 8px 20px -8px rgb(0 0 0 / 0.04);
+  --shadow-card-rim: inset 0 1px 0 rgb(255 255 255 / 0.9);
 }
 
 [data-theme="dark"] {
   --shadow-glass-card: var(--glass-rim), 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-glass: var(--glass-rim), 0 8px 28px -6px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-glass-sheet: var(--glass-rim), 0 -8px 40px -8px rgb(0 0 0 / 0.7);
+  --shadow-float:
+    var(--glass-rim), var(--glass-inner-glow), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px rgb(0 0 0 / 0.5), 0 22px 44px rgb(0 0 0 / 0.55);
+  --shadow-float-deep:
+    0 2px 4px rgb(0 0 0 / 0.6), 0 12px 26px rgb(0 0 0 / 0.65), 0 32px 64px rgb(0 0 0 / 0.7);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.3), 0 10px 24px -8px rgb(0 0 0 / 0.35);
+  --shadow-card-rim: inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -89,6 +111,12 @@
     --shadow-glass-card: var(--glass-rim), 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-glass: var(--glass-rim), 0 8px 28px -6px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4);
     --shadow-glass-sheet: var(--glass-rim), 0 -8px 40px -8px rgb(0 0 0 / 0.7);
+    --shadow-float:
+      var(--glass-rim), var(--glass-inner-glow), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px rgb(0 0 0 / 0.5), 0 22px 44px rgb(0 0 0 / 0.55);
+    --shadow-float-deep:
+      0 2px 4px rgb(0 0 0 / 0.6), 0 12px 26px rgb(0 0 0 / 0.65), 0 32px 64px rgb(0 0 0 / 0.7);
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.3), 0 10px 24px -8px rgb(0 0 0 / 0.35);
+    --shadow-card-rim: inset 0 1px 0 rgb(255 255 255 / 0.05);
   }
 }
 

@@ -6,7 +6,7 @@
  * they keep the plain blur of the glass utilities.
  *
  * Targets are data attributes, set in BottomNav and PageHeader (and the selection
- * toolbar in BookmarksPage): data-glass="capsule|search|nav-side|toolbar",
+ * toolbar in BookmarksPage): data-glass="capsule|search|nav-side|toolbar|menu",
  * data-tab-item, data-glass-pill. These rules are not utilities: they hang on a
  * runtime attribute and the root class, and must beat the utilities (they are
  * unlayered).
@@ -19,16 +19,32 @@
       backdrop-filter: var(--as-refract-filter) var(--glass-blur-clear);
     }
 
+    /* Clear chrome (nav capsules, tab bar, Search): the lens alone, no blur. GlassFilterDefs
+       draws the refraction and the specular rim into the filter; a blur after it would smooth
+       the bend away. Other engines keep the plain blur of `glass-floating`. */
+    html.as-refract:not(.as-glass-lite) [data-glass="capsule"][data-refract],
+    html.as-refract:not(.as-glass-lite) [data-glass="search"][data-refract],
+    html.as-refract:not(.as-glass-lite) [data-glass="nav-side"][data-refract] {
+      -webkit-backdrop-filter: var(--as-refract-filter);
+      backdrop-filter: var(--as-refract-filter);
+    }
+
     /* The selection is a lens drawn in the capsule's map (GlassFilterDefs): the
        pill only adds a faint tint and a rim, no blur of its own. */
     html.as-refract:not(.as-glass-lite) [data-glass-pill] {
       box-shadow: var(--glass-rim);
     }
 
-    /* Navigation-bar buttons carry tint-coloured text: keep the denser thin glass. */
-    html.as-refract:not(.as-glass-lite) [data-glass="nav-side"][data-refract],
+    /* The selection toolbar carries tint-coloured text: keep the denser thin glass. The
+       navigation-bar capsules do not: they are the same glass as the tab bar and the
+       Search button (components/app/FloatingGlass). */
     html.as-refract:not(.as-glass-lite) [data-glass="toolbar"][data-refract] {
       background: var(--material-glass-thin);
+    }
+
+    /* A menu is text to read: a dense fill, with the lens only at its rim. */
+    html.as-refract:not(.as-glass-lite) [data-glass="menu"][data-refract] {
+      background: var(--material-glass-thick);
     }
 
     /* On 30% glass, secondary grey drops under 4.5:1 over dark content. */

@@ -3,20 +3,18 @@ import { cva } from "class-variance-authority";
 /**
  * Loading, empty and error views. Every page builds its empty panel from these
  * styles (`EmptyPanel` when it needs its own icon).
+ * On the phone the empty panel has no card: it sits flat on the page.
  * Loading rows: a soft highlight sweeps across (`animate-shimmer`, keyframes in
  * theme/animation.css), never a pulsing glow.
  */
 export const loadingList = cva("grid gap-2");
 
 export const loadingRow = cva([
-  "h-11 rounded-sm animate-shimmer motion-reduce:animate-none",
+  "h-11 rounded-sm animate-shimmer motion-reduce:animate-none pwa:h-14 pwa:rounded-full",
   "[background:linear-gradient(90deg,transparent_0%,color-mix(in_srgb,var(--color-bg)_55%,transparent)_50%,transparent_100%)_0_0/200%_100%_no-repeat,var(--color-hover)]",
 ]);
 
-export const emptyPanel = cva([
-  "border border-solid border-border bg-surface rounded-md",
-  "pwa:rounded-lg pwa:border-glass-edge pwa:glass-card pwa:shadow-glass-card",
-]);
+export const emptyPanel = cva("web:rounded-md web:border web:border-solid web:border-border web:bg-surface");
 
 export const emptyBody = cva("grid max-w-[440px] justify-items-start gap-3 px-6 py-10");
 

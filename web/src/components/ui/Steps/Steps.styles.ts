@@ -2,8 +2,8 @@ import { cva } from "class-variance-authority";
 
 /**
  * A numbered list with an outlined circle per step (a CSS counter, so the
- * markup stays a plain `<ol><li>`). `framed` is the glass card Settings uses on
- * the phone; the pairing dialog's list is bare.
+ * markup stays a plain `<ol><li>`). `framed` is the soft filled block Settings
+ * uses on the phone (no card, no border); the pairing dialog's list is bare.
  */
 export const steps = cva(
   [
@@ -19,7 +19,7 @@ export const steps = cva(
   {
     variants: {
       framed: {
-        true: "pwa:rounded-lg pwa:border pwa:border-solid pwa:border-glass-edge pwa:p-4 pwa:glass-card pwa:shadow-glass-card",
+        true: "pwa:rounded-lg pwa:bg-field pwa:p-4",
         false: "",
       },
     },

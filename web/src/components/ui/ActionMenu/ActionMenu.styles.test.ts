@@ -6,7 +6,7 @@ const classes = (value: string) => value.split(/\s+/);
 describe("action menu styles", () => {
   it("makes the popover glass on the PWA only", () => {
     const popover = classes(menuPopover());
-    expect(popover).toEqual(expect.arrayContaining(["bg-surface-overlay", "pwa:glass-thick", "pwa:shadow-glass"]));
+    expect(popover).toEqual(expect.arrayContaining(["bg-surface-overlay", "pwa:glass-thick", "pwa:shadow-float-deep", "pwa:rounded-cover"]));
     expect(popover).not.toContain("glass-thick");
   });
 

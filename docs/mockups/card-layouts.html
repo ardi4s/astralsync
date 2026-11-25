@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AstralSync: kartu di layout Card dan Grid (mockup)</title>
+<!-- Static prototype, not product code. Library "All bookmarks" on a phone in three versions, light and dark:
+     1. Card layout with the soft filled card (option B)
+     2. Grid layout with the soft filled card (option B)
+     3. Grid layout as it is now (flat, for comparison)
+     The card is ONE filled squircle (no border, no shadow) in two parts: the cover on top, flush with the card's top, left
+     and right edges, so only its top corners are round (the card's own corners); and the title and host below it on the card fill. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 400 16px/1.4 "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; padding: 28px 24px 48px; background: #d9d9dc; }
+  .mono { font-family: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+
+  .theme { --bg: #fff; --ink: #000; --ink2: #5c5c61; --ink3: #8e8e93; --field: #f2f2f4; --blue: #007aff; --edge: rgba(0,0,0,.14);
+    --glass: rgba(255,255,255,.1); --shadow: 0 6px 14px rgba(0,0,0,.07), 0 18px 36px rgba(0,0,0,.08);
+    background: var(--bg); color: var(--ink); border-radius: 28px; padding: 28px 24px 24px; margin-bottom: 28px; }
+  .theme.dark { --bg: #000; --ink: #fff; --ink2: #a8a8ae; --ink3: #7c7c82; --field: #1c1c1e; --blue: #0a84ff; --edge: rgba(255,255,255,.12);
+    --glass: rgba(255,255,255,.1); --shadow: 0 8px 18px rgba(0,0,0,.5), 0 22px 44px rgba(0,0,0,.55); }
+  .theme > h2 { font: 600 14px/20px "Geist", sans-serif; letter-spacing: .02em; text-transform: uppercase; color: var(--ink2); margin-bottom: 16px; }
+  .board { display: flex; gap: 32px; justify-content: center; flex-wrap: wrap; }
+  figure { width: 390px; }
+  figcaption { margin-top: 12px; font-size: 13px; line-height: 18px; color: var(--ink2); }
+  figcaption b { color: var(--ink); font-weight: 600; }
+
+  .phone { position: relative; width: 390px; height: 844px; border-radius: 44px; overflow: hidden; background: var(--bg); outline: 1px solid var(--edge); isolation: isolate; }
+  .scroll { position: absolute; inset: 0; overflow: hidden; padding: 0 20px 120px; }
+
+  /* top: floating capsules over the scroll edge */
+  .top { position: sticky; top: 0; z-index: 3; height: 64px; margin: 0 -20px; padding: 16px 12px 0; display: flex; justify-content: space-between; }
+  .cap { height: 44px; display: inline-flex; align-items: center; gap: 4px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--edge); background: var(--glass);
+    backdrop-filter: blur(4px) saturate(1.8); -webkit-backdrop-filter: blur(4px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 20px -5px rgba(255,255,255,.6), var(--shadow); color: var(--blue); font-size: 17px; }
+  .cap svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .cap.r { gap: 14px; }
+  h1 { font-size: 40px; line-height: 40px; font-weight: 800; letter-spacing: -.035em; margin-top: 4px; }
+  .sub { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--ink2); }
+
+  /* covers: stand-ins for /api/bookmarks/{id}/cover */
+  .cv { position: relative; overflow: hidden; display: grid; place-items: center; }
+  .c-thinker { background: radial-gradient(circle at 12% 100%, #ff5a1f 0 28%, transparent 29%), radial-gradient(circle at 90% 105%, #ff5a1f 0 24%, transparent 25%), #17110e; color: #fff; }
+  .c-sqlite { background: linear-gradient(120deg, #d6f6ff, #8fe3f4 55%, #e9fbff); }
+  .c-github { background: #f1f2f3; color: #111; }
+  .c-go { background: #7a7a7d; }
+  .c-mdn { background: linear-gradient(90deg, #6e7174 0 14%, #1f2326 14% 86%, #6e7174 86%); color: #a9c8ff; }
+  .c-wxt { background: #111; color: #fff; }
+  .c-geist { background: #fafafa; color: #111; }
+  .c-vite { background: linear-gradient(135deg, #3b1d8f, #8a4dff 50%, #4a2bb5); color: #fff; }
+  .c-kiro { background: linear-gradient(120deg, #e1f4ff, #a8d3ea); }
+  .c-react { background: #fff; }
+  .glyph { font-weight: 700; letter-spacing: -.03em; text-align: center; line-height: 1.1; padding: 0 10px; }
+  .sq { width: 56px; height: 56px; background: #1b1b1c; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 22px; }
+  .kebab { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 15px; display: grid; place-items: center; color: #fff;
+    background: rgba(0,0,0,.34); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 15px; line-height: 1; letter-spacing: 1px; }
+  .fav { display: inline-block; width: 14px; height: 14px; border-radius: 4px; background: var(--ink); margin-right: 6px; vertical-align: -2px; opacity: .85; }
+  .t { font-weight: 600; font-size: 15px; line-height: 20px; letter-spacing: -.005em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .h { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* B: the soft filled card. Squircle (corner-shape), no border, no shadow. */
+  .card { background: var(--field); border-radius: 32px; corner-shape: squircle; overflow: hidden; }
+  .card .cv { border-radius: 0; }
+  .card .txt { padding: 12px 16px 16px; }
+  .stack { margin-top: 20px; display: grid; gap: 12px; }
+  .stack .card .cv { height: 150px; }
+  .grid2 { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid2 .card { display: flex; flex-direction: column; }
+  .grid2 .card .cv { aspect-ratio: 16 / 10; }
+  .grid2 .card .txt { padding: 10px 12px 14px; }
+  .grid2 .t { font-size: 14px; line-height: 18px; }
+
+  /* A: today, flat */
+  .flat { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px; }
+  .flat .cv { aspect-ratio: 16 / 10; border-radius: 32px; corner-shape: squircle; }
+  .flat .txt { padding: 8px 2px 0; }
+  .flat .t { font-size: 14px; line-height: 18px; }
+
+  /* bottom chrome */
+  .bottom { position: absolute; left: 16px; right: 16px; bottom: 22px; z-index: 3; display: flex; gap: 8px; }
+  .tabbar { flex: 1; height: 62px; border-radius: 31px; border: 1px solid var(--edge); background: var(--glass); backdrop-filter: blur(4px) saturate(1.8); -webkit-backdrop-filter: blur(4px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 20px -5px rgba(255,255,255,.6), var(--shadow); display: flex; align-items: center; justify-content: space-around; padding: 0 6px; font-size: 10px; color: var(--ink); }
+  .tabbar span { display: grid; justify-items: center; gap: 2px; padding: 6px 10px; border-radius: 24px; }
+  .tabbar span[aria-current] { background: rgba(120,120,128,.14); font-weight: 600; }
+  .tabbar svg, .searchc svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .searchc { width: 62px; height: 62px; border-radius: 31px; border: 1px solid var(--edge); background: var(--glass); backdrop-filter: blur(4px) saturate(1.8); -webkit-backdrop-filter: blur(4px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 20px -5px rgba(255,255,255,.6), var(--shadow); display: grid; place-items: center; color: var(--ink); }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; z-index: 2; pointer-events: none; background: linear-gradient(to top, var(--bg), color-mix(in srgb, var(--bg) 35%, transparent) 60%, transparent); }
+</style>
+</head>
+<body>
+<template id="chrome-top">
+  <div class="top">
+    <span class="cap"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Library</span>
+    <span class="cap r"><span>Select</span><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+  </div>
+</template>
+<template id="chrome-bottom">
+  <div class="fade"></div>
+  <div class="bottom">
+    <div class="tabbar">
+      <span><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Home</span>
+      <span aria-current="page"><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Library</span>
+      <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</span>
+      <span><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M10 10v9"/></svg>Tabs</span>
+      <span><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>More</span>
+    </div>
+    <div class="searchc"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></div>
+  </div>
+</template>
+
+<div id="root"></div>
+
+<script>
+  const ITEMS = [
+    { t: "Thinker Lab sekarang gratis · Download Thinker Library", h: "lab.thethinker.design", c: "c-thinker", g: '<div class="glyph" style="font-size:19px">Sementara itu, Thinker Lab kami gratiskan</div>', k: true },
+    { t: "Go by Example: Slices", h: "gobyexample.com", c: "c-go", g: '<div class="sq mono">{ }</div>', k: true },
+    { t: "SQLite Write-Ahead Logging", h: "sqlite.org", c: "c-sqlite", g: '<div class="sq" style="background:#fff;color:#1a76c2;width:46px;height:60px;font-size:26px">&#10022;</div>', k: true },
+    { t: "GitHub", h: "github.com", c: "c-github", g: '<div class="glyph" style="font-size:19px">Software still starts with you</div>', k: true },
+    { t: "MDN: Web Share Target API", h: "developer.mozilla.org", c: "c-mdn", g: '<div class="glyph" style="font-size:26px">/// mdn_</div>', k: true },
+    { t: "WXT: Web Extension Framework", h: "wxt.dev", c: "c-wxt", g: '<div class="glyph" style="font-size:21px;text-align:left">WXT<br><span style="font-size:13px;font-weight:600">Next-gen Web Extension Framework</span></div>', k: true },
+    { t: "Geist Design System", h: "vercel.com", c: "c-geist", g: '<div class="glyph" style="font-size:20px;text-align:left">Geist<br>Design System.</div>', k: true },
+    { t: "Vite Guide", h: "vite.dev", c: "c-vite", g: '<div class="glyph" style="font-size:24px">VITE</div>', k: true },
+  ];
+  const cover = (i, extra = "") => `<div class="cv ${i.c}" ${extra}>${i.g}${i.k ? '<span class="kebab">&bull;&bull;&bull;</span>' : ""}</div>`;
+  const text = (i) => `<div class="txt"><div class="t">${i.t}</div><div class="h mono">${i.h}</div></div>`;
+  const card = (i) => `<div class="card">${cover(i)}${text(i)}</div>`;
+  const flat = (i) => `<div>${cover(i)}${text(i)}</div>`;
+  const head = `<h1>All bookmarks</h1><div class="sub">12 bookmarks</div>`;
+  const phone = (body) => `<div class="phone"><div class="scroll"><div class="top-slot"></div>${head}${body}</div><div class="bottom-slot"></div></div>`;
+  const screens = [
+    { cap: "<b>1. Card layout.</b> Satu kartu isian lembut, dibagi dua: cover di atas (menempel ke tepi, hanya dua sudut atasnya yang membulat), judul dan host di bawahnya. Tanpa border, tanpa bayangan.", body: `<div class="stack">${ITEMS.slice(0, 3).map(card).join("")}</div>` },
+    { cap: "<b>2. Grid layout.</b> Sama, dua kolom. Sudut atas cover mengikuti sudut kartu (32); bagian bawah cover lurus.", body: `<div class="grid2">${ITEMS.slice(0, 6).map(card).join("")}</div>` },
+    { cap: "<b>3. Grid yang sekarang (pembanding).</b> Datar: cover bersudut 32, teks melayang di bawahnya.", body: `<div class="flat">${ITEMS.slice(0, 6).map(flat).join("")}</div>` },
+  ];
+  const root = document.getElementById("root");
+  const topT = document.getElementById("chrome-top").innerHTML, botT = document.getElementById("chrome-bottom").innerHTML;
+  for (const [name, cls] of [["Terang", "light"], ["Gelap", "dark"]]) {
+    const sec = document.createElement("section");
+    sec.className = `theme ${cls}`;
+    sec.innerHTML = `<h2>${name}</h2><div class="board">${screens.map((s) => `<figure>${phone(s.body)}<figcaption>${s.cap}</figcaption></figure>`).join("")}</div>`;
+    sec.querySelectorAll(".top-slot").forEach((e) => (e.outerHTML = topT));
+    sec.querySelectorAll(".bottom-slot").forEach((e) => (e.outerHTML = botT));
+    root.appendChild(sec);
+  }
+</script>
+</body>
+</html>

@@ -71,9 +71,23 @@ const SHOTS = [
       await p.evaluate(() => window.scrollTo(0, 320));
     },
   },
-  { name: "library-list", path: "/bookmarks", layout: "list" },
-  { name: "library-card", path: "/bookmarks", layout: "card" },
-  { name: "library-grid", path: "/bookmarks", layout: "grid" },
+  { name: "library-list", path: "/bookmarks", pwaPath: "/bookmarks?all=1", layout: "list" },
+  { name: "library-card", path: "/bookmarks", pwaPath: "/bookmarks?all=1", layout: "card" },
+  { name: "library-grid", path: "/bookmarks", pwaPath: "/bookmarks?all=1", layout: "grid" },
+  // Phone only: the folder list Library opens on, a folder, and the Detail screen.
+  { name: "library-root", path: "/bookmarks", only: "pwa" },
+  { name: "library-folder", path: "/bookmarks?folder=inbox", only: "pwa" },
+  {
+    name: "bookmark-detail",
+    path: "/bookmarks?all=1",
+    only: "pwa",
+    layout: "list",
+    setup: async (p) => {
+      // The title link; the cover link beside it is hidden from keyboards and screen readers.
+      await p.locator('a[href^="/bookmarks/"]:not([aria-hidden])').first().click();
+      await p.getByRole("heading", { level: 1 }).first().waitFor();
+    },
+  },
   { name: "library-table", path: "/bookmarks", only: "web", layout: "table" },
   { name: "history", path: "/history" },
   { name: "tabs", path: "/tabs" },
@@ -108,6 +122,7 @@ const SHOTS = [
   {
     name: "action-menu",
     path: "/bookmarks",
+    pwaPath: "/bookmarks?all=1",
     layout: "list",
     setup: async (p) => {
       await p.getByRole("button", { name: /^Actions for / }).first().click();
@@ -118,6 +133,7 @@ const SHOTS = [
   {
     name: "confirm-delete",
     path: "/bookmarks",
+    pwaPath: "/bookmarks?all=1",
     layout: "list",
     setup: async (p) => {
       await p.getByRole("button", { name: /^Actions for / }).first().click();
@@ -128,6 +144,7 @@ const SHOTS = [
   {
     name: "pwa-select-mode",
     path: "/bookmarks",
+    pwaPath: "/bookmarks?all=1",
     only: "pwa",
     layout: "list",
     setup: async (p) => {
@@ -378,7 +395,7 @@ try {
           await target.clock.setFixedTime(fixedNow);
         }
         if (shot.layout) await setLayout(target, shot.layout);
-        await target.goto(`${base}${shot.path}`);
+        await target.goto(`${base}${(mode === "pwa" && shot.pwaPath) || shot.path}`);
         await settle(target);
         if (shot.setup) {
           await shot.setup(target);

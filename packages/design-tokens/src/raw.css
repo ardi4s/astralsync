@@ -137,13 +137,23 @@
   --geist-light-ios-glass-thick: #ffffffe0;
   --geist-light-ios-glass-thin: #ffffffa6;
   --geist-light-ios-glass-chrome: #ffffffbf;
-  --geist-light-ios-glass-clear: #ffffff4d;
+  --geist-light-ios-glass-clear: #ffffff1a;
   --geist-light-ios-glass-edge: #00000026;
   --geist-light-ios-glass-highlight: #ffffff;
   --geist-light-ios-glass-selected: #7676801f;
   --geist-light-ios-backdrop-scrim: #ffffff66;
   --geist-light-ios-backdrop-fallback-top: #c9d6ec;
   --geist-light-ios-backdrop-fallback-bottom: #dfe5f0;
+  --geist-light-phone-fill: #f2f2f2;
+  --geist-light-phone-card: #f7f7f8;
+  --geist-light-phone-blue: #007aff;
+  --geist-light-phone-blue-text: #0b63ce;
+  --geist-light-phone-blue-tint: #007aff1f;
+  --geist-light-phone-on-blue: #ffffff;
+  --geist-light-phone-yellow: #f2d230;
+  --geist-light-phone-on-yellow: #111111;
+  --geist-light-phone-green: #7be24f;
+  --geist-light-phone-on-green: #0b0b0b;
 
   --geist-dark-primary: #ededed;
   --geist-dark-secondary: #a0a0a0;
@@ -279,13 +289,23 @@
   --geist-dark-ios-glass-thick: #1c1c1ee0;
   --geist-dark-ios-glass-thin: #1c1c1e80;
   --geist-dark-ios-glass-chrome: #1c1c1ec7;
-  --geist-dark-ios-glass-clear: #1c1c1e59;
+  --geist-dark-ios-glass-clear: #ffffff1a;
   --geist-dark-ios-glass-edge: #ffffff1f;
   --geist-dark-ios-glass-highlight: #ffffff33;
   --geist-dark-ios-glass-selected: #ffffff26;
   --geist-dark-ios-backdrop-scrim: #000000a8;
   --geist-dark-ios-backdrop-fallback-top: #232326;
   --geist-dark-ios-backdrop-fallback-bottom: #1c1c1e;
+  --geist-dark-phone-fill: #1c1c1e;
+  --geist-dark-phone-card: #121214;
+  --geist-dark-phone-blue: #0a84ff;
+  --geist-dark-phone-blue-text: #4da3ff;
+  --geist-dark-phone-blue-tint: #0a84ff33;
+  --geist-dark-phone-on-blue: #ffffff;
+  --geist-dark-phone-yellow: #f2d230;
+  --geist-dark-phone-on-yellow: #111111;
+  --geist-dark-phone-green: #7be24f;
+  --geist-dark-phone-on-green: #0b0b0b;
 
   /* Active theme. Default is light. */
   --geist-primary: var(--geist-light-primary);
@@ -429,6 +449,16 @@
   --geist-ios-backdrop-scrim: var(--geist-light-ios-backdrop-scrim);
   --geist-ios-backdrop-fallback-top: var(--geist-light-ios-backdrop-fallback-top);
   --geist-ios-backdrop-fallback-bottom: var(--geist-light-ios-backdrop-fallback-bottom);
+  --geist-phone-fill: var(--geist-light-phone-fill);
+  --geist-phone-card: var(--geist-light-phone-card);
+  --geist-phone-blue: var(--geist-light-phone-blue);
+  --geist-phone-blue-text: var(--geist-light-phone-blue-text);
+  --geist-phone-blue-tint: var(--geist-light-phone-blue-tint);
+  --geist-phone-on-blue: var(--geist-light-phone-on-blue);
+  --geist-phone-yellow: var(--geist-light-phone-yellow);
+  --geist-phone-on-yellow: var(--geist-light-phone-on-yellow);
+  --geist-phone-green: var(--geist-light-phone-green);
+  --geist-phone-on-green: var(--geist-light-phone-on-green);
 }
 
 [data-theme="dark"] {
@@ -574,6 +604,16 @@
   --geist-ios-backdrop-scrim: var(--geist-dark-ios-backdrop-scrim);
   --geist-ios-backdrop-fallback-top: var(--geist-dark-ios-backdrop-fallback-top);
   --geist-ios-backdrop-fallback-bottom: var(--geist-dark-ios-backdrop-fallback-bottom);
+  --geist-phone-fill: var(--geist-dark-phone-fill);
+  --geist-phone-card: var(--geist-dark-phone-card);
+  --geist-phone-blue: var(--geist-dark-phone-blue);
+  --geist-phone-blue-text: var(--geist-dark-phone-blue-text);
+  --geist-phone-blue-tint: var(--geist-dark-phone-blue-tint);
+  --geist-phone-on-blue: var(--geist-dark-phone-on-blue);
+  --geist-phone-yellow: var(--geist-dark-phone-yellow);
+  --geist-phone-on-yellow: var(--geist-dark-phone-on-yellow);
+  --geist-phone-green: var(--geist-dark-phone-green);
+  --geist-phone-on-green: var(--geist-dark-phone-on-green);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -720,5 +760,15 @@
   --geist-ios-backdrop-scrim: var(--geist-dark-ios-backdrop-scrim);
   --geist-ios-backdrop-fallback-top: var(--geist-dark-ios-backdrop-fallback-top);
   --geist-ios-backdrop-fallback-bottom: var(--geist-dark-ios-backdrop-fallback-bottom);
+  --geist-phone-fill: var(--geist-dark-phone-fill);
+  --geist-phone-card: var(--geist-dark-phone-card);
+  --geist-phone-blue: var(--geist-dark-phone-blue);
+  --geist-phone-blue-text: var(--geist-dark-phone-blue-text);
+  --geist-phone-blue-tint: var(--geist-dark-phone-blue-tint);
+  --geist-phone-on-blue: var(--geist-dark-phone-on-blue);
+  --geist-phone-yellow: var(--geist-dark-phone-yellow);
+  --geist-phone-on-yellow: var(--geist-dark-phone-on-yellow);
+  --geist-phone-green: var(--geist-dark-phone-green);
+  --geist-phone-on-green: var(--geist-dark-phone-on-green);
   }
 }

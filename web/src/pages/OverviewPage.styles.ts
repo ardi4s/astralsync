@@ -13,25 +13,12 @@ export {
 export { status, statusDot } from "../components/ui/StatusDot/StatusDot.styles";
 
 /**
- * Overview. Two markups: the PWA home (stat tiles and inset lists, rendered at
+ * Overview. Two markups: the PWA home (stat ledger and inset lists, rendered at
  * ≤960px) and the web dashboard (stat strip, two columns).
  */
 
 // ---- PWA ----
-export const home = cva("grid gap-6 pb-6");
-
-export const homeStats = cva("grid grid-cols-2 gap-2");
-
-export const homeStat = cva([
-  "min-w-0 px-4 py-3 border border-solid border-glass-edge rounded-lg",
-  "glass-card shadow-glass-card",
-]);
-
-export const homeStatValue = cva(
-  "m-0 text-[22px]/[28px] font-semibold tracking-[-0.88px] tabular-nums",
-);
-
-export const homeStatLabel = cva("m-0 text-[13px]/[18px] text-text-secondary");
+export const home = cva("grid gap-8 pb-6");
 
 // ---- Web ----
 export const page = cva("grid gap-8");
@@ -39,7 +26,6 @@ export const page = cva("grid gap-8");
 export const stats = cva([
   "grid grid-cols-4 border border-solid border-border rounded-md bg-surface",
   "max-[1200px]:grid-cols-2 max-[600px]:grid-cols-1",
-  "pwa:border-glass-edge pwa:rounded-lg pwa:glass-card pwa:shadow-glass-card",
 ]);
 
 export const grid = cva([

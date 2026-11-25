@@ -35,7 +35,7 @@ export const toast = cva([
   "max-[600px]:w-full!",
   "rounded-sm border border-solid border-border bg-surface-overlay px-4 py-3 shadow-menu",
   "text-[14px]/[20px]! text-text",
-  "pwa:rounded-lg pwa:border-glass-edge pwa:glass-thick pwa:shadow-glass",
+  "pwa:rounded-cover pwa:corner-squircle-native pwa:border-glass-edge pwa:glass-thick pwa:shadow-float",
 ]);
 
 export const toastMessage = cva("flex-1");

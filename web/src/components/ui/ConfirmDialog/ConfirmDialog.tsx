@@ -29,6 +29,7 @@ export function ConfirmDialog({
     <Modal
       open={open}
       onClose={onCancel}
+      alert
       title={title}
       footer={
         <>

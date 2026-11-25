@@ -1,0 +1,19 @@
+import { cva } from "class-variance-authority";
+
+/**
+ * "What do you want to search": a row of capsule chips under the search field. The
+ * chosen one is yellow (the selected-filter colour) with its own ink; the others are
+ * the grey field fill. A row that is too wide scrolls sideways instead of wrapping.
+ */
+export const chips = cva([
+  "m-0 flex list-none gap-2 overflow-x-auto p-0 no-scrollbar",
+  "[margin-inline:calc(-1*var(--as-gutter-start))_calc(-1*var(--as-gutter-end))]",
+  "[padding-inline:var(--as-gutter-start)_var(--as-gutter-end)]",
+]);
+
+export const chip = cva([
+  "inline-flex h-9 flex-none cursor-pointer items-center rounded-full border-none bg-field px-4 text-[15px]/[20px] font-semibold text-text",
+  "[-webkit-tap-highlight-color:transparent] [transition:background-color_160ms_var(--ease-out)]",
+  "aria-pressed:bg-attention aria-pressed:text-on-attention",
+  "focus-visible:shadow-focus focus-visible:outline-none motion-reduce:transition-none",
+]);

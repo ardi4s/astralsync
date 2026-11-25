@@ -50,7 +50,7 @@ describe("toasts on sonner", () => {
 
   it("is a flat card on the web and a glass pill above the tab bar at ≤960px", () => {
     const classes = toastClass().split(/\s+/);
-    expect(classes).toEqual(expect.arrayContaining(["bg-surface-overlay", "pwa:glass-thick", "pwa:rounded-lg"]));
+    expect(classes).toEqual(expect.arrayContaining(["bg-surface-overlay", "pwa:glass-thick", "pwa:rounded-cover"]));
     expect(classes).not.toContain("glass-thick");
     expect(toastRegion()).toContain("pwa:[--toast-bottom:");
   });

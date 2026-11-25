@@ -80,4 +80,23 @@
   --text-copy-13--line-height: var(--type-copy-13-line-height);
   --text-copy-13-mono: var(--type-copy-13-mono-font-size);
   --text-copy-13-mono--line-height: var(--type-copy-13-mono-line-height);
+  --text-phone-title: var(--type-phone-title-font-size);
+  --text-phone-title--line-height: var(--type-phone-title-line-height);
+  --text-phone-title--letter-spacing: var(--type-phone-title-letter-spacing);
+  --text-phone-detail: var(--type-phone-detail-font-size);
+  --text-phone-detail--line-height: var(--type-phone-detail-line-height);
+  --text-phone-detail--letter-spacing: var(--type-phone-detail-letter-spacing);
+  --text-phone-section: var(--type-phone-section-font-size);
+  --text-phone-section--line-height: var(--type-phone-section-line-height);
+  --text-phone-section--letter-spacing: var(--type-phone-section-letter-spacing);
+  --text-phone-row: var(--type-phone-row-font-size);
+  --text-phone-row--line-height: var(--type-phone-row-line-height);
+  --text-phone-row--letter-spacing: var(--type-phone-row-letter-spacing);
+  --text-phone-meta: var(--type-phone-meta-font-size);
+  --text-phone-meta--line-height: var(--type-phone-meta-line-height);
+  --text-phone-copy: var(--type-phone-copy-font-size);
+  --text-phone-copy--line-height: var(--type-phone-copy-line-height);
+  --text-phone-stat: var(--type-phone-stat-font-size);
+  --text-phone-stat--line-height: var(--type-phone-stat-line-height);
+  --text-phone-stat--letter-spacing: var(--type-phone-stat-letter-spacing);
 }

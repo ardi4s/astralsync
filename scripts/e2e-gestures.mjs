@@ -88,7 +88,7 @@ async function tapActions(page) {
 
 /** Goes to the library and opens the first bookmark's action sheet. */
 async function openActionSheet(page) {
-  await page.goto(`${base}/bookmarks`);
+  await page.goto(`${base}/bookmarks?all=1`);
   await page.getByRole("button", { name: /^Actions for / }).first().waitFor();
   await page.waitForTimeout(400);
   await page.getByRole("button", { name: /^Actions for / }).first().click();
@@ -132,7 +132,7 @@ try {
   const page = phone.page;
 
   // The sheet springs up from the bottom edge (positive control for the reduced check).
-  await page.goto(`${base}/bookmarks`);
+  await page.goto(`${base}/bookmarks?all=1`);
   await page.getByRole("button", { name: /^Actions for / }).first().waitFor();
   await page.waitForTimeout(400);
   const openSamples = await sampleSheetOpen(page, () => tapActions(page));
@@ -175,7 +175,7 @@ try {
   check("fast flick closes the sheet", (await page.getByRole("dialog").count()) === 0);
 
   // Swipe a library row left: it asks first. Cancel; never confirm.
-  await page.goto(`${base}/bookmarks`);
+  await page.goto(`${base}/bookmarks?all=1`);
   const row = page.locator("[data-appear]").first();
   await row.waitFor();
   await page.waitForTimeout(800);
@@ -225,7 +225,7 @@ try {
 
   // ---- Phone, reduced motion: the sheet fades in, nothing moves ----
   const reduced = await newPhonePage({ reducedMotion: "reduce" });
-  await reduced.page.goto(`${base}/bookmarks`);
+  await reduced.page.goto(`${base}/bookmarks?all=1`);
   await reduced.page.getByRole("button", { name: /^Actions for / }).first().waitFor();
   await reduced.page.waitForTimeout(400);
   const reducedSamples = await sampleSheetOpen(reduced.page, () => tapActions(reduced.page));

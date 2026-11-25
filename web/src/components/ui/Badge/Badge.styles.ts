@@ -2,7 +2,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 
 /**
  * Badge: a small outlined label. Status variants are tinted; the neutral one is
- * a thin-glass pill on the PWA (≤960px). `ai` stays dashed and flat on both.
+ * a flat grey fill on the PWA (≤960px): content, so no glass and no outline. `ai` stays dashed and flat on both.
  * A badge that starts with a folder dot (`data-folder-dot`, `library/FolderDot`)
  * uses a 6px gap.
  */
@@ -15,7 +15,7 @@ export const badge = cva(
   {
     variants: {
       variant: {
-        neutral: "border-border text-text-secondary pwa:border-glass-edge pwa:glass-thin pwa:shadow-glass-rim",
+        neutral: "border-border text-text-secondary pwa:border-transparent pwa:bg-field pwa:font-semibold pwa:text-text",
         info: "border-transparent bg-info-bg text-info-text",
         success: "border-transparent bg-success-bg text-success-text",
         warning: "border-transparent bg-warning-bg text-warning-text",

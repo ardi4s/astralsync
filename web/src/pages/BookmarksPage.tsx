@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, ExternalLink, Folder, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useSearchParams } from "react-router-dom";
+import { childFolders, FolderRows } from "../components/app/FolderRows";
 import { PageHeader } from "../components/app/PageHeader";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { EditBookmarkDialog } from "../components/dashboard/EditBookmarkDialog";
@@ -12,11 +13,9 @@ import { BookmarkGrid } from "../components/library/BookmarkGrid";
 import { BookmarkList } from "../components/library/BookmarkList";
 import { BookmarkTable } from "../components/library/BookmarkTable";
 import { BulkBar } from "../components/library/BulkBar";
-import { FolderRail } from "../components/library/FolderRail";
 import { GridSizeControl } from "../components/library/GridSizeControl";
 import { LayoutToggle } from "../components/library/LayoutToggle";
 import { LibraryEmpty } from "../components/library/LibraryEmpty";
-import { LibrarySearch } from "../components/library/LibrarySearch";
 import { SelectToolbar } from "../components/library/SelectToolbar";
 import { ActionMenu, type MenuItem } from "../components/ui/ActionMenu";
 import { Button } from "../components/ui/Button";
@@ -102,11 +101,10 @@ export function BookmarksPage() {
   const { notify } = useToast();
   const [adding, setAdding] = useState(params.get("new") === "1");
   const [managingFolders, setManagingFolders] = useState(false);
-  const [showingDeleted, setShowingDeleted] = useState(false);
+  const [showingDeleted, setShowingDeleted] = useState(params.get("deleted") === "1");
   const [editing, setEditing] = useState<BookmarkType | null>(null);
   const [deleting, setDeleting] = useState<BookmarkType | null>(null);
   const [confirmingBulk, setConfirmingBulk] = useState(false);
-  const [query, setQuery] = useState(params.get("q") ?? "");
   const [storedLayout, setLayout] = useLayout();
   const phone = useMediaQuery(PHONE_QUERY);
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
@@ -119,10 +117,7 @@ export function BookmarksPage() {
 
   const folderId = params.get("folder") ?? "";
   const search = params.get("q") ?? "";
-
-  useEffect(() => {
-    setQuery(params.get("q") ?? "");
-  }, [params]);
+  const showAll = params.get("all") === "1";
 
   // Clear selection when the list changes.
   useEffect(() => {
@@ -177,7 +172,7 @@ export function BookmarksPage() {
     onError: (error) => notify(errorMessage(error), "danger"),
   });
 
-  function updateParams(next: { q?: string; folder?: string; new?: boolean }) {
+  function updateParams(next: { q?: string; folder?: string; new?: boolean; deleted?: boolean }) {
     const draft = new URLSearchParams(params);
     if (next.q !== undefined) {
       if (next.q.trim()) draft.set("q", next.q.trim());
@@ -187,16 +182,12 @@ export function BookmarksPage() {
       if (next.folder) draft.set("folder", next.folder);
       else draft.delete("folder");
     }
+    if (next.deleted === false) draft.delete("deleted");
     if (next.new !== undefined) {
       if (next.new) draft.set("new", "1");
       else draft.delete("new");
     }
     setParams(draft, { replace: true });
-  }
-
-  function handleSearch(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    updateParams({ q: query });
   }
 
   async function copyUrl(url: string) {
@@ -218,9 +209,20 @@ export function BookmarksPage() {
   }
 
   const bookmarks = bookmarksQuery.data?.bookmarks ?? [];
-  const folderRows = flattenFolders(bookmarksQuery.data?.folders ?? []);
-  const folders = folderRows.map((row) => ({ ...row.folder, name: row.path }));
+  const folders = flattenFolders(bookmarksQuery.data?.folders ?? []).map((row) => ({ ...row.folder, name: row.path }));
   const total = bookmarksQuery.data?.total ?? 0;
+
+  // Phone: Library opens on the folders. A folder, "All bookmarks" or a search opens the list.
+  const allFolders = bookmarksQuery.data?.folders ?? [];
+  const currentFolder = folderId
+    ? allFolders.find((folder) => folder.id === folderId || (folderId === "inbox" && folder.systemKind === "inbox"))
+    : undefined;
+  const atRoot = mobile && !folderId && !search && !showAll;
+  // Folders show at the root and inside a folder; "All bookmarks" and a search are flat lists.
+  const folderRows =
+    mobile && !search && (atRoot || currentFolder) ? childFolders(allFolders, atRoot ? null : (currentFolder?.id ?? null)) : [];
+  const parentFolder = currentFolder?.parentId ? allFolders.find((folder) => folder.id === currentFolder.parentId) : undefined;
+  const listed = atRoot ? [] : bookmarks;
   const allSelected = bookmarks.length > 0 && selected.size === bookmarks.length;
   const someSelected = selected.size > 0 && !allSelected;
 
@@ -293,6 +295,21 @@ export function BookmarksPage() {
     ? `${total} ${total === 1 ? "bookmark" : "bookmarks"}`
     : "";
 
+  const screenTitle = search ? "Results" : atRoot ? "Library" : showAll ? "All bookmarks" : (currentFolder?.name ?? "Library");
+  const backTo = search
+    ? `/search?q=${encodeURIComponent(search)}`
+    : parentFolder
+      ? `/bookmarks?folder=${encodeURIComponent(parentFolder.id)}`
+      : "/bookmarks";
+  const topFolders = childFolders(allFolders, null);
+  const screenSubtitle = !bookmarksQuery.data
+    ? undefined
+    : search
+      ? `${total} ${total === 1 ? "match" : "matches"} for “${search}”`
+      : atRoot
+      ? `${total} ${total === 1 ? "bookmark" : "bookmarks"} in ${topFolders.length} ${topFolders.length === 1 ? "folder" : "folders"}`
+      : countText || undefined;
+
   function toggleSelectAll() {
     setSelected(allSelected ? new Set() : new Set(bookmarks.map((b) => b.id)));
   }
@@ -335,8 +352,10 @@ export function BookmarksPage() {
   return (
     <>
       <PageHeader
-        title={mobile ? (selectMode ? (selected.size ? `${selected.size} Selected` : "Select Items") : "Library") : "Bookmarks"}
-        subtitle={mobile && !selectMode && countText ? countText : undefined}
+        title={mobile ? (selectMode ? (selected.size ? `${selected.size} Selected` : "Select Items") : screenTitle) : "Bookmarks"}
+        subtitle={mobile && !selectMode ? screenSubtitle : undefined}
+        backTo={mobile && (search || folderId || showAll) ? backTo : undefined}
+        backLabel={mobile && (search || folderId || showAll) ? (search ? "Search" : (parentFolder?.name ?? "Library")) : undefined}
         description="Curated links sync both ways. History and tabs stay read-only until you promote them."
         actions={
           <Button variant="primary" onClick={() => setAdding(true)}>
@@ -358,9 +377,11 @@ export function BookmarksPage() {
             </NavBarButton>
           ) : (
             <>
-              <NavBarButton onClick={toggleSelectMode} disabled={bookmarks.length === 0}>
-                Select
-              </NavBarButton>
+              {atRoot ? null : (
+                <NavBarButton onClick={toggleSelectMode} disabled={bookmarks.length === 0}>
+                  Select
+                </NavBarButton>
+              )}
               <ActionMenu
                 label="View options"
                 title="View"
@@ -375,19 +396,9 @@ export function BookmarksPage() {
             </>
           )
         }
-        search={<LibrarySearch value={query} onChange={setQuery} onSubmit={handleSearch} />}
       />
 
       <div className={library()}>
-        {mobile ? (
-          <FolderRail
-            folders={folders}
-            folderId={folderId}
-            total={bookmarksQuery.data ? total : undefined}
-            onSelect={(id) => updateParams({ folder: id })}
-          />
-        ) : null}
-
         <section className={libraryMain()} aria-label="Bookmark list">
           {mobile ? null : (
             <FilterBar
@@ -457,11 +468,13 @@ export function BookmarksPage() {
 
           {bookmarksQuery.isLoading ? <LoadingRows rows={8} /> : null}
 
-          {!bookmarksQuery.isLoading && !bookmarksQuery.isError && bookmarks.length === 0 ? (
+          {folderRows.length > 0 ? <FolderRows folders={folderRows} allCount={atRoot ? total : undefined} /> : null}
+
+          {!atRoot && !bookmarksQuery.isLoading && !bookmarksQuery.isError && bookmarks.length === 0 && folderRows.length === 0 ? (
             <LibraryEmpty filtered={Boolean(search || folderId)} onAdd={() => setAdding(true)} />
           ) : null}
 
-          {layout === "table" && bookmarks.length > 0 && (
+          {layout === "table" && listed.length > 0 && (
             <BookmarkTable
               bookmarks={bookmarks}
               caption={search ? `Results for "${search}"` : "All curated bookmarks"}
@@ -476,12 +489,13 @@ export function BookmarksPage() {
           )}
 
           {/* On a phone, list rows swipe: right edits, left deletes. */}
-          {layout === "list" && bookmarks.length > 0 && (
+          {layout === "list" && listed.length > 0 && (
             <BookmarkList
               bookmarks={bookmarks}
               selectMode={selectMode}
               selected={selected}
               swipeable={phone}
+              detail={mobile}
               onEdit={setEditing}
               onDelete={setDeleting}
               onToggle={toggleSelect}
@@ -490,7 +504,7 @@ export function BookmarksPage() {
             />
           )}
 
-          {layout === "card" && bookmarks.length > 0 && (
+          {layout === "card" && listed.length > 0 && (
             <BookmarkCards
               bookmarks={bookmarks}
               mobile={mobile}
@@ -502,7 +516,7 @@ export function BookmarksPage() {
             />
           )}
 
-          {layout === "grid" && bookmarks.length > 0 && (
+          {layout === "grid" && listed.length > 0 && (
             <BookmarkGrid
               bookmarks={bookmarks}
               columns={gridColumns}
@@ -574,7 +588,13 @@ export function BookmarksPage() {
 
       <FoldersDialog open={managingFolders} onClose={() => setManagingFolders(false)} />
 
-      <RecentlyDeletedDialog open={showingDeleted} onClose={() => setShowingDeleted(false)} />
+      <RecentlyDeletedDialog
+        open={showingDeleted}
+        onClose={() => {
+          setShowingDeleted(false);
+          if (params.get("deleted")) updateParams({ deleted: false });
+        }}
+      />
     </>
   );
 }
