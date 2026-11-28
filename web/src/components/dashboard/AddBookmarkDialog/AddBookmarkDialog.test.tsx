@@ -67,6 +67,7 @@ describe("AddBookmarkDialog tags", () => {
   it("offers the vault's existing tags", async () => {
     renderDialog();
     // The dialog renders in a portal.
-    await waitFor(() => expect(document.querySelectorAll("datalist option")).toHaveLength(2));
+    await waitFor(() => expect(screen.getAllByRole("button", { name: /^Add tag / })).toHaveLength(2));
+    expect(document.querySelector("datalist")).toBeNull();
   });
 });

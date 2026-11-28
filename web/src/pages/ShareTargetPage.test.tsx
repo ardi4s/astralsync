@@ -63,7 +63,7 @@ describe("ShareTargetPage review", () => {
     expect(await screen.findByText("Review before saving")).toBeTruthy();
     expect(screen.getByText("https://example.com/a")).toBeTruthy();
     expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Example");
-    expect((screen.getByLabelText("Folder") as HTMLSelectElement).value).toBe("");
+    expect(screen.getByLabelText("Folder").textContent).toContain("Inbox");
     expect(screen.getByRole("button", { name: "Save bookmark" })).toBeTruthy();
 
     // Waiting does not save it, and it does not redirect.
@@ -76,8 +76,8 @@ describe("ShareTargetPage review", () => {
     renderShare();
     await screen.findByText("Review before saving");
     fireEvent.change(screen.getByLabelText("Title"), { target: { value: "My title" } });
-    await screen.findByRole("option", { name: "Reading" });
-    fireEvent.change(screen.getByLabelText("Folder"), { target: { value: "reading" } });
+    fireEvent.click(screen.getByLabelText("Folder"));
+    fireEvent.click(await screen.findByRole("option", { name: "Reading" }));
     // A tag still typed in the field is saved too.
     fireEvent.change(screen.getByLabelText(/Tags/), { target: { value: "Design, to read" } });
     fireEvent.click(screen.getByRole("button", { name: "Save bookmark" }));

@@ -100,11 +100,10 @@ describe("ImportPanel", () => {
     renderPanel();
     pick();
     await screen.findByTestId("import-preview");
-    // Inbox is not a place to import into; Work is.
-    await screen.findByRole("option", { name: "Work" });
+    // The picker lists Top level and Work; Inbox is not a place to import into.
+    fireEvent.click(screen.getByLabelText("Import into"));
     expect(screen.queryByRole("option", { name: "Inbox" })).toBeNull();
-
-    fireEvent.change(screen.getByLabelText("Import into"), { target: { value: "work" } });
+    fireEvent.click(await screen.findByRole("option", { name: "Work" }));
     await waitFor(() => expect(previewImport).toHaveBeenCalledTimes(2));
     expect(previewImport.mock.calls[1]?.[1]).toEqual({ format: undefined, parentId: "work" });
   });
@@ -185,8 +184,8 @@ describe("ExportPanel", () => {
     expect(link().hasAttribute("download")).toBe(true);
 
     fireEvent.change(screen.getByLabelText("Export format"), { target: { value: "csv" } });
-    await screen.findByRole("option", { name: "Work" });
-    fireEvent.change(screen.getByLabelText("What to export"), { target: { value: "work" } });
+    fireEvent.click(screen.getByLabelText("What to export"));
+    fireEvent.click(await screen.findByRole("option", { name: "Work" }));
     expect(link().getAttribute("href")).toBe("/api/export?format=csv&folderId=work");
     expect(screen.getByText(/Raindrop/)).toBeTruthy();
   });

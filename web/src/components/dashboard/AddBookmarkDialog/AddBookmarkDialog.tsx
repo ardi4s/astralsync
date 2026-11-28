@@ -3,7 +3,7 @@ import { cn } from "../../../lib/cn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { TAGS_QUERY_KEY, createBookmark, getFolders, getTags } from "../../../lib/api";
-import { flattenFolders } from "../../../lib/folderTree";
+import { FolderSelect } from "../../ui/FolderSelect";
 import { errorMessage } from "../../../lib/format";
 import { tagSuggestions, withDraft } from "../../../lib/tags";
 import { useToast } from "../../../lib/toast";
@@ -172,21 +172,13 @@ export function AddBookmarkDialog({
           <label className={label()} htmlFor="bookmark-folder">
             Folder
           </label>
-          <select
+          <FolderSelect
             id="bookmark-folder"
-            className={cn(formControl())}
+            folders={foldersQuery.data?.folders ?? []}
             value={folderId}
-            onChange={(event) => setFolderId(event.target.value)}
-          >
-            <option value="">Inbox</option>
-            {flattenFolders(foldersQuery.data?.folders ?? [])
-              .filter((row) => row.folder.systemKind !== "inbox")
-              .map((row) => (
-                <option key={row.folder.id} value={row.folder.id}>
-                  {row.path}
-                </option>
-              ))}
-          </select>
+            onChange={setFolderId}
+            defaultLabel="Inbox"
+          />
         </div>
 
         <div className={field()}>

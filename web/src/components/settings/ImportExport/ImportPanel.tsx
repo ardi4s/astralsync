@@ -4,10 +4,10 @@ import { useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { applyImport, getFolders, previewImport, undoImport } from "../../../lib/api";
 import { cn } from "../../../lib/cn";
-import { flattenFolders } from "../../../lib/folderTree";
 import { importErrorMessage, skipLines } from "../../../lib/transfer";
-import type { ImportPreview, ImportResult } from "../../../lib/types";
+import type { Folder, ImportPreview, ImportResult } from "../../../lib/types";
 import { Button } from "../../ui/Button";
+import { FolderSelect } from "../../ui/FolderSelect";
 import { button } from "../../ui/Button/Button.styles";
 import { field, formControl, label } from "../../ui/FormControl";
 import {
@@ -141,8 +141,6 @@ export function ImportPanel() {
             ? `Moved ${step.bookmarks} bookmarks to Recently deleted.`
             : "";
 
-  const folderRows = flattenFolders(folders.data?.folders ?? []).filter((r) => r.folder.systemKind !== "inbox");
-
   return (
     <div className={panel()}>
       <div className={row()} data-stretch-buttons>
@@ -184,7 +182,7 @@ export function ImportPanel() {
           formatId={formatId}
           parentId={parentId}
           parent={parent}
-          folderRows={folderRows.map((r) => ({ id: r.folder.id, path: r.path }))}
+          folders={folders.data?.folders ?? []}
           busy={step.name === "applying"}
           onFormat={(next) => file && void read(file, { format: next || undefined, parentId: parent || undefined })}
           onParent={(next) => {
@@ -233,7 +231,7 @@ type PreviewCardProps = {
   formatId: string;
   parentId: string;
   parent: string;
-  folderRows: Array<{ id: string; path: string }>;
+  folders: Folder[];
   busy: boolean;
   onFormat: (id: string) => void;
   onParent: (id: string) => void;
@@ -273,20 +271,14 @@ function PreviewCard(props: PreviewCardProps) {
         <label className={label()} htmlFor={props.parentId}>
           Import into
         </label>
-        <select
+        <FolderSelect
           id={props.parentId}
-          className={formControl()}
+          folders={props.folders}
           value={props.parent}
-          onChange={(event) => props.onParent(event.target.value)}
+          onChange={props.onParent}
+          defaultLabel="Top level"
           disabled={busy}
-        >
-          <option value="">Top level</option>
-          {props.folderRows.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.path}
-            </option>
-          ))}
-        </select>
+        />
       </div>
 
       <dl className={stats()}>

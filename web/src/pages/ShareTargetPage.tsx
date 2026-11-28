@@ -17,10 +17,10 @@ import { TagList } from "../components/library/TagList";
 import { StandaloneScreen } from "../components/app/StandaloneScreen";
 import { Badge } from "../components/ui/Badge";
 import { Button, button } from "../components/ui/Button";
+import { FolderSelect } from "../components/ui/FolderSelect";
 import { mono } from "../components/settings/SettingsSection";
 import { TAGS_QUERY_KEY, createBookmark, getFolders, getTags, ApiError } from "../lib/api";
 import { useQuery } from "@tanstack/react-query";
-import { flattenFolders } from "../lib/folderTree";
 import { tagSuggestions, withDraft } from "../lib/tags";
 import type { BookmarkTag } from "../lib/types";
 import { field, fieldError, formControl, label } from "../components/ui/FormControl";
@@ -111,7 +111,6 @@ export function ShareTargetPage() {
     `${location.pathname}${location.search}`,
   )}`;
 
-  const folderRows = flattenFolders(folders.data?.folders ?? []).filter((row) => row.folder.systemKind !== "inbox");
   const busy = state === "saving";
 
   return (
@@ -170,20 +169,14 @@ export function ShareTargetPage() {
                   <label className={label()} htmlFor="share-folder">
                     Folder
                   </label>
-                  <select
+                  <FolderSelect
                     id="share-folder"
-                    className={formControl()}
+                    folders={folders.data?.folders ?? []}
                     value={folderId}
-                    onChange={(event) => setFolderId(event.target.value)}
+                    onChange={setFolderId}
+                    defaultLabel="Inbox"
                     disabled={busy}
-                  >
-                    <option value="">Inbox</option>
-                    {folderRows.map((row) => (
-                      <option key={row.folder.id} value={row.folder.id}>
-                        {row.path}
-                      </option>
-                    ))}
-                  </select>
+                  />
                 </div>
 
                 <div className={field()}>

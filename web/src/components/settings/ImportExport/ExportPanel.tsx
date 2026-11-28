@@ -2,9 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Download } from "lucide-react";
 import { useId, useState } from "react";
 import { getFolders } from "../../../lib/api";
-import { flattenFolders } from "../../../lib/folderTree";
 import { EXPORT_FORMATS, exportHref } from "../../../lib/transfer";
 import { button } from "../../ui/Button/Button.styles";
+import { FolderSelect } from "../../ui/FolderSelect";
 import { field, formControl, label } from "../../ui/FormControl";
 import { hint, panel, row } from "./ImportExport.styles";
 
@@ -15,7 +15,6 @@ export function ExportPanel() {
   const [format, setFormat] = useState(EXPORT_FORMATS[0]?.id ?? "netscape-html");
   const [folder, setFolder] = useState("");
   const folders = useQuery({ queryKey: ["folders"], queryFn: getFolders });
-  const rows = flattenFolders(folders.data?.folders ?? []);
   const current = EXPORT_FORMATS.find((item) => item.id === format);
 
   return (
@@ -38,14 +37,13 @@ export function ExportPanel() {
         <label className={label()} htmlFor={folderId}>
           What to export
         </label>
-        <select id={folderId} className={formControl()} value={folder} onChange={(event) => setFolder(event.target.value)}>
-          <option value="">Everything</option>
-          {rows.map((item) => (
-            <option key={item.folder.id} value={item.folder.id}>
-              {item.path}
-            </option>
-          ))}
-        </select>
+        <FolderSelect
+          id={folderId}
+          folders={folders.data?.folders ?? []}
+          value={folder}
+          onChange={setFolder}
+          defaultLabel="Everything"
+        />
       </div>
 
       <div className={row()} data-stretch-buttons>

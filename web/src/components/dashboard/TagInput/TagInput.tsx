@@ -1,10 +1,28 @@
-import { X } from "lucide-react";
-import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
+import { Plus, X } from "lucide-react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useReducedMotion,
+} from "motion/react";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { EASE_STANDARD, PLAYED, fade, springEase } from "../../../lib/motion";
 import { addTag } from "../../../lib/tags";
 import { TagBadge } from "../../library/TagBadge";
-import { tagBadge, tagChip, tagEditor, tagField, tagRemove } from "./TagInput.styles";
+import {
+  tagBadge,
+  tagChip,
+  tagEditor,
+  tagField,
+  tagRemove,
+  tagSuggest,
+  tagSuggestions,
+  tagSuggestionsLabel,
+  tagWrap,
+} from "./TagInput.styles";
+
+/** How many suggestions are shown at once. */
+export const MAX_SUGGESTIONS = 8;
 
 type Props = {
   id: string;
@@ -19,13 +37,32 @@ type Props = {
 };
 
 /** Tags as chips: Enter or a comma adds one, Backspace in an empty field removes the last. */
-export function TagInput({ id, tags, onTagsChange, draft, onDraftChange, suggestions = [], describedBy }: Props) {
+export function TagInput({
+  id,
+  tags,
+  onTagsChange,
+  draft,
+  onDraftChange,
+  suggestions = [],
+  describedBy,
+}: Props) {
   // A duplicate typed again nudges the existing chip.
-  const [bumped, setBumped] = useState<{ name: string; at: number } | null>(null);
+  const [bumped, setBumped] = useState<{ name: string; at: number } | null>(
+    null,
+  );
   const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   useBump(box, bumped, reduced);
   const listId = `${id}-suggestions`;
+  // Existing tags the owner can tap: the ones that contain what is typed, most used first.
+  const typed = draft.trim().toLowerCase();
+  const offered = suggestions
+    .filter(
+      (name) =>
+        !tags.includes(name) &&
+        (typed === "" || name.toLowerCase().includes(typed)),
+    )
+    .slice(0, MAX_SUGGESTIONS);
 
   function commit(value: string) {
     const result = addTag(tags, value);
@@ -64,52 +101,82 @@ export function TagInput({ id, tags, onTagsChange, draft, onDraftChange, suggest
   }
 
   return (
-    <div className={tagEditor()} ref={box}>
-      <AnimatePresence initial={false} mode="popLayout">
-        {tags.map((tag) => (
-          <motion.span
-            key={tag}
-            className={tagChip()}
-            layout={reduced ? false : "position"}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={
-              reduced
-                ? { opacity: 0, transition: fade() }
-                : { opacity: 0, scale: 0.6, transition: { duration: 0.2, ease: EASE_STANDARD } }
-            }
-            transition={reduced ? fade() : { default: PLAYED.bouncy600, layout: PLAYED.snappy360 }}
-          >
-            <span className={tagBadge()} data-tag={tag}>
-              <TagBadge name={tag} />
-            </span>
-            <button type="button" className={tagRemove()} onClick={() => remove(tag)} aria-label={`Remove tag ${tag}`}>
-              <X size={10} />
-            </button>
-          </motion.span>
-        ))}
-      </AnimatePresence>
-      <input
-        id={id}
-        className={tagField()}
-        type="text"
-        value={draft}
-        onChange={(event) => handleChange(event.target.value)}
-        onKeyDown={handleKeyDown}
-        onBlur={() => commit(draft)}
-        placeholder={tags.length === 0 ? "e.g. design, tools" : ""}
-        autoCapitalize="none"
-        autoCorrect="off"
-        enterKeyHint="done"
-        list={suggestions.length ? listId : undefined}
-        aria-describedby={describedBy}
-      />
-      {suggestions.length ? (
-        <datalist id={listId}>
-          {suggestions.map((name) => (
-            <option key={name} value={name} />
+    <div className={tagWrap()}>
+      <div className={tagEditor()} ref={box}>
+        <AnimatePresence initial={false} mode="popLayout">
+          {tags.map((tag) => (
+            <motion.span
+              key={tag}
+              className={tagChip()}
+              layout={reduced ? false : "position"}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={
+                reduced
+                  ? { opacity: 0, transition: fade() }
+                  : {
+                      opacity: 0,
+                      scale: 0.6,
+                      transition: { duration: 0.2, ease: EASE_STANDARD },
+                    }
+              }
+              transition={
+                reduced
+                  ? fade()
+                  : { default: PLAYED.bouncy600, layout: PLAYED.snappy360 }
+              }
+            >
+              <span className={tagBadge()} data-tag={tag}>
+                <TagBadge name={tag} />
+              </span>
+              <button
+                type="button"
+                className={tagRemove()}
+                onClick={() => remove(tag)}
+                aria-label={`Remove tag ${tag}`}
+              >
+                <X size={10} />
+              </button>
+            </motion.span>
           ))}
-        </datalist>
+        </AnimatePresence>
+        <input
+          id={id}
+          className={tagField()}
+          type="text"
+          value={draft}
+          onChange={(event) => handleChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={() => commit(draft)}
+          placeholder={tags.length === 0 ? "e.g. design, tools" : ""}
+          autoCapitalize="none"
+          autoCorrect="off"
+          enterKeyHint="done"
+          aria-describedby={describedBy}
+        />
+      </div>
+      {offered.length ? (
+        <div role="group" aria-labelledby={listId} className={tagSuggestions()}>
+          <span id={listId} className={tagSuggestionsLabel()}>
+            {typed ? "Matching tags" : "Your tags"}
+          </span>
+          {offered.map((name) => (
+            <button
+              key={name}
+              type="button"
+              className={tagSuggest()}
+              aria-label={`Add tag ${name}`}
+              // Keep the typing field focused (and its keyboard open) while a suggestion is tapped.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => commit(name)}
+            >
+              <TagBadge name={name}>
+                <Plus size={11} aria-hidden="true" />
+                {name}
+              </TagBadge>
+            </button>
+          ))}
+        </div>
       ) : null}
     </div>
   );
@@ -125,7 +192,9 @@ function useBump(
 ) {
   useLayoutEffect(() => {
     if (!bumped || reduced) return;
-    const badge = box.current?.querySelector<HTMLElement>(`[data-tag="${CSS.escape(bumped.name)}"]`);
+    const badge = box.current?.querySelector<HTMLElement>(
+      `[data-tag="${CSS.escape(bumped.name)}"]`,
+    );
     if (!badge) return;
     const controls = animate(
       badge,

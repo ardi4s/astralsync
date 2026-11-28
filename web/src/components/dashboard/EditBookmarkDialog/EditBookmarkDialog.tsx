@@ -2,7 +2,7 @@ import { field, fieldError, formControl, label } from "../../ui/FormControl";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type FormEvent } from "react";
 import { TAGS_QUERY_KEY, getFolders, getTags, updateBookmark } from "../../../lib/api";
-import { flattenFolders } from "../../../lib/folderTree";
+import { FolderSelect } from "../../ui/FolderSelect";
 import { errorMessage } from "../../../lib/format";
 import { useToast } from "../../../lib/toast";
 import { tagSuggestions, withDraft } from "../../../lib/tags";
@@ -135,18 +135,12 @@ export function EditBookmarkDialog({ bookmark, onClose }: Props) {
           <label className={label()} htmlFor="edit-bookmark-folder">
             Folder
           </label>
-          <select
+          <FolderSelect
             id="edit-bookmark-folder"
-            className={cn(formControl())}
+            folders={foldersQuery.data?.folders ?? []}
             value={folderId}
-            onChange={(e) => setFolderId(e.target.value)}
-          >
-            {flattenFolders(foldersQuery.data?.folders ?? []).map((row) => (
-              <option key={row.folder.id} value={row.folder.id}>
-                {row.path}
-              </option>
-            ))}
-          </select>
+            onChange={setFolderId}
+          />
         </div>
 
         <div className={field()}>

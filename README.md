@@ -20,7 +20,8 @@ On a phone (≤960px) the installed app has its own layout:
 ## What works
 
 - **Curated bookmarks** with folders, tags (added when saving, sharing or editing,
-  each tag in its own soft Geist colour), search, and share-to-Inbox.
+  each tag in its own soft Geist colour), search, and share-to-Inbox. Choosing a folder opens an
+  indented tree with search under the field, and your existing tags are one-tap chips under the tag field.
 - **Android Web Share Target** at `GET /share-target` with URL extraction,
   a review screen (title, folder, tags, then **Save bookmark**; nothing is saved until you
   press it), deduplication and save status.
@@ -411,7 +412,7 @@ make build
 ```
 
 Verified in this repository (2026-11-28, after import and export): `go vet` and `go test` (195
-top-level tests), web 522/522, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
+top-level tests), web 541/541, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
 and Edge builds. Import and export were also run in real Chromium:
 `scripts/e2e-import-export.mjs` (41 checks, web at 1280px and the installed layout at 390px: refused
 file, preview, import, undo, nothing-new, three downloads, no overflow, no console errors) and

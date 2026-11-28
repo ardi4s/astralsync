@@ -25,3 +25,17 @@ export const tagRemove = cva(
 export const tagField = cva(
   "min-w-20 flex-1 border-none bg-transparent text-[14px]/[20px] text-text [outline:none] coarse:text-[16px]",
 );
+
+/** The editor plus the tags offered under it. */
+export const tagWrap = cva("grid gap-2");
+
+/** Existing tags to tap, always under the field (the system's own suggestion list is unreliable). */
+export const tagSuggestions = cva("flex flex-wrap items-center gap-x-1.5 gap-y-0.5");
+
+/** The label has its own line, so the chips start under it and wrap evenly. */
+export const tagSuggestionsLabel = cva("basis-full text-[12px]/[16px] text-text-secondary");
+
+/** A tap target of at least 32px around the badge, 40px on the phone. */
+export const tagSuggest = cva(
+  "inline-flex min-h-8 cursor-pointer items-center rounded-full border-none bg-transparent p-0 focus-visible:shadow-focus focus-visible:[outline:none] pwa:min-h-10",
+);

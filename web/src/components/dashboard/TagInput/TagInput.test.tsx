@@ -59,10 +59,39 @@ describe("TagInput", () => {
     expect(saved()).toBe("tools");
   });
 
-  it("offers existing tags as suggestions", () => {
+  const chips = () => screen.queryAllByRole("button", { name: /^Add tag / }).map((b) => b.getAttribute("aria-label"));
+
+  it("shows existing tags as tappable chips under the field, always, with no system list", () => {
     const { container } = render(<Harness suggestions={["design", "reading"]} />);
-    expect(field().getAttribute("list")).toBe("t-suggestions");
-    const options = [...container.querySelectorAll("datalist option")].map((o) => o.getAttribute("value"));
-    expect(options).toEqual(["design", "reading"]);
+    expect(chips()).toEqual(["Add tag design", "Add tag reading"]);
+    expect(container.querySelector("datalist")).toBeNull();
+    expect(field().getAttribute("list")).toBeNull();
+    expect(screen.getByText("Your tags")).toBeTruthy();
+  });
+
+  it("adds a tag with one tap, and the chip leaves the offer", () => {
+    render(<Harness suggestions={["design", "reading"]} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add tag design" }));
+    expect(saved()).toBe("design");
+    expect(chips()).toEqual(["Add tag reading"]);
+  });
+
+  it("narrows to what is typed, and a tap replaces the typed part", () => {
+    render(<Harness suggestions={["design", "docs", "reading"]} />);
+    fireEvent.change(field(), { target: { value: "DE" } });
+    expect(chips()).toEqual(["Add tag design"]);
+    expect(screen.getByText("Matching tags")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add tag design" }));
+    expect(saved()).toBe("design");
+    expect(field().value).toBe("");
+  });
+
+  it("offers at most eight, and nothing when nothing matches", () => {
+    const many = Array.from({ length: 12 }, (_, i) => `tag${i}`);
+    render(<Harness suggestions={many} />);
+    expect(chips()).toHaveLength(8);
+    fireEvent.change(field(), { target: { value: "zzz" } });
+    expect(chips()).toEqual([]);
+    expect(screen.queryByText("Matching tags")).toBeNull();
   });
 });
