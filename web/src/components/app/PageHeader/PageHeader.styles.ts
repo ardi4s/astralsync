@@ -68,7 +68,8 @@ export const scrollEdge = cva([
 export const navbarTitle = cva(
   [
     "max-w-full justify-self-center overflow-hidden text-center text-ellipsis whitespace-nowrap text-text",
-    "text-[length:var(--type-heading-16-font-size)] leading-(--type-heading-16-line-height) font-[600]",
+    // The small title in the navigation bar: 17px semibold, as an iOS inline title.
+    "text-phone-bar-title font-semibold",
   ],
 );
 

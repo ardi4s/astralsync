@@ -117,6 +117,10 @@
   --type-phone-row-line-height: 21px;
   --type-phone-row-font-weight: 600;
   --type-phone-row-letter-spacing: -0.19px;
+  --type-phone-bar-title-font-size: 17px;
+  --type-phone-bar-title-line-height: 22px;
+  --type-phone-bar-title-font-weight: 600;
+  --type-phone-bar-title-letter-spacing: -0.2px;
   --type-phone-meta-font-size: 13px;
   --type-phone-meta-line-height: 18px;
   --type-phone-meta-font-weight: 400;

@@ -79,7 +79,7 @@ nor arbitrary color values.
   face).** Flat type is the failure to avoid, so the phone leans on contrast of
   weight and size inside one family. Roles in `tokens.json`: `phone-title` 40/40
   at 800, `phone-detail` 32/34 at 800, `phone-section` 22/26 at 700,
-  `phone-row` 16/21 at 600, `phone-copy` 17/26 at 400, `phone-meta` 13/18 at 400,
+  `phone-row` 16/21 at 600, `phone-bar-title` 17/22 at 600 (the small title in the navigation bar, as an iOS inline title), `phone-copy` 17/26 at 400, `phone-meta` 13/18 at 400,
   and `phone-stat` (Geist Mono, 34/36 at 500, tabular) for the stat row. Weights
   700 and 800 exist only on the phone (`font-bold`, `font-heavy`); desktop does
   not use them. Hosts, URLs, times and counts are Geist Mono. Do not set every

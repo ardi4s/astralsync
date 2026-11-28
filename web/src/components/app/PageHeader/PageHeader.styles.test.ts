@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { navbar, scrollEdge } from "./PageHeader.styles";
+import { largeTitle, navbar, navbarTitle, scrollEdge } from "./PageHeader.styles";
 
 /** The alpha of each stop in order: 100 for the page colour, N for `color-mix(... N%, transparent)`, 0 for transparent. */
 function alphas(value: string): number[] {
@@ -38,5 +38,14 @@ describe("scroll edge", () => {
 describe("navbar", () => {
   it("keeps the capsules 8px under the status bar on iOS and at least 16px from the top on Android (inset 0)", () => {
     expect(navbar()).toContain("pt-[max(calc(env(safe-area-inset-top)+var(--space-2)),var(--space-4))]");
+  });
+});
+
+describe("titles", () => {
+  it("sets the small bar title in the 17px semibold role, as an iOS inline title, and leaves the large title alone", () => {
+    const small = navbarTitle().split(/\s+/);
+    expect(small).toEqual(expect.arrayContaining(["text-phone-bar-title", "font-semibold"]));
+    expect(small.some((c) => c.includes("heading-16"))).toBe(false);
+    expect(largeTitle()).toBe("text-phone-title font-heavy");
   });
 });

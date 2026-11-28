@@ -92,6 +92,9 @@
   --text-phone-row: var(--type-phone-row-font-size);
   --text-phone-row--line-height: var(--type-phone-row-line-height);
   --text-phone-row--letter-spacing: var(--type-phone-row-letter-spacing);
+  --text-phone-bar-title: var(--type-phone-bar-title-font-size);
+  --text-phone-bar-title--line-height: var(--type-phone-bar-title-line-height);
+  --text-phone-bar-title--letter-spacing: var(--type-phone-bar-title-letter-spacing);
   --text-phone-meta: var(--type-phone-meta-font-size);
   --text-phone-meta--line-height: var(--type-phone-meta-line-height);
   --text-phone-copy: var(--type-phone-copy-font-size);

@@ -412,7 +412,7 @@ make build
 ```
 
 Verified in this repository (2026-11-28, after import and export): `go vet` and `go test` (196
-top-level tests), web 542/542, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
+top-level tests), web 543/543, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
 and Edge builds. Import and export were also run in real Chromium:
 `scripts/e2e-import-export.mjs` (41 checks, web at 1280px and the installed layout at 390px: refused
 file, preview, import, undo, nothing-new, three downloads, no overflow, no console errors) and
