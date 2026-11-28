@@ -105,7 +105,7 @@ export function parentChoices(folders: Folder[], folderId: string | null): Paren
   return choices;
 }
 
-/** System folders (Inbox, Bookmarks bar, …) cannot be renamed, moved or deleted. */
+/** System folders (Stash, Bookmarks bar, …) cannot be renamed, moved or deleted. */
 export function isSystemFolder(folder: Folder): boolean {
   return folder.systemKind !== "custom";
 }

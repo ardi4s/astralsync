@@ -146,13 +146,13 @@ function mergeItem(entry: Entry, parent: string | null): Item {
   };
 }
 
-/** Gives an item whose parent vanished somewhere to live: Inbox for a bookmark, the top level for a folder. */
+/** Gives an item whose parent vanished somewhere to live: Stash for a bookmark, the top level for a folder. */
 function repairParents(merged: Forest): void {
-  const inbox = [...merged.items.values()].find((item) => item.system === "inbox")?.id ?? null;
+  const stash = [...merged.items.values()].find((item) => item.system === "stash")?.id ?? null;
   for (const item of [...merged.items.values()]) {
     if (item.parent === null || merged.items.has(item.parent)) continue;
     if (item.kind === "folder") item.parent = null;
-    else if (inbox !== null) item.parent = inbox;
+    else if (stash !== null) item.parent = stash;
     else merged.items.delete(item.id);
   }
 }

@@ -48,12 +48,12 @@ describe("promote", () => {
     const paths: string[] = [];
     const fetchImpl = (async (url: string, init: RequestInit) => {
       paths.push(`${init.method} ${new URL(url).pathname}`);
-      return new Response(JSON.stringify({ created: true, bookmark: { id: "b", title: "x", folderName: "Inbox" } }), { status: 201 });
+      return new Response(JSON.stringify({ created: true, bookmark: { id: "b", title: "x", folderName: "Stash" } }), { status: 201 });
     }) as unknown as typeof fetch;
     const a = await promote({ id: "h 1", kind: "history" }, { config, fetchImpl });
     const b = await promote({ id: "t1", kind: "tab" }, { config, fetchImpl });
     expect(paths).toEqual(["POST /api/history/h%201/promote", "POST /api/tabs/t1/promote"]);
-    expect(a).toMatchObject({ status: "saved", message: "Saved to Inbox." });
+    expect(a).toMatchObject({ status: "saved", message: "Saved to Stash." });
     expect(b.status).toBe("saved");
   });
 

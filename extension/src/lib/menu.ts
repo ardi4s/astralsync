@@ -63,8 +63,8 @@ export function buildMenu(folders: VaultFolder[], state: MenuState): MenuSpec[] 
 
   const { nodes, hidden } = capTree(buildTree(folders), state.limit ?? MENU_LIMIT);
   if (nodes.length === 0) {
-    // The folder list has not arrived yet: Inbox always exists.
-    add({ id: "save:", parentId: ROOT_ID, title: "Inbox" });
+    // The folder list has not arrived yet: Stash always exists.
+    add({ id: "save:", parentId: ROOT_ID, title: "Stash" });
   } else {
     const place = (node: FolderNode, parent: string) => {
       if (node.children.length === 0) {

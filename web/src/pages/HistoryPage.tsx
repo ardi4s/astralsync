@@ -73,7 +73,7 @@ export function HistoryPage() {
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
-      notify("Kept in Inbox.", "success");
+      notify("Kept in Stash.", "success");
       flashPromoted(id);
       haptic("success");
     },
@@ -163,7 +163,7 @@ export function HistoryPage() {
     <>
       <PageHeader
         title="History"
-        description="Read-only visits from paired browsers. Use Keep to save a page to Inbox as a bookmark."
+        description="Read-only visits from paired browsers. Use Keep to save a page to Stash as a bookmark."
         actions={
           <Badge variant="success">
             <Clock3 size={13} aria-hidden="true" /> Ephemeral

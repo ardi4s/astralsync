@@ -111,7 +111,7 @@ func TestChangesCollapseRepeatedEntries(t *testing.T) {
 	id := env.createBookmarkID(t, "https://example.com/collapse", "")
 	for i := 0; i < 3; i++ {
 		expectStatus(t, env.request(t, http.MethodPatch, "/api/bookmarks/"+id, map[string]any{
-			"title": "Edit " + strconv.Itoa(i), "description": "", "folderId": "inbox", "tags": []any{},
+			"title": "Edit " + strconv.Itoa(i), "description": "", "folderId": "stash", "tags": []any{},
 		}, true), http.StatusOK)
 	}
 
@@ -245,9 +245,9 @@ func TestRecentlyDeletedAndRestore(t *testing.T) {
 	expectStatus(t, env.request(t, http.MethodPost, "/api/bookmarks/"+id+"/restore", map[string]any{}, true), http.StatusNotFound)
 }
 
-func TestRestoreFallsBackToInboxWhenFolderIsGone(t *testing.T) {
+func TestRestoreFallsBackToStashWhenFolderIsGone(t *testing.T) {
 	env := newEnv(t)
-	inbox := env.folderByKind(t, "inbox")
+	stash := env.folderByKind(t, "stash")
 
 	folder := env.mustCreateFolder(t, "Temporary", nil)
 	id := env.createBookmarkID(t, "https://example.com/orphan", folder.ID)
@@ -264,8 +264,8 @@ func TestRestoreFallsBackToInboxWhenFolderIsGone(t *testing.T) {
 			FolderID string `json:"folderId"`
 		} `json:"bookmark"`
 	}](t, env.request(t, http.MethodPost, "/api/bookmarks/"+id+"/restore", map[string]any{}, true))
-	if restored.Bookmark.FolderID != inbox.ID {
-		t.Fatalf("restored into %q, want Inbox %q", restored.Bookmark.FolderID, inbox.ID)
+	if restored.Bookmark.FolderID != stash.ID {
+		t.Fatalf("restored into %q, want Stash %q", restored.Bookmark.FolderID, stash.ID)
 	}
 }
 

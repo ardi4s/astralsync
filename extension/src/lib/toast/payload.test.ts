@@ -9,7 +9,7 @@ describe("payloadFor", () => {
   });
 
   it("says Already saved and that nothing changed", () => {
-    const payload = payloadFor({ status: "exists", message: "", title: "T", folderName: "Inbox", bookmarkId: "b" });
+    const payload = payloadFor({ status: "exists", message: "", title: "T", folderName: "Stash", bookmarkId: "b" });
     expect(payload.title).toBe("Already saved");
     expect(payload.detail).toContain("Nothing changed");
   });
@@ -21,7 +21,7 @@ describe("payloadFor", () => {
   });
 
   it("does not echo the bookmark title in a saved toast", () => {
-    const payload = payloadFor({ status: "saved", message: "", title: "Secret title", folderName: "Inbox", bookmarkId: "b" });
+    const payload = payloadFor({ status: "saved", message: "", title: "Secret title", folderName: "Stash", bookmarkId: "b" });
     expect(JSON.stringify(payload)).not.toContain("Secret title");
   });
 });

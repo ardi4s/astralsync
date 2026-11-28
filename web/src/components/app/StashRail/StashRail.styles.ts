@@ -2,7 +2,7 @@ import { cva } from "class-variance-authority";
 import { cardFrame } from "../../library/CardSurface/CardSurface.styles";
 
 /**
- * The Inbox on Home: a row of cards you swipe sideways, the same card as the Library's (the cover
+ * The Stash on Home: a row of cards you swipe sideways, the same card as the Library's (the cover
  * flush on top, title and host below on the soft fill, iOS elevation: CardSurface.styles.ts). They
  * snap to the gutter. A site without a cover gets its first letter instead of an empty box.
  * The rail scrolls sideways, which clips vertically too, so it carries padding for the shadow and the

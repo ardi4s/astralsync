@@ -87,7 +87,7 @@ const REASON_TEXT: Record<IgnoreReason, string> = {
   "duplicate-url": "bookmarks whose address is already synced elsewhere in the folder",
   "duplicate-folder": "folders with the same name as a sibling",
   "inside-ignored-folder": "items inside a folder that is not synced",
-  "no-inbox": "bookmarks with no Inbox to go to",
+  "no-stash": "bookmarks with no Stash to go to",
 };
 
 /** "3 addresses that are not http or https, 1 separator" style lines, most common first. */

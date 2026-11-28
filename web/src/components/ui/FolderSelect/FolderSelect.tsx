@@ -1,4 +1,4 @@
-import { Check, ChevronsUpDown, Folder as FolderIcon, Inbox } from "lucide-react";
+import { Check, ChevronsUpDown, Folder as FolderIcon, Inbox as StashIcon } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { cn } from "../../../lib/cn";
 import { SEARCH_THRESHOLD, filterFolderOptions, folderOptions } from "../../../lib/folderSelect";
@@ -27,7 +27,7 @@ type Props = {
   /** The chosen folder; "" is the default choice when `defaultLabel` is set. */
   value: string;
   onChange: (id: string) => void;
-  /** Label of the "" choice ("Inbox", "Top level", "Everything"). Leave out when every choice is a folder. */
+  /** Label of the "" choice ("Stash", "Top level", "Everything"). Leave out when every choice is a folder. */
   defaultLabel?: string;
   disabled?: boolean;
   describedBy?: string;
@@ -137,7 +137,7 @@ export function FolderSelect({ id, folders, value, onChange, defaultLabel, disab
     }
   }
 
-  const Icon = selected && selected.id === "" && selected.name === "Inbox" ? Inbox : FolderIcon;
+  const Icon = selected && selected.id === "" && selected.name === "Stash" ? StashIcon : FolderIcon;
 
   return (
     <div>
@@ -210,8 +210,8 @@ export function FolderSelect({ id, folders, value, onChange, defaultLabel, disab
                 onClick={() => pick(index)}
                 onMouseMove={() => index !== active && setActive(index)}
               >
-                {item.id === "" && item.name === "Inbox" ? (
-                  <Inbox size={16} aria-hidden="true" className={optionIcon()} />
+                {item.id === "" && item.name === "Stash" ? (
+                  <StashIcon size={16} aria-hidden="true" className={optionIcon()} />
                 ) : (
                   <FolderIcon size={16} aria-hidden="true" className={optionIcon()} />
                 )}

@@ -8,7 +8,7 @@ export type IgnoreReason =
   | "duplicate-url"
   | "duplicate-folder"
   | "inside-ignored-folder"
-  | "no-inbox";
+  | "no-stash";
 
 /** An item the engine leaves alone. It carries only the browser's own ID, never a title or URL. */
 export type IgnoredItem = { id: string; reason: IgnoreReason };
@@ -34,7 +34,7 @@ export type ScanResult = {
   ignored: IgnoredItem[];
   /** Items matched to an existing vault item by URL or folder name. */
   adopted: number;
-  /** Bookmarks that sit directly in the sync root. They belong in Inbox and must be moved there. */
+  /** Bookmarks that sit directly in the sync root. They belong in Stash and must be moved there. */
   atRoot: Set<string>;
 };
 
@@ -156,7 +156,7 @@ export function scanLocal(root: LocalNode, input: ScanInput): ScanResult {
   }
 
   // Build the browser tree in the server's ID space.
-  const inbox = [...server.items.values(), ...cache.items.values()].find((item) => item.system === "inbox")?.id ?? null;
+  const stash = [...server.items.values(), ...cache.items.values()].find((item) => item.system === "stash")?.id ?? null;
   const local = new Forest();
   const rootBookmarks: Item[] = [];
   const frozen = new Set<string>();
@@ -172,8 +172,8 @@ export function scanLocal(root: LocalNode, input: ScanInput): ScanResult {
       continue;
     }
     const isFolder = info.node.kind === "folder";
-    if (info.inRoot && !isFolder && inbox === null) {
-      ignoredList.push({ id: lid, reason: "no-inbox" });
+    if (info.inRoot && !isFolder && stash === null) {
+      ignoredList.push({ id: lid, reason: "no-stash" });
       continue;
     }
 
@@ -186,7 +186,7 @@ export function scanLocal(root: LocalNode, input: ScanInput): ScanResult {
     const item: Item = {
       id: sid,
       kind: isFolder ? "folder" : "bookmark",
-      parent: info.inRoot ? (isFolder ? null : inbox) : (sidOf.get(info.parent) ?? null),
+      parent: info.inRoot ? (isFolder ? null : stash) : (sidOf.get(info.parent) ?? null),
       title: info.node.title,
       url,
       version: known?.version ?? 0,
@@ -199,7 +199,7 @@ export function scanLocal(root: LocalNode, input: ScanInput): ScanResult {
       local.add(item);
     }
   }
-  // A bookmark placed straight in the root belongs in Inbox, after what Inbox already holds.
+  // A bookmark placed straight in the root belongs in Stash, after what Stash already holds.
   for (const item of rootBookmarks) local.add(item);
 
   const lidOf = new Map<string, string>();

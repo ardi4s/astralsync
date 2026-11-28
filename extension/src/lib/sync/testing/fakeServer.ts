@@ -54,7 +54,7 @@ export class FakeServer {
       [
         ["bar", "Bookmarks bar"],
         ["other", "Other bookmarks"],
-        ["inbox", "Inbox"],
+        ["stash", "Stash"],
         ["mobile", "Mobile bookmarks"],
       ] as const
     ).entries()) {
@@ -72,8 +72,8 @@ export class FakeServer {
     }
   }
 
-  get inbox(): string {
-    return "sys-inbox";
+  get stash(): string {
+    return "sys-stash";
   }
 
   /** Makes the `at`-th next applyOps call fail, before or after the batch is applied. */
@@ -101,7 +101,7 @@ export class FakeServer {
     return this.createFolderRow(title, parent);
   }
 
-  addBookmark(title: string, url: string, folder: string = this.inbox): string {
+  addBookmark(title: string, url: string, folder: string = this.stash): string {
     return this.createBookmarkRow(title, url, folder);
   }
 
@@ -193,7 +193,7 @@ export class FakeServer {
       id: row.id,
       title: row.title,
       url: row.url,
-      folderId: row.parent ?? this.inbox,
+      folderId: row.parent ?? this.stash,
       position: row.position,
       version: row.version,
     };
@@ -293,7 +293,7 @@ export class FakeServer {
       status: "applied",
       id: row.id,
       version: row.version,
-      parentId: row.kind === "bookmark" ? (row.parent ?? this.inbox) : row.parent,
+      parentId: row.kind === "bookmark" ? (row.parent ?? this.stash) : row.parent,
       position: row.position,
       ...extra,
     };
@@ -408,11 +408,11 @@ export class FakeServer {
           return { clientOpId: "", status: "conflict", id: alive.id, version: alive.version, message: "changed elsewhere" };
         if (alive.system !== "") return this.rejected("system folders cannot be deleted", "rejected", alive.id);
         for (const child of this.liveRows().filter((r) => r.parent === alive.id)) {
-          child.parent = this.inbox;
-          child.position = this.nextPosition(this.inbox);
+          child.parent = this.stash;
+          child.position = this.nextPosition(this.stash);
           if (child.kind === "folder") {
             let title = child.title;
-            for (let n = 2; this.siblingFolder(this.inbox, title, child.id); n++) title = `${child.title} (${n})`;
+            for (let n = 2; this.siblingFolder(this.stash, title, child.id); n++) title = `${child.title} (${n})`;
             child.title = title;
           }
           child.version += 1;
@@ -427,7 +427,7 @@ export class FakeServer {
         if (!isSyncableUrl(op.url)) return this.rejected("invalid url");
         const same = this.findByUrl(op.url);
         if (same) return this.applied(same, { status: "merged" });
-        const folder = op.folderId === undefined || op.folderId === "" ? this.inbox : op.folderId;
+        const folder = op.folderId === undefined || op.folderId === "" ? this.stash : op.folderId;
         const target = this.rows.get(folder);
         if (!target || target.deleted) return this.rejected("not found", "gone");
         const title = (op.title ?? "").trim() || new URL(op.url).host;
@@ -450,7 +450,7 @@ export class FakeServer {
           edited = true;
         }
         if (op.folderId !== undefined) {
-          const folder = op.folderId === "" ? this.inbox : op.folderId;
+          const folder = op.folderId === "" ? this.stash : op.folderId;
           const target = this.rows.get(folder);
           if (!target || target.deleted) return this.rejected("not found", "gone", alive.id);
           if (folder !== alive.parent) {
@@ -493,7 +493,7 @@ export class FakeServer {
   }
 }
 
-/** "inbox{a|https://a,b|https://b},docs{}" for a forest, ignoring IDs and versions. */
+/** "stash{a|https://a,b|https://b},docs{}" for a forest, ignoring IDs and versions. */
 export function shapeOf(forest: Forest, parent: string | null = null): string {
   return forest
     .children(parent)

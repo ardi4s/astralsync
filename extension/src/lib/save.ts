@@ -5,7 +5,7 @@ import { codeOf, failMessage, vaultFetch, type FailCode } from "./vault";
 export type SaveInput = {
   url: string;
   title?: string;
-  /** Vault folder ID. Empty or missing means Inbox. */
+  /** Vault folder ID. Empty or missing means Stash. */
   folderId?: string;
   /** Tag names (already in the vault's form, see `parseTags`). A link that is already saved gains them. */
   tags?: string[];

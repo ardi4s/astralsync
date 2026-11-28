@@ -104,7 +104,7 @@ Revokes a device. Requires CSRF.
 
 ### `GET /api/bookmarks?q=&folder=&tag=`
 
-`folder` accepts a folder ID or the literal `inbox`; an unknown folder gives
+`folder` accepts a folder ID or the literal `stash`; an unknown folder gives
 `404`. At most 500 bookmarks are returned and `total` is the number returned.
 Response (shortened; bookmarks also carry `description`, `faviconUrl`,
 `coverUrl`, `position`, `siteName` (the short site name for the phone's cover placeholder:
@@ -127,7 +127,7 @@ that first saved it, empty for the dashboard and share target; folders `parentId
       "version": 1
     }
   ],
-  "folders": [{ "id": "...", "name": "Inbox", "systemKind": "inbox", "count": 3 }],
+  "folders": [{ "id": "...", "name": "Stash", "systemKind": "stash", "count": 3 }],
   "total": 8
 }
 ```
@@ -135,7 +135,7 @@ that first saved it, empty for the dashboard and share target; folders `parentId
 ### `POST /api/bookmarks`
 
 ```json
-{ "url": "https://example.com/", "title": "Example", "folderId": "inbox",
+{ "url": "https://example.com/", "title": "Example", "folderId": "stash",
   "tags": [{ "name": "design", "source": "manual" }] }
 ```
 
@@ -162,7 +162,7 @@ falls back to 100.
 
 ### `POST /api/history/{id}/promote`
 
-Creates an Inbox bookmark from the event: `201 {bookmark, created:true}`, or
+Creates a Stash bookmark from the event: `201 {bookmark, created:true}`, or
 `200 {bookmark, created:false}` when the address is already saved. `404` for an
 unknown event, `422` when it has no http(s) address. The event is unchanged.
 
@@ -279,11 +279,11 @@ true.
 - `PATCH /api/folders/{id}` `{ "name"?, "parentId"?, "position"? }` (`""` is the
   top level). Loops, depth over 8, duplicate sibling names and changes to system
   folders are refused.
-- `DELETE /api/folders/{id}` moves the contents to Inbox; `?cascade=true`
+- `DELETE /api/folders/{id}` moves the contents to Stash; `?cascade=true`
   deletes them.
 - `GET /api/bookmarks/deleted` → `{ bookmarks, retentionDays: 90 }`.
 - `POST /api/bookmarks/{id}/restore` → `{bookmark, created:false}`, in its old
-  folder or Inbox; `409` when the same address is live again.
+  folder or Stash; `409` when the same address is live again.
 
 ## Import and export (web session or device)
 

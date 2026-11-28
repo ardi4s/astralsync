@@ -19,11 +19,11 @@ function folder(name: string, parentId: string | null = null, position = 0): Vau
 describe("buildTree", () => {
   it("nests folders and orders siblings by position, then name", () => {
     const a = folder("Reading", null, 1);
-    const b = folder("Inbox", null, 0);
+    const b = folder("Stash", null, 0);
     const c = folder("Go", a.id, 0);
     const d = folder("Rust", a.id, 0);
     const tree = buildTree([d, a, c, b]);
-    expect(tree.map((node) => node.name)).toEqual(["Inbox", "Reading"]);
+    expect(tree.map((node) => node.name)).toEqual(["Stash", "Reading"]);
     expect(tree[1]!.children.map((node) => node.name)).toEqual(["Go", "Rust"]);
     expect(tree[1]!.children[0]!.depth).toBe(1);
   });

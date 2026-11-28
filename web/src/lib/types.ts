@@ -7,7 +7,7 @@ export type Folder = {
   id: string;
   name: string;
   parentId: string | null;
-  systemKind: "bar" | "menu" | "other" | "mobile" | "inbox" | "custom";
+  systemKind: "bar" | "menu" | "other" | "mobile" | "stash" | "custom";
   position: number;
   version: number;
   count: number;
@@ -185,7 +185,7 @@ export type DeletedBookmark = {
   url: string;
   deletedAt: string;
   folderName: string;
-  /** false when the old folder is gone; a restore then lands in Inbox. */
+  /** false when the old folder is gone; a restore then lands in Stash. */
   folderExists: boolean;
 };
 

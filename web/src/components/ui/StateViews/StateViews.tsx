@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertCircle, Inbox } from "lucide-react";
+import { AlertCircle, Inbox as StashIcon } from "lucide-react";
 import { Button } from "../Button";
 import {
   emptyActions,
@@ -37,7 +37,7 @@ export function EmptyState({
     <div className={emptyPanel()}>
       <div className={emptyBody()}>
         <span className={emptyIcon()} aria-hidden="true">
-          <Inbox size={18} />
+          <StashIcon size={18} />
         </span>
         <h2 className={emptyTitle()}>{title}</h2>
         <p className={emptyDescription()}>{description}</p>

@@ -59,7 +59,7 @@
 
   /* Phone palette (owner decision 2026-11-24). Fills only, with the paired
      `on-*` colour on top; never as text or icon colour. Defined at ≤960px, so
-     use them with `pwa:`. attention = needs a look (Inbox badge, selected
+     use them with `pwa:`. attention = needs a look (Stash badge, selected
      filter). live = data moving between planes (Synced, Promote). */
   --color-attention: var(--phone-yellow);
   --color-on-attention: var(--phone-on-yellow);

@@ -10,7 +10,7 @@ function run(cache: ReturnType<typeof forest>, local: ReturnType<typeof forest>,
 
 const base = () =>
   forest([
-    { f: "inbox", sys: "inbox", kids: [{ b: "a" }, { b: "b" }] },
+    { f: "stash", sys: "stash", kids: [{ b: "a" }, { b: "b" }] },
     { f: "docs", kids: [{ b: "c" }] },
   ]);
 
@@ -25,20 +25,20 @@ describe("merge3", () => {
     const local = base();
     local.add({ id: "L:new", kind: "bookmark", parent: "docs", title: "New", url: "https://example.com/new", version: 0, system: "" });
     const { merged } = run(base(), local, base());
-    expect(show(merged)).toBe("inbox[a,b],docs[c,L:new]");
+    expect(show(merged)).toBe("stash[a,b],docs[c,L:new]");
   });
 
   it("takes a new item from the vault", () => {
     const server = base();
-    server.add({ id: "s-new", kind: "bookmark", parent: "inbox", title: "S", url: "https://example.com/s", version: 1, system: "" }, 0);
+    server.add({ id: "s-new", kind: "bookmark", parent: "stash", title: "S", url: "https://example.com/s", version: 1, system: "" }, 0);
     const { merged } = run(base(), base(), server);
-    expect(show(merged)).toBe("inbox[s-new,a,b],docs[c]");
+    expect(show(merged)).toBe("stash[s-new,a,b],docs[c]");
   });
 
   it("keeps a browser addition in the middle where it was added", () => {
     const local = base();
-    local.add({ id: "L:mid", kind: "bookmark", parent: "inbox", title: "Mid", url: "https://example.com/mid", version: 0, system: "" }, 1);
-    expect(show(run(base(), local, base()).merged)).toBe("inbox[a,L:mid,b],docs[c]");
+    local.add({ id: "L:mid", kind: "bookmark", parent: "stash", title: "Mid", url: "https://example.com/mid", version: 0, system: "" }, 1);
+    expect(show(run(base(), local, base()).merged)).toBe("stash[a,L:mid,b],docs[c]");
   });
 
   it("applies a rename made on one side", () => {
@@ -70,33 +70,33 @@ describe("merge3", () => {
 
   it("follows a move made on one side", () => {
     const local = base();
-    local.order.set("inbox", ["b"]);
+    local.order.set("stash", ["b"]);
     local.order.set("docs", ["c", "a"]);
     item(local, "a").parent = "docs";
-    expect(show(run(base(), local, base()).merged)).toBe("inbox[b],docs[c,a]");
+    expect(show(run(base(), local, base()).merged)).toBe("stash[b],docs[c,a]");
   });
 
   it("follows a reorder made in the browser", () => {
     const local = base();
-    local.order.set("inbox", ["b", "a"]);
-    expect(show(run(base(), local, base()).merged)).toBe("inbox[b,a],docs[c]");
+    local.order.set("stash", ["b", "a"]);
+    expect(show(run(base(), local, base()).merged)).toBe("stash[b,a],docs[c]");
   });
 
   it("lets the vault order win when both reordered", () => {
     const local = base();
     const server = base();
-    local.order.set("inbox", ["b", "a"]);
-    server.order.set("inbox", ["a", "b"]);
+    local.order.set("stash", ["b", "a"]);
+    server.order.set("stash", ["a", "b"]);
     // server unchanged here, so make it differ from the cache with an addition
-    server.add({ id: "x", kind: "bookmark", parent: "inbox", title: "x", url: "https://example.com/x", version: 1, system: "" });
-    expect(show(run(base(), local, server).merged)).toBe("inbox[a,b,x],docs[c]");
+    server.add({ id: "x", kind: "bookmark", parent: "stash", title: "x", url: "https://example.com/x", version: 1, system: "" });
+    expect(show(run(base(), local, server).merged)).toBe("stash[a,b,x],docs[c]");
   });
 
   describe("deletions", () => {
     it("deletes on the vault what was deleted in the browser", () => {
       const local = base();
       local.items.delete("a");
-      local.order.set("inbox", ["b"]);
+      local.order.set("stash", ["b"]);
       const result = run(base(), local, base());
       expect([...result.deleteOnServer]).toEqual(["a"]);
       expect(result.merged.has("a")).toBe(false);
@@ -114,7 +114,7 @@ describe("merge3", () => {
     it("holds deletions back when they are switched off", () => {
       const local = base();
       local.items.delete("a");
-      local.order.set("inbox", ["b"]);
+      local.order.set("stash", ["b"]);
       const result = run(base(), local, base(), false);
       expect([...result.held]).toEqual(["a"]);
       expect(result.deleteOnServer.size).toBe(0);
@@ -125,7 +125,7 @@ describe("merge3", () => {
     it("lets an edit in the vault beat a delete in the browser", () => {
       const local = base();
       local.items.delete("a");
-      local.order.set("inbox", ["b"]);
+      local.order.set("stash", ["b"]);
       const server = base();
       item(server, "a").title = "edited elsewhere";
       const result = run(base(), local, server);
@@ -136,7 +136,7 @@ describe("merge3", () => {
     it("treats a version bump as an edit even when title and url match", () => {
       const local = base();
       local.items.delete("a");
-      local.order.set("inbox", ["b"]);
+      local.order.set("stash", ["b"]);
       const server = base();
       item(server, "a").version = 5; // tags or notes changed in the dashboard
       expect(run(base(), local, server).deleteOnServer.size).toBe(0);
@@ -145,7 +145,7 @@ describe("merge3", () => {
     it("lets an edit in the browser beat a delete in the vault", () => {
       const server = base();
       server.items.delete("a");
-      server.order.set("inbox", ["b"]);
+      server.order.set("stash", ["b"]);
       const local = base();
       item(local, "a").title = "edited here";
       const result = run(base(), local, server);
@@ -159,7 +159,7 @@ describe("merge3", () => {
       local.items.delete("docs");
       local.items.delete("c");
       local.order.delete("docs");
-      local.order.set(null, ["inbox"]);
+      local.order.set(null, ["stash"]);
       const server = base();
       server.add({ id: "fresh", kind: "bookmark", parent: "docs", title: "Fresh", url: "https://example.com/fresh", version: 1, system: "" });
       const result = run(base(), local, server);
@@ -174,7 +174,7 @@ describe("merge3", () => {
       local.items.delete("docs");
       local.items.delete("c");
       local.order.delete("docs");
-      local.order.set(null, ["inbox"]);
+      local.order.set(null, ["stash"]);
       const result = run(base(), local, base());
       expect([...result.deleteOnServer].sort()).toEqual(["c", "docs"]);
     });
@@ -184,7 +184,7 @@ describe("merge3", () => {
       const server = base();
       for (const f of [local, server]) {
         f.items.delete("a");
-        f.order.set("inbox", ["b"]);
+        f.order.set("stash", ["b"]);
       }
       const result = run(base(), local, server);
       expect(result.merged.has("a")).toBe(false);
@@ -194,7 +194,7 @@ describe("merge3", () => {
     it("leaves frozen (ignored) items alone", () => {
       const local = base();
       local.items.delete("a"); // ignored locally, so absent from the local forest
-      local.order.set("inbox", ["b"]);
+      local.order.set("stash", ["b"]);
       const result = run(base(), local, base(), true, new Set(["a"]));
       expect(result.deleteOnServer.size).toBe(0);
       expect(result.merged.has("a")).toBe(false);
@@ -203,8 +203,8 @@ describe("merge3", () => {
 
   it("never changes a system folder from the browser", () => {
     const local = base();
-    item(local, "inbox").title = "My inbox";
-    expect(item(run(base(), local, base()).merged, "inbox").title).toBe("inbox");
+    item(local, "stash").title = "My stash";
+    expect(item(run(base(), local, base()).merged, "stash").title).toBe("stash");
   });
 
   it("breaks a loop made by moves on both sides", () => {
@@ -224,15 +224,15 @@ describe("merge3", () => {
     }
   });
 
-  it("places a bookmark whose parent disappeared into Inbox", () => {
+  it("places a bookmark whose parent disappeared into Stash", () => {
     const server = base();
     server.add({ id: "orphan", kind: "bookmark", parent: "ghost", title: "O", url: "https://example.com/o", version: 1, system: "" });
-    expect(item(run(base(), base(), server).merged, "orphan").parent).toBe("inbox");
+    expect(item(run(base(), base(), server).merged, "orphan").parent).toBe("stash");
   });
 
   it("adopts both sides equally on a first run with the vault winning conflicts", () => {
-    const local = forest([{ f: "inbox", sys: "inbox", kids: [{ b: "a", t: "local title" }] }]);
-    const server = forest([{ f: "inbox", sys: "inbox", kids: [{ b: "a", t: "server title" }] }]);
+    const local = forest([{ f: "stash", sys: "stash", kids: [{ b: "a", t: "local title" }] }]);
+    const server = forest([{ f: "stash", sys: "stash", kids: [{ b: "a", t: "server title" }] }]);
     const { merged } = run(forest([]), local, server);
     expect(item(merged, "a").title).toBe("server title");
   });

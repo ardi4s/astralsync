@@ -147,17 +147,17 @@ func TestOpsCreateMergesIntoExistingItems(t *testing.T) {
 	if !ok {
 		t.Fatal("seeded bookmark missing")
 	}
-	inbox := env.folderByKind(t, "inbox")
+	stash := env.folderByKind(t, "stash")
 
 	reply := env.mustOps(t, key,
 		op{"clientOpId": "m1", "type": "createBookmark", "url": "https://gobyexample.com", "title": "Different title"},
-		op{"clientOpId": "m2", "type": "createFolder", "name": "inbox"},
+		op{"clientOpId": "m2", "type": "createFolder", "name": "stash"},
 	)
 	if r := reply.Results[0]; r.Status != "merged" || r.ID != seedID || r.Created {
 		t.Fatalf("bookmark merge = %+v (seed %s)", r, seedID)
 	}
-	if r := reply.Results[1]; r.Status != "merged" || r.ID != inbox.ID {
-		t.Fatalf("folder merge = %+v (inbox %s)", r, inbox.ID)
+	if r := reply.Results[1]; r.Status != "merged" || r.ID != stash.ID {
+		t.Fatalf("folder merge = %+v (stash %s)", r, stash.ID)
 	}
 	// The merge adopted the existing title instead of overwriting it.
 	if after := env.snapshot(t, key); len(after.Bookmarks) != len(snap.Bookmarks) {
@@ -174,7 +174,7 @@ func TestOpsDeleteLosesToANewerEdit(t *testing.T) {
 
 	// Someone edits it on the dashboard after the device last looked.
 	expectStatus(t, env.request(t, http.MethodPatch, "/api/bookmarks/"+id, map[string]any{
-		"title": "Edited elsewhere", "description": "", "folderId": "inbox", "tags": []any{},
+		"title": "Edited elsewhere", "description": "", "folderId": "stash", "tags": []any{},
 	}, true), http.StatusOK)
 
 	reply := env.mustOps(t, key, op{"clientOpId": "d2", "type": "deleteBookmark", "id": id, "baseVersion": seen})
@@ -214,14 +214,14 @@ func TestOpsFolderDeleteConflictsAndKeepsContents(t *testing.T) {
 		t.Fatalf("stale folder delete = %+v", r)
 	}
 
-	// With the current version the folder goes, and what is left in it moves to Inbox.
+	// With the current version the folder goes, and what is left in it moves to Stash.
 	reply = env.mustOps(t, key, op{"clientOpId": "g4", "type": "deleteFolder", "id": folderID, "baseVersion": seen + 1})
 	if r := reply.Results[0]; r.Status != "applied" {
 		t.Fatalf("folder delete = %+v", r)
 	}
-	inbox := env.folderByKind(t, "inbox")
-	if _, folder, _, ok := env.snapshot(t, key).bookmarkByURL("https://example.com/in-shared"); !ok || folder != inbox.ID {
-		t.Fatalf("contents = folder %q ok=%v, want Inbox %q", folder, ok, inbox.ID)
+	stash := env.folderByKind(t, "stash")
+	if _, folder, _, ok := env.snapshot(t, key).bookmarkByURL("https://example.com/in-shared"); !ok || folder != stash.ID {
+		t.Fatalf("contents = folder %q ok=%v, want Stash %q", folder, ok, stash.ID)
 	}
 }
 
@@ -232,7 +232,7 @@ func TestOpsUpdateIsLastWriterWinsAndFlagsStale(t *testing.T) {
 	id, v1 := created.Results[0].ID, created.Results[0].Version
 
 	expectStatus(t, env.request(t, http.MethodPatch, "/api/bookmarks/"+id, map[string]any{
-		"title": "Dashboard", "description": "", "folderId": "inbox", "tags": []any{},
+		"title": "Dashboard", "description": "", "folderId": "stash", "tags": []any{},
 	}, true), http.StatusOK)
 
 	reply := env.mustOps(t, key, op{"clientOpId": "u2", "type": "updateBookmark", "id": id, "baseVersion": v1, "title": "From browser"})
@@ -280,7 +280,7 @@ func TestOpsUpdateMovesAndChecksURLs(t *testing.T) {
 func TestOpsRulesAreEnforced(t *testing.T) {
 	env := newEnv(t)
 	key := env.deviceKey(t)
-	inbox := env.folderByKind(t, "inbox")
+	stash := env.folderByKind(t, "stash")
 
 	reply := env.mustOps(t, key,
 		op{"clientOpId": "x1", "type": "createFolder", "name": "A"},
@@ -290,8 +290,8 @@ func TestOpsRulesAreEnforced(t *testing.T) {
 
 	reply = env.mustOps(t, key,
 		op{"clientOpId": "x3", "type": "updateFolder", "id": a, "parentId": b},              // loop
-		op{"clientOpId": "x4", "type": "updateFolder", "id": inbox.ID, "name": "Not inbox"}, // system folder
-		op{"clientOpId": "x5", "type": "deleteFolder", "id": inbox.ID},                      // system folder
+		op{"clientOpId": "x4", "type": "updateFolder", "id": stash.ID, "name": "Not stash"}, // system folder
+		op{"clientOpId": "x5", "type": "deleteFolder", "id": stash.ID},                      // system folder
 		op{"clientOpId": "x6", "type": "createBookmark", "url": "javascript:alert(1)"},      // bad scheme
 		op{"clientOpId": "x7", "type": "createBookmark", "url": "https://example.com/y", "folderRef": "never-created"},
 	)

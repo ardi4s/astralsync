@@ -23,7 +23,7 @@ func TestRenormalizeURLsRunsOnceAndKeepsDuplicates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	inbox, err := st.folderIDByKind(ctx, owner.ID, "inbox")
+	stash, err := st.folderIDByKind(ctx, owner.ID, "stash")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -37,7 +37,7 @@ func TestRenormalizeURLsRunsOnceAndKeepsDuplicates(t *testing.T) {
 		if _, err := st.db.ExecContext(ctx, `
 			INSERT INTO bookmarks (id, owner_id, folder_id, title, url, normalized_url, created_at, updated_at, deleted_at)
 			VALUES (?, ?, ?, 'x', ?, ?, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z', ?)`,
-			id, owner.ID, inbox, url, key, del); err != nil {
+			id, owner.ID, stash, url, key, del); err != nil {
 			t.Fatal(err)
 		}
 	}

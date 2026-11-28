@@ -219,16 +219,16 @@ func TestFolderDepthLimit(t *testing.T) {
 
 func TestSystemFoldersAreProtected(t *testing.T) {
 	env := newEnv(t)
-	inbox := env.folderByKind(t, "inbox")
+	stash := env.folderByKind(t, "stash")
 
-	expectStatus(t, env.request(t, http.MethodDelete, "/api/folders/"+inbox.ID, nil, true), http.StatusUnprocessableEntity)
-	expectStatus(t, env.request(t, http.MethodPatch, "/api/folders/"+inbox.ID, map[string]any{"name": "Elsewhere"}, true), http.StatusUnprocessableEntity)
+	expectStatus(t, env.request(t, http.MethodDelete, "/api/folders/"+stash.ID, nil, true), http.StatusUnprocessableEntity)
+	expectStatus(t, env.request(t, http.MethodPatch, "/api/folders/"+stash.ID, map[string]any{"name": "Elsewhere"}, true), http.StatusUnprocessableEntity)
 
 	other := env.mustCreateFolder(t, "Target", nil)
-	expectStatus(t, env.request(t, http.MethodPatch, "/api/folders/"+inbox.ID, map[string]any{"parentId": other.ID}, true), http.StatusUnprocessableEntity)
+	expectStatus(t, env.request(t, http.MethodPatch, "/api/folders/"+stash.ID, map[string]any{"parentId": other.ID}, true), http.StatusUnprocessableEntity)
 
 	// A subfolder of a system folder is allowed.
-	env.mustCreateFolder(t, "Triage", &inbox.ID)
+	env.mustCreateFolder(t, "Triage", &stash.ID)
 }
 
 func TestFolderMutationsNeedCSRFButDevicesDoNot(t *testing.T) {
@@ -255,14 +255,14 @@ func TestFolderMutationsNeedCSRFButDevicesDoNot(t *testing.T) {
 	expectStatus(t, env.request(t, http.MethodPost, "/v1/folders", map[string]any{"name": "Via v1"}, true), http.StatusCreated)
 }
 
-func TestDeleteFolderMovesContentsToInbox(t *testing.T) {
+func TestDeleteFolderMovesContentsToStash(t *testing.T) {
 	env := newEnv(t)
-	inbox := env.folderByKind(t, "inbox")
+	stash := env.folderByKind(t, "stash")
 
 	reading := env.mustCreateFolder(t, "Reading", nil)
 	sub := env.mustCreateFolder(t, "Later", &reading.ID)
-	// An Inbox folder with the same name forces a rename on the way in.
-	env.mustCreateFolder(t, "Later", &inbox.ID)
+	// A Stash folder with the same name forces a rename on the way in.
+	env.mustCreateFolder(t, "Later", &stash.ID)
 
 	created := decode[struct {
 		Bookmark struct {
@@ -278,7 +278,7 @@ func TestDeleteFolderMovesContentsToInbox(t *testing.T) {
 		t.Fatal("deleted folder is still listed")
 	}
 	moved, ok := env.folderByID(t, sub.ID)
-	if !ok || moved.ParentID == nil || *moved.ParentID != inbox.ID || moved.Name != "Later (2)" {
+	if !ok || moved.ParentID == nil || *moved.ParentID != stash.ID || moved.Name != "Later (2)" {
 		t.Fatalf("subfolder = %+v ok=%v", moved, ok)
 	}
 
@@ -290,7 +290,7 @@ func TestDeleteFolderMovesContentsToInbox(t *testing.T) {
 	}](t, env.request(t, http.MethodGet, "/api/bookmarks/"+created.Bookmark.ID, nil, false))
 	bookmark := got.Bookmark
 	// The move bumps the version; metadata enrichment may add another bump.
-	if bookmark.FolderID != inbox.ID || bookmark.Version < 2 {
+	if bookmark.FolderID != stash.ID || bookmark.Version < 2 {
 		t.Fatalf("bookmark = %+v", bookmark)
 	}
 

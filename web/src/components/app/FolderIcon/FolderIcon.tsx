@@ -1,4 +1,4 @@
-import { AppWindow, Bookmark, History, Inbox, MonitorSmartphone, PanelsTopLeft, Search, Settings, Share, Trash2 } from "lucide-react";
+import { AppWindow, Bookmark, History, Inbox as StashIcon, MonitorSmartphone, PanelsTopLeft, Search, Settings, Share, Trash2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../../../lib/cn";
@@ -6,7 +6,7 @@ import { folderIcon, glass, glyph, layer, outline, rim, solid } from "./FolderIc
 
 export type FolderKind =
   | "folder"
-  | "inbox"
+  | "stash"
   | "bookmarks"
   | "browsers"
   | "history"
@@ -23,7 +23,7 @@ type Tint = "primary" | "attention" | "live";
 export const FOLDER_KINDS: Record<FolderKind, { icon: LucideIcon; tint: Tint }> = {
   folder: { icon: Bookmark, tint: "primary" },
   bookmarks: { icon: Bookmark, tint: "primary" },
-  inbox: { icon: Inbox, tint: "attention" },
+  stash: { icon: StashIcon, tint: "attention" },
   browsers: { icon: AppWindow, tint: "live" },
   history: { icon: History, tint: "primary" },
   tabs: { icon: PanelsTopLeft, tint: "primary" },

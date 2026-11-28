@@ -51,8 +51,8 @@ Open this URL in the address bar to simulate the Android share sheet:
 http://localhost:8080/share-target?url=https%3A%2F%2Fexample.com%2Fastralsync-demo%3Ffrom%3Dandroid&title=AstralSync%20from%20Android
 ```
 
-The page validates the URL, saves it to Inbox, and shows **Saved to Inbox**. It
-redirects to the overview after 1.8 seconds. Open **Bookmarks → Inbox** and show
+The page validates the URL, saves it to Stash, and shows **Saved to Stash**. It
+redirects to the overview after 1.8 seconds. Open **Bookmarks → Stash** and show
 the new row.
 
 ### 4. Duplicate protection (10s)
@@ -80,13 +80,13 @@ session.
 4. Open the popup. On the **Save** tab, choose a folder, add tags and press **Save**; the popup shows **Saved in <folder>**.
 5. Press **Sync now**. The status shows vault bookmarks, tabs, and history.
 6. Open the browser's **Other bookmarks → AstralSync** folder. It holds the
-   vault's folders (Bookmarks bar, Other bookmarks, Inbox, Mobile bookmarks) with
+   vault's folders (Bookmarks bar, Other bookmarks, Stash, Mobile bookmarks) with
    the seeded bookmarks inside; personal folders were not touched.
 
 ### 6a. Quick capture (45s)
 
 1. Press **Alt+Shift+S** on any web page. A small toast says **Saved** and names the
-   folder (Inbox). Press it again: **Already saved**.
+   folder (Stash). Press it again: **Already saved**.
 2. Right-click a link → **Save to AstralSync** → pick a nested folder. The link is
    saved without opening it. **New folder…** and **More folders…** open a small
    window with a searchable folder tree.
@@ -95,7 +95,7 @@ session.
 4. Popup → **Save all tabs**: it counts the web tabs, asks for a folder name and
    saves them into one new folder.
 5. Popup → **Recent** lists history and open tabs from the vault. **Keep** makes a
-   bookmark in Inbox; nothing else is writable there.
+   bookmark in Stash; nothing else is writable there.
 
 If a page cannot be scripted (the browser's own pages, extension stores, PDFs), the
 words appear in the popup instead, or in the toolbar tooltip as a last resort.
@@ -129,9 +129,9 @@ HTML, CSV or JSON. The extension's Options page has the same Import section.
 
 ### 7. Keep (20s)
 
-- **History** → pick a row → **Keep**. Toast: “Kept in Inbox.”
-- **Open tabs** → pick a tab → **Keep**. Toast: “Tab kept in Inbox.”
-- Open **Bookmarks → Inbox** to show both.
+- **History** → pick a row → **Keep**. Toast: “Kept in Stash.”
+- **Open tabs** → pick a tab → **Keep**. Toast: “Tab kept in Stash.”
+- Open **Bookmarks → Stash** to show both.
 
 The original history/tab rows remain read-only; keeping never mutates them.
 

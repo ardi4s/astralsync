@@ -9,10 +9,10 @@ const classes = (value: string) => value.split(/\s+/);
 
 describe("FolderIcon", () => {
   it("is decorative and carries its kind", () => {
-    const { container } = render(<FolderIcon kind="inbox" />);
+    const { container } = render(<FolderIcon kind="stash" />);
     const root = container.firstElementChild as HTMLElement;
     expect(root.getAttribute("aria-hidden")).toBe("true");
-    expect(root.dataset.kind).toBe("inbox");
+    expect(root.dataset.kind).toBe("stash");
   });
 
   it("draws the solid shape, the frosted layer and the outline as three layers", () => {
@@ -21,8 +21,8 @@ describe("FolderIcon", () => {
     expect(container.querySelectorAll("i")).toHaveLength(1);
   });
 
-  it("colours by meaning: yellow for the Inbox, green where data moves, blue otherwise", () => {
-    expect(FOLDER_KINDS.inbox.tint).toBe("attention");
+  it("colours by meaning: yellow for the Stash, green where data moves, blue otherwise", () => {
+    expect(FOLDER_KINDS.stash.tint).toBe("attention");
     expect(FOLDER_KINDS.browsers.tint).toBe("live");
     expect(FOLDER_KINDS.devices.tint).toBe("live");
     expect(FOLDER_KINDS.folder.tint).toBe("primary");

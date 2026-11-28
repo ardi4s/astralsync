@@ -31,7 +31,7 @@ nor arbitrary color values.
   and pure black. Colour lives only in components, as fills with a paired `on-*`
   colour on top, never as text or icon colour: blue (`phone-blue`, Apple
   systemBlue) for actions, links and the selected tab; yellow (`phone-yellow`)
-  for what needs a look, such as the Inbox badge and the selected filter; green
+  for what needs a look, such as the Stash badge and the selected filter; green
   (`phone-green`) for data moving between planes, such as Synced and Keep;
   red only for delete. Link text uses `phone-blue-text`, which reaches 4.5:1.
   White on the `phone-blue` fill is about 4.0:1 in light and 3.7:1 in dark, so
@@ -96,7 +96,7 @@ nor arbitrary color values.
   `docs/mockups/phone-screens-full.html`. Rules:
   - Two layers. Content (rows, folders) is flat on the page: no glass, **no hairlines
     or table rules** between rows, in the stat row or in forms. The one exception is the
-    bookmark card (Library Card and Grid layouts, the Home Inbox): one soft filled squircle
+    bookmark card (Library Card and Grid layouts, the Home Stash): one soft filled squircle
     (`bg-card`, barely off the page colour) with the cover flush on top and the title and
     host below, lifted by an iOS-style shadow (`shadow-card`), never a border. It is built
     in two layers (`web/src/components/library/CardSurface`) because a WebKit mask clips an
@@ -187,6 +187,6 @@ no animated lightning.
 
 ## Copy
 
-Plain, specific, and honest. Say “Inbox”, “Keep”, “Paired browser”, “Share
+Plain, specific, and honest. Say “Stash”, “Keep”, “Paired browser”, “Share
 target”. Avoid growth language, fake counts, and “AI-powered” when no provider is
 configured. The product’s voice is calm and technical.

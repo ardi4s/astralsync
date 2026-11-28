@@ -356,13 +356,13 @@ func opDeleteFolder(ctx context.Context, x execer, ownerID string, op model.Sync
 }
 
 // resolveFolderTx checks that a folder is live and returns its ID. "" and
-// "inbox" mean the Inbox.
+// "stash" mean the Stash.
 func resolveFolderTx(ctx context.Context, x execer, ownerID string, folder *string) (string, error) {
 	var id string
 	var err error
-	if folder == nil || *folder == "" || *folder == "inbox" {
+	if folder == nil || *folder == "" || *folder == "stash" {
 		err = x.QueryRowContext(ctx,
-			`SELECT id FROM folders WHERE owner_id = ? AND system_kind = 'inbox' AND deleted_at IS NULL LIMIT 1`,
+			`SELECT id FROM folders WHERE owner_id = ? AND system_kind = 'stash' AND deleted_at IS NULL LIMIT 1`,
 			ownerID).Scan(&id)
 	} else {
 		err = x.QueryRowContext(ctx,

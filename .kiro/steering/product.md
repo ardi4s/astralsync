@@ -21,6 +21,8 @@ features.
    opt-in. The only bridge to the curated plane is **Promote to Bookmark**. The interface calls it **Keep** (owner decision 2026-11-25); the API
    routes, spec and code keep the name Promote.
 
+The default save folder, where a share, a quick save or Keep lands, is called **Stash** (owner decision 2026-11-28). Its API kind is `stash`; older databases are migrated when the server starts.
+
 A bookmark remembers which paired browser first saved it (`source_device_id`: sync, quick
 save, or Keep from that browser's history or tabs), so the phone can filter by browser.
 Bookmarks added in the dashboard or by the share target have none and show as the "Vault".

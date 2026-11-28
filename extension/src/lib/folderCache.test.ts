@@ -41,24 +41,24 @@ function serve(folders: unknown[]): typeof fetch {
 
 describe("refreshFolders", () => {
   it("stores the folders without the fields the menu does not need", async () => {
-    await refreshFolders(serve([folder("a", "Inbox"), folder("b", "Go", "a")]));
+    await refreshFolders(serve([folder("a", "Stash"), folder("b", "Go", "a")]));
     const cache = await readFolders();
-    expect(cache.folders.map((f) => f.name)).toEqual(["Inbox", "Go"]);
+    expect(cache.folders.map((f) => f.name)).toEqual(["Stash", "Go"]);
     expect(cache.folders[0]).not.toHaveProperty("version");
     expect(cache.checkedAt).not.toBeNull();
   });
 
   it("rewrites the folder list only when it changed", async () => {
-    await refreshFolders(serve([folder("a", "Inbox")]));
+    await refreshFolders(serve([folder("a", "Stash")]));
     writes = [];
-    await refreshFolders(serve([folder("a", "Inbox")]));
+    await refreshFolders(serve([folder("a", "Stash")]));
     expect(writes.flat()).not.toContain(FOLDERS_KEY);
-    await refreshFolders(serve([folder("a", "Inbox"), folder("b", "New")]));
+    await refreshFolders(serve([folder("a", "Stash"), folder("b", "New")]));
     expect(writes.flat()).toContain(FOLDERS_KEY);
   });
 
   it("keeps the old cache when the vault cannot be reached", async () => {
-    await refreshFolders(serve([folder("a", "Inbox")]));
+    await refreshFolders(serve([folder("a", "Stash")]));
     const down = (async () => {
       throw new TypeError("offline");
     }) as unknown as typeof fetch;
@@ -68,7 +68,7 @@ describe("refreshFolders", () => {
 
   it("does nothing before pairing", async () => {
     store["astralsync:config"] = { serverUrl: "https://vault.example.com", deviceToken: "" };
-    expect(await refreshFolders(serve([folder("a", "Inbox")]))).toBeNull();
+    expect(await refreshFolders(serve([folder("a", "Stash")]))).toBeNull();
     expect((await readFolders()).folders).toEqual([]);
   });
 });

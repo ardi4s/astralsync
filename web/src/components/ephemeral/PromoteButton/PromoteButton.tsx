@@ -10,7 +10,7 @@ type PromoteButtonProps = {
   pending?: boolean;
   done?: boolean;
   shape?: "pill" | "round";
-  /** What is being promoted, for the accessible name: "Keep Go by Example in Inbox". */
+  /** What is being promoted, for the accessible name: "Keep Go by Example in Stash". */
   name: string;
 };
 
@@ -34,7 +34,7 @@ export function PromoteButton({ onPromote, pending = false, done = false, shape 
       className={promoteButton({ shape, done })}
       disabled={pending || done}
       aria-busy={pending || undefined}
-      aria-label={stage === "done" ? `${name} kept in Inbox` : `Keep ${name} in Inbox`}
+      aria-label={stage === "done" ? `${name} kept in Stash` : `Keep ${name} in Stash`}
       onClick={onPromote}
       {...press}
     >

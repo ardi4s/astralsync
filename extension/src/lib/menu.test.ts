@@ -16,7 +16,7 @@ const titles = (specs: MenuSpec[]) => specs.filter((s) => s.title).map((s) => s.
 
 describe("buildMenu", () => {
   it("offers one root item for the page and link contexts", () => {
-    const specs = buildMenu([f("Inbox")], { paired: true });
+    const specs = buildMenu([f("Stash")], { paired: true });
     expect(specs[0]).toEqual({ id: ROOT_ID, title: "Save to AstralSync", contexts: ["page", "link"] });
     expect(specs.filter((s) => !s.parentId)).toHaveLength(1);
   });
@@ -24,10 +24,10 @@ describe("buildMenu", () => {
   it("makes a leaf folder one item and a parent folder a submenu with Save here", () => {
     const reading = f("Reading");
     const go = f("Go", reading.id);
-    const inbox = f("Inbox", null, -1);
-    const specs = buildMenu([reading, go, inbox], { paired: true });
+    const stash = f("Stash", null, -1);
+    const specs = buildMenu([reading, go, stash], { paired: true });
     const ids = specs.map((s) => s.id);
-    expect(ids).toContain(`save:${inbox.id}`);
+    expect(ids).toContain(`save:${stash.id}`);
     expect(ids).toContain(`dir:${reading.id}`);
     const save = specs.find((s) => s.id === `save:${reading.id}`);
     expect(save).toMatchObject({ parentId: `dir:${reading.id}`, title: "Save here" });
@@ -64,14 +64,14 @@ describe("buildMenu", () => {
     expect(capped.filter((s) => s.id.startsWith("save:"))).toHaveLength(10);
   });
 
-  it("falls back to Inbox before the folder list has arrived", () => {
+  it("falls back to Stash before the folder list has arrived", () => {
     const specs = buildMenu([], { paired: true });
-    expect(specs.find((s) => s.id === "save:")?.title).toBe("Inbox");
+    expect(specs.find((s) => s.id === "save:")?.title).toBe("Stash");
     expect(parseMenuId("save:")).toEqual({ kind: "save", folderId: "" });
   });
 
   it("asks to pair when the browser is not paired", () => {
-    const specs = buildMenu([f("Inbox")], { paired: false });
+    const specs = buildMenu([f("Stash")], { paired: false });
     expect(titles(specs)).toEqual(["Save to AstralSync", "Pair this browser first…"]);
   });
 

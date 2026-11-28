@@ -35,7 +35,7 @@ describe("runMenuAction", () => {
     expect(calls).toEqual([["save", { link: { url: tab.url, title: tab.title, folderId: "folder-1" }, tab: 7 }]]);
   });
 
-  it("saves into Inbox when the id has no folder", async () => {
+  it("saves into Stash when the id has no folder", async () => {
     const { calls, h } = hooks();
     await runMenuAction({ menuItemId: "save:" }, tab, h);
     expect((calls[0]?.[1] as { link: { folderId?: string } }).link.folderId).toBeUndefined();

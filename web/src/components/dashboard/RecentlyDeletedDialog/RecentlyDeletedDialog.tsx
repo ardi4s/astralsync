@@ -65,7 +65,7 @@ export function RecentlyDeletedDialog({ open, onClose }: Props) {
                 <span className={title()}>{bookmark.title}</span>
                 <span className={meta()}>
                   {hostname(bookmark.url)} · deleted {formatRelativeTime(bookmark.deletedAt)} · from{" "}
-                  {bookmark.folderExists ? bookmark.folderName : `${bookmark.folderName} (gone, restores to Inbox)`}
+                  {bookmark.folderExists ? bookmark.folderName : `${bookmark.folderName} (gone, restores to Stash)`}
                 </span>
               </div>
               <Button

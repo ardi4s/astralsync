@@ -438,7 +438,7 @@ func updateFolderTx(ctx context.Context, x execer, ownerID, id string, patch Fol
 // DeleteFolder soft-deletes a custom folder and returns the IDs of the
 // bookmarks it deleted with it, so the caller can drop their cached images.
 //
-// Without cascade the folder's own bookmarks and subfolders move into Inbox
+// Without cascade the folder's own bookmarks and subfolders move into Stash
 // (renamed on a name clash), so nothing is lost and no bookmark is deleted.
 // With cascade the whole subtree is deleted.
 func (s *Store) DeleteFolder(ctx context.Context, ownerID, id string, cascade bool) ([]string, error) {
@@ -500,29 +500,29 @@ func deleteFolderTx(ctx context.Context, x execer, ownerID, id string, cascade b
 		return deleted, nil
 	}
 
-	var inbox string
+	var stash string
 	if err := x.QueryRowContext(ctx,
-		`SELECT id FROM folders WHERE owner_id = ? AND system_kind = 'inbox' AND deleted_at IS NULL LIMIT 1`,
-		ownerID).Scan(&inbox); err != nil {
+		`SELECT id FROM folders WHERE owner_id = ? AND system_kind = 'stash' AND deleted_at IS NULL LIMIT 1`,
+		ownerID).Scan(&stash); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, ErrNotFound
 		}
 		return nil, err
 	}
-	inboxParent := inbox
+	stashParent := stash
 
 	bookmarks, err := liveBookmarksIn(ctx, x, ownerID, id)
 	if err != nil {
 		return nil, err
 	}
-	next, err := nextPosition(ctx, x, ownerID, &inboxParent)
+	next, err := nextPosition(ctx, x, ownerID, &stashParent)
 	if err != nil {
 		return nil, err
 	}
 	for _, ref := range bookmarks {
 		if _, err := x.ExecContext(ctx, `
 			UPDATE bookmarks SET folder_id = ?, position = ?, updated_at = ?, version = ?
-			WHERE id = ? AND owner_id = ?`, inbox, next, now, ref.version+1, ref.id, ownerID); err != nil {
+			WHERE id = ? AND owner_id = ?`, stash, next, now, ref.version+1, ref.id, ownerID); err != nil {
 			return nil, err
 		}
 		if err := recordChange(ctx, x, ownerID, "bookmark", ref.id, "upsert", ref.version+1, now); err != nil {
@@ -532,11 +532,11 @@ func deleteFolderTx(ctx context.Context, x execer, ownerID, id string, cascade b
 	}
 	for _, childID := range node.children {
 		child := tree[childID]
-		name := tree.uniqueName(&inboxParent, child.name, child.id)
+		name := tree.uniqueName(&stashParent, child.name, child.id)
 		version := child.version + 1
 		if _, err := x.ExecContext(ctx, `
 			UPDATE folders SET parent_id = ?, name = ?, position = ?, version = ?
-			WHERE id = ? AND owner_id = ?`, inbox, name, next, version, child.id, ownerID); err != nil {
+			WHERE id = ? AND owner_id = ?`, stash, name, next, version, child.id, ownerID); err != nil {
 			return nil, err
 		}
 		if err := recordChange(ctx, x, ownerID, "folder", child.id, "upsert", version, now); err != nil {
@@ -544,7 +544,7 @@ func deleteFolderTx(ctx context.Context, x execer, ownerID, id string, cascade b
 		}
 		// Keep the in-memory tree honest for the next sibling's name check.
 		child.name = name
-		child.parent = &inboxParent
+		child.parent = &stashParent
 		next++
 	}
 

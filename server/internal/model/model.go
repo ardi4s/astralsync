@@ -65,7 +65,7 @@ type DeletedBookmark struct {
 	URL        string `json:"url"`
 	DeletedAt  string `json:"deletedAt"`
 	FolderName string `json:"folderName"`
-	// FolderExists is false when the old folder is gone; a restore then lands in Inbox.
+	// FolderExists is false when the old folder is gone; a restore then lands in Stash.
 	FolderExists bool `json:"folderExists"`
 }
 

@@ -13,7 +13,7 @@ describe("sync log", () => {
     const local = new FakeLocal();
     const store = new MemoryStateStore();
     await syncBookmarks({ local, server: server.api("a"), store }, { deletes: true });
-    local.addBookmark("Secret browser title", "https://secret-browser.example/x", local.find("Inbox"));
+    local.addBookmark("Secret browser title", "https://secret-browser.example/x", local.find("Stash"));
     local.addBookmark("Script", "javascript:alert('secret')");
     const planned = await syncBookmarks({ local, server: server.api("a"), store }, { deletes: true, planOnly: true });
     const report = await syncBookmarks({ local, server: server.api("a"), store }, { deletes: true });

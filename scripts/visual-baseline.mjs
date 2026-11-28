@@ -76,7 +76,7 @@ const SHOTS = [
   { name: "library-grid", path: "/bookmarks", pwaPath: "/bookmarks?all=1", layout: "grid" },
   // Phone only: the folder list Library opens on, a folder, and the Detail screen.
   { name: "library-root", path: "/bookmarks", only: "pwa" },
-  { name: "library-folder", path: "/bookmarks?folder=inbox", only: "pwa" },
+  { name: "library-folder", path: "/bookmarks?folder=stash", only: "pwa" },
   {
     name: "bookmark-detail",
     path: "/bookmarks?all=1",

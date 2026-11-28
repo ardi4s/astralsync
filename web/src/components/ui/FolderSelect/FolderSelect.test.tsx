@@ -11,7 +11,7 @@ const f = (id: string, name: string, parentId: string | null, position: number, 
   id, name, parentId, systemKind, position, version: 1, count: 0,
 });
 
-const small = [f("inbox", "Inbox", null, 0, "inbox"), f("imp", "Imported", null, 1), f("sap", "SAP", "imp", 0), f("ip", "SAP IP", "sap", 0)];
+const small = [f("stash", "Stash", null, 0, "stash"), f("imp", "Imported", null, 1), f("sap", "SAP", "imp", 0), f("ip", "SAP IP", "sap", 0)];
 const long = [...small, ...Array.from({ length: 6 }, (_, i) => f(`x${i}`, `Extra ${i}`, null, 10 + i))];
 
 type HarnessProps = {
@@ -22,7 +22,7 @@ type HarnessProps = {
   onKeyDown?: (event: KeyboardEvent) => void;
 };
 
-function Harness({ folders = small, initial = "", defaultLabel = "Inbox", onSubmit, onKeyDown }: HarnessProps) {
+function Harness({ folders = small, initial = "", defaultLabel = "Stash", onSubmit, onKeyDown }: HarnessProps) {
   const [value, setValue] = useState(initial);
   return (
     <form onSubmit={onSubmit} onKeyDown={onKeyDown}>
@@ -40,7 +40,7 @@ const options = () => screen.getAllByRole("option").map((o) => o.textContent);
 describe("FolderSelect", () => {
   it("shows the default choice and stays closed until it is pressed", () => {
     render(<Harness />);
-    expect(trigger().textContent).toContain("Inbox");
+    expect(trigger().textContent).toContain("Stash");
     expect(trigger().getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("listbox")).toBeNull();
   });
@@ -49,7 +49,7 @@ describe("FolderSelect", () => {
     render(<Harness initial="sap" />);
     fireEvent.click(trigger());
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
-    expect(options()).toEqual(["Inbox", "Imported", "SAP", "SAP IP"]);
+    expect(options()).toEqual(["Stash", "Imported", "SAP", "SAP IP"]);
     const rows = screen.getAllByRole("option");
     expect(rows.map((r) => (r as HTMLElement).style.paddingLeft)).toEqual(["12px", "12px", "28px", "44px"]);
     expect(rows[2]?.getAttribute("aria-selected")).toBe("true");
@@ -123,16 +123,16 @@ describe("FolderSelect", () => {
     expect(value()).toBe("");
   });
 
-  it("lists Inbox as a normal row when there is no default choice", () => {
-    render(<Harness defaultLabel={null} initial="inbox" />);
-    expect(trigger().textContent).toContain("Inbox");
+  it("lists Stash as a normal row when there is no default choice", () => {
+    render(<Harness defaultLabel={null} initial="stash" />);
+    expect(trigger().textContent).toContain("Stash");
     fireEvent.click(trigger());
-    expect(options()).toEqual(["Inbox", "Imported", "SAP", "SAP IP"]);
+    expect(options()).toEqual(["Stash", "Imported", "SAP", "SAP IP"]);
     // Its value is the folder's own id, not the empty default.
     fireEvent.click(screen.getByRole("option", { name: "Imported" }));
     fireEvent.click(trigger());
-    fireEvent.click(screen.getByRole("option", { name: "Inbox" }));
-    expect(value()).toBe("inbox");
+    fireEvent.click(screen.getByRole("option", { name: "Stash" }));
+    expect(value()).toBe("stash");
   });
 
   it("closes when focus leaves, and pressing the field again closes it", () => {

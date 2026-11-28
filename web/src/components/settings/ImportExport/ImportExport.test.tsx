@@ -18,7 +18,7 @@ vi.mock("../../../lib/api", async (original) => ({
   undoImport: (...args: unknown[]) => undoImport(...args),
   getFolders: vi.fn(async () => ({
     folders: [
-      { id: "inbox", name: "Inbox", parentId: null, systemKind: "inbox", position: 0, version: 1, count: 2 },
+      { id: "stash", name: "Stash", parentId: null, systemKind: "stash", position: 0, version: 1, count: 2 },
       { id: "work", name: "Work", parentId: null, systemKind: "custom", position: 1, version: 1, count: 0 },
     ],
   })),
@@ -100,9 +100,9 @@ describe("ImportPanel", () => {
     renderPanel();
     pick();
     await screen.findByTestId("import-preview");
-    // The picker lists Top level and Work; Inbox is not a place to import into.
+    // The picker lists Top level and Work; Stash is not a place to import into.
     fireEvent.click(screen.getByLabelText("Import into"));
-    expect(screen.queryByRole("option", { name: "Inbox" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "Stash" })).toBeNull();
     fireEvent.click(await screen.findByRole("option", { name: "Work" }));
     await waitFor(() => expect(previewImport).toHaveBeenCalledTimes(2));
     expect(previewImport.mock.calls[1]?.[1]).toEqual({ format: undefined, parentId: "work" });

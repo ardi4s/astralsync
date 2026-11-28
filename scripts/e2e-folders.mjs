@@ -104,7 +104,7 @@ try {
   await dialog.getByRole("button", { name: "New folder" }).waitFor();
   check("folder deleted", (await dialog.getByText("Golang", { exact: true }).count()) === 0);
 
-  check("system folder has no delete button", (await dialog.getByRole("button", { name: "Delete Inbox" }).count()) === 0);
+  check("system folder has no delete button", (await dialog.getByRole("button", { name: "Delete Stash" }).count()) === 0);
 
   await dialog.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Add bookmark" }).first().click();

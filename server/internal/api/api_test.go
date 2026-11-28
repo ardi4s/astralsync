@@ -293,7 +293,7 @@ func TestBookmarksRequireAuthAndCSRF(t *testing.T) {
 			Title      string `json:"title"`
 		} `json:"bookmark"`
 	}](t, withCSRF)
-	if !created.Created || created.Bookmark.FolderName != "Inbox" {
+	if !created.Created || created.Bookmark.FolderName != "Stash" {
 		t.Fatalf("created = %+v", created)
 	}
 	if created.Bookmark.Title != "example.com" {

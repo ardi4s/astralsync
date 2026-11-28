@@ -12,15 +12,15 @@ yourself. No cloud account, no telemetry, no page content.
 On a phone (≤960px) the installed app has its own layout:
 
 <p>
-  <img src="docs/screenshots/phone-home.png" width="240" alt="Home on a phone: Vault, sync status, stat row, Inbox covers and glass folders">
-  <img src="docs/screenshots/phone-library.png" width="240" alt="Library on a phone: a folder list with the Inbox first">
+  <img src="docs/screenshots/phone-home.png" width="240" alt="Home on a phone: Vault, sync status, stat row, Stash covers and glass folders">
+  <img src="docs/screenshots/phone-library.png" width="240" alt="Library on a phone: a folder list with the Stash first">
   <img src="docs/screenshots/phone-detail.png" width="240" alt="Bookmark detail on a phone: cover, title, address, folder and tags, Open, Edit, Delete">
 </p>
 
 ## What works
 
 - **Curated bookmarks** with folders, tags (added when saving, sharing or editing,
-  each tag in its own soft Geist colour), search, and share-to-Inbox. Choosing a folder opens an
+  each tag in its own soft Geist colour), search, and share-to-Stash. Choosing a folder opens an
   indented tree with search under the field, and your existing tags are one-tap chips under the tag field.
 - **Android Web Share Target** at `GET /share-target` with URL extraction,
   a review screen (title, folder, tags, then **Save bookmark**; nothing is saved until you
@@ -40,18 +40,18 @@ On a phone (≤960px) the installed app has its own layout:
   is waiting. The sync design is inspired by Floccus; the implementation is
   written independently and copies no Floccus code.
 - **Folder management** in the dashboard: create, rename, move and delete
-  nested folders (deleting one moves its contents to Inbox).
+  nested folders (deleting one moves its contents to Stash).
 - **Opt-in tab snapshots** and **opt-in history import**, both read-only in the
   dashboard and excluded from private windows.
 - **Keep** (the API and spec call it Promote) turns a history item or open tab into a
-  bookmark in Inbox.
+  bookmark in Stash.
 - **Library** in table, list, card or grid (2 to 8 columns) with sorting, search,
   tags, notes, bulk select (via a Select button), and one plain "⋯" menu per bookmark. Deleting always asks
   first. Covers and icons are fetched once by your server and served from it, so
   viewing the library never contacts the saved sites.
 - **Phone layout** when installed (≤960px), redesigned 2026-11-24:
   - Pure white or pure black pages. Colour appears only in components, as fills:
-    Apple blue for actions, yellow for what needs a look (the Inbox count), green
+    Apple blue for actions, yellow for what needs a look (the Stash count), green
     for data moving between browsers and the vault (Synced, Keep), red only for
     delete.
   - Full-capsule controls, no rules and no cards. Spacing and a soft edge blur
@@ -61,8 +61,8 @@ On a phone (≤960px) the installed app has its own layout:
     menus, alerts, the selection toolbar and toasts.
   - Geist only, with a strong weight and size hierarchy. Folders are glass folder
     icons with a symbol in the middle.
-  - Home is Vault (sync status, stat row, Inbox, tags, folders, "From other
-    browsers"). Tags is a row of chips with their counts, most used first; one opens
+  - Home is Vault (sync status, stat row, Stash, tags, folders, "From other
+    browsers"). Tags shows every tag as a chip with its count, most used first, wrapped onto as many rows as needed; one opens
     the bookmarks with that tag. Library opens on the folder list. Tapping a bookmark opens a
     Detail screen with Open, Edit and Delete (Delete asks first). History is
     grouped by day and Open tabs by browser, each row with a round Keep
@@ -246,9 +246,9 @@ docker logs astralsync-dev 2>&1 | grep req_4871ed8ec5ca0b10        # one request
 3. Share any link and choose **AstralSync**.
 4. `/share-target` extracts the first valid `http(s)` URL from `url` or `text`,
    strips trailing prose punctuation and fragments for dedupe, and shows a review
-   screen: edit the title, pick a folder (Inbox by default), add tags, then press
+   screen: edit the title, pick a folder (Stash by default), add tags, then press
    **Save bookmark**. **Cancel** saves nothing. After saving, the page stays with
-   **Back to dashboard** and **Open Inbox**; it does not redirect.
+   **Back to dashboard** and **Open Stash**; it does not redirect.
 
 If the shared text has no URL, the page offers a manual add dialog. If the
 session expired, the URL stays in the query string and the page links to login
@@ -283,9 +283,9 @@ code, then paste it into the extension's Options page.
   that folder first.
 - The first sync with a folder merges it with the vault by address and deletes
   nothing. After that, folders, order, renames, moves and deletions sync both
-  ways. The vault's top-level folders (Bookmarks bar, Other bookmarks, Inbox,
+  ways. The vault's top-level folders (Bookmarks bar, Other bookmarks, Stash,
   Mobile bookmarks and your own) appear inside the sync folder; a bookmark saved
-  straight into the sync folder goes to Inbox.
+  straight into the sync folder goes to Stash.
 - The popup offers Sync now, Preview, Push once and Pull once, and shows a
   review with Apply once / Cancel when a run would delete or add a lot.
 - Options → Sync log keeps the last 1000 runs in the browser: counts and error
@@ -299,7 +299,7 @@ code, then paste it into the extension's Options page.
 - **Quick capture** (Chrome, Edge, Firefox desktop):
   - Right-click a page or link → **Save to AstralSync** with the vault's nested folder
     tree (up to 150 folders; **More folders…** and **New folder…** open a small window).
-  - **Alt+Shift+S** (changeable in the browser) saves the current page to Inbox.
+  - **Alt+Shift+S** (changeable in the browser) saves the current page to Stash.
   - Every save ends in words, never an icon: **Saved**, **Already saved** or **Failed**
     with one line of why. The words appear as a small toast in the page; on pages an
     extension cannot script they appear in the popup, or in the toolbar tooltip. The
@@ -335,13 +335,13 @@ original spec contract. Key endpoints:
 | `GET` | `/api/bookmarks/{id}/cover`, `/favicon` | cookie/device | Cached image served by this server |
 | `GET` | `/api/folders` | cookie/device | Folder tree with counts |
 | `POST` | `/api/folders` | cookie+CSRF/device | Create a folder (nested, depth ≤ 8) |
-| `PATCH`/`DELETE` | `/api/folders/{id}` | cookie+CSRF/device | Rename or move; delete (contents go to Inbox, or `?cascade=true`) |
+| `PATCH`/`DELETE` | `/api/folders/{id}` | cookie+CSRF/device | Rename or move; delete (contents go to Stash, or `?cascade=true`) |
 | `GET` | `/api/bookmarks/deleted` | cookie/device | Recently deleted (90 days) |
 | `POST` | `/api/bookmarks/{id}/restore` | cookie+CSRF/device | Restore a deleted bookmark |
 | `GET` | `/api/history` | cookie/device | Read-only timeline |
-| `POST` | `/api/history/{id}/promote` | cookie+CSRF/device | Keep in Inbox |
+| `POST` | `/api/history/{id}/promote` | cookie+CSRF/device | Keep in Stash |
 | `GET` | `/api/tabs` | cookie/device | Read-only open tabs |
-| `POST` | `/api/tabs/{id}/promote` | cookie+CSRF/device | Keep in Inbox |
+| `POST` | `/api/tabs/{id}/promote` | cookie+CSRF/device | Keep in Stash |
 | `POST` | `/api/import/preview` | cookie+CSRF/device | The file is the body (`?format=`, `?parentId=`). Detects the format and returns counts; writes nothing |
 | `POST` | `/api/import` | cookie+CSRF/device | Apply a preview (`{previewId}`); one transaction |
 | `DELETE` | `/api/import/{id}` | cookie+CSRF/device | Undo an import (to Recently deleted) |
@@ -411,8 +411,8 @@ make typecheck
 make build
 ```
 
-Verified in this repository (2026-11-28, after import and export): `go vet` and `go test` (195
-top-level tests), web 541/541, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
+Verified in this repository (2026-11-28, after import and export): `go vet` and `go test` (196
+top-level tests), web 542/542, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
 and Edge builds. Import and export were also run in real Chromium:
 `scripts/e2e-import-export.mjs` (41 checks, web at 1280px and the installed layout at 390px: refused
 file, preview, import, undo, nothing-new, three downloads, no overflow, no console errors) and

@@ -19,6 +19,20 @@ describe("TagChips", () => {
     expect(design.textContent).toBe("#design3");
   });
 
+  it("wraps every tag onto rows, 8px apart both ways, and does not scroll sideways", () => {
+    const many = Array.from({ length: 40 }, (_, i) => ({ name: `tag-${i}`, count: i + 1 }));
+    render(
+      <MemoryRouter>
+        <TagChips tags={many} />
+      </MemoryRouter>,
+    );
+    expect(screen.getAllByRole("link")).toHaveLength(40);
+    const list = screen.getByRole("list", { name: "Tags" });
+    const classes = list.className.split(/\s+/);
+    expect(classes).toEqual(expect.arrayContaining(["flex-wrap", "gap-2"]));
+    expect(classes).not.toContain("overflow-x-auto");
+  });
+
   it("renders nothing without tags", () => {
     const { container } = render(
       <MemoryRouter>

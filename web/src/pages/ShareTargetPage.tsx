@@ -3,7 +3,7 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
-  Inbox,
+  Inbox as StashIcon,
   Loader2,
   LockKeyhole,
   Plus,
@@ -50,7 +50,7 @@ export function ShareTargetPage() {
   const [tagDraft, setTagDraft] = useState("");
   const [alreadySaved, setAlreadySaved] = useState(false);
   const [savedTags, setSavedTags] = useState<BookmarkTag[]>([]);
-  const [savedFolder, setSavedFolder] = useState("Inbox");
+  const [savedFolder, setSavedFolder] = useState("Stash");
   const [savedTitle, setSavedTitle] = useState("");
   const [failure, setFailure] = useState("");
   const [adding, setAdding] = useState(false);
@@ -89,7 +89,7 @@ export function ShareTargetPage() {
       });
       setAlreadySaved(!result.created);
       setSavedTags(result.bookmark.tags ?? []);
-      setSavedFolder(result.bookmark.folderName || "Inbox");
+      setSavedFolder(result.bookmark.folderName || "Stash");
       setSavedTitle(result.bookmark.title || title);
       setState("saved");
       await Promise.all([
@@ -138,7 +138,7 @@ export function ShareTargetPage() {
                 ) : state === "saving" ? (
                   <Loader2 className="animate-spin motion-reduce:animate-none" size={18} aria-hidden="true" />
                 ) : (
-                  <Inbox size={18} aria-hidden="true" />
+                  <StashIcon size={18} aria-hidden="true" />
                 )}
                 {state === "error" ? "Could not save" : state === "saving" ? "Saving…" : "Review before saving"}
               </span>
@@ -174,7 +174,7 @@ export function ShareTargetPage() {
                     folders={folders.data?.folders ?? []}
                     value={folderId}
                     onChange={setFolderId}
-                    defaultLabel="Inbox"
+                    defaultLabel="Stash"
                     disabled={busy}
                   />
                 </div>
@@ -230,8 +230,8 @@ export function ShareTargetPage() {
                 <Link className={button({ variant: "primary" })} to="/">
                   Back to dashboard <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-                <Link className={button({ variant: "secondary" })} to="/bookmarks?folder=inbox">
-                  <Inbox size={16} aria-hidden="true" /> Open Inbox
+                <Link className={button({ variant: "secondary" })} to="/bookmarks?folder=stash">
+                  <StashIcon size={16} aria-hidden="true" /> Open Stash
                 </Link>
               </div>
             </>

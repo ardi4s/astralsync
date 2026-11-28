@@ -13,9 +13,9 @@ export default defineConfig({
     },
     omnibox: { keyword: "as" },
     commands: {
-      "save-to-inbox": {
+      "save-to-stash": {
         suggested_key: { default: "Alt+Shift+S" },
-        description: "Save this page to AstralSync (Inbox)",
+        description: "Save this page to AstralSync (Stash)",
       },
     },
     browser_specific_settings: {

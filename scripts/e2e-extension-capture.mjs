@@ -116,7 +116,7 @@ const toastOf = (page) => page.locator("#astralsync-toast-host");
 try {
   // ---- T3: the result toast and the shortcut path ----
   const page = await openPage("/first");
-  const first = await send({ type: "run-command", command: "save-to-inbox" });
+  const first = await send({ type: "run-command", command: "save-to-stash" });
   check("the shortcut path saves the active tab", first?.status === "saved", JSON.stringify(first));
   await toastOf(page).waitFor({ timeout: 5000 });
   const toast = page.locator("#astralsync-toast-host .toast");
@@ -124,14 +124,14 @@ try {
   await shot(page, "toast-saved");
   check("a toast appears in the page", await toast.isVisible());
   check("the toast says Saved", (await toast.locator(".title").innerText()) === "Saved");
-  check("the toast names the folder", (await toast.locator(".detail").innerText()).includes("Inbox"));
+  check("the toast names the folder", (await toast.locator(".detail").innerText()).includes("Stash"));
   check("the toast is a polite live region", (await toast.getAttribute("role")) === "status");
   const text = await toast.innerText();
   check("the toast never shows the address or the page title", !text.includes("capture.test") && !text.includes("Capture page"), text);
-  check("the bookmark is in the vault Inbox", (await vaultBookmarks("capture.test/first")).some((b) => b.folderName === "Inbox"));
+  check("the bookmark is in the vault Stash", (await vaultBookmarks("capture.test/first")).some((b) => b.folderName === "Stash"));
 
   await page.bringToFront();
-  const again = await send({ type: "run-command", command: "save-to-inbox" });
+  const again = await send({ type: "run-command", command: "save-to-stash" });
   check("saving the same page again reports it exists", again?.status === "exists", JSON.stringify(again));
   check("the toast says Already saved", (await toast.locator(".title").innerText()) === "Already saved");
   check("the vault holds one copy", (await vaultBookmarks("capture.test/first")).length === 1);
@@ -143,7 +143,7 @@ try {
 
   await page.mouse.move(5, 5); // a pointer resting on the toast keeps it open, by design
   await page.bringToFront();
-  await send({ type: "run-command", command: "save-to-inbox" });
+  await send({ type: "run-command", command: "save-to-stash" });
   await toastOf(page).waitFor({ state: "detached", timeout: 8000 });
   check("an untouched toast goes away by itself", (await toastOf(page).count()) === 0);
 
@@ -153,7 +153,7 @@ try {
     await chrome.storage.local.set({ "astralsync:config": { ...stored, serverUrl: "http://127.0.0.1:1" } });
   });
   const second = await openPage("/second");
-  const failed = await send({ type: "run-command", command: "save-to-inbox" });
+  const failed = await send({ type: "run-command", command: "save-to-stash" });
   check("an unreachable vault gives a failed result", failed?.status === "failed" && failed?.code === "unreachable", JSON.stringify(failed));
   await toastOf(second).waitFor({ timeout: 5000 });
   check("the failed toast says Failed with a reason", (await second.locator("#astralsync-toast-host .title").innerText()) === "Failed");
@@ -168,7 +168,7 @@ try {
   const blank = await context.newPage();
   await blank.goto("about:blank");
   await blank.bringToFront();
-  const held = await send({ type: "run-command", command: "save-to-inbox" });
+  const held = await send({ type: "run-command", command: "save-to-stash" });
   check("a page that cannot be scripted gives a failed result without a toast", held?.status === "failed" && held?.code === "bad_url", JSON.stringify(held));
   // openPopup needs a focused window and often fails; make that deterministic here.
   await worker.evaluate(() => {
@@ -177,7 +177,7 @@ try {
     };
   });
   await blank.bringToFront();
-  const held2 = await send({ type: "run-command", command: "save-to-inbox" });
+  const held2 = await send({ type: "run-command", command: "save-to-stash" });
   check("the refused popup leaves the result held", held2?.status === "failed");
   const heldValue = await worker.evaluate(async () => (await chrome.storage.local.get("astralsync:last-save"))["astralsync:last-save"]);
   check("the held result is the Failed text", heldValue?.payload?.title === "Failed" && /http/.test(heldValue?.payload?.detail ?? ""), JSON.stringify(heldValue));
@@ -223,7 +223,7 @@ try {
 
   await send({ type: "menu-click", click: { menuItemId: "save:" }, tabId: pageTab });
   await pageA.waitForTimeout(600);
-  check("the Inbox fallback item saves to Inbox", (await vaultBookmarks("capture.test/menu-page")).length === 1);
+  check("the Stash fallback item saves to Stash", (await vaultBookmarks("capture.test/menu-page")).length === 1);
 
   // A vault with more folders than the menu shows.
   for (let i = 0; i < 155; i += 1) await mkFolder(`Bulk ${String(i).padStart(3, "0")}`);
@@ -304,7 +304,7 @@ try {
   check("the title is filled in from the page", /Capture page/.test(await popup.getByLabel("Title").inputValue()));
   check("the folder list shows nested folders as paths", (await popup.getByLabel("Folder").locator("option", { hasText: "Reading / Go / Tour" }).count()) === 1);
   await popup.getByLabel("Folder").selectOption({ label: "Reading / Go" });
-  await popup.getByLabel("Tags").fill("alpha, beta , alpha");
+  await popup.getByLabel("Tags", { exact: true }).fill("alpha, beta , alpha");
   await popup.getByLabel("Notes").fill("why I kept it");
   await shot(popup, "popup-save");
   await popup.getByRole("button", { name: "Save", exact: true }).click();
@@ -321,7 +321,7 @@ try {
   await popup.reload();
   await popup.getByTestId("already-saved").waitFor({ timeout: 8000 });
   check("reopening the popup on a saved page shows the indicator", /Saved in Go/.test(await popup.getByTestId("already-saved").innerText()));
-  check("and fills the tags back in", (await popup.getByLabel("Tags").inputValue()) === "alpha, beta");
+  check("and fills the tags back in", (await popup.getByLabel("Tags", { exact: true }).inputValue()) === "alpha, beta");
   await shot(popup, "popup-saved");
   await popup.getByLabel("Notes").fill("changed my mind");
   await popup.getByRole("button", { name: "Update" }).click();
@@ -429,7 +429,7 @@ try {
   await popup.getByText("Saved", { exact: true }).first().waitFor({ timeout: 8000 });
   await popup.waitForTimeout(500);
   const promoted = await vaultBookmarks("promote.test");
-  check("promoting makes bookmarks in Inbox", promoted.length === 2 && promoted.every((b) => b.folderName === "Inbox"), JSON.stringify(promoted.map((b) => [b.url, b.folderName])));
+  check("promoting makes bookmarks in Stash", promoted.length === 2 && promoted.every((b) => b.folderName === "Stash"), JSON.stringify(promoted.map((b) => [b.url, b.folderName])));
   check("the rows show the result", (await popup.getByText("Saved", { exact: true }).count()) === 2);
   await popup.reload();
   await popup.getByRole("tab", { name: "Recent" }).click();

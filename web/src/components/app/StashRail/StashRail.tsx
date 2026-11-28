@@ -4,7 +4,7 @@ import { hostInitial, hostname } from "../../../lib/format";
 import type { Bookmark } from "../../../lib/types";
 import { usePress } from "../../../lib/usePress";
 import { CardSurface } from "../../library/CardSurface";
-import { cover, empty, host, image, initial, item, rail, text, tile, title } from "./InboxRail.styles";
+import { cover, empty, host, image, initial, item, rail, text, tile, title } from "./StashRail.styles";
 
 function Cover({ bookmark }: { bookmark: Bookmark }): ReactNode {
   const [failed, setFailed] = useState(false);
@@ -36,11 +36,11 @@ function Tile({ bookmark }: { bookmark: Bookmark }): ReactNode {
   );
 }
 
-/** Newest saved links in the Inbox. Empty is one quiet line, not a big panel. */
-export function InboxRail({ bookmarks }: { bookmarks: Bookmark[] }): ReactNode {
+/** Newest saved links in the Stash. Empty is one quiet line, not a big panel. */
+export function StashRail({ bookmarks }: { bookmarks: Bookmark[] }): ReactNode {
   if (bookmarks.length === 0) return <p className={empty()}>Nothing to sort. New saves land here.</p>;
   return (
-    <ul className={rail()} aria-label="Inbox">
+    <ul className={rail()} aria-label="Stash">
       {bookmarks.map((bookmark) => (
         <li key={bookmark.id} className={item()} data-appear="">
           <Tile bookmark={bookmark} />

@@ -21,9 +21,9 @@ const folder = (over: Partial<Folder>): Folder => ({
 });
 
 describe("homeFolders", () => {
-  it("leaves out the Inbox and nested folders, keeps the saved order, and caps the count", () => {
+  it("leaves out the Stash and nested folders, keeps the saved order, and caps the count", () => {
     const list = homeFolders([
-      folder({ id: "inbox", name: "Inbox", systemKind: "inbox", position: 0 }),
+      folder({ id: "stash", name: "Stash", systemKind: "stash", position: 0 }),
       folder({ id: "c", name: "C", position: 3 }),
       folder({ id: "a", name: "A", position: 1 }),
       folder({ id: "nested", name: "Nested", parentId: "a", position: 2 }),

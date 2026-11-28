@@ -3,7 +3,7 @@ import {
   ArrowUpRight,
   Bookmark,
   Clock3,
-  Inbox,
+  Inbox as StashIcon,
   MonitorSmartphone,
   PanelsTopLeft,
   Plus,
@@ -14,7 +14,7 @@ import { StatCard } from "../components/app/StatCard";
 import { StatLedger } from "../components/app/StatLedger";
 import { FolderTiles, homeFolders } from "../components/app/FolderTiles";
 import { HomeSection } from "../components/app/HomeSection";
-import { InboxRail } from "../components/app/InboxRail";
+import { StashRail } from "../components/app/StashRail";
 import { TagChips } from "../components/app/TagChips";
 import { SyncStatus } from "../components/app/SyncStatus";
 import { PromoteButton } from "../components/ephemeral/PromoteButton";
@@ -65,13 +65,13 @@ export function OverviewPage() {
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
   const icons = useHostIcons(mobile);
 
-  // Phone Home only: the Inbox rail and folder tiles. Desktop does not read them.
+  // Phone Home only: the Stash rail and folder tiles. Desktop does not read them.
   const folders = useQuery({ queryKey: ["folders"], queryFn: getFolders, enabled: mobile });
-  const inbox = folders.data?.folders.find((folder) => folder.systemKind === "inbox");
-  const inboxItems = useQuery({
-    queryKey: ["bookmarks", "inbox", inbox?.id],
-    queryFn: () => getBookmarks({ folderId: inbox?.id }),
-    enabled: mobile && Boolean(inbox),
+  const stash = folders.data?.folders.find((folder) => folder.systemKind === "stash");
+  const stashItems = useQuery({
+    queryKey: ["bookmarks", "stash", stash?.id],
+    queryFn: () => getBookmarks({ folderId: stash?.id }),
+    enabled: mobile && Boolean(stash),
   });
   const shownFolders = homeFolders(folders.data?.folders ?? []);
   const tags = useQuery({ queryKey: TAGS_QUERY_KEY, queryFn: getTags, enabled: mobile });
@@ -88,7 +88,7 @@ export function OverviewPage() {
         queryClient.invalidateQueries({ queryKey: ["folders"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
-      notify("Kept in Inbox.", "success");
+      notify("Kept in Stash.", "success");
       haptic("success");
     },
     onError: (error) => notify(errorMessage(error), "danger"),
@@ -126,14 +126,14 @@ export function OverviewPage() {
           />
 
           <HomeSection
-            title="Inbox"
-            count={inbox?.count}
-            action={<QuietLink to={inbox ? `/bookmarks?folder=${encodeURIComponent(inbox.id)}` : "/bookmarks"}>Sort</QuietLink>}
+            title="Stash"
+            count={stash?.count}
+            action={<QuietLink to={stash ? `/bookmarks?folder=${encodeURIComponent(stash.id)}` : "/bookmarks"}>Sort</QuietLink>}
           >
-            {inboxItems.isLoading || folders.isLoading ? (
+            {stashItems.isLoading || folders.isLoading ? (
               <LoadingRows rows={1} />
             ) : (
-              <InboxRail bookmarks={(inboxItems.data?.bookmarks ?? []).slice(0, 10)} />
+              <StashRail bookmarks={(stashItems.data?.bookmarks ?? []).slice(0, 10)} />
             )}
           </HomeSection>
 
@@ -191,9 +191,9 @@ export function OverviewPage() {
         description="Your curated bookmarks, recent history, and open tabs across paired browsers."
         actions={
           <>
-            <PushLink className={button({ variant: "secondary" })} to="/bookmarks?folder=inbox">
-              <Inbox size={16} aria-hidden="true" />
-              Open inbox
+            <PushLink className={button({ variant: "secondary" })} to="/bookmarks?folder=stash">
+              <StashIcon size={16} aria-hidden="true" />
+              Open stash
             </PushLink>
             <Button variant="primary" onClick={() => setAdding(true)}>
               <Plus size={16} aria-hidden="true" />
@@ -255,7 +255,7 @@ export function OverviewPage() {
                 <div className={emptyBody()}>
                   <h2 className={emptyTitle()}>No bookmarks yet</h2>
                   <p className={emptyDescription()}>
-                    Add a link, keep an item from History or Open tabs, or share a page from Android. New links go to Inbox.
+                    Add a link, keep an item from History or Open tabs, or share a page from Android. New links go to Stash.
                   </p>
                   <Button variant="primary" onClick={() => setAdding(true)}>
                     <Plus size={16} aria-hidden="true" />
@@ -342,7 +342,7 @@ export function OverviewPage() {
                   <Clock3 size={14} aria-hidden="true" /> Search history
                 </QuietLink>
                 <QuietLink to="/settings">
-                  <Inbox size={14} aria-hidden="true" /> Set up share shortcuts
+                  <StashIcon size={14} aria-hidden="true" /> Set up share shortcuts
                 </QuietLink>
               </div>
             </section>

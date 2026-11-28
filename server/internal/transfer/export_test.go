@@ -14,7 +14,7 @@ func exportFixture() ExportSet {
 	t1 := time.Date(2021, 3, 4, 5, 6, 7, 0, time.UTC)
 	return ExportSet{
 		Folders: []ExportFolder{
-			{ID: "f1", Name: "Inbox", Position: 0},
+			{ID: "f1", Name: "Stash", Position: 0},
 			{ID: "f2", Name: "Work", Position: 1},
 			{ID: "f3", ParentID: "f2", Name: "Docs", Position: 0},
 			{ID: "f4", Name: "A/B", Position: 2},
@@ -54,7 +54,7 @@ func TestRoundTripJSON(t *testing.T) {
 	if plan.Counts.New != 4 || plan.Counts.Skipped[SkipBadScheme] != 0 {
 		t.Fatalf("counts = %+v (the javascript: link must never be written)", plan.Counts)
 	}
-	wantFolders := [][]string{{"Inbox"}, {"Work"}, {"Work", "Docs"}, {"A/B"}, {"Empty"}}
+	wantFolders := [][]string{{"Stash"}, {"Work"}, {"Work", "Docs"}, {"A/B"}, {"Empty"}}
 	if !reflect.DeepEqual(plan.Folders, wantFolders) {
 		t.Fatalf("folders = %q", plan.Folders)
 	}
@@ -75,7 +75,7 @@ func TestRoundTripNetscape(t *testing.T) {
 	if plan.Counts.New != 4 {
 		t.Fatalf("counts = %+v", plan.Counts)
 	}
-	wantFolders := [][]string{{"Inbox"}, {"Work"}, {"Work", "Docs"}, {"A/B"}, {"Empty"}}
+	wantFolders := [][]string{{"Stash"}, {"Work"}, {"Work", "Docs"}, {"A/B"}, {"Empty"}}
 	if !reflect.DeepEqual(plan.Folders, wantFolders) {
 		t.Fatalf("folders = %q", plan.Folders)
 	}
@@ -93,7 +93,7 @@ func TestRoundTripCSV(t *testing.T) {
 		t.Fatalf("counts = %+v", plan.Counts)
 	}
 	// An empty folder has no row; "/" in a name cannot be told from nesting, so it is replaced.
-	wantFolders := [][]string{{"Inbox"}, {"Work"}, {"Work", "Docs"}, {"A\u2215B"}}
+	wantFolders := [][]string{{"Stash"}, {"Work"}, {"Work", "Docs"}, {"A\u2215B"}}
 	if !reflect.DeepEqual(plan.Folders, wantFolders) {
 		t.Fatalf("folders = %q", plan.Folders)
 	}

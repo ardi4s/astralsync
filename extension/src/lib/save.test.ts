@@ -18,10 +18,10 @@ describe("saveLink", () => {
       { url: SECRET_URL, title: SECRET_TITLE },
       {
         config: paired,
-        fetchImpl: reply(201, { created: true, bookmark: { id: "b1", title: SECRET_TITLE, folderName: "Inbox" } }),
+        fetchImpl: reply(201, { created: true, bookmark: { id: "b1", title: SECRET_TITLE, folderName: "Stash" } }),
       },
     );
-    expect(result).toMatchObject({ status: "saved", folderName: "Inbox", bookmarkId: "b1", message: "Saved to Inbox." });
+    expect(result).toMatchObject({ status: "saved", folderName: "Stash", bookmarkId: "b1", message: "Saved to Stash." });
   });
 
   it("reports exists when the vault already has it", async () => {

@@ -183,7 +183,7 @@ text = await pageText();
 check("Library: the Vault chip lists what no browser saved", !text.includes(`${word} saved by dia`));
 await chip("All browsers").click();
 await page.waitForFunction(() => !location.search.includes("device="));
-check("Library: All browsers goes back to the folder list", /Inbox/.test(await pageText()));
+check("Library: All browsers goes back to the folder list", /Stash/.test(await pageText()));
 
 // Search
 await page.goto(`${base}/search?q=${word}`);

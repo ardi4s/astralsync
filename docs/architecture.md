@@ -52,7 +52,7 @@ params. The React route:
 5. on **Save bookmark** calls `POST /api/bookmarks` once with title, folder and tags, with CSRF
    (fetching `/api/auth/me` if needed);
 6. shows a Geist saved/duplicate/unauthorized/error state and stays there, with links to the
-   dashboard and Inbox.
+   dashboard and Stash.
 
 The server re-validates the URL and deduplicates on `(owner, normalized_url)`
 with a partial unique index. The API response is `201` for a new bookmark and
@@ -64,7 +64,7 @@ with a partial unique index. The API response is `201` for a new bookmark and
 |---|---|
 | `owners` | One operator row |
 | `sessions` | Hashed browser sessions + CSRF |
-| `folders` | System folders (`bar`, `other`, `inbox`, `mobile`) and nested custom folders; position, version, soft delete |
+| `folders` | System folders (`bar`, `other`, `stash`, `mobile`) and nested custom folders; position, version, soft delete |
 | `bookmarks` | Curated links, soft-delete column, version |
 | `bookmark_tags` | Manual/AI tag source |
 | `devices` | Paired browsers, hashed keys, heartbeat |
@@ -94,7 +94,7 @@ Bookmark sync works inside one browser folder, chosen per browser (the
 3. **Merge** three ways against the tree both sides agreed on last time. One side
    changed: it wins. Both changed: the vault wins, except that an edit beats a
    deletion. System folders keep the vault's name and place. Loops from
-   concurrent moves are broken; orphans go to Inbox.
+   concurrent moves are broken; orphans go to Stash.
 4. **Failsafe**: more than max(5, 20%) deletions or additions stop the run before
    anything is written, unless the owner approved it or the run continues an
    interrupted one.

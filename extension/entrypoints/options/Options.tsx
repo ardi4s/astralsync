@@ -568,7 +568,7 @@ export function Options() {
         <h2 id="quick-heading">Quick save</h2>
         <p className="muted">
           Right-click a page or link and choose Save to AstralSync, press the shortcut to save the current
-          page to Inbox, or type <span className="mono">as</span> in the address bar to search your
+          page to Stash, or type <span className="mono">as</span> in the address bar to search your
           bookmarks. Change the shortcut in your browser's extension shortcut settings.
         </p>
         <p className="mono muted" data-testid="folder-cache">
@@ -636,7 +636,7 @@ export function Options() {
             delete or add many items at once waits for you in the popup.
           </li>
           <li>History and open tabs are opt-in, read-only contributions. They never modify bookmarks.</li>
-          <li>Keep (from History or tabs) or share lands in Inbox and appears in the AstralSync folder on every paired browser.</li>
+          <li>Keep (from History or tabs) or share lands in Stash and appears in the AstralSync folder on every paired browser.</li>
           <li>Only URL, title, and timestamps leave the browser. Page content is never read.</li>
         </ol>
       </section>

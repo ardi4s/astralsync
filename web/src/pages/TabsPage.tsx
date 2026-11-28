@@ -60,7 +60,7 @@ export function TabsPage() {
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
-      notify("Tab kept in Inbox.", "success");
+      notify("Tab kept in Stash.", "success");
       flashPromoted(id);
       haptic("success");
     },
@@ -154,7 +154,7 @@ export function TabsPage() {
 
         {groups.length > 0 ? (
           <p className={footnote()}>
-            Tabs are read-only. Keep one to save it in your Inbox.
+            Tabs are read-only. Keep one to save it in your Stash.
           </p>
         ) : null}
       </EphemeralScreen>

@@ -7,7 +7,7 @@ const f = (id: string, name: string, parentId: string | null, position: number, 
 });
 
 const folders = [
-  f("inbox", "Inbox", null, 0, "inbox"),
+  f("stash", "Stash", null, 0, "stash"),
   f("imp", "Imported", null, 1),
   f("sap", "SAP", "imp", 0),
   f("ip", "SAP IP", "sap", 0),
@@ -15,10 +15,10 @@ const folders = [
 ];
 
 describe("folderOptions", () => {
-  it("lists a default choice first and leaves Inbox out of the tree, because it is the default", () => {
-    const options = folderOptions(folders, "Inbox");
+  it("lists a default choice first and leaves Stash out of the tree, because it is the default", () => {
+    const options = folderOptions(folders, "Stash");
     expect(options.map((o) => [o.id, o.name, o.depth])).toEqual([
-      ["", "Inbox", 0],
+      ["", "Stash", 0],
       ["imp", "Imported", 0],
       ["sap", "SAP", 1],
       ["ip", "SAP IP", 2],
@@ -26,23 +26,23 @@ describe("folderOptions", () => {
     ]);
   });
 
-  it("keeps Inbox as a normal row when there is no default choice", () => {
-    expect(folderOptions(folders).map((o) => o.id)).toEqual(["inbox", "imp", "sap", "ip", "bar"]);
+  it("keeps Stash as a normal row when there is no default choice", () => {
+    expect(folderOptions(folders).map((o) => o.id)).toEqual(["stash", "imp", "sap", "ip", "bar"]);
   });
 
   it("gives each row its path and the path above it", () => {
-    const ip = folderOptions(folders, "Inbox").find((o) => o.id === "ip");
+    const ip = folderOptions(folders, "Stash").find((o) => o.id === "ip");
     expect(ip).toMatchObject({ path: "Imported / SAP / SAP IP", parent: "Imported / SAP" });
-    expect(folderOptions(folders, "Inbox").find((o) => o.id === "imp")?.parent).toBe("");
+    expect(folderOptions(folders, "Stash").find((o) => o.id === "imp")?.parent).toBe("");
   });
 
   it("is just the default choice while the folders have not loaded", () => {
-    expect(folderOptions([], "Inbox").map((o) => o.id)).toEqual([""]);
+    expect(folderOptions([], "Stash").map((o) => o.id)).toEqual([""]);
   });
 });
 
 describe("filterFolderOptions", () => {
-  const options = folderOptions(folders, "Inbox");
+  const options = folderOptions(folders, "Stash");
 
   it("keeps the tree for an empty query", () => {
     expect(filterFolderOptions(options, "  ")).toBe(options);

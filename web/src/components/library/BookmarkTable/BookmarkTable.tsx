@@ -131,7 +131,7 @@ export function BookmarkTable({
               <td className={td()}>
                 <span className={morphBox()} data-vt={morphName("bmf", bookmark.id)} data-vt-class="bm-text">
                   <Badge variant="neutral">
-                    <FolderDot inbox={bookmark.folderName === "Inbox"} />
+                    <FolderDot stash={bookmark.folderName === "Stash"} />
                     {bookmark.folderName}
                   </Badge>
                 </span>

@@ -23,7 +23,7 @@ export type Item = {
   url: string;
   /** Server version when known; 0 for items that exist only locally. */
   version: number;
-  /** "" for a custom folder, otherwise the server's system kind (inbox, bar, ...). */
+  /** "" for a custom folder, otherwise the server's system kind (stash, bar, ...). */
   system: string;
   /** Server position, used only to derive the order of a server forest. */
   position?: number;

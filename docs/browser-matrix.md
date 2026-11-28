@@ -39,7 +39,7 @@ The web smoke script exercised 21 checks:
 4. recent-row title/host stacking;
 5. eight bookmark rows;
 6. share target saves `https://example.com/from-android?utm=share`;
-7. the bookmark is persisted in Inbox;
+7. the bookmark is persisted in Stash;
 8. a duplicate share reports “Already in your vault”;
 9. the duplicate does not increase the total;
 10. bookmarklet href starts with `javascript:`;
@@ -67,7 +67,7 @@ the real MV3 service worker:
 7. eight seeded bookmarks are pulled into it;
 8. a local bookmark is created inside the folder;
 9. the background answers `sync-now`;
-10. the local bookmark is pushed to server Inbox;
+10. the local bookmark is pushed to server Stash;
 11. enabling tabs/history returns counts;
 12. a tab snapshot from the extension reaches `/api/tabs`;
 13. a history batch from the extension reaches `/api/history`;
@@ -232,7 +232,7 @@ Not checked: Safari, Firefox, screen readers.
 
 Headless Chromium 1440x900: one search field on every page; placeholder
 follows the page. Typing "git" on Bookmarks sets `?q=git` and leaves 1 card;
-the Inbox chip adds `?folder=`. History: device chips (All 8, Chrome on macOS 5,
+the Stash chip adds `?folder=`. History: device chips (All 8, Chrome on macOS 5,
 Firefox on Linux 3); Chrome + "Last 7 days" shows 5. Tabs: device chips and
 Active only sets `?active=1` (all 4 seeded tabs are active, so the count stays
 4; mixed data is covered by unit tests). Enter on Overview opens `/search?q=`.
@@ -266,7 +266,7 @@ is 13px short of its target. Layout morph and select mode captured by pausing
 the view-transition animations at 120-150ms: rows, cards, titles and checkboxes
 move without ghost copies (`docs/screenshots/motion-*.png`). "/" focuses search,
 Escape clears then blurs. Sticky header sits at the top bar edge (56px) after
-scrolling. Row menu 0.45 → 1 on hover. Folder dots: Inbox blue, others gray.
+scrolling. Row menu 0.45 → 1 on hover. Folder dots: Stash blue, others gray.
 Grid hover: cover scale 1.02, stronger border, no shadow. No page errors.
 `--force-prefers-reduced-motion`: pill transition ~0s, shimmer off, morph
 animations 0-150ms (opacity only). 390px: desktop pills and keycap hidden,
@@ -304,7 +304,7 @@ stubbed: headless denies clipboard). Tags: new chip "entering", duplicate bumps,
 Backspace "leaving" then removed. No page errors. Reduced motion: palette and
 popover fade only, switch thumb ~0s. 390px: no palette, no layout change.
 Side effect of this run: one seeded history visit ("Go by Example: Slices") was
-promoted to Inbox in the dev database.
+promoted to Stash in the dev database.
 
 ## Service worker via vite-plugin-pwa (2026-11-23)
 
@@ -347,7 +347,7 @@ status bar and the navigation bar. Checked headless with
 Run on a fresh profile with a test vault.
 
 1. Pair, then Sync now: the sync folder shows Bookmarks bar, Other bookmarks,
-   Inbox and Mobile bookmarks with the vault's bookmarks.
+   Stash and Mobile bookmarks with the vault's bookmarks.
 2. Create a folder with two bookmarks inside Other bookmarks; Sync now; the
    dashboard shows them nested.
 3. Drag a bookmark to another folder and reorder two; Sync now; check the
@@ -546,7 +546,7 @@ bottom 60px, bar 64px high, large title at 68px (each page moves 8px down). Not 
 
 ## Bookmark cards on the phone: one soft card with elevation (2026-11-24)
 
-The Library's Card and Grid layouts and the Home Inbox now draw each bookmark as one card (owner: "bagi dua":
+The Library's Card and Grid layouts and the Home Stash now draw each bookmark as one card (owner: "bagi dua":
 cover on top, title and host below). Fill `bg-card`: `#f7f7f8` light, `#121214` dark (was `#f2f2f2`/`#1c1c1e` in the
 mockup). Elevation is iOS-like: a three-layer soft shadow in light, a lighter fill plus a 1px top light in dark
 (a shadow barely shows on black). No border. Two layers: the frame (squircle by `corner-shape`, plus the shadow) and
@@ -588,7 +588,7 @@ Copy of the owner's vault, local build on port 8099 (`/tmp/shots/tags.mjs`):
 - Add bookmark: "Design" + Enter, then "to read, tools" typed and saved gives `design`,
   `to-read`, `tools`. Saving an address that already exists adds the tags; the toast says
   "That bookmark already exists. Tags added."
-- Home: the Tags section sits between Inbox and Folders, chips in count order
+- Home: the Tags section sits between Stash and Folders, chips in count order
   (`#design 3`, then the count-1 tags by name), the row scrolls sideways, no page overflow.
 - A chip opens `#design` with "3 bookmarks tagged design" and a back button to Vault; the
   API returns the same 3 for `?tag=design`.

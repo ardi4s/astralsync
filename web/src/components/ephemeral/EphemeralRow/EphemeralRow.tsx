@@ -1,4 +1,4 @@
-import { Inbox } from "lucide-react";
+import { Inbox as StashIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../../../lib/cn";
 import { hostname, normalizeHttpUrl } from "../../../lib/format";
@@ -43,8 +43,8 @@ export function EphemeralRow({ url, title, subtitle, icon, active, onPromote, pe
         grouped
         rightColor="green"
         leftEnabled={false}
-        rightLabel="Keep in Inbox"
-        rightIcon={<Inbox size={18} />}
+        rightLabel="Keep in Stash"
+        rightIcon={<StashIcon size={18} />}
         onSwipeRight={onPromote}
         onSwipeLeft={() => undefined}
       >

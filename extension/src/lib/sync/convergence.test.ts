@@ -25,7 +25,7 @@ function rng(seed: number) {
 
 type Rng = ReturnType<typeof rng>;
 
-const SYSTEM_TITLES = new Set(["Bookmarks bar", "Other bookmarks", "Inbox", "Mobile bookmarks"]);
+const SYSTEM_TITLES = new Set(["Bookmarks bar", "Other bookmarks", "Stash", "Mobile bookmarks"]);
 
 type Device = { name: string; local: FakeLocal; store: MemoryStateStore; runs: number };
 

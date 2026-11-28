@@ -14,7 +14,7 @@ function folder(id: string, name: string, parentId: string | null, position = 0,
 }
 
 const sample: Folder[] = [
-  folder("inbox", "Inbox", null, 2, "inbox"),
+  folder("stash", "Stash", null, 2, "stash"),
   folder("bar", "Bookmarks bar", null, 0, "bar"),
   folder("reading", "Reading", null, 5),
   folder("go", "Go", "reading", 1),
@@ -26,7 +26,7 @@ describe("flattenFolders", () => {
   it("orders depth-first by position then name", () => {
     expect(flattenFolders(sample).map((r) => r.path)).toEqual([
       "Bookmarks bar",
-      "Inbox",
+      "Stash",
       "Reading",
       "Reading / Rust",
       "Reading / Go",

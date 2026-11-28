@@ -5,10 +5,10 @@ import { PressPushLink } from "../../ui/Pressable";
 import { FolderIcon } from "../FolderIcon";
 import { count, name, tile, tiles } from "./FolderTiles.styles";
 
-/** Folders for the Home grid: top level, not the Inbox (it has its own section), in the saved order. */
+/** Folders for the Home grid: top level, not the Stash (it has its own section), in the saved order. */
 export function homeFolders(folders: Folder[], limit = 4): Folder[] {
   return folders
-    .filter((folder) => folder.parentId === null && folder.systemKind !== "inbox")
+    .filter((folder) => folder.parentId === null && folder.systemKind !== "stash")
     .sort((a, b) => a.position - b.position)
     .slice(0, limit);
 }

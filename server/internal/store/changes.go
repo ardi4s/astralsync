@@ -267,7 +267,7 @@ func (s *Store) ListDeletedBookmarks(ctx context.Context, ownerID string, limit 
 }
 
 // RestoreBookmark brings a deleted bookmark back, into its old folder when that
-// still exists and into Inbox otherwise. It refuses when the same URL is live
+// still exists and into Stash otherwise. It refuses when the same URL is live
 // again, because two live bookmarks cannot share a URL.
 func (s *Store) RestoreBookmark(ctx context.Context, ownerID, id string) (model.Bookmark, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
@@ -306,7 +306,7 @@ func (s *Store) RestoreBookmark(ctx context.Context, ownerID, id string) (model.
 		folderID, ownerID).Scan(&target)
 	if errors.Is(err, sql.ErrNoRows) {
 		err = tx.QueryRowContext(ctx,
-			`SELECT id FROM folders WHERE owner_id = ? AND system_kind = 'inbox' AND deleted_at IS NULL LIMIT 1`,
+			`SELECT id FROM folders WHERE owner_id = ? AND system_kind = 'stash' AND deleted_at IS NULL LIMIT 1`,
 			ownerID).Scan(&target)
 	}
 	if err != nil {

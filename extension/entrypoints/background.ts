@@ -227,13 +227,13 @@ export default defineBackground(() => {
     if (alarm.name === "astralsync-sync") void trigger("alarm");
   });
 
-  const saveActiveToInbox = () =>
+  const saveActiveToStash = () =>
     activeTab().then((tab) =>
       capture({ url: tab?.url ?? "", title: tab?.title ?? undefined }, tab, () => afterSave()),
     );
 
   browser.commands?.onCommand.addListener((command) => {
-    if (command === "save-to-inbox") void saveActiveToInbox();
+    if (command === "save-to-stash") void saveActiveToStash();
   });
 
   setupOmnibox();
@@ -294,8 +294,8 @@ export default defineBackground(() => {
     }
     if (type === "run-command") {
       // The same path as the keyboard shortcut. The browser gives no way to press a shortcut from a test.
-      if ((message as { command?: unknown }).command === "save-to-inbox") {
-        void saveActiveToInbox().then((result) => sendResponse(result));
+      if ((message as { command?: unknown }).command === "save-to-stash") {
+        void saveActiveToStash().then((result) => sendResponse(result));
         return true;
       }
       return false;

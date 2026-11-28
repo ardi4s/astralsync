@@ -18,7 +18,7 @@ describe("host icons", () => {
 
   it("does not match a different subdomain", () => {
     expect(iconForUrl(icons, "https://google.com/")).toBe("");
-    expect(iconForUrl(icons, "https://mail.google.com/inbox")).toBe("/api/bookmarks/3/favicon?v=c");
+    expect(iconForUrl(icons, "https://mail.google.com/stash")).toBe("/api/bookmarks/3/favicon?v=c");
   });
 
   it("skips bookmarks without a cached icon and unknown hosts", () => {

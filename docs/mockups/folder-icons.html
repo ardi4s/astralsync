@@ -38,11 +38,11 @@ function folder(glyph,tint){
 <svg viewBox="0 0 210 180" aria-hidden="true"><path d="${S}" fill="none" stroke="var(--edge)" stroke-width="1.6"/>
 <path d="M24 11.6H74C85.5 11.6 91 15.5 96.8 23.2L102.6 32C106.5 37 110.5 38.6 120 38.6H186" fill="none" stroke="var(--rim)" stroke-width="2.2" stroke-linecap="round"/>
 <g transform="translate(88 98) scale(1.45)" fill="none" stroke="${gc}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 1px 1px ${gs})"><path d="${G[glyph]}"/></g></svg></span>`;}
-const sys=[["Inbox","3 to sort","tray","yellow",3],["Bookmarks","10 items","bookmark","blue"],["Browsers","2 paired","browser","green"],["History","8 events","history","blue"],["Open tabs","4 tabs","tabs","blue"],["Devices","2 online","device","green"],["Share setup","bookmarklet, Shortcut","share","blue"],["Recently deleted","kept 90 days","trash","blue"]];
+const sys=[["Stash","3 to sort","tray","yellow",3],["Bookmarks","10 items","bookmark","blue"],["Browsers","2 paired","browser","green"],["History","8 events","history","blue"],["Open tabs","4 tabs","tabs","blue"],["Devices","2 online","device","green"],["Share setup","bookmarklet, Shortcut","share","blue"],["Recently deleted","kept 90 days","trash","blue"]];
 const usr=[["Dev","24 items"],["Design","18 items"],["Reading","15 items"],["Tools","27 items"]];
 const tile=(x,ic)=>`<div class="t">${ic}${x[4]?`<i class="badge">${x[4]}</i>`:""}<b>${x[0]}</b><span class="m">${x[1]}</span></div>`;
 document.body.insertAdjacentHTML("beforeend",`
-<div class="sec"><b>Set lengkap</b><p>Satu bentuk solid di belakang, satu lapisan kaca di depannya yang benar-benar mem-blur (backdrop-filter). Bagian solid yang keluar dari tepi kaca tetap tajam, yang tertutup kaca jadi buram. Warna sesuai arti: biru biasa, kuning untuk Inbox, hijau untuk data yang bergerak.</p>
+<div class="sec"><b>Set lengkap</b><p>Satu bentuk solid di belakang, satu lapisan kaca di depannya yang benar-benar mem-blur (backdrop-filter). Bagian solid yang keluar dari tepi kaca tetap tajam, yang tertutup kaca jadi buram. Warna sesuai arti: biru biasa, kuning untuk Stash, hijau untuk data yang bergerak.</p>
 <div class="card"><div class="set">${sys.map(x=>tile(x,folder(x[2],x[3]))).join("")}</div></div></div>
 <div class="sec"><b>Konteks: bagian Folders di Home dan daftar Library</b><p>Folder buatan pengguna memakai ikon bookmark sebagai bawaan.</p>
 <div class="card row2"><div class="home">${usr.map(x=>tile(x,folder("bookmark","blue"))).join("")}</div>

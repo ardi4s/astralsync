@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 /**
- * Promote (history or tab → Inbox). Green because data is moving between planes.
+ * Promote (history or tab → Stash). Green because data is moving between planes.
  * `pill` has a word (Home); `round` is an icon button (History, Tabs). The faces
  * (idle, working, done) share one grid cell so the button keeps its size.
  */

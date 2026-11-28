@@ -8,16 +8,16 @@ import { badge, chevron, copy, count, name, row, rows } from "./FolderRows.style
 
 /**
  * The folders directly inside `parentId` (`null` is the top level), in the saved order,
- * with the Inbox first because it is the one that needs a look.
+ * with the Stash first because it is the one that needs a look.
  */
 export function childFolders(folders: Folder[], parentId: string | null): Folder[] {
   return folders
     .filter((folder) => folder.parentId === parentId)
-    .sort((a, b) => Number(b.systemKind === "inbox") - Number(a.systemKind === "inbox") || a.position - b.position);
+    .sort((a, b) => Number(b.systemKind === "stash") - Number(a.systemKind === "stash") || a.position - b.position);
 }
 
 function describe(folder: Folder): string {
-  if (folder.systemKind === "inbox") return `${formatNumber(folder.count)} to sort`;
+  if (folder.systemKind === "stash") return `${formatNumber(folder.count)} to sort`;
   return `${formatNumber(folder.count)} ${folder.count === 1 ? "item" : "items"}`;
 }
 
@@ -34,12 +34,12 @@ export function FolderRows({
       {folders.map((folder) => (
         <li key={folder.id} data-appear="">
           <PressPushLink className={row()} to={`/bookmarks?folder=${encodeURIComponent(folder.id)}`}>
-            <FolderIcon kind={folder.systemKind === "inbox" ? "inbox" : "folder"} className="w-16" />
+            <FolderIcon kind={folder.systemKind === "stash" ? "stash" : "folder"} className="w-16" />
             <span className={copy()}>
               <span className={name()}>{folder.name}</span>
-              <span className={count()}>{folder.systemKind === "inbox" ? "Newest saves land here" : describe(folder)}</span>
+              <span className={count()}>{folder.systemKind === "stash" ? "Newest saves land here" : describe(folder)}</span>
             </span>
-            {folder.systemKind === "inbox" && folder.count > 0 ? (
+            {folder.systemKind === "stash" && folder.count > 0 ? (
               <span className={badge()} aria-label={describe(folder)}>
                 {formatNumber(folder.count)}
               </span>

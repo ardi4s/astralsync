@@ -87,7 +87,7 @@ export function FoldersDialog({ open, onClose }: Props) {
     mutationFn: (id: string) => deleteFolder(id),
     onSuccess: async () => {
       await refresh();
-      notify("Folder deleted. Its bookmarks are in Inbox.", "success");
+      notify("Folder deleted. Its bookmarks are in Stash.", "success");
       setMode(null);
     },
   });
@@ -122,7 +122,7 @@ export function FoldersDialog({ open, onClose }: Props) {
       open={open}
       onClose={onClose}
       title="Folders"
-      description="Folders can nest up to 8 levels. Deleting one moves its bookmarks and subfolders to Inbox."
+      description="Folders can nest up to 8 levels. Deleting one moves its bookmarks and subfolders to Stash."
       footer={
         <Button variant="primary" onClick={onClose}>
           Done
@@ -149,7 +149,7 @@ export function FoldersDialog({ open, onClose }: Props) {
             {mode.kind === "delete" ? (
               <p className={note()}>
                 Delete “{mode.folder.name}”? Its {mode.folder.count} bookmark
-                {mode.folder.count === 1 ? "" : "s"} and any subfolders move to Inbox. You can move them
+                {mode.folder.count === 1 ? "" : "s"} and any subfolders move to Stash. You can move them
                 back.
               </p>
             ) : null}

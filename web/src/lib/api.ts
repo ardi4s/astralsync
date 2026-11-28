@@ -186,7 +186,7 @@ export async function updateFolder(id: string, input: UpdateFolderInput): Promis
   });
 }
 
-/** Moves the folder's contents to Inbox before removing it. */
+/** Moves the folder's contents to Stash before removing it. */
 export async function deleteFolder(id: string): Promise<void> {
   await mutation(`/api/folders/${encodeURIComponent(id)}`, { method: "DELETE" });
 }

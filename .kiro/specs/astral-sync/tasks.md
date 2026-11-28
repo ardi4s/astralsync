@@ -87,7 +87,7 @@ requirements note.
 
 - [x] **1.4 Curated schema and API**
   - `folders`, `bookmarks`, `bookmark_tags`, `sync_changes`.
-  - Folder counts, bookmark list/search/create, tags, Inbox default.
+  - Folder counts, bookmark list/search/create, tags, Stash default.
   - _Requirements: R3.1–R3.6_
 
 - [x] **1.5 Snapshot endpoint**
@@ -163,7 +163,7 @@ requirements note.
   - _Requirements: R7.1–R7.4, R7.9_
 
 - [x] **4.4 Promote from history/tabs**
-  - Server creates an Inbox bookmark; source row stays read-only.
+  - Server creates a Stash bookmark; source row stays read-only.
   - _Requirements: R6.8, R8.1–R8.5_
 
 - [x] **4.5 Read-only UI**
@@ -198,7 +198,7 @@ requirements note.
   - _Requirements: R3.2, R9.2, R9.6 (keyword only)_
 
 - [x] **5.6 History and tabs pages**
-  - Timeline/list, filter, Promote to Inbox, read-only labeling.
+  - Timeline/list, filter, Promote to Stash, read-only labeling.
   - _Requirements: R6.8, R7.6, R8_
 
 - [x] **5.7 Devices**
@@ -224,7 +224,7 @@ requirements note.
 
 - [x] **6.2 GET `/share-target`**
   - Extracts first valid `http(s)` URL from `url` or `text`, strips trailing
-    prose punctuation/fragments, creates Inbox bookmark with cookie + CSRF,
+    prose punctuation/fragments, creates Stash bookmark with cookie + CSRF,
     reports saved/duplicate/unauthorized/invalid.
   - Redirects to `/?shared=1`.
   - _Requirements: R10.3–R10.7, R10.9_
@@ -375,7 +375,7 @@ the reproducible checks are `scripts/e2e-*.mjs`, see S11):
 | Deletion/conflict (R5, R17) | Tombstones (90 days), edit beats delete, Recently deleted + restore | — |
 | History (R6) | Ingest, dedupe, read-only UI, promote | Retention purge, date/device filters |
 | Tabs (R7) | Snapshot replace, private filter, promote | TTL purge, pinned/window detail |
-| Promote (R8) | History/tab → Inbox, idempotent | — |
+| Promote (R8) | History/tab → Stash, idempotent | — |
 | Dashboard (R9) | Overview, bookmarks, history, tabs, devices, search, settings, import and export (R19) | Delete all data |
 | PWA/share (R10) | Manifest, GET share target, dedupe, offline page, bookmarklet, iOS | Offline replay |
 | AI (R11) | — | All |
@@ -431,7 +431,7 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **S5** `POST /sync/ops` idempotent batch, `baseVersion` conflicts, deletion guard (R17.4–R17.6). `store/ops.go`, `api/ops.go`, tests in `api/ops_test.go`. Also fixed `NormalizeURL` so `https://x.com` equals `https://x.com/`.
 - [x] **S6** Extension sync engine without deletes (R17.9, R17.11). `extension/src/lib/sync/` (forest, scan, merge, plan, engine, browserTree guard, OwnWrites). 64 unit tests incl. seeded two-browser + dashboard convergence (80 seeds × 8 rounds by default; 800 × 14 checked once) and fault injection; `scripts/e2e-extension-sync.mjs` 18/18 with two real Chrome MV3 profiles.
 - [x] **S7** Deletion propagation, failsafe, resume (R17.10, R17.12). Engine `FailsafeError` (max(5, 20%) of synced items, deletes or additions; skipped on a first run and an approved run; a run resuming an interrupted one within 30 minutes may do what that run was cleared for, anything more is reviewed; the vault guard becomes the same review). Popup "Needs review" with Apply once / Cancel, badge `?`; Cancel pauses automatic bookmark sync until Sync now. 74 extension tests incl. fault injection at every batch and browser write; `scripts/e2e-extension-sync.mjs` 35/35. Data migration `2026-11-23-renormalize-urls` (runs once, keeps colliding rows).
-- [x] **S8** Root picker and boundary guard (R17.8). `src/lib/rootPicker.ts` (top-level node never offered, warnings for browser folders and for a folder that contains the current one), Options "Sync folder" with an inline confirmation (name, counts, what happens), `choose-root`/`reset-root` messages; a chosen folder that disappears is an error, not a reason to create another. Every local write goes through `BrowserLocalTree`, which walks up to the root before writing. Switching folders is a first run: merge by URL, no deletions; the old folder is left as is. E2E 41/41. Found and fixed: a bookmark placed straight into the root moved into Inbox only on the second run.
+- [x] **S8** Root picker and boundary guard (R17.8). `src/lib/rootPicker.ts` (top-level node never offered, warnings for browser folders and for a folder that contains the current one), Options "Sync folder" with an inline confirmation (name, counts, what happens), `choose-root`/`reset-root` messages; a chosen folder that disappears is an error, not a reason to create another. Every local write goes through `BrowserLocalTree`, which walks up to the root before writing. Switching folders is a first run: merge by URL, no deletions; the old folder is left as is. E2E 41/41. Found and fixed: a bookmark placed straight into the root moved into Stash only on the second run.
 - [x] **S9** Strategies, push/pull once, notify-only, preview, device heartbeat (R17.13–R17.15). One-way strategies reuse the three-way merge with the losing side as base; a first run is always a merge without deletions. `planOnly` returns pending counts and a preview (titles stay in the browser). Options "Sync direction" + "Only tell me about changes"; popup Preview, Push once, Pull once (inline confirmation), count badge. `POST /api/sync/status` (counts only) shown on Devices. 87 extension tests, 187 web tests; E2E 52/52.
 - [x] **S10** Ignored-items report, sync log, backoff (R17.16, R17.17). `src/lib/syncLog.ts` (1000-entry ring buffer of counts and error kinds; a test runs real syncs with secret titles and URLs and asserts none reach an entry), reasons shown in popup and Options; `src/lib/schedule.ts` (1 min doubling to 1 h, reset on success; Sync now and a returning connection skip the wait). 95 extension tests; E2E 61/61.
 - [x] **S11** End-to-end verification and docs. Gates on 2026-11-23: `go vet` + `go test ./...` (124 tests; 132 after S12), web 187/187 + build, extension 96/96 + Chrome and Firefox builds, token audit, convergence 400 seeds × 12 rounds, Playwright `e2e-extension-sync` 61/61, `e2e-folders` 15/15, `e2e-deleted` 8/8. README, SUBMISSION (Floccus disclosure), `docs/architecture.md`, `docs/api.md`, `docs/browser-matrix.md` (Firefox sync not run: manual checklist), `docs/demo.md` updated.
@@ -481,3 +481,11 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **I8** Web and PWA: Settings Import and Export, desktop and phone styles (R19.16, R19.17).
 - [x] **I9** Extension: Options and popup Sync tab (R19.16).
 - [x] **I10** Steering (`structure.md` ownership row for `transfer`), README, `docs/browser-matrix.md`, full verification gates. 2026-11-28: `go vet` and 195 Go tests, web 514/514, extension 238/238, token audit, Chrome/Firefox/Edge builds, `e2e-import-export` 41/41 and `e2e-extension-import` 15/15. Firefox and Edge were not run in a browser; no real exports were available for the fixtures.
+
+## Stash, and Home tags (2026-11-28)
+
+- [x] **N1** The default save folder is called Stash everywhere (owner decision): the web, the installed app, the extension (right-click menu, shortcut command `save-to-stash`, popup, picker, sync), the API (`systemKind: "stash"`, `?folder=stash`), the seed, the manifest shortcut, the docs, the spec and the steering.
+- [x] **N2** Migration `2026-11-28-rename-default-folder`: an older database's default folder keeps its ID and gets the new kind and name, a custom top-level folder already called Stash steps aside as `Stash (2)`, and both changes go to the change feed so paired browsers rename it through sync. Test: `TestMigrationRenamesTheOldDefaultFolder`.
+- [x] **N3** Home's Tags shows every tag, wrapped onto as many rows as needed, with the chips' size unchanged and 8px between them both across and down (`TagChips`).
+- Checked: Go, web and extension tests, token audit, three builds, `e2e-import-export` 41/41, `e2e-extension-import` 15/15, `e2e-extension-sync` 61/61, `e2e-extension-capture` 86/86 (its Tags selector was made exact: the popup also has a list labelled "Your tags"), and a 390px and 1280px browser run that finds no page showing the old name.
+

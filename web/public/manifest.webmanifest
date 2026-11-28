@@ -61,9 +61,9 @@
       ]
     },
     {
-      "name": "Open Inbox",
-      "short_name": "Inbox",
-      "url": "/bookmarks?folder=inbox",
+      "name": "Open Stash",
+      "short_name": "Stash",
+      "url": "/bookmarks?folder=stash",
       "icons": [
         {
           "src": "/icons/icon-192.png",

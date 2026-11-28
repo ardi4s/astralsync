@@ -78,11 +78,11 @@ function FolderPicker({ args }: { args: LinkPickerArgs }) {
   const all = useMemo(() => flatten(tree), [tree]);
   const byId = useMemo(() => new Map(all.map((node) => [node.id, node])), [all]);
 
-  // Start on Inbox (or the first folder), with the top level open.
+  // Start on Stash (or the first folder), with the top level open.
   useEffect(() => {
     if (!loaded || selected !== null || all.length === 0 || args.mode === "new") return;
-    const inbox = all.find((node) => node.systemKind === "inbox") ?? all[0];
-    if (inbox) setSelected(inbox.id);
+    const stash = all.find((node) => node.systemKind === "stash") ?? all[0];
+    if (stash) setSelected(stash.id);
   }, [loaded, all, selected, args]);
 
   useEffect(() => {

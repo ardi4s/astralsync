@@ -281,7 +281,10 @@ CREATE TABLE IF NOT EXISTS sync_meta (
 		}
 	}
 
-	return s.runOnce(ctx, "2026-11-23-renormalize-urls", s.renormalizeBookmarkURLs)
+	if err := s.runOnce(ctx, "2026-11-23-renormalize-urls", s.renormalizeBookmarkURLs); err != nil {
+		return err
+	}
+	return s.runOnce(ctx, "2026-11-28-rename-default-folder", s.renameDefaultFolder)
 }
 
 // ReportDeviceSync stores the bookmark sync status a browser reports.
@@ -540,8 +543,8 @@ func (s *Store) folderIDByKind(ctx context.Context, ownerID, kind string) (strin
 }
 
 func (s *Store) resolveFolder(ctx context.Context, ownerID, folderID string) (string, error) {
-	if folderID == "" || folderID == "inbox" {
-		return s.folderIDByKind(ctx, ownerID, "inbox")
+	if folderID == "" || folderID == "stash" {
+		return s.folderIDByKind(ctx, ownerID, "stash")
 	}
 	var id string
 	err := s.db.QueryRowContext(ctx,
@@ -1413,7 +1416,7 @@ func (s *Store) Seed(ctx context.Context) error {
 	}{
 		{"Bookmarks bar", "bar"},
 		{"Other bookmarks", "other"},
-		{"Inbox", "inbox"},
+		{"Stash", "stash"},
 		{"Mobile bookmarks", "mobile"},
 	}
 	folderIDs := map[string]string{}
@@ -1462,9 +1465,9 @@ func (s *Store) Seed(ctx context.Context) error {
 			[]model.Tag{{Name: "sqlite", Source: "manual"}}, 24 * time.Hour},
 		{"other", "Geist Design System", "https://vercel.com/geist/introduction",
 			[]model.Tag{{Name: "design", Source: "manual"}, {Name: "geist", Source: "manual"}}, 30 * time.Hour},
-		{"inbox", "Kiroween 2026", "https://kiroween.devpost.com/",
+		{"stash", "Kiroween 2026", "https://kiroween.devpost.com/",
 			[]model.Tag{{Name: "event", Source: "manual"}}, 36 * time.Hour},
-		{"inbox", "Vite Guide", "https://vite.dev/guide/",
+		{"stash", "Vite Guide", "https://vite.dev/guide/",
 			nil, 48 * time.Hour},
 		{"other", "React Router", "https://reactrouter.com/",
 			[]model.Tag{{Name: "react", Source: "manual"}}, 60 * time.Hour},
@@ -1737,4 +1740,65 @@ func prefix(token string) string {
 		return token
 	}
 	return token[:10]
+}
+
+// renameDefaultFolder gives the default save folder its present name, Stash. It used to be called
+// Inbox (kind "inbox"); databases created before 2026-11-28 still hold that kind and name. The
+// folder keeps its ID, so bookmarks stay in it and paired browsers receive the rename through the
+// change feed. A custom top-level folder that is already called Stash steps aside as "Stash (2)",
+// because sibling names are unique in the app.
+func (s *Store) renameDefaultFolder(ctx context.Context) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	type row struct {
+		id, owner string
+		version   int
+	}
+	var defaults []row
+	rows, err := tx.QueryContext(ctx, `SELECT id, owner_id, version FROM folders WHERE system_kind = 'inbox'`)
+	if err != nil {
+		return err
+	}
+	for rows.Next() {
+		var r row
+		if err := rows.Scan(&r.id, &r.owner, &r.version); err != nil {
+			rows.Close()
+			return err
+		}
+		defaults = append(defaults, r)
+	}
+	if err := rows.Close(); err != nil {
+		return err
+	}
+
+	now := model.Now()
+	for _, r := range defaults {
+		var clashID string
+		var clashVersion int
+		err := tx.QueryRowContext(ctx, `
+			SELECT id, version FROM folders
+			WHERE owner_id = ? AND parent_id IS NULL AND deleted_at IS NULL AND system_kind = 'custom'
+			  AND LOWER(name) = 'stash' LIMIT 1`, r.owner).Scan(&clashID, &clashVersion)
+		if err == nil {
+			if _, err := tx.ExecContext(ctx, `UPDATE folders SET name = 'Stash (2)', version = ? WHERE id = ?`, clashVersion+1, clashID); err != nil {
+				return err
+			}
+			if err := recordChange(ctx, tx, r.owner, "folder", clashID, "upsert", clashVersion+1, now); err != nil {
+				return err
+			}
+		} else if !errors.Is(err, sql.ErrNoRows) {
+			return err
+		}
+		if _, err := tx.ExecContext(ctx, `UPDATE folders SET system_kind = 'stash', name = 'Stash', version = ? WHERE id = ?`, r.version+1, r.id); err != nil {
+			return err
+		}
+		if err := recordChange(ctx, tx, r.owner, "folder", r.id, "upsert", r.version+1, now); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
 }

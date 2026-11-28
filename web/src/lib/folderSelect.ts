@@ -3,7 +3,7 @@ import type { Folder } from "./types";
 
 /** One row of the folder picker. */
 export type FolderOption = {
-  /** "" for the default choice (Inbox, Top level, Everything). */
+  /** "" for the default choice (Stash, Top level, Everything). */
   id: string;
   name: string;
   /** 0 for a top-level folder; the indent of the row. */
@@ -16,13 +16,13 @@ export type FolderOption = {
 
 /**
  * The picker's rows: an optional default choice first, then every folder as a tree
- * (parents before children). With a default choice, Inbox is not listed again: it is the default.
+ * (parents before children). With a default choice, Stash is not listed again: it is the default.
  */
 export function folderOptions(folders: Folder[], defaultLabel?: string): FolderOption[] {
   const rows: FolderOption[] = [];
   if (defaultLabel) rows.push({ id: "", name: defaultLabel, depth: 0, path: defaultLabel, parent: "" });
   for (const row of flattenFolders(folders)) {
-    if (defaultLabel && row.folder.systemKind === "inbox") continue;
+    if (defaultLabel && row.folder.systemKind === "stash") continue;
     const parent = row.path.length > row.folder.name.length ? row.path.slice(0, row.path.length - row.folder.name.length - 3) : "";
     rows.push({ id: row.folder.id, name: row.folder.name, depth: row.depth, path: row.path, parent });
   }

@@ -47,7 +47,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 | **Curated data** | Bookmarks, folders, and tags. Two-way synced and durable. |
 | **Ephemeral data** | History events and active tabs. Push-only, timestamped, searchable, and subject to retention/TTL. |
 | **Promote** | An explicit, idempotent action that turns a history event or active tab into a curated bookmark. |
-| **Inbox** | The canonical folder where promoted/shared bookmarks first land. |
+| **Stash** | The canonical folder where promoted/shared bookmarks first land. |
 | **Change log** | The ordered server-side sequence of curated mutations used for delta sync. |
 | **Cursor** | The last change-log sequence number successfully applied by a device. |
 | **Tombstone** | A soft-deleted record retained long enough for all devices to observe the deletion. |
@@ -134,7 +134,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 
 1. **R3.1** THE SYSTEM SHALL store each bookmark with a stable server ID, title, URL, optional description, optional favicon URL, folder ID, version, created time, and updated time.
 2. **R3.2** THE SYSTEM SHALL store folders with a stable server ID, parent folder ID, name, position, system kind, version, and timestamps.
-3. **R3.3** THE SYSTEM SHALL support nested folders and SHALL expose canonical roots for the bookmarks bar, other bookmarks, and the Inbox.
+3. **R3.3** THE SYSTEM SHALL support nested folders and SHALL expose canonical roots for the bookmarks bar, other bookmarks, and the Stash.
 4. **R3.4** THE SYSTEM SHALL support many-to-many tags per bookmark, with each association marked `manual` or `ai`.
 5. **R3.5** THE SYSTEM SHALL preserve the original URL while also storing a normalized URL for deduplication and search.
 6. **R3.6** THE SYSTEM SHALL deduplicate bookmark creation by owner and normalized URL; a duplicate SHALL return the existing bookmark with `created:false` rather than creating another row.
@@ -143,7 +143,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 9. **R3.9** THE SYSTEM SHALL NOT fetch arbitrary user-supplied URLs to obtain favicons; it SHALL use favicon data supplied by the browser or omit it.
 10. **R3.10** THE SYSTEM SHALL paginate bookmark listings and support filtering by folder, tag, text, and updated-since time.
 11. **R3.11** (2026-11-25) WHEN the owner saves a bookmark from the dashboard's Add bookmark dialog, THE SYSTEM SHALL accept tags with it. A save of an address that is already in the vault SHALL add the new tags and keep the existing ones; the version moves only when a tag was added. At most 50 tags of at most 64 characters each.
-12. **R3.12** (2026-11-25) THE SYSTEM SHALL list every tag on a live bookmark with its bookmark count, most used first (`GET /api/tags`), and the phone's Home SHALL show them as a row between Inbox and Folders, each opening the bookmarks with that tag (`/bookmarks?tag=`).
+12. **R3.12** (2026-11-25) THE SYSTEM SHALL list every tag on a live bookmark with its bookmark count, most used first (`GET /api/tags`), and the phone's Home SHALL show them as a row between Stash and Folders, each opening the bookmarks with that tag (`/bookmarks?tag=`).
 
 ## Requirement 4 — Two-Way Bookmark Delta Sync (R4)
 
@@ -219,10 +219,10 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 ### Acceptance Criteria
 
 1. **R8.1** WHEN the owner views a history event or active tab in the dashboard, THE SYSTEM SHALL present a **Promote to Bookmark** action.
-2. **R8.2** WHEN the owner promotes a valid source, THE SYSTEM SHALL create a curated bookmark in the Inbox folder in a single transaction.
+2. **R8.2** WHEN the owner promotes a valid source, THE SYSTEM SHALL create a curated bookmark in the Stash folder in a single transaction.
 3. **R8.3** THE SYSTEM SHALL record promotion provenance with source type, source ID, resulting bookmark ID, and creation time.
 4. **R8.4** WHEN the same source is promoted again, THE SYSTEM SHALL return the existing bookmark and SHALL NOT create a duplicate.
-5. **R8.5** WHEN the normalized URL already exists in the Inbox or library, THE SYSTEM SHALL return the existing bookmark with `created=false` and SHALL mark the source as promoted.
+5. **R8.5** WHEN the normalized URL already exists in the Stash or library, THE SYSTEM SHALL return the existing bookmark with `created=false` and SHALL mark the source as promoted.
 6. **R8.6** WHEN a promotion succeeds, THE SYSTEM SHALL append a curated change-log entry so paired browsers create the bookmark within 60 seconds.
 7. **R8.7** THE SYSTEM SHALL keep the original history/tab record unchanged and read-only after promotion.
 8. **R8.8** IF the source no longer exists because it expired, THEN THE SYSTEM SHALL return `410 Gone` and SHALL NOT create an untracked bookmark.
@@ -254,7 +254,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 
 1. **R10.1** THE SYSTEM SHALL serve a valid web app manifest with name, icons, theme color, start URL, display mode, and Share Target registration.
 2. **R10.2** WHEN the PWA is installed on Android, THE SYSTEM SHALL appear in the Android share sheet for URLs.
-3. **R10.3** WHEN a share is submitted while authenticated, THE SYSTEM SHALL first show the link for review (title, folder, tags) and create nothing until the owner presses Save (amended 2026-11-28; it used to save at once), then create the bookmark in the chosen folder (Inbox by default), deduplicate by normalized URL, and show a confirmation view that stays until the owner leaves it.
+3. **R10.3** WHEN a share is submitted while authenticated, THE SYSTEM SHALL first show the link for review (title, folder, tags) and create nothing until the owner presses Save (amended 2026-11-28; it used to save at once), then create the bookmark in the chosen folder (Stash by default), deduplicate by normalized URL, and show a confirmation view that stays until the owner leaves it.
 4. **R10.4** WHEN the shared URL already exists, THE SYSTEM SHALL show the existing bookmark instead of creating a duplicate.
 5. **R10.5** IF the device is offline, THEN THE PWA SHALL queue the share locally and SHALL replay it when connectivity returns.
 6. **R10.6** THE PWA SHALL cache the app shell and an offline page so that the share flow remains understandable without a network.
@@ -416,7 +416,7 @@ root being touched and without a stale browser silently destroying data.
 
 1. **R17.1** THE SYSTEM SHALL support folder create, rename, move and delete
    through the API and the dashboard, with nested folders, no loops, a maximum
-   depth, and protected system folders (Inbox).
+   depth, and protected system folders (Stash).
 2. **R17.2** THE SYSTEM SHALL record every create, update, move, reorder and
    delete of a folder or bookmark in `sync_changes`, and SHALL expose
    `GET /api/sync/changes?since=<cursor>` returning upserts and tombstones.
@@ -483,7 +483,7 @@ Xcode to build.
    It SHALL also offer "New folder…". Both open a small window, because a menu
    cannot take typed input.
 2. **R18.2** THE EXTENSION SHALL offer a keyboard shortcut (default
-   Alt+Shift+S, changeable in the browser) that saves the active tab to Inbox.
+   Alt+Shift+S, changeable in the browser) that saves the active tab to Stash.
 3. **R18.3** EVERY save SHALL end in a visible result in words: "Saved",
    "Already saved" or "Failed", with one short line saying why when it failed.
    The text SHALL contain no URL and no title. The toolbar badge SHALL NOT be

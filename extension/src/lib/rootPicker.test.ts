@@ -28,7 +28,7 @@ const tree: TreeNode[] = [
         id: "2",
         parentId: "0",
         title: "Other bookmarks",
-        children: [{ id: "sync", parentId: "2", title: "AstralSync", children: [{ id: "inner", parentId: "sync", title: "Inbox", children: [] }] }],
+        children: [{ id: "sync", parentId: "2", title: "AstralSync", children: [{ id: "inner", parentId: "sync", title: "Stash", children: [] }] }],
       },
     ],
   },
@@ -49,7 +49,7 @@ describe("rootChoices", () => {
       "Bookmarks bar / Reading / Deep",
       "Other bookmarks",
       "Other bookmarks / AstralSync",
-      "Other bookmarks / AstralSync / Inbox",
+      "Other bookmarks / AstralSync / Stash",
     ]);
   });
 

@@ -200,8 +200,8 @@ try {
 
   // 5. A dashboard change reaches both browsers.
   const folders = (await owner("GET", "/api/folders")).folders;
-  const inbox = folders.find((folder) => folder.systemKind === "inbox");
-  await owner("POST", "/api/bookmarks", { url: "https://dashboard.example/e2e", title: "From dashboard", folderId: inbox.id });
+  const stash = folders.find((folder) => folder.systemKind === "stash");
+  await owner("POST", "/api/bookmarks", { url: "https://dashboard.example/e2e", title: "From dashboard", folderId: stash.id });
   await a.sync();
   await b.sync();
   const vault3 = await vaultShape(a.key);
@@ -243,7 +243,7 @@ try {
 
   // An edit in the dashboard beats a deletion in a browser.
   const vite = (await owner("GET", "/api/bookmarks?q=vite")).bookmarks[0];
-  const viteA = await findIn(a, ["Inbox", "Vite Guide"]);
+  const viteA = await findIn(a, ["Stash", "Vite Guide"]);
   await a.edit(async ([id]) => chrome.bookmarks.remove(id), [viteA]);
   await owner("PATCH", `/api/bookmarks/${vite.id}`, { title: "Vite Guide (edited)", description: "", folderId: vite.folderId, tags: [] });
   await a.sync();
@@ -252,8 +252,8 @@ try {
   await b.sync();
 
   // 8. A bookmark event alone triggers a sync, once the edits settle.
-  const inboxA = await findIn(a, ["Inbox"]);
-  await a.edit(async ([parentId]) => chrome.bookmarks.create({ parentId, title: "Event driven", url: "https://event.example/e2e" }), [inboxA]);
+  const stashA = await findIn(a, ["Stash"]);
+  await a.edit(async ([parentId]) => chrome.bookmarks.create({ parentId, title: "Event driven", url: "https://event.example/e2e" }), [stashA]);
   let arrived = false;
   for (let i = 0; i < 20 && !arrived; i++) {
     await new Promise((done) => setTimeout(done, 500));
@@ -330,7 +330,7 @@ try {
   const vaultNow = await vaultShape(a.key);
   const newShape = await a.shape();
   check("the vault's tree arrives in the chosen folder", newShape === vaultNow, `\nA: ${newShape}\nV: ${vaultNow}`);
-  check("what the folder held reaches the vault (Inbox)", vaultNow.includes("Already here|https://already.example/e2e"));
+  check("what the folder held reaches the vault (Stash)", vaultNow.includes("Already here|https://already.example/e2e"));
   const oldNow = await a.edit(async ([id]) => {
     const [root] = await chrome.bookmarks.getSubTree(id);
     const render = (node) =>
@@ -347,8 +347,8 @@ try {
     await chrome.storage.local.set({ "astralsync:config": { ...stored["astralsync:config"], notifyOnly: true } });
   });
   const vaultBefore = await vaultShape(b.key);
-  const inboxB = await findIn(b, ["Inbox"]);
-  await b.edit(async ([parentId]) => chrome.bookmarks.create({ parentId, title: "Waiting", url: "https://waiting.example/e2e" }), [inboxB]);
+  const stashB = await findIn(b, ["Stash"]);
+  await b.edit(async ([parentId]) => chrome.bookmarks.create({ parentId, title: "Waiting", url: "https://waiting.example/e2e" }), [stashB]);
   let waitingStatus = null;
   for (let i = 0; i < 20 && !waitingStatus; i++) {
     await new Promise((done) => setTimeout(done, 500));
@@ -379,7 +379,7 @@ try {
   await optionsA.locator("#sync-strategy").selectOption("download");
   await optionsA.getByText("This browser now receives only").waitFor();
   await optionsA.close();
-  const waitingA = await findIn(a, ["Inbox", "Waiting"]);
+  const waitingA = await findIn(a, ["Stash", "Waiting"]);
   await a.edit(async ([id]) => chrome.bookmarks.update(id, { title: "Renamed in A" }), [waitingA]);
   await a.sync();
   check("receive only: a rename in this browser is undone", (await a.shape()).includes("Waiting|https://waiting.example/e2e") && !(await a.shape()).includes("Renamed in A"));
@@ -388,8 +388,8 @@ try {
   // 13. Push once from B: the vault takes B's state.
   await b.sync();
   const dashboardOnly = await owner("POST", "/api/bookmarks", { url: "https://dashboard-only.example/e2e", title: "Dashboard only" });
-  const inboxB2 = await findIn(b, ["Inbox"]);
-  await b.edit(async ([parentId]) => chrome.bookmarks.create({ parentId, title: "Pushed", url: "https://pushed.example/e2e" }), [inboxB2]);
+  const stashB2 = await findIn(b, ["Stash"]);
+  await b.edit(async ([parentId]) => chrome.bookmarks.create({ parentId, title: "Pushed", url: "https://pushed.example/e2e" }), [stashB2]);
   const pushedStatus = await b.send("push-once");
   const afterPush = await vaultShape(b.key);
   check("push once sends the browser's addition", pushedStatus?.ok && afterPush.includes("Pushed|https://pushed.example/e2e"), JSON.stringify(pushedStatus));
@@ -402,8 +402,8 @@ try {
   check("Devices reports the direction a browser uses", deviceA?.sync?.strategy === "download", JSON.stringify(deviceA?.sync));
 
   // 15. Items that cannot sync are reported, by reason, without titles.
-  const inboxB3 = await findIn(b, ["Inbox"]);
-  await b.edit(async ([parentId]) => chrome.bookmarks.create({ parentId, title: "Secret script", url: "javascript:void(0)" }), [inboxB3]);
+  const stashB3 = await findIn(b, ["Stash"]);
+  await b.edit(async ([parentId]) => chrome.bookmarks.create({ parentId, title: "Secret script", url: "javascript:void(0)" }), [stashB3]);
   const withIgnored = await b.sync();
   check("an unsupported bookmark is counted as not synced", withIgnored?.ignored >= 1 && withIgnored.ignoredReasons?.[0]?.reason === "unsupported-url", JSON.stringify(withIgnored));
   check("and stays in the browser untouched", (await b.shape()).includes("Secret script|javascript:void(0)"));

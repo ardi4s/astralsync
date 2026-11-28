@@ -22,7 +22,7 @@ export function LibraryEmpty({ filtered, onAdd }: { filtered: boolean; onAdd: ()
         <p className={emptyDescription()}>
           {filtered
             ? "No bookmark matches the current search, folder or filters. Clear them to see everything."
-            : "Add a link here, share a page from Android, or pair a browser to sync its bookmarks. New links go to Inbox."}
+            : "Add a link here, share a page from Android, or pair a browser to sync its bookmarks. New links go to Stash."}
         </p>
         <div className={emptyActions()}>
           <Button variant="primary" onClick={onAdd}>

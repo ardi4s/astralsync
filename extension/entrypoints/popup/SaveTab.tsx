@@ -36,8 +36,8 @@ export function SaveTab({ onOpenOptions, onSaveAll }: { onOpenOptions: () => voi
       const tab = forced && /^\d+$/.test(forced) ? await browser.tabs.get(Number(forced)).catch(() => active) : active;
       setPaired(isPaired(config));
       setFolders(cache.folders);
-      const inbox = cache.folders.find((folder) => folder.systemKind === "inbox");
-      setFolderId(inbox?.id ?? "");
+      const stash = cache.folders.find((folder) => folder.systemKind === "stash");
+      setFolderId(stash?.id ?? "");
       const current = { url: tab?.url ?? "", title: tab?.title ?? "" };
       setPage(current);
       setTitle(current.title);
@@ -139,7 +139,7 @@ export function SaveTab({ onOpenOptions, onSaveAll }: { onOpenOptions: () => voi
           disabled={!saveable}
           onChange={(event) => setFolderId(event.target.value)}
         >
-          {options.length === 0 ? <option value="">Inbox</option> : null}
+          {options.length === 0 ? <option value="">Stash</option> : null}
           {options.map((option) => (
             <option key={option.id} value={option.id}>
               {option.label}

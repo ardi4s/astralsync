@@ -12,7 +12,7 @@ const createBookmark = vi.fn(async (input: Input) => ({
     id: "b1",
     url: input.url,
     title: input.title ?? "",
-    folderName: input.folderId ? "Reading" : "Inbox",
+    folderName: input.folderId ? "Reading" : "Stash",
     tags: (input.tags ?? []).map((tag) => ({ name: tag.name, source: "manual" })),
   },
   created: true,
@@ -25,7 +25,7 @@ vi.mock("../lib/api", async (original) => ({
   getTags: vi.fn(async () => ({ tags: [{ name: "reading", count: 4 }] })),
   getFolders: vi.fn(async () => ({
     folders: [
-      { id: "inbox", name: "Inbox", parentId: null, systemKind: "inbox", position: 0, version: 1, count: 1 },
+      { id: "stash", name: "Stash", parentId: null, systemKind: "stash", position: 0, version: 1, count: 1 },
       { id: "reading", name: "Reading", parentId: null, systemKind: "custom", position: 1, version: 1, count: 0 },
     ],
   })),
@@ -63,7 +63,7 @@ describe("ShareTargetPage review", () => {
     expect(await screen.findByText("Review before saving")).toBeTruthy();
     expect(screen.getByText("https://example.com/a")).toBeTruthy();
     expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Example");
-    expect(screen.getByLabelText("Folder").textContent).toContain("Inbox");
+    expect(screen.getByLabelText("Folder").textContent).toContain("Stash");
     expect(screen.getByRole("button", { name: "Save bookmark" })).toBeTruthy();
 
     // Waiting does not save it, and it does not redirect.
@@ -99,16 +99,16 @@ describe("ShareTargetPage review", () => {
     expect(screen.queryByText("Dashboard")).toBeNull();
   });
 
-  it("saves to Inbox with no tags when nothing is changed", async () => {
+  it("saves to Stash with no tags when nothing is changed", async () => {
     renderShare();
     fireEvent.click(await screen.findByRole("button", { name: "Save bookmark" }));
-    expect(await screen.findByText("Saved to Inbox")).toBeTruthy();
+    expect(await screen.findByText("Saved to Stash")).toBeTruthy();
     expect(createBookmark.mock.calls[0]?.[0]).toEqual({ url: "https://example.com/a", title: "Example", folderId: undefined, tags: undefined });
   });
 
   it("says when the link was already saved", async () => {
     createBookmark.mockResolvedValueOnce({
-      bookmark: { id: "b1", url: "https://example.com/a", title: "Example", folderName: "Inbox", tags: [] },
+      bookmark: { id: "b1", url: "https://example.com/a", title: "Example", folderName: "Stash", tags: [] },
       created: false,
     });
     renderShare();
@@ -131,7 +131,7 @@ describe("ShareTargetPage review", () => {
     expect((await screen.findByRole("alert")).textContent).toMatch(/./);
     expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Keep me");
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByText("Saved to Inbox")).toBeTruthy();
+    expect(await screen.findByText("Saved to Stash")).toBeTruthy();
     expect(createBookmark).toHaveBeenCalledTimes(2);
   });
 

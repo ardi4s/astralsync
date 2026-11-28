@@ -49,7 +49,7 @@ describe("first run", () => {
     const a = makeDevice(server, "a");
     const report = await a.sync();
     expect(report.firstRun).toBe(true);
-    expect(a.local.shape()).toBe("Bookmarks bar{},Other bookmarks{},Inbox{Go|https://go.dev/},Mobile bookmarks{}");
+    expect(a.local.shape()).toBe("Bookmarks bar{},Other bookmarks{},Stash{Go|https://go.dev/},Mobile bookmarks{}");
     expect(a.local.shape()).toBe(server.shape());
   });
 
@@ -65,13 +65,13 @@ describe("first run", () => {
     expect(a.local.shape()).toBe(server.shape());
   });
 
-  it("puts a bookmark saved straight into the root into Inbox, on both sides", async () => {
+  it("puts a bookmark saved straight into the root into Stash, on both sides", async () => {
     const server = new FakeServer();
     const a = makeDevice(server, "a");
     a.local.addBookmark("Loose", "https://example.com/loose");
-    // One run is enough: the new bookmark is sent and moved into Inbox here too.
+    // One run is enough: the new bookmark is sent and moved into Stash here too.
     await a.sync();
-    expect(server.shape()).toContain("Inbox{Loose|https://example.com/loose}");
+    expect(server.shape()).toContain("Stash{Loose|https://example.com/loose}");
     expect(a.local.shape()).toBe(server.shape());
     await a.sync();
     a.local.addBookmark("Later", "https://example.com/later");
@@ -137,10 +137,10 @@ describe("two browsers", () => {
     const server = new FakeServer();
     const a = makeDevice(server, "a");
     const b = makeDevice(server, "b");
-    const inbox = server.inbox;
-    server.addBookmark("One", "https://example.com/1", inbox);
-    server.addBookmark("Two", "https://example.com/2", inbox);
-    server.addBookmark("Three", "https://example.com/3", inbox);
+    const stash = server.stash;
+    server.addBookmark("One", "https://example.com/1", stash);
+    server.addBookmark("Two", "https://example.com/2", stash);
+    server.addBookmark("Three", "https://example.com/3", stash);
     await a.sync();
     await b.sync();
 
@@ -157,11 +157,11 @@ describe("two browsers", () => {
     expect(b.local.shape()).toContain("Three|https://example.com/three-moved");
 
     // Reorder in the second browser.
-    const inboxId = folderId(b.local, "Inbox");
-    b.local.moveTo(b.local.find("Three"), inboxId, 0);
+    const stashId = folderId(b.local, "Stash");
+    b.local.moveTo(b.local.find("Three"), stashId, 0);
     await settle(b);
     await settle(a);
-    expect(a.local.shape()).toContain("Inbox{Three|https://example.com/three-moved,Uno|https://example.com/1}");
+    expect(a.local.shape()).toContain("Stash{Three|https://example.com/three-moved,Uno|https://example.com/1}");
     expect(a.local.shape()).toBe(server.shape());
   });
 
@@ -193,11 +193,11 @@ describe("two browsers", () => {
     const server = new FakeServer();
     const a = makeDevice(server, "a");
     await a.sync();
-    a.local.rename(folderId(a.local, "Inbox"), "My stuff");
+    a.local.rename(folderId(a.local, "Stash"), "My stuff");
     a.local.moveTo(folderId(a.local, "Mobile bookmarks"), folderId(a.local, "Other bookmarks"));
     await settle(a);
     expect(a.local.shape()).toBe(server.shape());
-    expect(a.local.shape()).toContain("Inbox{}");
+    expect(a.local.shape()).toContain("Stash{}");
     expect(server.shape()).not.toContain("My stuff");
   });
 
@@ -358,7 +358,7 @@ describe("interruptions", () => {
     const server = new FakeServer();
     const a = makeDevice(server, "a");
     await a.sync();
-    a.local.addBookmark("New", "https://example.com/new", folderId(a.local, "Inbox"));
+    a.local.addBookmark("New", "https://example.com/new", folderId(a.local, "Stash"));
     a.local.addFolder("New folder");
     server.failOps(1, "after");
     await expect(a.sync()).rejects.toThrow();
@@ -372,7 +372,7 @@ describe("interruptions", () => {
     const server = new FakeServer();
     const a = makeDevice(server, "a");
     await a.sync();
-    a.local.addBookmark("New", "https://example.com/new", folderId(a.local, "Inbox"));
+    a.local.addBookmark("New", "https://example.com/new", folderId(a.local, "Stash"));
     server.failOps(1, "before");
     await expect(a.sync()).rejects.toThrow();
     await settle(a);
@@ -461,7 +461,7 @@ describe("failsafe", () => {
     const a = makeDevice(server, "a");
     const first = await a.sync({ deletes: true });
     expect(first.firstRun).toBe(true);
-    for (let i = 0; i < 12; i++) a.local.addBookmark(`N${i}`, `https://example.com/new${i}`, a.local.find("Inbox"));
+    for (let i = 0; i < 12; i++) a.local.addBookmark(`N${i}`, `https://example.com/new${i}`, a.local.find("Stash"));
     await expect(a.sync({ deletes: true })).rejects.toMatchObject({ additions: 12, limit: 8 });
   });
 
@@ -576,7 +576,7 @@ describe("resume", () => {
         a.local.addBookmark("Local new", "https://example.com/local-new", a.local.find("Fresh"));
         a.local.rename(a.local.find("B1"), "Renamed");
         a.local.delete(a.local.find("B2"));
-        a.local.moveTo(a.local.find("B3"), a.local.find("Inbox"));
+        a.local.moveTo(a.local.find("B3"), a.local.find("Stash"));
         server.addBookmark("Vault new", "https://example.com/vault-new", docs);
         server.remove(server.liveRows().find((row) => row.title === "B4")!.id);
 

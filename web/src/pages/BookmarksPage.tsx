@@ -237,7 +237,7 @@ export function BookmarksPage() {
   // Phone: Library opens on the folders. A folder, "All bookmarks" or a search opens the list.
   const allFolders = bookmarksQuery.data?.folders ?? [];
   const currentFolder = folderId
-    ? allFolders.find((folder) => folder.id === folderId || (folderId === "inbox" && folder.systemKind === "inbox"))
+    ? allFolders.find((folder) => folder.id === folderId || (folderId === "stash" && folder.systemKind === "stash"))
     : undefined;
   const atRoot = mobile && !folderId && !search && !showAll && !device && !tag;
   // Folders show at the root and inside a folder; "All bookmarks" and a search are flat lists.

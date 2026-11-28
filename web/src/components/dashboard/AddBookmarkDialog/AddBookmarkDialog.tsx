@@ -109,7 +109,7 @@ export function AddBookmarkDialog({
       open={open}
       onClose={onClose}
       title="Add bookmark"
-      description="Saved to Inbox unless you choose another folder."
+      description="Saved to Stash unless you choose another folder."
       footer={
         <>
           <Button variant="tertiary" onClick={onClose}>
@@ -177,7 +177,7 @@ export function AddBookmarkDialog({
             folders={foldersQuery.data?.folders ?? []}
             value={folderId}
             onChange={setFolderId}
-            defaultLabel="Inbox"
+            defaultLabel="Stash"
           />
         </div>
 

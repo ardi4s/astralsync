@@ -57,7 +57,7 @@ func TestCascadeFolderDeleteRemovesCachedFiles(t *testing.T) {
 		"title": "In doomed", "description": "", "folderId": folder.ID, "tags": []any{},
 	}, true), http.StatusOK)
 
-	// Without cascade the bookmark moves to Inbox and keeps its images.
+	// Without cascade the bookmark moves to Stash and keeps its images.
 	keep := env.mustCreateFolder(t, "Kept", nil)
 	expectStatus(t, env.request(t, http.MethodDelete, "/api/folders/"+keep.ID, nil, true), http.StatusNoContent)
 	if got := len(mediaFiles(t, dir)); got != 2 {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { item } from "../../app/InboxRail/InboxRail.styles";
+import { item } from "../../app/StashRail/StashRail.styles";
 import { cards } from "../BookmarkCards/BookmarkCards.styles";
 import { grid, body } from "../BookmarkGrid/BookmarkGrid.styles";
 
@@ -17,7 +17,7 @@ describe("phone card lists are wider than the page gutter", () => {
     expect(tokens(body())).toContain("pwa:px-2.5");
   });
 
-  it("make the Inbox card 164px wide", () => {
+  it("make the Stash card 164px wide", () => {
     expect(tokens(item())).toContain("w-[164px]");
   });
 });
@@ -26,7 +26,7 @@ describe("phone cards are one size", () => {
   it("reserve two title lines in every layout and the Card body's full height", async () => {
     const { body: cardBody, title: cardTitle } = await import("../BookmarkCards/BookmarkCards.styles");
     const { title: gridTitle } = await import("../BookmarkGrid/BookmarkGrid.styles");
-    const { title: railTitle } = await import("../../app/InboxRail/InboxRail.styles");
+    const { title: railTitle } = await import("../../app/StashRail/StashRail.styles");
     expect(tokens(cardBody())).toContain("pwa:min-h-[168px]");
     expect(tokens(cardTitle())).toContain("pwa:min-h-[40px]");
     expect(tokens(gridTitle())).toContain("pwa:min-h-[36px]");

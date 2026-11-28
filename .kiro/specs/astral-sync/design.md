@@ -267,7 +267,7 @@ CREATE TABLE bookmark_folders (
     name         TEXT NOT NULL,
     position     INTEGER NOT NULL DEFAULT 0,
     system_kind  TEXT NOT NULL DEFAULT 'custom'
-                 CHECK (system_kind IN ('bar','menu','other','mobile','inbox','custom')),
+                 CHECK (system_kind IN ('bar','menu','other','mobile','stash','custom')),
     version      INTEGER NOT NULL DEFAULT 1,
     created_at   TEXT NOT NULL,
     updated_at   TEXT NOT NULL,
@@ -522,9 +522,9 @@ Browser roots differ. The server owns canonical system roots and each device map
 | `menu` | Created under Other bookmarks if needed | Bookmarks Menu | Menu if present |
 | `other` | Other bookmarks | Other Bookmarks | Other if present |
 | `mobile` | Created under Other bookmarks if needed | Mobile Bookmarks | Mobile Bookmarks |
-| `inbox` | AstralSync Inbox under bar | AstralSync Inbox under toolbar | AstralSync Inbox under other |
+| `stash` | AstralSync Stash under bar | AstralSync Stash under toolbar | AstralSync Stash under other |
 
-`device_root_links` stores the actual native IDs per device. `Inbox` is a real server folder and is the only automatic destination for Promote/Share. If `bar` is unavailable, the adapter picks the first available root in priority order and records that fallback in the device capability state.
+`device_root_links` stores the actual native IDs per device. `Stash` is a real server folder and is the only automatic destination for Promote/Share. If `bar` is unavailable, the adapter picks the first available root in priority order and records that fallback in the device capability state.
 
 ## 5. API Contract
 
@@ -722,7 +722,7 @@ Response `201` for a new bookmark, `200` for an existing one:
   "created": true,
   "bookmark": {
     "id": "01J...",
-    "folder_id": "01J...inbox",
+    "folder_id": "01J...stash",
     "title": "Article",
     "url": "https://example.com/article",
     "version": 1
@@ -730,7 +730,7 @@ Response `201` for a new bookmark, `200` for an existing one:
 }
 ```
 
-`folder_id` is optional and defaults to Inbox. A UI that wants “Promote to folder” can pass it later; the MVP always exposes Inbox.
+`folder_id` is optional and defaults to Stash. A UI that wants “Promote to folder” can pass it later; the MVP always exposes Stash.
 
 ### 5.7 Invalidation
 
@@ -992,7 +992,7 @@ export interface BrowserAdapter {
 2. Popup/options asks for server URL and code.
 3. Extension sends `POST /v1/devices/pair` with name, browser, platform, capabilities.
 4. Server returns device ID + API key once.
-5. Extension probes native roots and sends `PUT /v1/devices/roots` with the native IDs for `bar`, `menu`, `other`, `mobile`, and `inbox` where available. The server persists them in `device_root_links` and returns the canonical root tree. If permission is granted later, the extension retries this step before the first reconciliation.
+5. Extension probes native roots and sends `PUT /v1/devices/roots` with the native IDs for `bar`, `menu`, `other`, `mobile`, and `stash` where available. The server persists them in `device_root_links` and returns the canonical root tree. If permission is granted later, the extension retries this step before the first reconciliation.
 6. Extension stores key in `storage.local`; never in `storage.sync`, never in logs.
 7. A “Forget device” action clears local secrets; server revocation is separate and preferred.
 
@@ -1095,9 +1095,9 @@ sequenceDiagram
     alt session valid
         PWA->>API: POST with cookie + X-CSRF-Token
         API->>API: validate, normalize, dedupe
-        API->>DB: create Inbox bookmark, or return existing
+        API->>DB: create Stash bookmark, or return existing
         API-->>PWA: 201 created / 200 duplicate
-        PWA-->>U: Saved to Inbox / Already in your vault
+        PWA-->>U: Saved to Stash / Already in your vault
         PWA-->>U: redirect to /?shared=1 after 1.8s
     else session expired
         PWA-->>U: preserve URL, link to /login?next=…
@@ -1728,7 +1728,7 @@ are CSS `linear()` curves. Desktop is unchanged.
   bar at ≥1200px (`overflow-x: clip`); "/" focuses the top-bar search and
   Escape clears then blurs (`lib/searchShortcut.ts`, keycap hint); counts
   cross-fade (`AnimatedCount`); loading shimmer (none under reduced motion);
-  folder badges are neutral with a dot (Inbox uses `--color-info`); cards and
+  folder badges are neutral with a dot (Stash uses `--color-info`); cards and
   tiles get a stronger border and a 2% cover zoom on hover, no shadow.
 - Follow-up: desktop filter chips are outline-only (transparent fill) so the
   sliding pill stays whole as it passes under other chips; the label colour
@@ -1792,13 +1792,13 @@ independently implemented.
     `stale` when the base was old.
   - A create whose URL is live merges into that bookmark; a create whose name
     matches a sibling folder merges into that folder.
-  - Folder deletes made by sync leave anything still inside the folder in Inbox.
+  - Folder deletes made by sync leave anything still inside the folder in Stash.
   - The guard refuses a whole batch (`409 deletion_guard`, with `details`) that
     would delete more than max(5, 20%) of the owner's bookmarks and custom
     folders, unless `confirm` is true. Replayed deletes do not count.
 - Folder CRUD under `/api/folders`: no loops, depth ≤ 8, unique name per parent,
   system folders cannot be deleted or moved. Deleting a folder, from the web or
-  through sync, moves what is still inside it to Inbox; `?cascade=true` deletes
+  through sync, moves what is still inside it to Stash; `?cascade=true` deletes
   the contents and is opt-in through the API.
 - `GET /api/bookmarks/deleted` and `POST /api/bookmarks/{id}/restore`.
 

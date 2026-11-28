@@ -89,7 +89,7 @@ export function SettingsPage() {
     <SettingsSection
       id="android"
       title="Share from Android"
-      description="The PWA is a Web Share Target. After installing it to the home screen, any Android share sheet can send a link straight to Inbox."
+      description="The PWA is a Web Share Target. After installing it to the home screen, any Android share sheet can send a link straight to Stash."
       hideTitle={isMobile}
     >
       <SettingsAlert>
@@ -112,7 +112,7 @@ export function SettingsPage() {
         </li>
         <li>
           In any app, share a link and pick <strong>AstralSync</strong>. The page extracts the
-          URL, saves it to Inbox, and returns to the dashboard.
+          URL, saves it to Stash, and returns to the dashboard.
         </li>
       </Steps>
     </SettingsSection>

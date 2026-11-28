@@ -106,8 +106,8 @@ func TestApplyImport(t *testing.T) {
 func TestApplyImportSkipsAddressesThatArrivedMeanwhile(t *testing.T) {
 	ctx := context.Background()
 	st, owner := importStore(t)
-	inbox, _ := st.folderIDByKind(ctx, owner, "inbox")
-	if _, _, err := st.CreateBookmark(ctx, owner, inbox, "mine", "https://import.example/2", "https://import.example/2"); err != nil {
+	stash, _ := st.folderIDByKind(ctx, owner, "stash")
+	if _, _, err := st.CreateBookmark(ctx, owner, stash, "mine", "https://import.example/2", "https://import.example/2"); err != nil {
 		t.Fatal(err)
 	}
 	res, err := st.ApplyImport(ctx, owner, samplePlan(), nil, "Imported")
@@ -262,8 +262,8 @@ func TestExportSetSubtreeAndNullDescription(t *testing.T) {
 	if len(all.Folders) == 0 || len(all.Bookmarks) == 0 {
 		t.Fatalf("seeded vault exported nothing: %d folders, %d bookmarks", len(all.Folders), len(all.Bookmarks))
 	}
-	inbox, _ := st.folderIDByKind(ctx, owner, "inbox")
-	part, err := st.ExportSet(ctx, owner, inbox)
+	stash, _ := st.folderIDByKind(ctx, owner, "stash")
+	part, err := st.ExportSet(ctx, owner, stash)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -271,11 +271,61 @@ func TestExportSetSubtreeAndNullDescription(t *testing.T) {
 		t.Fatalf("partial folders = %+v", part.Folders)
 	}
 	for _, b := range part.Bookmarks {
-		if b.FolderID != inbox {
+		if b.FolderID != stash {
 			t.Errorf("bookmark from another folder in a partial export: %+v", b)
 		}
 	}
 	if _, err := st.ExportSet(ctx, owner, "nope"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("unknown folder err = %v", err)
+	}
+}
+
+// A database from before 2026-11-28 holds the default folder as kind "inbox", named Inbox. The
+// migration renames it in place and tells paired browsers.
+func TestMigrationRenamesTheOldDefaultFolder(t *testing.T) {
+	ctx := context.Background()
+	st, owner := importStore(t)
+	var id string
+	if err := st.db.QueryRowContext(ctx, `SELECT id FROM folders WHERE owner_id = ? AND system_kind = 'stash'`, owner).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	// Put the database back as an older release left it, with a custom folder already called Stash.
+	if _, err := st.db.ExecContext(ctx, `UPDATE folders SET system_kind = 'inbox', name = 'Inbox' WHERE id = ?`, id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.CreateFolder(ctx, owner, nil, "Stash", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.db.ExecContext(ctx, `DELETE FROM store_migrations WHERE name = '2026-11-28-rename-default-folder'`); err != nil {
+		t.Fatal(err)
+	}
+	before := count(t, st, `SELECT COUNT(*) FROM sync_changes WHERE owner_id = ?`, owner)
+	bookmarks := count(t, st, `SELECT COUNT(*) FROM bookmarks WHERE folder_id = ?`, id)
+
+	if err := st.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var kind, name string
+	if err := st.db.QueryRowContext(ctx, `SELECT system_kind, name FROM folders WHERE id = ?`, id).Scan(&kind, &name); err != nil {
+		t.Fatal(err)
+	}
+	if kind != "stash" || name != "Stash" {
+		t.Fatalf("default folder = %q %q, want stash Stash", kind, name)
+	}
+	if n := count(t, st, `SELECT COUNT(*) FROM bookmarks WHERE folder_id = ?`, id); n != bookmarks {
+		t.Errorf("bookmarks in the folder: %d, want %d (same ID, nothing moved)", n, bookmarks)
+	}
+	if n := count(t, st, `SELECT COUNT(*) FROM folders WHERE owner_id = ? AND name = 'Stash (2)' AND system_kind = 'custom'`, owner); n != 1 {
+		t.Errorf("the custom folder called Stash should step aside as Stash (2)")
+	}
+	if n := count(t, st, `SELECT COUNT(*) FROM sync_changes WHERE owner_id = ?`, owner) - before; n != 2 {
+		t.Errorf("change feed rows = %d, want 2 (the default folder and the folder that stepped aside)", n)
+	}
+	// Running again changes nothing.
+	if err := st.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if n := count(t, st, `SELECT COUNT(*) FROM sync_changes WHERE owner_id = ?`, owner) - before; n != 2 {
+		t.Errorf("a second Migrate wrote more changes: %d", n)
 	}
 }
