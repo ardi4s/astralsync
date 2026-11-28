@@ -59,7 +59,10 @@ func (s *Server) PurgeExpired(ctx context.Context, now time.Time) (store.PurgeRe
 		return result, err
 	}
 	s.removeMedia(result.BookmarkIDs)
-	return result, nil
+	// Visits older than each owner's history retention (R6.7).
+	history, err := s.store.PurgeHistory(ctx, now, s.cfg.HistoryRetentionDays)
+	result.History = history
+	return result, err
 }
 
 func (s *Server) listDeletedBookmarks(w http.ResponseWriter, r *http.Request) {

@@ -84,6 +84,15 @@ sent anywhere.
 
 The server can read everything it stores. There is no end-to-end encryption.
 
+## History retention
+
+- The owner chooses how long history is kept (1 to 365 days; the web offers 1, 7, 30 and 90). Older
+  visits are deleted on a daily maintenance run, and at once when the choice is shortened. Shortening
+  asks first with the number of visits at stake (`409 confirm_required`), because it cannot be undone.
+- A paired browser may read the setting but not change it. A visit older than the setting is not
+  accepted from a browser.
+- The log records the days chosen and how many visits were deleted, never an address or a title.
+
 ## Import and export
 
 - An import file is read by the server only, through `http.MaxBytesReader`: at most

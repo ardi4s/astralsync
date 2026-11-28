@@ -42,7 +42,9 @@ On a phone (≤960px) the installed app has its own layout:
 - **Folder management** in the dashboard: create, rename, move and delete
   nested folders (deleting one moves its contents to Stash).
 - **Opt-in tab snapshots** and **opt-in history import**, both read-only in the
-  dashboard and excluded from private windows.
+  dashboard and excluded from private windows. **How long history is kept** is a choice in Settings
+  (1, 7, 30 or 90 days, 30 by default): older visits are deleted automatically, and shortening the
+  choice deletes them at once, after asking how many. Bookmarks are never deleted this way.
 - **Keep** (the API and spec call it Promote) turns a history item or open tab into a
   bookmark in Stash.
 - **Library** in table, list, card or grid (2 to 8 columns) with sorting, search,
@@ -338,7 +340,8 @@ original spec contract. Key endpoints:
 | `PATCH`/`DELETE` | `/api/folders/{id}` | cookie+CSRF/device | Rename or move; delete (contents go to Stash, or `?cascade=true`) |
 | `GET` | `/api/bookmarks/deleted` | cookie/device | Recently deleted (90 days) |
 | `POST` | `/api/bookmarks/{id}/restore` | cookie+CSRF/device | Restore a deleted bookmark |
-| `GET` | `/api/history` | cookie/device | Read-only timeline |
+| `GET` | `/api/history` | cookie/device | Read-only timeline: `?limit=` (default 100, at most 2000) and `total` |
+| `GET`/`PATCH` | `/api/settings` | cookie (read: or device) | History retention in days (1 to 365); a change that deletes visits needs `confirm` |
 | `POST` | `/api/history/{id}/promote` | cookie+CSRF/device | Keep in Stash |
 | `GET` | `/api/tabs` | cookie/device | Read-only open tabs |
 | `POST` | `/api/tabs/{id}/promote` | cookie+CSRF/device | Keep in Stash |
@@ -411,8 +414,8 @@ make typecheck
 make build
 ```
 
-Verified in this repository (2026-11-28, after import and export): `go vet` and `go test` (196
-top-level tests), web 543/543, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
+Verified in this repository (2026-11-28, after import and export): `go vet` and `go test` (204
+top-level tests), web 552/552, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
 and Edge builds. Import and export were also run in real Chromium:
 `scripts/e2e-import-export.mjs` (41 checks, web at 1280px and the installed layout at 390px: refused
 file, preview, import, undo, nothing-new, three downloads, no overflow, no console errors) and
@@ -459,6 +462,9 @@ The checks below were last run on 2026-11-24, after the phone redesign:
   - `scripts/e2e-browser-chips.mjs` — 17 checks at 390px (browser chips on History, Open
     tabs, Library and Search with two paired browsers, and the sheet glass against the tab
     bar; run it on a throwaway vault, it pairs and fills two fake browsers).
+  - `scripts/e2e-history-retention.mjs` — 24 checks (the Settings choice at 390px and 1280px, the
+    question before deleting, Cancel, confirm, ingest refusing older visits, the History page note;
+    writes to the vault).
   - `scripts/e2e-grid-columns.mjs` — 25 checks (2 to 8 columns at 1280px; 390px
     has no slider), `scripts/e2e-morph-corners.mjs` — 14 checks and
     `scripts/e2e-settings-sections.mjs` — 18 checks.

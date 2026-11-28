@@ -112,9 +112,9 @@ func main() {
 				logger.Warn("retention purge failed", "error", err)
 				return
 			}
-			if result.ChangeEntries+result.Bookmarks+result.Folders > 0 {
+			if result.ChangeEntries+result.Bookmarks+result.Folders+result.History > 0 {
 				logger.Info("retention purge", "changes", result.ChangeEntries,
-					"bookmarks", result.Bookmarks, "folders", result.Folders)
+					"bookmarks", result.Bookmarks, "folders", result.Folders, "history", result.History)
 			}
 		}
 		purge()

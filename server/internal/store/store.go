@@ -261,6 +261,8 @@ CREATE TABLE IF NOT EXISTS sync_meta (
 	for _, col := range []struct{ name, def string }{
 		{"email", "TEXT NOT NULL DEFAULT ''"},
 		{"password_hash", "TEXT NOT NULL DEFAULT ''"},
+		// Days of history to keep; 0 means "use ASTRALSYNC_HISTORY_RETENTION_DAYS".
+		{"history_retention_days", "INTEGER NOT NULL DEFAULT 0"},
 	} {
 		if err := s.ensureColumn(ctx, "owners", col.name, col.def); err != nil {
 			return err
@@ -1181,10 +1183,33 @@ func (s *Store) Overview(ctx context.Context, ownerID string) (model.Overview, e
 	return overview, nil
 }
 
-func (s *Store) ListHistory(ctx context.Context, ownerID string, limit int) ([]model.HistoryEvent, error) {
-	if limit <= 0 || limit > 500 {
-		limit = 100
+// History list sizes. A request without a limit, or with a nonsense one, gets the default; a
+// request for more than the maximum gets the maximum (not the default, as it once did).
+const (
+	DefaultHistoryLimit = 100
+	MaxHistoryLimit     = 2000
+)
+
+// ClampHistoryLimit turns the limit a client asked for into the one the server uses.
+func ClampHistoryLimit(n int) int {
+	switch {
+	case n <= 0:
+		return DefaultHistoryLimit
+	case n > MaxHistoryLimit:
+		return MaxHistoryLimit
 	}
+	return n
+}
+
+// CountHistory is how many history events the owner has, so a list can say "latest N of M".
+func (s *Store) CountHistory(ctx context.Context, ownerID string) (int, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx, `SELECT COUNT(*) FROM history_events WHERE owner_id = ?`, ownerID).Scan(&n)
+	return n, err
+}
+
+func (s *Store) ListHistory(ctx context.Context, ownerID string, limit int) ([]model.HistoryEvent, error) {
+	limit = ClampHistoryLimit(limit)
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT h.id, h.url, h.title, h.visited_at, h.device_id, d.name
 		FROM history_events h JOIN devices d ON d.id = h.device_id

@@ -329,3 +329,14 @@ func TestMigrationRenamesTheOldDefaultFolder(t *testing.T) {
 		t.Errorf("a second Migrate wrote more changes: %d", n)
 	}
 }
+
+func TestClampHistoryLimit(t *testing.T) {
+	for in, want := range map[int]int{
+		-1: DefaultHistoryLimit, 0: DefaultHistoryLimit, 1: 1, 100: 100, 500: 500, 501: 501,
+		MaxHistoryLimit: MaxHistoryLimit, MaxHistoryLimit + 1: MaxHistoryLimit, 1 << 30: MaxHistoryLimit,
+	} {
+		if got := ClampHistoryLimit(in); got != want {
+			t.Errorf("ClampHistoryLimit(%d) = %d, want %d", in, got, want)
+		}
+	}
+}

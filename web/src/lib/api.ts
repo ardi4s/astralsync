@@ -7,6 +7,7 @@ import type {
   DevicesResponse,
   Folder,
   GetBookmarksParams,
+  AppSettings,
   HistoryResponse,
   ImportPreview,
   ImportResult,
@@ -200,8 +201,11 @@ export async function createBookmark(
   });
 }
 
+/** The newest visits the History list and Search load (the server allows up to 2000). */
+export const HISTORY_LIST_SIZE = 500;
+
 export async function getHistory(): Promise<HistoryResponse> {
-  return request<HistoryResponse>("/api/history?limit=100");
+  return request<HistoryResponse>(`/api/history?limit=${HISTORY_LIST_SIZE}`);
 }
 
 export async function promoteHistory(id: string): Promise<PromoteResponse> {
@@ -266,4 +270,19 @@ export async function applyImport(previewId: string): Promise<{ import: ImportRe
 /** Moves the import's bookmarks to Recently deleted. */
 export async function undoImport(id: string): Promise<{ undone: ImportUndone }> {
   return mutation<{ undone: ImportUndone }>(`/api/import/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+export async function getSettings(): Promise<AppSettings> {
+  return request<AppSettings>("/api/settings");
+}
+
+/**
+ * Keep history for `days` days. A choice that would delete visits is refused with the code
+ * `confirm_required` (and the count in its message) until it is sent again with `confirm`.
+ */
+export async function setHistoryRetention(days: number, confirm = false): Promise<AppSettings & { deleted: number }> {
+  return mutation<AppSettings & { deleted: number }>("/api/settings", {
+    method: "PATCH",
+    body: JSON.stringify({ historyRetentionDays: days, confirm }),
+  });
 }

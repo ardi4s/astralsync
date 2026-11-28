@@ -373,7 +373,7 @@ the reproducible checks are `scripts/e2e-*.mjs`, see S11):
 | Curated data (R3) | Folders (nested, managed in the dashboard), bookmarks, edit/delete, tags, search, dedupe | — |
 | Sync (R4, R17) | Change feed, idempotent batches, nested folders, order, moves, deletions, chosen sync folder, failsafe, strategies, notify-only, preview, log, backoff | Cursor ack to server |
 | Deletion/conflict (R5, R17) | Tombstones (90 days), edit beats delete, Recently deleted + restore | — |
-| History (R6) | Ingest, dedupe, read-only UI, promote | Retention purge, date/device filters |
+| History (R6) | Ingest, dedupe, read-only UI, promote, retention setting (1 to 365 days, confirmed before deleting) with a daily purge, device and time filters | — |
 | Tabs (R7) | Snapshot replace, private filter, promote | TTL purge, pinned/window detail |
 | Promote (R8) | History/tab → Stash, idempotent | — |
 | Dashboard (R9) | Overview, bookmarks, history, tabs, devices, search, settings, import and export (R19) | Delete all data |
@@ -488,4 +488,11 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **N2** Migration `2026-11-28-rename-default-folder`: an older database's default folder keeps its ID and gets the new kind and name, a custom top-level folder already called Stash steps aside as `Stash (2)`, and both changes go to the change feed so paired browsers rename it through sync. Test: `TestMigrationRenamesTheOldDefaultFolder`.
 - [x] **N3** Home's Tags shows every tag, wrapped onto as many rows as needed, with the chips' size unchanged and 8px between them both across and down (`TagChips`).
 - Checked: Go, web and extension tests, token audit, three builds, `e2e-import-export` 41/41, `e2e-extension-import` 15/15, `e2e-extension-sync` 61/61, `e2e-extension-capture` 86/86 (its Tags selector was made exact: the popup also has a list labelled "Your tags"), and a 390px and 1280px browser run that finds no page showing the old name.
+
+## History retention (R6.6, R6.7, 2026-11-28)
+
+- [x] **H1** `GET /api/history?limit=` returns `total`; a limit above 2000 gives 2000 instead of falling back to 100 (it did for anything above 500). The History list and Search load the newest 500.
+- [x] **H2** The owner's retention in days (`owners.history_retention_days`, 0 = the server's setting), `GET`/`PATCH /api/settings`, `409 confirm_required` before a change deletes visits, ingest refusing visits older than it, and the daily purge (`Store.PurgeHistory`). Tests in `store/history_retention_test.go`, `api/settings_test.go`, `api/history_test.go`.
+- [x] **H3** Settings: History with 1, 7, 30 and 90 days (web section and phone group), the confirmation dialog, and a note under the History list ("Visits are kept for 30 days", and "Showing the latest 500 of 688" when the list is shorter than the vault). Tests: `HistoryRetention.test.tsx`, `historyRetention.test.ts`, `historyNote.test.ts`.
+- Checked: `scripts/e2e-history-retention.mjs` 24/24 at 390px and 1280px.
 

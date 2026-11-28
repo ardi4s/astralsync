@@ -30,6 +30,7 @@ import {
 } from "../components/settings/SettingsSection";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useAuth, useTheme, type Theme } from "../lib/auth";
+import { HistoryRetention } from "../components/settings/HistoryRetention";
 import { ExportPanel, ImportPanel } from "../components/settings/ImportExport";
 import { InstallControl } from "../components/app/InstallControl";
 import { segmentRow, settings, toolbar } from "./SettingsPage.styles";
@@ -270,6 +271,15 @@ export function SettingsPage() {
             </InsetListRow>
           </InsetList>
 
+          <InsetList
+            header="History"
+            footer="Visits older than this are deleted automatically. Shortening it deletes them now, after asking. Bookmarks are never deleted."
+          >
+            <InsetListRow className={segmentRow()}>
+              <HistoryRetention className="pwa:w-full" />
+            </InsetListRow>
+          </InsetList>
+
           <InsetList header="Save links from other apps">
             {SAVE_SECTIONS.map((id) => {
               const Icon = SECTIONS[id].icon;
@@ -344,6 +354,14 @@ export function SettingsPage() {
               );
             })}
           </div>
+        </SettingsSection>
+
+        <SettingsSection
+          id="history"
+          title="History"
+          description="How long visits from paired browsers are kept. Older ones are deleted automatically; shortening it deletes them now, after asking. Bookmarks are never deleted."
+        >
+          <HistoryRetention />
         </SettingsSection>
 
         {androidSection}

@@ -18,7 +18,9 @@ import { FilterBar } from "../components/ui/FilterBar";
 import { DataCell, DataRow, DataTable, ActionsCell, PageCell, muted, time } from "../components/ui/DataTable";
 import { InsetList } from "../components/ui/InsetList";
 import { EmptyPanel, ErrorState, LoadingRows } from "../components/ui/StateViews";
-import { getHistory, promoteHistory } from "../lib/api";
+import { getHistory, getSettings, promoteHistory } from "../lib/api";
+import { historyNote } from "../lib/historyNote";
+import { retentionLabel } from "../lib/historyRetention";
 import {
   TIME_RANGE_LABELS,
   deviceChips,
@@ -38,7 +40,8 @@ import { haptic } from "../lib/haptics";
 import { useToast } from "../lib/toast";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useUrlQuery } from "../lib/useUrlQuery";
-import { listMain, listPage } from "./ListPage.styles";
+import { footnote, listMain, listPage } from "./ListPage.styles";
+import { QuietLink } from "../components/ui/QuietLink";
 
 export function HistoryPage() {
   const queryClient = useQueryClient();
@@ -62,6 +65,7 @@ export function HistoryPage() {
     );
   }
   const history = useQuery({ queryKey: ["history"], queryFn: getHistory });
+  const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
 
   const icons = useHostIcons(mobile);
   const [promoted, flashPromoted] = useFlash<string>();
@@ -87,6 +91,14 @@ export function HistoryPage() {
     [events, query, device, range],
   );
   const filtering = Boolean(query || device || range !== "all");
+
+  const kept = settings.data ? `Visits are kept for ${retentionLabel(settings.data.historyRetentionDays)}.` : "";
+  const shown = [historyNote(events.length, history.data?.total), kept].filter(Boolean).join(" ");
+  const footnoteText = shown ? (
+    <p className={footnote()}>
+      {shown} <QuietLink to="/settings">Change in Settings</QuietLink>
+    </p>
+  ) : null;
 
   const days = useMemo(() => (mobile ? groupByDay(filtered, (event) => event.visitedAt) : []), [mobile, filtered]);
 
@@ -155,6 +167,8 @@ export function HistoryPage() {
             </InsetList>
           </section>
         ))}
+
+        {footnoteText}
       </EphemeralScreen>
     );
   }
@@ -259,6 +273,8 @@ export function HistoryPage() {
               })}
             </DataTable>
           ) : null}
+
+          {footnoteText}
         </section>
       </div>
     </>

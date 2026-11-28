@@ -99,8 +99,16 @@ export type BookmarkListResponse = {
   total: number;
 };
 
+/** The owner's settings (`GET /api/settings`). */
+export type AppSettings = {
+  /** Visits older than this many days are deleted. */
+  historyRetentionDays: number;
+};
+
 export type HistoryResponse = {
   events: HistoryEvent[];
+  /** Every visit the vault holds, so a list can say "latest 500 of 688". */
+  total: number;
 };
 
 export type TabsResponse = {

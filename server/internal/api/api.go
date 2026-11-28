@@ -148,6 +148,9 @@ func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("DELETE "+prefix+"/import/{id}", s.undoImport)
 	mux.HandleFunc("GET "+prefix+"/export", s.exportBookmarks)
 
+	mux.HandleFunc("GET "+prefix+"/settings", s.getSettings)
+	mux.HandleFunc("PATCH "+prefix+"/settings", s.updateSettings)
+
 	mux.HandleFunc("GET "+prefix+"/devices", s.listDevices)
 	mux.HandleFunc("POST "+prefix+"/devices/pairing-code", s.createPairingCode)
 	mux.HandleFunc("POST "+prefix+"/devices/pair", s.pairDevice)
@@ -175,6 +178,8 @@ type bookmarkListResponse struct {
 
 type historyResponse struct {
 	Events []model.HistoryEvent `json:"events"`
+	// Total is every event the vault holds, so the list can say "latest 500 of 688".
+	Total int `json:"total"`
 }
 
 type tabsResponse struct {
@@ -816,7 +821,7 @@ func (s *Server) listHistory(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	limit := 100
+	limit := store.DefaultHistoryLimit
 	if raw := r.URL.Query().Get("limit"); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil {
 			limit = parsed
@@ -827,7 +832,12 @@ func (s *Server) listHistory(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, err)
 		return
 	}
-	writeJSON(w, http.StatusOK, historyResponse{Events: events})
+	total, err := s.store.CountHistory(r.Context(), principal.Owner.ID)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, historyResponse{Events: events, Total: total})
 }
 
 func (s *Server) promoteHistory(w http.ResponseWriter, r *http.Request) {
@@ -1027,7 +1037,12 @@ func (s *Server) syncHistory(w http.ResponseWriter, r *http.Request) {
 	}
 
 	now := time.Now().UTC()
-	retentionCutoff := now.Add(-time.Duration(s.cfg.HistoryRetentionDays) * 24 * time.Hour)
+	retentionDays, err := s.store.HistoryRetentionDays(r.Context(), principal.Owner.ID, s.cfg.HistoryRetentionDays)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	retentionCutoff := now.Add(-time.Duration(retentionDays) * 24 * time.Hour)
 	events := make([]model.HistoryInput, 0, len(input.Events))
 	for _, event := range input.Events {
 		rawURL := strings.TrimSpace(event.URL)

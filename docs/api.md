@@ -166,6 +166,12 @@ Creates a Stash bookmark from the event: `201 {bookmark, created:true}`, or
 `200 {bookmark, created:false}` when the address is already saved. `404` for an
 unknown event, `422` when it has no http(s) address. The event is unchanged.
 
+### `GET /api/history`
+
+`?limit=` is how many of the newest visits to return: 100 by default, at most 2000 (a larger value gives
+2000; zero, negative or not a number gives the default). The answer is `{ events, total }`, where `total`
+is every visit the vault holds, so a list can say "latest 500 of 688".
+
 ### `GET /api/tabs`
 
 Current tab snapshot rows with device name and `lastSeenAt`.
@@ -319,6 +325,23 @@ Moves the import's bookmarks to Recently deleted and removes the folders it crea
 
 Query: `format` = `netscape-html` (default), `csv` or `astralsync-json`; `folderId` limits it to a folder
 and its subfolders. A file download (`Content-Disposition: attachment`). No history, tabs, covers or deleted items.
+
+## Settings (web session; a paired device may read)
+
+### `GET /api/settings`
+
+`{ "historyRetentionDays": 30 }`: visits older than this many days are deleted. Until the owner
+chooses, it is `ASTRALSYNC_HISTORY_RETENTION_DAYS` (default 30).
+
+### `PATCH /api/settings`
+
+`{ "historyRetentionDays": 7, "confirm": false }`. The value is 1 to 365 (`400` otherwise); the web offers
+1, 7, 30 and 90. When the change would delete visits and `confirm` is not `true`, nothing changes and the
+answer is `409 confirm_required` with the count in its message ("Visits older than 7 days will be
+deleted: 412 of 688."). With `confirm` the setting changes and those visits are deleted: `200
+{ "historyRetentionDays": 7, "deleted": 412 }`. A visit older than the setting is refused on ingest
+(`/api/sync/history`), and the daily maintenance run deletes what has since aged out. Bookmarks are never
+touched.
 
 ## Rate limiting
 

@@ -22,7 +22,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 > `tasks.md`), Recently deleted, opt-in history/tabs, Promote, the PWA share
 > target, bookmarklet/iOS fallbacks, and the Geist dashboard. Still deferred:
 > a durable offline operation queue and cursor acknowledgement (R4.9, R4.10),
-> history and tab retention purges (R6.6–R6.7, R7.3), offline share replay
+> tab retention purge (R7.3), offline share replay
 > (R10.5), AI (R11), rate limiting beyond sign-in and pairing (R13.9), a CSP for the app
 > (R13.6), export/delete (R13.11), structured logs and diagnostics (R14.7,
 > R14.8), and backup automation (R14.9). This note
@@ -190,8 +190,8 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 3. **R6.3** THE SYSTEM SHALL NOT store page content, screenshots, form data, cookies, or passwords.
 4. **R6.4** WHEN the same history event is pushed more than once, THE SYSTEM SHALL deduplicate it by device, normalized URL, and visited timestamp.
 5. **R6.5** WHEN the owner searches or filters history, THE SYSTEM SHALL support text, device, date range, and pagination.
-6. **R6.6** THE SYSTEM SHALL default history retention to 30 days and allow configuration from 1 to 365 days.
-7. **R6.7** THE SYSTEM SHALL purge expired history events on a scheduled maintenance run and expose the retention setting in the dashboard.
+6. **R6.6** THE SYSTEM SHALL default history retention to 30 days and allow configuration from 1 to 365 days. The owner chooses in Settings (1, 7, 30 or 90 days); until then `ASTRALSYNC_HISTORY_RETENTION_DAYS` applies. A visit older than the retention SHALL be refused on ingest.
+7. **R6.7** THE SYSTEM SHALL purge expired history events on a scheduled maintenance run and expose the retention setting in the dashboard. Shortening the retention SHALL delete the visits outside it at once, but only after the owner confirms the number of visits at stake (`409 confirm_required`); lengthening it deletes nothing.
 8. **R6.8** THE SYSTEM SHALL treat history as read-only in the dashboard; the only mutation path is Promote to Bookmark.
 9. **R6.9** THE EXTENSION SHALL NOT collect private/incognito browsing data and SHALL make history collection opt-in.
 10. **R6.10** IF history ingestion fails, THEN THE SYSTEM SHALL keep bookmark sync operational and surface a non-blocking error to the device.

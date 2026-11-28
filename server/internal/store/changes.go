@@ -162,6 +162,8 @@ type PurgeResult struct {
 	Bookmarks     int64
 	Folders       int64
 	OpResults     int64
+	// History counts visits deleted because they are older than the owner's history retention.
+	History int64
 	// BookmarkIDs are the purged bookmarks, so their cached images can go too.
 	BookmarkIDs []string
 }
