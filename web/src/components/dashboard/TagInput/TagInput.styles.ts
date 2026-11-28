@@ -31,16 +31,20 @@ export const tagWrap = cva("grid gap-2");
 
 /**
  * Every existing tag, to tap, always under the field (the system's own suggestion list is
- * unreliable). About four rows show at once; the rest scroll inside the box.
+ * unreliable). About five rows show at once; the rest scroll inside the box.
  */
 export const tagSuggestions = cva(
-  "flex max-h-[9.5rem] flex-wrap content-start items-center gap-x-1.5 gap-y-0.5 overflow-y-auto overscroll-contain pwa:max-h-[11rem]",
+  "flex max-h-[9.5rem] flex-wrap content-start items-center gap-1.5 overflow-y-auto overscroll-contain pwa:max-h-[11rem]",
 );
 
 /** The label has its own line, so the chips start under it and wrap evenly. */
 export const tagSuggestionsLabel = cva("basis-full text-[12px]/[16px] text-text-secondary");
 
-/** A tap target of at least 32px around the badge, 40px on the phone. */
+/**
+ * The chip hugs its badge, so the space between rows equals the space between chips (6px). The
+ * tap target is larger than it looks: a `::before` reaches 3px past the badge on every side,
+ * which does not move the layout.
+ */
 export const tagSuggest = cva(
-  "inline-flex min-h-8 cursor-pointer items-center rounded-full border-none bg-transparent p-0 focus-visible:shadow-focus focus-visible:[outline:none] pwa:min-h-10",
+  "relative inline-flex cursor-pointer items-center rounded-full border-none bg-transparent p-0 before:absolute before:-inset-[3px] before:content-[''] focus-visible:shadow-focus focus-visible:[outline:none]",
 );
