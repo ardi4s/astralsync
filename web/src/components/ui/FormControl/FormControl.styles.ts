@@ -18,6 +18,8 @@ export const controlBase = cva([
   "transition-[border-color,background-color] duration-(--duration-state) ease-standard placeholder:text-text-muted",
   "[&:hover:not([aria-invalid=true])]:border-border-strong aria-[invalid=true]:border-danger focus-visible:[outline:none] focus-visible:shadow-focus",
   "max-[600px]:min-h-11 pwa:rounded-full",
+  // Inside a glass sheet the field is a see-through fill with a glass edge, not an opaque grey slab.
+  "pwa:in-data-glass-panel:border-glass-edge pwa:in-data-glass-panel:bg-ios-fill-tertiary",
 ]);
 
 export const formControl = cva([

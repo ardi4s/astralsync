@@ -35,6 +35,15 @@ describe("button styles", () => {
     expect(base).toContain("pwa:in-data-stretch-buttons:w-full");
   });
 
+  it("keeps a phone label inside its capsule: side padding, and wrapping instead of overflow", () => {
+    for (const size of ["sm", "md", "lg"] as const) {
+      const list = classes(button({ size }));
+      expect(list.some((c) => /^pwa:px-[1-9]/.test(c)), `${size} has side padding`).toBe(true);
+      expect(list).not.toContain("pwa:px-0");
+      expect(list).toEqual(expect.arrayContaining(["pwa:h-auto", "pwa:max-w-full", "pwa:whitespace-normal", "pwa:text-center"]));
+    }
+  });
+
   it("never animates on the PWA through CSS transitions", () => {
     expect(classes(button()).filter((c) => c.startsWith("transition") || c.startsWith("pwa:transition"))).toEqual([]);
   });

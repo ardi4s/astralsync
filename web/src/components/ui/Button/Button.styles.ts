@@ -7,13 +7,15 @@ import { cva, type VariantProps } from "class-variance-authority";
  * - `[data-large-controls]` (dialog panel, sign-in panel): 36px on the web.
  * - `[data-dialog-footer]` at ≤640px, `[data-stretch-buttons]` on the PWA: full width.
  *
- * Kept as before on purpose: PWA buttons have no horizontal padding (the old
- * rule used an undefined `--space-5`); see .kiro/specs/tailwind-migration.
+ * PWA buttons have 20px of side padding (24px large) so a label never touches the capsule edge;
+ * the old rule used an undefined `--space-5` and left it at 0 (owner report 2026-11-28).
  * The press scale on the PWA is `motion` (usePress in Button.tsx).
  */
 export const button = cva(
   [
     "inline-flex items-center justify-center gap-2 border border-solid whitespace-nowrap no-underline font-sans",
+    // Phone: a label that is too long for the row wraps inside the capsule instead of spilling out of it.
+    "pwa:h-auto pwa:max-w-full pwa:whitespace-normal pwa:text-center",
     "font-medium focus-visible:outline-none focus-visible:shadow-focus",
     "web:transition-[background-color,border-color,color] web:duration-(--duration-state) web:ease-standard",
     "pwa:[transition:opacity_160ms_var(--ease-out),background-color_160ms_var(--ease-out)]",
@@ -51,15 +53,15 @@ export const button = cva(
       size: {
         sm: [
           "h-(--control-height-sm) px-(--control-padding-sm)",
-          "web:text-copy-13 pwa:min-h-9 pwa:px-4 pwa:text-[15px]/[22px]",
+          "web:text-copy-13 pwa:min-h-9 pwa:px-4 pwa:py-1.5 pwa:text-[15px]/[22px]",
         ],
         md: [
           "h-(--control-height-md) px-(--control-padding-md)",
-          "web:text-copy-13 pwa:min-h-11 pwa:px-0 pwa:text-[16px]/[22px]",
+          "web:text-copy-13 pwa:min-h-11 pwa:px-5 pwa:py-2.5 pwa:text-[16px]/[22px]",
         ],
         lg: [
           "h-(--control-height-lg) px-(--control-padding-lg)",
-          "web:text-[14px]/[18px] pwa:min-h-[50px] pwa:px-0 pwa:text-[16px]/[22px]",
+          "web:text-[14px]/[18px] pwa:min-h-[50px] pwa:px-6 pwa:py-3 pwa:text-[16px]/[22px]",
         ],
       },
     },

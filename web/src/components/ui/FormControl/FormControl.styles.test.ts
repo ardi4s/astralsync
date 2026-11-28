@@ -15,4 +15,10 @@ describe("form control styles", () => {
       ]),
     );
   });
+
+  it("is a see-through fill inside a glass sheet, not an opaque slab", () => {
+    const list = classes(formControl());
+    expect(list).toContain("pwa:in-data-glass-panel:bg-ios-fill-tertiary");
+    expect(list).toContain("pwa:in-data-glass-panel:border-glass-edge");
+  });
 });

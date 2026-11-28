@@ -10,6 +10,7 @@ export const tagEditor = cva(
     "relative flex min-h-(--control-height-md) cursor-text flex-wrap items-center gap-1 rounded-sm border border-solid border-border bg-bg px-2 py-1",
     "focus-within:shadow-focus",
     "max-[600px]:min-h-11 pwa:rounded-[22px] pwa:bg-surface pwa:px-3",
+    "pwa:in-data-glass-panel:border-glass-edge pwa:in-data-glass-panel:bg-ios-fill-tertiary",
   ],
 );
 

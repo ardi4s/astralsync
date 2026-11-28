@@ -254,7 +254,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 
 1. **R10.1** THE SYSTEM SHALL serve a valid web app manifest with name, icons, theme color, start URL, display mode, and Share Target registration.
 2. **R10.2** WHEN the PWA is installed on Android, THE SYSTEM SHALL appear in the Android share sheet for URLs.
-3. **R10.3** WHEN a share is submitted while authenticated, THE SYSTEM SHALL create an Inbox bookmark, deduplicate by normalized URL, and redirect to a confirmation view.
+3. **R10.3** WHEN a share is submitted while authenticated, THE SYSTEM SHALL first show the link for review (title, folder, tags) and create nothing until the owner presses Save (amended 2026-11-28; it used to save at once), then create the bookmark in the chosen folder (Inbox by default), deduplicate by normalized URL, and show a confirmation view that stays until the owner leaves it.
 4. **R10.4** WHEN the shared URL already exists, THE SYSTEM SHALL show the existing bookmark instead of creating a duplicate.
 5. **R10.5** IF the device is offline, THEN THE PWA SHALL queue the share locally and SHALL replay it when connectivity returns.
 6. **R10.6** THE PWA SHALL cache the app shell and an offline page so that the share flow remains understandable without a network.

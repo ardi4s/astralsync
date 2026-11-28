@@ -291,6 +291,7 @@ export function Modal({
         style={{ y, opacity: panelOpacity, scale }}
         className={dialogPanel({ alert })}
         data-large-controls=""
+        data-glass-panel=""
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

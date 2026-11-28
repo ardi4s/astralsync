@@ -1,25 +1,34 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "../lib/toast";
 import { installMatchMedia } from "../test-utils/matchMedia";
 
-type Input = { url: string; title?: string; tags?: Array<{ name: string }> };
-const saved: { tags: Array<{ name: string; source: string }> } = { tags: [] };
-const createBookmark = vi.fn(async (input: Input) => {
-  for (const tag of input.tags ?? []) saved.tags.push({ name: tag.name, source: "manual" });
-  return { bookmark: { id: "b1", url: input.url, title: input.title ?? "", tags: [...saved.tags] }, created: !input.tags };
-});
-
-vi.mock("../lib/auth", () => ({
-  useAuth: () => ({ me: { owner: { id: "o" }, csrfToken: "t" }, loading: false }),
+type Input = { url: string; title?: string; folderId?: string; tags?: Array<{ name: string }> };
+const createBookmark = vi.fn(async (input: Input) => ({
+  bookmark: {
+    id: "b1",
+    url: input.url,
+    title: input.title ?? "",
+    folderName: input.folderId ? "Reading" : "Inbox",
+    tags: (input.tags ?? []).map((tag) => ({ name: tag.name, source: "manual" })),
+  },
+  created: true,
 }));
+const auth = { me: { owner: { id: "o" }, csrfToken: "t" } as { owner: { id: string }; csrfToken: string } | null, loading: false };
+
+vi.mock("../lib/auth", () => ({ useAuth: () => auth }));
 vi.mock("../lib/api", async (original) => ({
   ...(await original<typeof import("../lib/api")>()),
   getTags: vi.fn(async () => ({ tags: [{ name: "reading", count: 4 }] })),
-  getFolders: vi.fn(async () => ({ folders: [] })),
+  getFolders: vi.fn(async () => ({
+    folders: [
+      { id: "inbox", name: "Inbox", parentId: null, systemKind: "inbox", position: 0, version: 1, count: 1 },
+      { id: "reading", name: "Reading", parentId: null, systemKind: "custom", position: 1, version: 1, count: 0 },
+    ],
+  })),
   createBookmark: (input: Input) => createBookmark(input),
 }));
 
@@ -29,16 +38,15 @@ beforeAll(installMatchMedia);
 afterEach(() => {
   cleanup();
   createBookmark.mockClear();
-  saved.tags = [];
-  vi.useRealTimers();
+  auth.me = { owner: { id: "o" }, csrfToken: "t" };
 });
 
-function renderShare() {
+function renderShare(query = "url=https%3A%2F%2Fexample.com%2Fa&title=Example") {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <ToastProvider>
-        <MemoryRouter initialEntries={["/share-target?url=https%3A%2F%2Fexample.com%2Fa&title=Example"]}>
+        <MemoryRouter initialEntries={[`/share-target?${query}`]}>
           <Routes>
             <Route path="/share-target" element={<ShareTargetPage />} />
             <Route path="/" element={<p>Dashboard</p>} />
@@ -49,39 +57,96 @@ function renderShare() {
   );
 }
 
-describe("ShareTargetPage tags", () => {
-  it("saves the link at once, then adds the typed tags to it and holds the redirect meanwhile", async () => {
+describe("ShareTargetPage review", () => {
+  it("shows the shared link for review and saves nothing until Save is pressed", async () => {
     renderShare();
-    expect(await screen.findByText("Saved to Inbox")).toBeTruthy();
-    expect(createBookmark).toHaveBeenCalledTimes(1);
-    expect(createBookmark.mock.calls[0]?.[0]).not.toHaveProperty("tags");
+    expect(await screen.findByText("Review before saving")).toBeTruthy();
+    expect(screen.getByText("https://example.com/a")).toBeTruthy();
+    expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Example");
+    expect((screen.getByLabelText("Folder") as HTMLSelectElement).value).toBe("");
+    expect(screen.getByRole("button", { name: "Save bookmark" })).toBeTruthy();
 
-    const field = screen.getByLabelText("Tags");
-    fireEvent.focus(field);
-    fireEvent.change(field, { target: { value: "Design, to read" } });
-    // Waiting past the 1.8s redirect: the page stays because the owner touched the field.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 2000)));
+    // Waiting does not save it, and it does not redirect.
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    expect(createBookmark).not.toHaveBeenCalled();
     expect(screen.queryByText("Dashboard")).toBeNull();
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Add tags" }));
-    await waitFor(() => expect(createBookmark).toHaveBeenCalledTimes(2));
-    expect(createBookmark.mock.calls[1]?.[0]).toMatchObject({
+  it("saves the edited title, the chosen folder and the tags in one request", async () => {
+    renderShare();
+    await screen.findByText("Review before saving");
+    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "My title" } });
+    await screen.findByRole("option", { name: "Reading" });
+    fireEvent.change(screen.getByLabelText("Folder"), { target: { value: "reading" } });
+    // A tag still typed in the field is saved too.
+    fireEvent.change(screen.getByLabelText(/Tags/), { target: { value: "Design, to read" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save bookmark" }));
+
+    expect(await screen.findByText("Saved to Reading")).toBeTruthy();
+    expect(createBookmark).toHaveBeenCalledTimes(1);
+    expect(createBookmark.mock.calls[0]?.[0]).toEqual({
       url: "https://example.com/a",
+      title: "My title",
+      folderId: "reading",
       tags: [
         { name: "design", source: "manual" },
         { name: "to-read", source: "manual" },
       ],
     });
-    expect(await screen.findByText("Tags added. Redirecting to your dashboard…")).toBeTruthy();
-    // The chips leave the field (with their exit animation) and the saved tag list shows them.
-    await waitFor(() => expect(screen.getAllByText("design")).toHaveLength(1));
-    expect(await screen.findByText("Dashboard", {}, { timeout: 3000 })).toBeTruthy();
+    expect(screen.getByText("My title")).toBeTruthy();
+    // It stays: no redirect after saving.
+    await new Promise((resolve) => setTimeout(resolve, 2200));
+    expect(screen.queryByText("Dashboard")).toBeNull();
   });
 
-  it("redirects as before when nobody touches the tags", async () => {
+  it("saves to Inbox with no tags when nothing is changed", async () => {
     renderShare();
+    fireEvent.click(await screen.findByRole("button", { name: "Save bookmark" }));
     expect(await screen.findByText("Saved to Inbox")).toBeTruthy();
-    expect(await screen.findByText("Dashboard", {}, { timeout: 3000 })).toBeTruthy();
-    expect(createBookmark).toHaveBeenCalledTimes(1);
+    expect(createBookmark.mock.calls[0]?.[0]).toEqual({ url: "https://example.com/a", title: "Example", folderId: undefined, tags: undefined });
+  });
+
+  it("says when the link was already saved", async () => {
+    createBookmark.mockResolvedValueOnce({
+      bookmark: { id: "b1", url: "https://example.com/a", title: "Example", folderName: "Inbox", tags: [] },
+      created: false,
+    });
+    renderShare();
+    fireEvent.click(await screen.findByRole("button", { name: "Save bookmark" }));
+    expect(await screen.findByText("Already in your vault")).toBeTruthy();
+  });
+
+  it("Cancel leaves without saving", async () => {
+    renderShare();
+    fireEvent.click(await screen.findByRole("link", { name: "Cancel" }));
+    expect(await screen.findByText("Dashboard")).toBeTruthy();
+    expect(createBookmark).not.toHaveBeenCalled();
+  });
+
+  it("keeps the form and offers Try again when the save fails", async () => {
+    createBookmark.mockRejectedValueOnce(new Error("The server said no."));
+    renderShare();
+    fireEvent.change(await screen.findByLabelText("Title"), { target: { value: "Keep me" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save bookmark" }));
+    expect((await screen.findByRole("alert")).textContent).toMatch(/./);
+    expect((screen.getByLabelText("Title") as HTMLInputElement).value).toBe("Keep me");
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByText("Saved to Inbox")).toBeTruthy();
+    expect(createBookmark).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks to sign in first and keeps the link, without saving", async () => {
+    auth.me = null;
+    renderShare();
+    expect(await screen.findByText("Sign in required")).toBeTruthy();
+    const link = screen.getByRole("link", { name: /Sign in/ });
+    expect(link.getAttribute("href")).toContain(encodeURIComponent("url=https%3A%2F%2Fexample.com%2Fa"));
+    expect(createBookmark).not.toHaveBeenCalled();
+  });
+
+  it("offers a manual add when the share has no link", async () => {
+    renderShare("text=just%20words");
+    expect(await screen.findByText("No valid link found")).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Add manually/ })).toBeTruthy());
   });
 });

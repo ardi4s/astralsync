@@ -22,7 +22,8 @@ On a phone (≤960px) the installed app has its own layout:
 - **Curated bookmarks** with folders, tags (added when saving, sharing or editing,
   each tag in its own soft Geist colour), search, and share-to-Inbox.
 - **Android Web Share Target** at `GET /share-target` with URL extraction,
-  deduplication, save status, and dashboard redirect.
+  a review screen (title, folder, tags, then **Save bookmark**; nothing is saved until you
+  press it), deduplication and save status.
 - **Safari and iOS fallbacks**: a draggable bookmarklet and a copyable iOS
   Shortcut template, both using the same share route.
 - **Browser extension pairing** with one-time codes and hashed device keys.
@@ -243,9 +244,10 @@ docker logs astralsync-dev 2>&1 | grep req_4871ed8ec5ca0b10        # one request
 2. Sign in once so the session cookie exists in the installed PWA.
 3. Share any link and choose **AstralSync**.
 4. `/share-target` extracts the first valid `http(s)` URL from `url` or `text`,
-   strips trailing prose punctuation and fragments for dedupe, saves to Inbox,
-   and redirects to the dashboard. Touching the Tags field on the saved screen holds
-   the redirect; **Add tags** adds them to the saved link.
+   strips trailing prose punctuation and fragments for dedupe, and shows a review
+   screen: edit the title, pick a folder (Inbox by default), add tags, then press
+   **Save bookmark**. **Cancel** saves nothing. After saving, the page stays with
+   **Back to dashboard** and **Open Inbox**; it does not redirect.
 
 If the shared text has no URL, the page offers a manual add dialog. If the
 session expired, the URL stays in the query string and the page links to login
@@ -409,7 +411,7 @@ make build
 ```
 
 Verified in this repository (2026-11-28, after import and export): `go vet` and `go test` (195
-top-level tests), web 514/514, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
+top-level tests), web 522/522, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
 and Edge builds. Import and export were also run in real Chromium:
 `scripts/e2e-import-export.mjs` (41 checks, web at 1280px and the installed layout at 390px: refused
 file, preview, import, undo, nothing-new, three downloads, no overflow, no console errors) and

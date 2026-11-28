@@ -48,9 +48,11 @@ params. The React route:
 1. waits for `AuthProvider` to resolve the session;
 2. extracts the first valid `http(s)` URL from `url` or `text`;
 3. strips trailing prose punctuation and fragments for dedupe;
-4. calls `POST /api/bookmarks` with CSRF (fetching `/api/auth/me` if needed);
-5. shows a Geist success/duplicate/unauthorized/error state;
-6. redirects to `/?shared=1` after 1.8 seconds.
+4. shows a review form (title, folder, tags) and saves nothing yet;
+5. on **Save bookmark** calls `POST /api/bookmarks` once with title, folder and tags, with CSRF
+   (fetching `/api/auth/me` if needed);
+6. shows a Geist saved/duplicate/unauthorized/error state and stays there, with links to the
+   dashboard and Inbox.
 
 The server re-validates the URL and deduplicates on `(owner, normalized_url)`
 with a partial unique index. The API response is `201` for a new bookmark and

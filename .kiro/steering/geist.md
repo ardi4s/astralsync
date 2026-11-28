@@ -123,6 +123,8 @@ nor arbitrary color values.
     refraction is the same for all four too: the physical lens in `web/src/lib/liquidGlass.ts`
     (Snell's law, specular rim, a 1px blur before the bend, scale ratio 0.5). The selection toolbar and menus keep a
     gentler lens and a denser fill because they hold text.
+  - Fields (inputs, selects, tag editors) inside a glass sheet are a see-through fill (`bg-ios-fill-tertiary`) with the glass edge, never an opaque slab; `Modal` marks its panel `data-glass-panel` and `FormControl`/`TagInput` react to it. No blur on a field: a field is glass on glass, which the rule above forbids.
+  - Phone buttons have 20px side padding (24px large) and wrap a long label inside the capsule (`Button.styles.test.ts`).
   - Bottom sheets (`Modal`, also the phone's action menus) wear the same clear glass
     (`glass-floating`, glass edge) with their own deeper shadow and no lens; alerts and menu
     popovers keep the denser `glass-thick` because they are mostly text. A phone sheet does not

@@ -14,7 +14,8 @@ import { cva } from "class-variance-authority";
  *
  * Containers for descendants: `data-large-controls` on the panel and
  * `data-dialog-footer` on the footer (Button), `data-bar-header` on the
- * Cancel/Done header (NavBarButton).
+ * Cancel/Done header (NavBarButton), `data-glass-panel` on the panel: fields inside a glass
+ * sheet are a see-through fill (`FormControl`, `TagInput`), never an opaque slab.
  */
 export const dialogRoot = cva("fixed inset-0 z-(--z-modal) grid place-items-center p-4", {
   variants: {
