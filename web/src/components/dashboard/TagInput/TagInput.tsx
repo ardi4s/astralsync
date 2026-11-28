@@ -21,9 +21,6 @@ import {
   tagWrap,
 } from "./TagInput.styles";
 
-/** How many suggestions are shown at once. */
-export const MAX_SUGGESTIONS = 8;
-
 type Props = {
   id: string;
   tags: string[];
@@ -61,8 +58,7 @@ export function TagInput({
       (name) =>
         !tags.includes(name) &&
         (typed === "" || name.toLowerCase().includes(typed)),
-    )
-    .slice(0, MAX_SUGGESTIONS);
+    );
 
   function commit(value: string) {
     const result = addTag(tags, value);
@@ -158,7 +154,7 @@ export function TagInput({
       {offered.length ? (
         <div role="group" aria-labelledby={listId} className={tagSuggestions()}>
           <span id={listId} className={tagSuggestionsLabel()}>
-            {typed ? "Matching tags" : "Your tags"}
+            {typed ? `Matching tags (${offered.length})` : `Your tags (${offered.length})`}
           </span>
           {offered.map((name) => (
             <button

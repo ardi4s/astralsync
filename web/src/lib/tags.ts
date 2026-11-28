@@ -23,8 +23,8 @@ export function withDraft(tags: readonly string[], draft: string): string[] {
   return addTag(tags, draft).tags;
 }
 
-/** Existing tags to offer while typing, most used first, without those already chosen. */
-export function tagSuggestions(all: ReadonlyArray<{ name: string }>, chosen: readonly string[], limit = 20): string[] {
+/** Existing tags to offer, most used first, without those already chosen. All of them unless `limit` is given. */
+export function tagSuggestions(all: ReadonlyArray<{ name: string }>, chosen: readonly string[], limit = Infinity): string[] {
   const taken = new Set(chosen);
   return all.map((tag) => tag.name).filter((name) => !taken.has(name)).slice(0, limit);
 }

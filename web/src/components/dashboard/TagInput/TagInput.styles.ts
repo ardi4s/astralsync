@@ -29,8 +29,13 @@ export const tagField = cva(
 /** The editor plus the tags offered under it. */
 export const tagWrap = cva("grid gap-2");
 
-/** Existing tags to tap, always under the field (the system's own suggestion list is unreliable). */
-export const tagSuggestions = cva("flex flex-wrap items-center gap-x-1.5 gap-y-0.5");
+/**
+ * Every existing tag, to tap, always under the field (the system's own suggestion list is
+ * unreliable). About four rows show at once; the rest scroll inside the box.
+ */
+export const tagSuggestions = cva(
+  "flex max-h-[9.5rem] flex-wrap content-start items-center gap-x-1.5 gap-y-0.5 overflow-y-auto overscroll-contain pwa:max-h-[11rem]",
+);
 
 /** The label has its own line, so the chips start under it and wrap evenly. */
 export const tagSuggestionsLabel = cva("basis-full text-[12px]/[16px] text-text-secondary");

@@ -42,5 +42,8 @@ describe("tagSuggestions", () => {
     const all = [{ name: "design" }, { name: "tools" }, { name: "reading" }];
     expect(tagSuggestions(all, ["tools"])).toEqual(["design", "reading"]);
     expect(tagSuggestions(all, [], 2)).toEqual(["design", "tools"]);
+    // No limit by default: every tag of the vault is offered.
+    const many = Array.from({ length: 60 }, (_, i) => ({ name: `t${i}` }));
+    expect(tagSuggestions(many, [])).toHaveLength(60);
   });
 });
