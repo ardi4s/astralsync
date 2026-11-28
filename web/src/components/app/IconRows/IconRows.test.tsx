@@ -25,4 +25,14 @@ describe("IconRows", () => {
     expect(screen.getByText("2 browsers")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/settings");
   });
+
+  it("draws a plain symbol, not a folder", () => {
+    const { container } = render(
+      <MemoryRouter>
+        <IconRows label="Destinations" items={[{ to: "/devices", kind: "devices", title: "Devices" }]} />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector("[data-symbol=devices] svg")).not.toBeNull();
+    expect(container.querySelector("[data-kind]")).toBeNull();
+  });
 });

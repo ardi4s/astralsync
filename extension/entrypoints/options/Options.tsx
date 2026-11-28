@@ -3,6 +3,7 @@ import { CheckCircle2, FolderTree, Link2, RefreshCw, Unplug } from "lucide-react
 import { rootChoices, warningText, type RootChoice, type TreeNode } from "../../src/lib/rootPicker";
 import { clearLog, readLog, type LogEntry } from "../../src/lib/syncLog";
 import { readFolders } from "../../src/lib/folderCache";
+import { ImportSection } from "./ImportSection";
 import {
   DEFAULT_CONFIG,
   getConfig,
@@ -584,6 +585,8 @@ export function Options() {
         </div>
       </section>
 
+      <ImportSection config={config} />
+
       <section className="panel" aria-labelledby="log-heading">
         <h2 id="log-heading">Sync log</h2>
         <p className="muted">
@@ -633,7 +636,7 @@ export function Options() {
             delete or add many items at once waits for you in the popup.
           </li>
           <li>History and open tabs are opt-in, read-only contributions. They never modify bookmarks.</li>
-          <li>Promote or share lands in Inbox and appears in the AstralSync folder on every paired browser.</li>
+          <li>Keep (from History or tabs) or share lands in Inbox and appears in the AstralSync folder on every paired browser.</li>
           <li>Only URL, title, and timestamps leave the browser. Page content is never read.</li>
         </ol>
       </section>

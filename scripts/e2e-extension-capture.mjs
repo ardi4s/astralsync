@@ -424,8 +424,8 @@ try {
   check("Recent lists the vault's history and open tabs", (await list.getByText("Promote history item").count()) === 1 && (await list.getByText("Promote open tab").count()) === 1);
   check("each row says what it is", /History/.test(await list.getByText("Promote history item").locator("xpath=..").innerText()) && /Open tab/.test(await list.getByText("Promote open tab").locator("xpath=..").innerText()));
   check("nothing is a bookmark before promoting", (await vaultBookmarks("promote.test")).length === 0);
-  await popup.getByRole("button", { name: "Promote Promote history item" }).click();
-  await popup.getByRole("button", { name: "Promote Promote open tab" }).click();
+  await popup.getByRole("button", { name: "Keep Promote history item" }).click();
+  await popup.getByRole("button", { name: "Keep Promote open tab" }).click();
   await popup.getByText("Saved", { exact: true }).first().waitFor({ timeout: 8000 });
   await popup.waitForTimeout(500);
   const promoted = await vaultBookmarks("promote.test");
@@ -433,8 +433,8 @@ try {
   check("the rows show the result", (await popup.getByText("Saved", { exact: true }).count()) === 2);
   await popup.reload();
   await popup.getByRole("tab", { name: "Recent" }).click();
-  await popup.getByRole("button", { name: "Promote Promote open tab" }).waitFor();
-  await popup.getByRole("button", { name: "Promote Promote open tab" }).click();
+  await popup.getByRole("button", { name: "Keep Promote open tab" }).waitFor();
+  await popup.getByRole("button", { name: "Keep Promote open tab" }).click();
   await popup.getByText("Already saved").waitFor({ timeout: 8000 });
   check("promoting twice says Already saved", (await vaultBookmarks("promote.test")).length === 2);
   check("history and tabs are still there (read-only)", (await owner("GET", "/api/tabs")).tabs.some((t) => t.title === "Promote open tab"));

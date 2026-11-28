@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -24,7 +25,26 @@ import (
 	"github.com/astralsync/astralsync/server/internal/store"
 )
 
+// logBuffer collects the server's log output for tests.
+type logBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *logBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *logBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 type testEnv struct {
+	logs   *logBuffer
 	api    *api.Server
 	server *httptest.Server
 	client *http.Client
@@ -138,7 +158,8 @@ func buildEnv(t *testing.T, opts api.Options, tweak ...func(*config.Config)) *te
 		change(&cfg)
 	}
 	manager := auth.NewManager(st, false)
-	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	logs := &logBuffer{}
+	logger := slog.New(slog.NewTextHandler(logs, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	apiServer := api.NewServer(cfg, st, manager, logger, nil, opts)
 	server := httptest.NewServer(apiServer.Handler())
 	// Cleanups run last-in first-out: the HTTP server closes first, then the
@@ -151,7 +172,7 @@ func buildEnv(t *testing.T, opts api.Options, tweak ...func(*config.Config)) *te
 	if err != nil {
 		t.Fatal(err)
 	}
-	env := &testEnv{api: apiServer, server: server, client: &http.Client{Jar: jar}}
+	env := &testEnv{api: apiServer, server: server, client: &http.Client{Jar: jar}, logs: logs}
 	env.login(t)
 	return env
 }

@@ -1,0 +1,11 @@
+{"guid":"root________","title":"","index":0,"dateAdded":1600000000000000,"typeCode":2,"type":"text/x-moz-place-container","root":"placesRoot","children":[
+ {"guid":"menu________","title":"Bookmarks Menu","type":"text/x-moz-place-container","root":"bookmarksMenuFolder","children":[
+  {"title":"Mozilla","type":"text/x-moz-place","uri":"https://www.mozilla.org/","tags":"browser,open web","dateAdded":1600000100000000,"annos":[{"name":"bookmarkProperties/description","value":"The makers"}]},
+  {"title":"","type":"text/x-moz-place-separator"}
+ ]},
+ {"guid":"toolbar_____","title":"Bookmarks Toolbar","type":"text/x-moz-place-container","root":"toolbarFolder","children":[
+  {"title":"Sub","type":"text/x-moz-place-container","children":[
+   {"title":"Query","type":"text/x-moz-place","uri":"place:sort=8&maxResults=10"}
+  ]}
+ ]}
+]}

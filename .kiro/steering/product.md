@@ -18,7 +18,12 @@ features.
 1. **Curated**: folders and bookmarks. Durable, taggable, searchable, mirrored
    into the extension’s dedicated `AstralSync` folder.
 2. **Ephemeral**: history events and active tabs. Read-only, time-bounded,
-   opt-in. The only bridge to the curated plane is **Promote to Bookmark**.
+   opt-in. The only bridge to the curated plane is **Promote to Bookmark**. The interface calls it **Keep** (owner decision 2026-11-25); the API
+   routes, spec and code keep the name Promote.
+
+A bookmark remembers which paired browser first saved it (`source_device_id`: sync, quick
+save, or Keep from that browser's history or tabs), so the phone can filter by browser.
+Bookmarks added in the dashboard or by the share target have none and show as the "Vault".
 
 Never let history or tabs mutate bookmarks implicitly. Bookmark sync may create,
 move, reorder and delete items, but only inside the sync root the owner chose

@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, ExternalLink, Folder, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
-import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { Copy, ExternalLink, Folder, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, Undo2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useSearchParams } from "react-router-dom";
+import { BrowserChips } from "../components/app/BrowserChips";
 import { childFolders, FolderRows } from "../components/app/FolderRows";
 import { PageHeader } from "../components/app/PageHeader";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
@@ -24,6 +25,7 @@ import { NavBarButton } from "../components/ui/NavBarButton";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { bulkDeleteBookmarks, fetchBookmarkMetadata, getBookmarks } from "../lib/api";
+import { browserChips, filterBookmarksByBrowser, parseBrowser } from "../lib/browserFilter";
 import { errorMessage, hostname } from "../lib/format";
 import {
   clampGridColumns,
@@ -118,18 +120,23 @@ export function BookmarksPage() {
   const folderId = params.get("folder") ?? "";
   const search = params.get("q") ?? "";
   const showAll = params.get("all") === "1";
+  // A tag from Home (or a typed link): a flat list of the bookmarks that carry it.
+  const tag = (params.get("tag") ?? "").trim().toLowerCase();
+  // Phone: the browser chip. It is a flat list of what one browser saved, across folders.
+  const device = mobile ? parseBrowser(params.get("device")) : "";
 
   // Clear selection when the list changes.
   useEffect(() => {
     setSelected(new Set());
-  }, [search, folderId, sort]);
+  }, [search, folderId, sort, device, tag]);
 
   const bookmarksQuery = useQuery({
-    queryKey: ["bookmarks", search, folderId, sort],
+    queryKey: ["bookmarks", search, folderId, sort, tag],
     queryFn: () =>
       getBookmarks({
         q: search || undefined,
         folderId: folderId || undefined,
+        tag: tag || undefined,
         sort: sort !== "newest" ? sort : undefined,
       }),
   });
@@ -172,6 +179,19 @@ export function BookmarksPage() {
     onError: (error) => notify(errorMessage(error), "danger"),
   });
 
+  function chooseBrowser(id: string) {
+    const draft = new URLSearchParams(params);
+    if (id) draft.set("device", id);
+    else draft.delete("device");
+    setParams(draft, { replace: true });
+  }
+
+  function clearTag() {
+    const draft = new URLSearchParams(params);
+    draft.delete("tag");
+    setParams(draft, { replace: true });
+  }
+
   function updateParams(next: { q?: string; folder?: string; new?: boolean; deleted?: boolean }) {
     const draft = new URLSearchParams(params);
     if (next.q !== undefined) {
@@ -208,7 +228,9 @@ export function BookmarksPage() {
     });
   }
 
-  const bookmarks = bookmarksQuery.data?.bookmarks ?? [];
+  const inScope = useMemo(() => bookmarksQuery.data?.bookmarks ?? [], [bookmarksQuery.data?.bookmarks]);
+  const browsers = useMemo(() => browserChips(inScope), [inScope]);
+  const bookmarks = useMemo(() => filterBookmarksByBrowser(inScope, device), [inScope, device]);
   const folders = flattenFolders(bookmarksQuery.data?.folders ?? []).map((row) => ({ ...row.folder, name: row.path }));
   const total = bookmarksQuery.data?.total ?? 0;
 
@@ -217,10 +239,10 @@ export function BookmarksPage() {
   const currentFolder = folderId
     ? allFolders.find((folder) => folder.id === folderId || (folderId === "inbox" && folder.systemKind === "inbox"))
     : undefined;
-  const atRoot = mobile && !folderId && !search && !showAll;
+  const atRoot = mobile && !folderId && !search && !showAll && !device && !tag;
   // Folders show at the root and inside a folder; "All bookmarks" and a search are flat lists.
   const folderRows =
-    mobile && !search && (atRoot || currentFolder) ? childFolders(allFolders, atRoot ? null : (currentFolder?.id ?? null)) : [];
+    mobile && !search && !device && !tag && (atRoot || currentFolder) ? childFolders(allFolders, atRoot ? null : (currentFolder?.id ?? null)) : [];
   const parentFolder = currentFolder?.parentId ? allFolders.find((folder) => folder.id === currentFolder.parentId) : undefined;
   const listed = atRoot ? [] : bookmarks;
   const allSelected = bookmarks.length > 0 && selected.size === bookmarks.length;
@@ -291,14 +313,17 @@ export function BookmarksPage() {
     },
   ];
 
+  const shownTotal = device ? bookmarks.length : total;
   const countText = bookmarksQuery.data
-    ? `${total} ${total === 1 ? "bookmark" : "bookmarks"}`
+    ? `${shownTotal} ${shownTotal === 1 ? "bookmark" : "bookmarks"}`
     : "";
 
-  const screenTitle = search ? "Results" : atRoot ? "Library" : showAll ? "All bookmarks" : (currentFolder?.name ?? "Library");
+  const screenTitle = search ? "Results" : tag ? `#${tag}` : atRoot ? "Library" : showAll ? "All bookmarks" : (currentFolder?.name ?? "Library");
   const backTo = search
     ? `/search?q=${encodeURIComponent(search)}`
-    : parentFolder
+    : tag
+      ? "/"
+      : parentFolder
       ? `/bookmarks?folder=${encodeURIComponent(parentFolder.id)}`
       : "/bookmarks";
   const topFolders = childFolders(allFolders, null);
@@ -306,6 +331,8 @@ export function BookmarksPage() {
     ? undefined
     : search
       ? `${total} ${total === 1 ? "match" : "matches"} for “${search}”`
+      : tag
+      ? `${total} ${total === 1 ? "bookmark" : "bookmarks"} tagged ${tag}`
       : atRoot
       ? `${total} ${total === 1 ? "bookmark" : "bookmarks"} in ${topFolders.length} ${topFolders.length === 1 ? "folder" : "folders"}`
       : countText || undefined;
@@ -354,9 +381,22 @@ export function BookmarksPage() {
       <PageHeader
         title={mobile ? (selectMode ? (selected.size ? `${selected.size} Selected` : "Select Items") : screenTitle) : "Bookmarks"}
         subtitle={mobile && !selectMode ? screenSubtitle : undefined}
-        backTo={mobile && (search || folderId || showAll) ? backTo : undefined}
-        backLabel={mobile && (search || folderId || showAll) ? (search ? "Search" : (parentFolder?.name ?? "Library")) : undefined}
-        description="Curated links sync both ways. History and tabs stay read-only until you promote them."
+        backTo={mobile && (search || folderId || showAll || tag) ? backTo : undefined}
+        backLabel={
+          mobile && (search || folderId || showAll || tag)
+            ? search
+              ? "Search"
+              : tag
+                ? "Vault"
+                : (parentFolder?.name ?? "Library")
+            : undefined
+        }
+        search={
+          mobile && !selectMode ? (
+            <BrowserChips browsers={browsers} value={device} onChange={chooseBrowser} total={inScope.length} />
+          ) : undefined
+        }
+        description="Curated links sync both ways. History and tabs stay read-only until you keep them."
         actions={
           <Button variant="primary" onClick={() => setAdding(true)}>
             <Plus size={16} aria-hidden="true" />
@@ -409,8 +449,14 @@ export function BookmarksPage() {
                 { id: "", label: "All bookmarks", count: bookmarksQuery.data ? total : undefined },
                 ...folders.map((folder) => ({ id: folder.id, label: folder.name, count: folder.count })),
               ]}
-              meta={countText}
+              meta={tag ? `Tagged ${tag} · ${countText}` : countText}
             >
+              {tag ? (
+                <Button size="sm" variant="secondary" onClick={clearTag} aria-label={`Clear tag ${tag}`}>
+                  <X size={14} aria-hidden="true" />#{tag}
+                </Button>
+              ) : null}
+
               <ActionMenu
                 label={`Sort by: ${SORT_LABELS[sort]}`}
                 title="Sort by"
@@ -471,7 +517,7 @@ export function BookmarksPage() {
           {folderRows.length > 0 ? <FolderRows folders={folderRows} allCount={atRoot ? total : undefined} /> : null}
 
           {!atRoot && !bookmarksQuery.isLoading && !bookmarksQuery.isError && bookmarks.length === 0 && folderRows.length === 0 ? (
-            <LibraryEmpty filtered={Boolean(search || folderId)} onAdd={() => setAdding(true)} />
+            <LibraryEmpty filtered={Boolean(search || folderId || device || tag)} onAdd={() => setAdding(true)} />
           ) : null}
 
           {layout === "table" && listed.length > 0 && (

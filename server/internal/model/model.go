@@ -27,10 +27,19 @@ type Tag struct {
 	Source string `json:"source"`
 }
 
+// TagCount is a tag and the number of live bookmarks that carry it.
+type TagCount struct {
+	Name  string `json:"name"`
+	Count int    `json:"count"`
+}
+
 type Bookmark struct {
-	ID          string `json:"id"`
-	Title       string `json:"title"`
-	URL         string `json:"url"`
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	URL   string `json:"url"`
+	// SiteName is the short name of the site ("Exness" for my.exness.com, or the
+	// address itself for an IP). The phone draws it on a bookmark without a cover.
+	SiteName    string `json:"siteName"`
 	Description string `json:"description"`
 	FaviconURL  string `json:"faviconUrl"`
 	CoverURL    string `json:"coverUrl"`
@@ -42,6 +51,11 @@ type Bookmark struct {
 	Version     int    `json:"version"`
 	// Position orders this bookmark among its folder's children.
 	Position int `json:"position"`
+	// DeviceID and DeviceName name the paired browser that first saved this
+	// bookmark (a sync, a quick save, or Promote from its history or tabs).
+	// Both are empty for bookmarks added in the dashboard or by the share target.
+	DeviceID   string `json:"deviceId"`
+	DeviceName string `json:"deviceName"`
 }
 
 // DeletedBookmark is a bookmark in "Recently deleted".

@@ -1,4 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { tagHue } from "../lib/tagColor";
+import { tagTone } from "../components/library/TagBadge";
 import { Copy, RefreshCw, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
@@ -156,7 +158,14 @@ export function BookmarkDetailPage() {
             ) : null}
             {bookmark.tags.map((tag) => (
               <li key={`${tag.name}-${tag.source}`}>
-                <span className={chip()}>{tag.name}</span>
+                <PushLink
+                  className={cn(chip({ link: true }), tagTone({ hue: tagHue(tag.name) }))}
+                  to={`/bookmarks?tag=${encodeURIComponent(tag.name)}`}
+                  direction="forward"
+                  data-tag-hue={tagHue(tag.name)}
+                >
+                  {tag.name}
+                </PushLink>
               </li>
             ))}
           </ul>

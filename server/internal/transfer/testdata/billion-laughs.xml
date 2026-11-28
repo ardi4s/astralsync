@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!DOCTYPE xbel [
+  <!ENTITY a "aaaaaaaaaa">
+  <!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">
+  <!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">
+  <!ENTITY d "&c;&c;&c;&c;&c;&c;&c;&c;&c;&c;">
+]>
+<xbel version="1.0"><bookmark href="https://example.com/"><title>&d;</title></bookmark></xbel>

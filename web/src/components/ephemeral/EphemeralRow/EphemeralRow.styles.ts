@@ -17,8 +17,5 @@ export const ephemeralMain = cva([
   "[transition:background-color_160ms_var(--ease-out)]",
 ]);
 
-/** The host's first letter, in the grey disc the list row already draws. */
-export const avatar = cva("text-[15px]/[20px] font-bold text-text");
-
 /** The "active tab" dot inside a subtitle. */
 export const activeDot = cva("inline-block align-middle");

@@ -12,6 +12,8 @@ Tested on 2026-11-22 with the built PWA and the Chrome MV3 extension, and on
 | Chromium (Playwright, touch, 390px and 1280px) | `web/dist` | `scripts/e2e-gestures.mjs`: sheet springs up, small drag snaps back, long drag and fast flick close it, swipe left asks before deleting (cancelled), tab bar and filter pills slide, press scales to 0.96, reduced motion opens the sheet with no transform | **Pass** | 16 checks. Read-only. 2026-11-23, after the `motion` migration. |
 | Chromium + Chrome MV3 extension (Playwright persistent context) | `extension/.output/chrome-mv3`, fresh server | `scripts/e2e-extension-capture.mjs`: result toast (Saved, Already saved, Failed with a reason, close button, auto-dismiss, one at a time), fallback to the popup and toolbar tooltip, folder cache, right-click menu built from a vault with 160+ folders (no errors reported by the browser), save into nested folders from a page and from a link, picker window (search, arrow keys, new folder rules), popup quick save with tags and notes, already-saved chip and Update, omnibox suggestions (escaping, five at most) and Enter, save all tabs from the popup and from the menu window, Promote history and open tabs, Sync tab controls | **Pass** | 86 checks, real MV3 service worker. 2026-11-24. The keyboard shortcut, the native right-click menu and the address bar cannot be driven from a script: the script calls the same background functions through the messages `run-command`, `menu-click`, `omnibox-suggest` and `omnibox-enter`. What the browser does with the manifest entries (`commands`, `omnibox`, `contextMenus`) was only checked by loading without errors. |
 | Same, popup restyle | `extension/.output/chrome-mv3` | `scripts/e2e-extension-sync.mjs` re-run after the popup moved to tabs | **Pass** | 61 checks, 2026-11-24. |
+| Chromium (Playwright, 390px touch and 1280px) | `web/dist`, fresh server | `scripts/e2e-import-export.mjs`: Settings Import and Export on both layouts, a refused text file, preview (detected format, counts, skipped reason, sample), nothing written by the preview, import with tags and note, undo to Recently deleted, a file with nothing new cannot be imported, the Library opens on the imported folder, HTML, CSV and JSON downloads (name and type), no horizontal overflow, no console errors | **Pass** | 41 checks. 2026-11-28. A full-page screenshot resizes the viewport and flips the layout, which remounts the page; the script takes viewport shots only. |
+| Chromium + Chrome MV3 extension (Playwright persistent context) | `extension/.output/chrome-mv3`, fresh server | `scripts/e2e-extension-import.mjs`: Options import disabled until paired, refused text file (no file name in the message), preview, import, tags, no source browser, undo, the popup's Sync tab link | **Pass** | 15 checks, real MV3 extension. 2026-11-28. Import parsers were tested against hand-written fixtures; no real export from Chrome, Firefox, Floccus or Linkding was available (see `server/internal/transfer/testdata/README.md`). Not run in Firefox or Edge. |
 | Edge | `wxt build -b edge` (`.output/edge-mv3`) | `tsc --noEmit`, manifest check | **Build pass** | Same Chromium build as Chrome. **Not run in Edge.** |
 | Firefox quick capture | `wxt build -b firefox` | manifest check | **Build pass, not run** | Uses `browser.contextMenus` (alias of `menus`; `&` in folder names is doubled), plain-text omnibox suggestions, MV2 `browserAction`. The `scripting` permission in an MV2 manifest and `action.openPopup` were not loaded in Firefox. |
 | Chrome MV3 extension | `wxt build -b chrome` | `tsc --noEmit`, config tests, load manifest | **Build pass** | Full pairing/sync exercised as above. |
@@ -555,3 +557,50 @@ in the Home rail (it carries padding for it). Mockup: `docs/mockups/card-layouts
 
 Not verified: WebKit (the mask path); a long host still truncates in the two-column Grid ("lab.thethinker.de…").
 The visual baseline for the phone is out of date again.
+
+### Cover placeholder for bookmarks without an image (2026-11-25, Chromium 1228, 390px)
+
+Owner's vault copy (38 bookmarks, 11 without a cover: 9 unreachable from the server, such as
+`127.0.0.1`, `10.27.3.228` and hosts without DNS, and 3 reachable pages with no image), served
+by a local build on port 8099:
+
+- Grid (2 columns): every tile 191px tall (before: 80px and 191px mixed, and a cover-less tile
+  next to a cover stretched to 191px with ~110px empty). Card: every card 308px (before: 168px
+  and 308px).
+- Names fit the width with 10px padding once Geist 800 has loaded ("Sharepoint" 30.7px,
+  "Google" 46.6px, both 157px wide in a 177px tile); addresses in Geist Mono 700 stop at 22px.
+  The first build measured before the font arrived and under the 0.01ms reduced-motion
+  transition and overflowed the tile; fixed by loading the computed font and `transition-none`.
+- The missing-favicon square in the host row is a small globe on the phone.
+- Light and dark checked by screenshot.
+
+Visual baseline: the stored baseline (2026-11-24) no longer matches the working tree for reasons
+older than this change (16/80). A fresh baseline recorded from the working tree without this change
+(port 8096, freshly seeded vault) and compared with this change (port 8097, same database copy):
+80/80 pixels and 80/80 computed styles. The seeded vault's bookmarks all get a cover or an icon card,
+so the placeholder does not appear in the baseline; it is covered by the 390px run above and by
+Vitest. Not verified: WebKit, a real phone.
+
+### Tags when saving, and on Home (2026-11-25, Chromium 1228, 390px)
+
+Copy of the owner's vault, local build on port 8099 (`/tmp/shots/tags.mjs`):
+
+- Add bookmark: "Design" + Enter, then "to read, tools" typed and saved gives `design`,
+  `to-read`, `tools`. Saving an address that already exists adds the tags; the toast says
+  "That bookmark already exists. Tags added."
+- Home: the Tags section sits between Inbox and Folders, chips in count order
+  (`#design 3`, then the count-1 tags by name), the row scrolls sideways, no page overflow.
+- A chip opens `#design` with "3 bookmarks tagged design" and a back button to Vault; the
+  API returns the same 3 for `?tag=design`.
+- Not verified: WebKit, a real phone, the desktop clear-tag button in a browser.
+
+### Tag colours, More symbols, tags on share and in the extension (2026-11-25)
+
+Chromium 1228, copy of the owner's vault, local build on port 8099 (`/tmp/shots/colors.mjs`):
+
+- Home Tags at 390px, dark and light: each chip has its tag's hue (`#design` teal, `#docs` blue,
+  `#event` amber, `#extension` green; 5 hues over 10 tags), fill 200 / ink 900 from Geist.
+- Desktop 1280px `?tag=design`: the table's tags are coloured the same (`design` teal, `geist` amber).
+- More at 390px: no folder icons (0), three plain symbols.
+- Share target and the extension's tag fields are covered by Vitest (`ShareTargetPage.test.tsx`,
+  `saved.test.ts`, `saveTabs.test.ts`) and the extension builds; they were not run in a browser.

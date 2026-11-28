@@ -23,15 +23,7 @@ export const tile = cva([
   "pwa:data-[selected=true]:outline-ios-tint",
 ]);
 
-/** `bare`: a phone tile without a cover keeps clear of the menu, and of the checkbox while selecting. */
-export const body = cva("grid min-w-0 gap-1 px-3 pt-2 pb-3 pwa:px-2.5 pwa:pt-3", {
-  variants: {
-    bare: { true: "pwa:pt-3 pwa:pr-[calc(var(--space-2)+36px)]", false: "" },
-    selecting: { true: "", false: "" },
-  },
-  compoundVariants: [{ bare: true, selecting: true, class: "pwa:pl-[calc(var(--space-2)+30px+var(--space-2))]" }],
-  defaultVariants: { bare: false, selecting: false },
-});
+export const body = cva("grid min-w-0 gap-1 px-3 pt-2 pb-3 pwa:px-2.5 pwa:pt-3");
 
 export const title = cva([
   "line-clamp-2 overflow-hidden pwa:min-h-[36px] text-[13px]/[18px] font-medium text-text no-underline [overflow-wrap:anywhere] hover:underline pwa:text-[14px]/[18px] pwa:font-semibold",

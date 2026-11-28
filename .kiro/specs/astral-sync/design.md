@@ -1187,7 +1187,7 @@ The Frankenstein reference is one motif, not a skin:
 
 - A 1px dashed seam from `border` tokens separates the sidebar brand block from navigation and appears once in empty states.
 - The AstralSync mark is a small geometric stitch: two offset bars joined by a single thread line, drawn in `currentColor` with no gradient or glow.
-- Copy stays plain. Themed language is limited to the demo empty state (“Nothing stitched here yet”) and the submission video.
+- Copy stays plain. Themed language is limited to the submission video; the interface uses none.
 - No pumpkins, bones, blood, slime, test tubes, serif fonts, textures, or custom accent colors.
 
 #### 8.7.6 Component mapping
@@ -1375,6 +1375,7 @@ The Dockerfile uses three stages: Node build, Go build, distroless runtime. `web
 | `ASTRALSYNC_OWNER_PASSWORD` | yes | — | At least 8 characters; hashed with bcrypt on every start |
 | `ASTRALSYNC_MEDIA_DIR` | no | `<db dir>/media` | Cached covers and icons |
 | `ASTRALSYNC_TRUST_PROXY` | no | `false` | Trust `X-Forwarded-For` only behind proxy |
+| `ASTRALSYNC_LOG_LEVEL` | no | `info` | `debug`, `info`, `warn` or `error`; web files and health checks log at `debug` |
 | `ASTRALSYNC_HISTORY_RETENTION_DAYS` | no | `30` | 1–365 |
 | `ASTRALSYNC_TAB_TTL_SECONDS` | no | `120` | Active tab TTL |
 | `ASTRALSYNC_TOMBSTONE_DAYS` | no | `30` | Tombstone retention |
@@ -1410,7 +1411,7 @@ A Caddy/Traefik example terminates TLS and forwards to `:8080`. Backups use `sql
 
 ### 11.4 Observability
 
-- Structured JSON logs: timestamp, level, request_id, route template, method, status, duration_ms, device_id (never key), error code.
+- Structured logs (slog text format) on stdout, one line per request: time, level (by status), method, path, status, duration_ms, bytes, auth kind, device id and name (never the key), per-endpoint counts, request_id (equal to `error.requestId`), and for 4xx/5xx the client address, origin, error code and the reason authentication failed. No URLs, titles, query strings or bodies.
 - `/v1/status` (owner) returns DB size, WAL size, pending AI jobs, last maintenance, active devices, queue counts.
 - Optional Prometheus metrics can be added without changing the API; MVP can expose a text summary.
 - Health checks: `/healthz` always if process alive; `/readyz` pings DB with a 1s timeout.
@@ -1559,6 +1560,8 @@ Hooks must not print secrets or run destructive commands. `.kiro/hooks/README.md
 | R15 | 8.7 | axe, contrast, keyboard, 360px, reduced motion |
 | R16 | 13, 14 | repo audit, `.kiro` check, video, submission checklist |
 | R17 | Addendum 2026-11-23 | `api/folders_test.go`, `changes_test.go`, `ops_test.go`, `cleanup_test.go`; extension `sync/*.test.ts` incl. convergence; `scripts/e2e-*.mjs` |
+| R18 | Addendum 2026-11-24 | extension `save`, `menu`, `omnibox`, `saveTabs` tests; `scripts/e2e-extension-capture.mjs` |
+| R19 | Addendum 2026-11-28 | `transfer/*_test.go` (every format, hostile input, round trip), `store/import_test.go`, `api/transfer_test.go`; web `ImportExport.test.tsx`; extension `importer.test.ts`; `scripts/e2e-import-export.mjs`, `scripts/e2e-extension-import.mjs` |
 
 ## 16. Risks and Mitigations
 
@@ -1883,3 +1886,62 @@ driven from a script, so the background answers `run-command`, `menu-click`,
 `omnibox-suggest` and `omnibox-enter` with the same functions the browser events
 call. The popup page accepts `?tab=<id>` so it can describe another tab when it is
 opened in a tab.
+
+## Addendum 2026-11-28: import and export (R19)
+
+### Server
+
+- New package `server/internal/transfer` (pure; no HTTP, no SQL). One file per
+  format, each exposing `Detect([]byte) bool` and `Parse([]byte) (Tree, error)`.
+  `Tree` is `{Folders, Bookmarks}`: folder path (`[]string`), URL, title, note,
+  tags, `AddedAt`, so every parser feeds the same pipeline. `registry.go` holds the
+  ordered list; detection tries the specific signatures first (Netscape doctype,
+  `<xbel`, JSON keys such as `roots`/`collections`/`lists`, CSV header names) and
+  the loose ones (`generic-csv`, `url-list`) last.
+- HTML uses `golang.org/x/net/html` (already a dependency), XML uses
+  `encoding/xml` with a strict decoder that has no entity map, CSV uses
+  `encoding/csv`. No new module.
+- `transfer.Plan(tree, existingURLs, opts)` normalises with `model.NormalizeURL`,
+  drops non-http(s), dedupes, clamps depth, dates, titles and notes, and returns a
+  `Plan` with counts and skip reasons. `Plan` is what the preview shows and what
+  Apply writes.
+- Store: `ApplyImport(ctx, plan, parentID)` in one transaction creates the import
+  folder, the folder tree and bookmarks, writes `sync_changes` rows and the
+  `imports` row. `UndoImport` reuses the existing tombstone path. Schema: table
+  `imports`, column `bookmarks.import_id` and `folders.import_id` through
+  `ensureColumn`. Existing databases migrate in place.
+- API (`api/transfer.go`, registered under `/api` and `/v1`):
+  `POST /import/preview` (the file itself is the request body; query `format` and `parentId` are optional; the handler extends its read deadline to two minutes for a slow phone),
+  `POST /import` (`{previewId}`), `DELETE /import/{id}`, `GET /export`. Preview
+  results live in a small in-memory map with a 15 minute expiry, capped at 4
+  entries; a restart loses them and the client simply previews again. The upload
+  is read through `http.MaxBytesReader`.
+- Export writers live in `transfer` too and share one `Walk` over folders and
+  bookmarks so the three formats list the same items in the same order.
+
+### Web and PWA
+
+- `web/src/pages/settings/ImportExport/` (one markup, `web:` and `pwa:` styles in
+  `*.styles.ts`), using the shared `Modal` (a bottom sheet on the phone),
+  `Select` and `Button`. Functions in `lib/api.ts`: `previewImport`,
+  `applyImport`, `undoImport`, `exportUrl`. Upload uses `FormData` through the
+  CSRF-aware helper. Export is a normal link to `/api/export` so the browser
+  downloads it; the session cookie authenticates it.
+
+### Extension
+
+- Options gets a file input and the same preview and apply steps
+  (`src/lib/importer.ts`, device key, fixed result texts that never echo the server's
+  text or a file name). The popup's Sync tab only links to Options: a popup closes when
+  the native file chooser opens. No
+  `bookmarks` write is added; the sync engine is unchanged.
+
+### Tests
+
+- Go: one fixture per format (a real export where one exists, otherwise built from
+  the app's documentation and marked as such in `testdata/README.md`), detection
+  table, hostile input (`javascript:` links, a billion-laughs XML, 10 MB+ body,
+  deep nesting, huge titles, invalid UTF-8), duplicate handling, transaction
+  rollback, undo, change-feed rows, and round-trip for all three export formats.
+- Web and extension: Vitest for the preview and result states; Playwright check
+  at 390px and 1280px.

@@ -1,7 +1,7 @@
 import { Inbox } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "../../../lib/cn";
-import { hostInitial, hostname, normalizeHttpUrl } from "../../../lib/format";
+import { hostname, normalizeHttpUrl } from "../../../lib/format";
 import { statusDot } from "../../ui/StatusDot/StatusDot.styles";
 import { SwipeRow } from "../../dashboard/SwipeRow";
 import {
@@ -14,7 +14,8 @@ import {
   insetTitle,
 } from "../../ui/InsetList";
 import { PromoteButton } from "../PromoteButton";
-import { activeDot, avatar, ephemeralMain, ephemeralRow, rowBox } from "./EphemeralRow.styles";
+import { SiteAvatar } from "../SiteAvatar";
+import { activeDot, ephemeralMain, ephemeralRow, rowBox } from "./EphemeralRow.styles";
 
 type Props = {
   url: string;
@@ -22,6 +23,8 @@ type Props = {
   title: string;
   /** The subtitle: host, device and time. */
   subtitle: ReactNode;
+  /** The site's icon, borrowed from a bookmark on the same host; the host's first letter when empty. */
+  icon?: string;
   /** Shows a dot and "Active ·" before the host. */
   active?: boolean;
   onPromote: () => void;
@@ -29,7 +32,7 @@ type Props = {
   done?: boolean;
 };
 
-export function EphemeralRow({ url, title, subtitle, active, onPromote, pending, done }: Props) {
+export function EphemeralRow({ url, title, subtitle, icon, active, onPromote, pending, done }: Props) {
   const safeUrl = normalizeHttpUrl(url) ?? url;
   const host = hostname(url);
   const name = title || host;
@@ -40,7 +43,7 @@ export function EphemeralRow({ url, title, subtitle, active, onPromote, pending,
         grouped
         rightColor="green"
         leftEnabled={false}
-        rightLabel="Promote to Inbox"
+        rightLabel="Keep in Inbox"
         rightIcon={<Inbox size={18} />}
         onSwipeRight={onPromote}
         onSwipeLeft={() => undefined}
@@ -54,7 +57,7 @@ export function EphemeralRow({ url, title, subtitle, active, onPromote, pending,
             rel="noreferrer"
           >
             <span className={insetLeading()} aria-hidden="true">
-              <span className={avatar()}>{hostInitial(url)}</span>
+              <SiteAvatar url={url} icon={icon} />
             </span>
             <span className={insetText()}>
               <span className={insetTitle()}>{name}</span>

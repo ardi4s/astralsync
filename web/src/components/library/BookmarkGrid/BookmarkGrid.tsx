@@ -14,7 +14,7 @@ type Props = {
   bookmarks: Bookmark[];
   /** Requested column count (2 to 8); tiles drop columns when they would get too narrow. */
   columns: number;
-  /** The phone shell (≤960px): glass tiles, no empty cover area. */
+  /** The phone shell (≤960px): glass tiles, a cover area on every tile. */
   mobile: boolean;
   selectMode: boolean;
   selected: ReadonlySet<string>;
@@ -54,8 +54,9 @@ export function BookmarkGrid({ bookmarks, columns, mobile, selectMode, selected,
               detailTo={mobile ? `/bookmarks/${encodeURIComponent(bookmark.id)}` : undefined}
               shape="tile"
               vt={morphName("bmc", bookmark.id)}
+              siteName={bookmark.siteName}
             />
-            <div className={body({ bare: mobile && !bookmark.coverUrl, selecting: selectMode })}>
+            <div className={body()}>
               <TitleLink
                 vt={morphName("bmt", bookmark.id)}
                 className={title()}

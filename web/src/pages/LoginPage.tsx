@@ -57,7 +57,7 @@ export function LoginPage() {
       <StandaloneCard
         kickerText="Self-hosted vault"
         heading="Sign in"
-        text="Your credentials are exchanged for an HttpOnly session cookie and never stored in the browser."
+        text="Signing in sets an HttpOnly session cookie that lasts 7 days. Your password is not stored in the browser."
       >
         <form className={form()} data-stretch-buttons="" onSubmit={handleSubmit}>
           <div className={field()}>

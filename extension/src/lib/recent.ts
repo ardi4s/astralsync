@@ -56,7 +56,7 @@ export async function loadRecent(deps: RecentDeps = {}): Promise<{ ok: true; ite
   }
 }
 
-/** Promote is the only write: it makes a bookmark in Inbox. */
+/** Keep (the API calls it promote) is the only write: it makes a bookmark in Inbox. */
 export async function promote(item: Pick<RecentItem, "id" | "kind">, deps: RecentDeps = {}): Promise<SaveResult> {
   try {
     const config = deps.config ?? (await getConfig());

@@ -15,13 +15,14 @@ import { StatLedger } from "../components/app/StatLedger";
 import { FolderTiles, homeFolders } from "../components/app/FolderTiles";
 import { HomeSection } from "../components/app/HomeSection";
 import { InboxRail } from "../components/app/InboxRail";
+import { TagChips } from "../components/app/TagChips";
 import { SyncStatus } from "../components/app/SyncStatus";
 import { PromoteButton } from "../components/ephemeral/PromoteButton";
 import { cn } from "../lib/cn";
 import { button } from "../components/ui/Button";
 import { PushLink } from "../components/ui/PushLink";
-import { getBookmarks, getFolders, getOverview, promoteHistory } from "../lib/api";
-import { errorMessage, formatNumber, formatRelativeTime, hostInitial, hostname } from "../lib/format";
+import { TAGS_QUERY_KEY, getBookmarks, getFolders, getOverview, getTags, promoteHistory } from "../lib/api";
+import { errorMessage, formatNumber, formatRelativeTime, hostname } from "../lib/format";
 import { haptic } from "../lib/haptics";
 import { summarizeSync } from "../lib/syncStatus";
 import { useToast } from "../lib/toast";
@@ -29,7 +30,10 @@ import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { PageHeader } from "../components/app/PageHeader";
 import { Button } from "../components/ui/Button";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
+import { SiteAvatar } from "../components/ephemeral/SiteAvatar";
 import { NavBarButton } from "../components/ui/NavBarButton";
+import { iconForUrl } from "../lib/hostIcons";
+import { useHostIcons } from "../lib/useHostIcons";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { ErrorState, LoadingRows } from "../components/ui/StateViews";
 import {
@@ -59,6 +63,7 @@ export function OverviewPage() {
 
   const counts = overview.data?.counts;
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
+  const icons = useHostIcons(mobile);
 
   // Phone Home only: the Inbox rail and folder tiles. Desktop does not read them.
   const folders = useQuery({ queryKey: ["folders"], queryFn: getFolders, enabled: mobile });
@@ -69,6 +74,8 @@ export function OverviewPage() {
     enabled: mobile && Boolean(inbox),
   });
   const shownFolders = homeFolders(folders.data?.folders ?? []);
+  const tags = useQuery({ queryKey: TAGS_QUERY_KEY, queryFn: getTags, enabled: mobile });
+  const shownTags = tags.data?.tags ?? [];
   const fromBrowsers = (overview.data?.recentHistory ?? []).slice(0, 4);
 
   const promote = useMutation({
@@ -81,7 +88,7 @@ export function OverviewPage() {
         queryClient.invalidateQueries({ queryKey: ["folders"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
-      notify("Promoted to Inbox.", "success");
+      notify("Kept in Inbox.", "success");
       haptic("success");
     },
     onError: (error) => notify(errorMessage(error), "danger"),
@@ -130,6 +137,12 @@ export function OverviewPage() {
             )}
           </HomeSection>
 
+          {shownTags.length > 0 ? (
+            <HomeSection title="Tags">
+              <TagChips tags={shownTags} />
+            </HomeSection>
+          ) : null}
+
           {shownFolders.length > 0 ? (
             <HomeSection title="Folders" action={<QuietLink to="/bookmarks">See all</QuietLink>}>
               <FolderTiles folders={shownFolders} />
@@ -145,7 +158,7 @@ export function OverviewPage() {
                   fromBrowsers.map((event) => (
                     <InsetListRow
                       key={event.id}
-                      leading={<span className="text-[15px] font-bold text-text">{hostInitial(event.url)}</span>}
+                      leading={<SiteAvatar url={event.url} icon={iconForUrl(icons, event.url)} />}
                       title={event.title}
                       subtitle={`${event.deviceName} · ${formatRelativeTime(event.visitedAt)}`}
                       href={event.url}
@@ -240,9 +253,9 @@ export function OverviewPage() {
             ) : (
               <div className={emptyPanel()}>
                 <div className={emptyBody()}>
-                  <h2 className={emptyTitle()}>Nothing stitched here yet</h2>
+                  <h2 className={emptyTitle()}>No bookmarks yet</h2>
                   <p className={emptyDescription()}>
-                    Save a link, promote history, or share a page from Android.
+                    Add a link, keep an item from History or Open tabs, or share a page from Android. New links go to Inbox.
                   </p>
                   <Button variant="primary" onClick={() => setAdding(true)}>
                     <Plus size={16} aria-hidden="true" />
@@ -297,7 +310,7 @@ export function OverviewPage() {
               <div className={sectionHeader()}>
                 <div>
                   <h2 className={sectionTitle()}>Recent activity</h2>
-                  <p className={sectionDescription()}>Promotable history, never full content.</p>
+                  <p className={sectionDescription()}>History you can keep, never full content.</p>
                 </div>
               </div>
 

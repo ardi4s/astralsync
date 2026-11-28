@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Clock3, Inbox } from "lucide-react";
+import { ArrowDownRight, Clock3 } from "lucide-react";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
+import { BrowserChips } from "../components/app/BrowserChips";
 import { PageHeader } from "../components/app/PageHeader";
 import { GroupHeading } from "../components/ephemeral/GroupHeading";
 import { EphemeralRow } from "../components/ephemeral/EphemeralRow";
@@ -10,7 +11,9 @@ import { ActionMenu } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { StatusButton } from "../components/ui/StatusButton";
+import { iconForUrl } from "../lib/hostIcons";
 import { useFlash } from "../lib/useFlash";
+import { useHostIcons } from "../lib/useHostIcons";
 import { FilterBar } from "../components/ui/FilterBar";
 import { DataCell, DataRow, DataTable, ActionsCell, PageCell, muted, time } from "../components/ui/DataTable";
 import { InsetList } from "../components/ui/InsetList";
@@ -41,10 +44,10 @@ export function HistoryPage() {
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
-  const [query, setQuery] = useUrlQuery();
+  const [query] = useUrlQuery();
   const [params, setParams] = useSearchParams();
-  // Device and time window only exist on desktop; phones keep the plain list.
-  const device = mobile ? "" : (params.get("device") ?? "");
+  // The browser chip works on both layouts; the time window only exists on desktop.
+  const device = params.get("device") ?? "";
   const range: TimeRange = mobile ? "all" : parseTimeRange(params.get("range"));
 
   function setParam(key: "device" | "range", value: string) {
@@ -60,6 +63,7 @@ export function HistoryPage() {
   }
   const history = useQuery({ queryKey: ["history"], queryFn: getHistory });
 
+  const icons = useHostIcons(mobile);
   const [promoted, flashPromoted] = useFlash<string>();
   const promote = useMutation({
     mutationFn: promoteHistory,
@@ -69,7 +73,7 @@ export function HistoryPage() {
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
-      notify("Promoted to Inbox.", "success");
+      notify("Kept in Inbox.", "success");
       flashPromoted(id);
       haptic("success");
     },
@@ -92,6 +96,14 @@ export function HistoryPage() {
         <PageHeader
           title="History"
           subtitle={history.data ? `${filtered.length} ${query ? "matching" : "visits"}` : undefined}
+          search={
+            <BrowserChips
+              browsers={devices}
+              value={device}
+              onChange={(id) => setParam("device", id)}
+              total={events.length}
+            />
+          }
         />
 
         {history.isError ? (
@@ -102,16 +114,19 @@ export function HistoryPage() {
 
         {!history.isLoading && !history.isError && filtered.length === 0 ? (
           <EphemeralEmpty
-            title={query ? "No matching history" : "No history yet"}
+            title={query || device ? "No matching history" : "No history yet"}
             text={
-              query
-                ? "Try a shorter query or a device name."
+              query || device
+                ? "Try a shorter query or another browser."
                 : "Turn on history in the extension options. Visits appear here without page content."
             }
           >
-            {query ? (
-              <Button variant="secondary" onClick={() => setQuery("")}>
-                Clear search
+            {query || device ? (
+              <Button
+                variant="secondary"
+                onClick={() => setParams(new URLSearchParams(), { replace: true })}
+              >
+                Clear filters
               </Button>
             ) : null}
           </EphemeralEmpty>
@@ -125,6 +140,7 @@ export function HistoryPage() {
                 <EphemeralRow
                   key={event.id}
                   url={event.url}
+                  icon={iconForUrl(icons, event.url)}
                   title={event.title}
                   subtitle={
                     <>
@@ -147,7 +163,7 @@ export function HistoryPage() {
     <>
       <PageHeader
         title="History"
-        description="Read-only visits from paired browsers. Promote only what deserves a permanent place."
+        description="Read-only visits from paired browsers. Use Keep to save a page to Inbox as a bookmark."
         actions={
           <Badge variant="success">
             <Clock3 size={13} aria-hidden="true" /> Ephemeral
@@ -232,10 +248,10 @@ export function HistoryPage() {
                               ? "pending"
                               : "idle"
                         }
-                        pendingLabel="Promoting"
-                        successLabel="Promoted"
+                        pendingLabel="Keeping"
+                        successLabel="Kept"
                       >
-                        <Inbox size={14} aria-hidden="true" /> Promote
+                        <ArrowDownRight size={14} aria-hidden="true" /> Keep
                       </StatusButton>
                     </ActionsCell>
                   </DataRow>

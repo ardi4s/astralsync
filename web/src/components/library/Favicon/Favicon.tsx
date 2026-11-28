@@ -1,5 +1,6 @@
+import { Globe } from "lucide-react";
 import { useState } from "react";
-import { favicon } from "./Favicon.styles";
+import { favicon, globe } from "./Favicon.styles";
 
 /** `vt` is the layout-morph name, so the icon glides between layouts. */
 export function Favicon({ url, size = 16, vt }: { url: string; size?: number; vt?: string }) {
@@ -11,7 +12,9 @@ export function Favicon({ url, size = 16, vt }: { url: string; size?: number; vt
         style={{ width: size, height: size }}
         aria-hidden="true"
         data-vt={vt}
-      />
+      >
+        <Globe size={size} strokeWidth={1.75} className={globe} />
+      </span>
     );
   }
   return (

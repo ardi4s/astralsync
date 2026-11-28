@@ -8,6 +8,7 @@
 | `server/internal/config` | env parsing and validation | secrets in defaults |
 | `server/internal/model` | shared structs, sync operation types, URL normalization | database access |
 | `server/internal/store` | schema, migrations, queries, seed; folders, change feed, sync operations | HTTP concerns |
+| `server/internal/transfer` | import parsers (one file per format), the import plan and rules, export writers | HTTP, SQL, network |
 | `server/internal/meta`, `media`, `thumb` | page metadata fetch, image cache, cover cards | API routes |
 | `server/internal/auth` | sessions, cookies, device bearer, CSRF | route registration |
 | `server/internal/api` | routes, request validation, errors | raw SQL |
@@ -27,6 +28,7 @@
 
 ## Where new code goes
 
+- New import format: one file in `server/internal/transfer` with `Detect` and `Parse`, registered in `init`, a fixture in `testdata/` (hand-written ones say so in its README), and an entry in the exclusivity test (each fixture is claimed by exactly one importer).
 - New endpoint: model → store method → `api.Server` handler → register → test.
 - New page: `web/src/pages/<Name>Page.tsx` → route in `App.tsx` → sidebar item.
 - New reusable control: `web/src/components/ui/<Name>/<Name>.tsx` plus
@@ -50,7 +52,7 @@
 ## API and data rules
 
 - `/api` is canonical; `/v1` aliases for spec compatibility.
-- Curated and ephemeral writes stay separate. Promote is the bridge.
+- Curated and ephemeral writes stay separate. Promote (Keep in the UI) is the bridge.
 - Dedupe belongs in the database (partial unique index) as well as validation.
 - A complete tab snapshot may delete the device's previous set; an incomplete
   one may not.

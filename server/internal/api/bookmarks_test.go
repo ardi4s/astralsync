@@ -18,6 +18,7 @@ type bookmarkJSON struct {
 	ID          string `json:"id"`
 	Title       string `json:"title"`
 	URL         string `json:"url"`
+	SiteName    string `json:"siteName"`
 	Description string `json:"description"`
 	FaviconURL  string `json:"faviconUrl"`
 	CoverURL    string `json:"coverUrl"`
@@ -171,6 +172,29 @@ func TestUpdateBookmark(t *testing.T) {
 	replaced := decode[bookmarkEnvelope](t, env.request(t, http.MethodPatch, "/api/bookmarks/"+created.ID, patch, true)).Bookmark
 	if len(replaced.Tags) != 1 || replaced.Tags[0].Name != "gamma" {
 		t.Fatalf("tags after replace = %+v", replaced.Tags)
+	}
+}
+
+func TestBookmarkCarriesSiteName(t *testing.T) {
+	env := newEnv(t)
+	for url, want := range map[string]string{
+		"https://my.exness.com/webterminal": "Exness",
+		"http://10.27.3.228:44380/sap":      "10.27.3.228",
+	} {
+		created := env.createBookmark(t, url, "Site")
+		if created.SiteName != want {
+			t.Errorf("created %s: siteName = %q, want %q", url, created.SiteName, want)
+		}
+	}
+	// The list carries it too, and it follows the URL, not the title.
+	found := 0
+	for _, b := range env.list(t, "").Bookmarks {
+		if b.URL == "https://my.exness.com/webterminal" && b.SiteName == "Exness" {
+			found++
+		}
+	}
+	if found != 1 {
+		t.Fatalf("list did not return the siteName (found %d)", found)
 	}
 }
 

@@ -1,14 +1,16 @@
 import { field, fieldError, formControl, label } from "../../ui/FormControl";
 import { cn } from "../../../lib/cn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type FormEvent } from "react";
-import { createBookmark, getFolders } from "../../../lib/api";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { TAGS_QUERY_KEY, createBookmark, getFolders, getTags } from "../../../lib/api";
 import { flattenFolders } from "../../../lib/folderTree";
 import { errorMessage } from "../../../lib/format";
+import { tagSuggestions, withDraft } from "../../../lib/tags";
 import { useToast } from "../../../lib/toast";
 import { Button } from "../../ui/Button";
 import { StatusButton } from "../../ui/StatusButton";
 import { Modal } from "../../ui/Modal";
+import { TagInput } from "../TagInput";
 import { form, optional } from "./AddBookmarkDialog.styles";
 
 type AddBookmarkDialogProps = {
@@ -29,6 +31,8 @@ export function AddBookmarkDialog({
   const [url, setUrl] = useState(initialUrl);
   const [title, setTitle] = useState(initialTitle);
   const [folderId, setFolderId] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagDraft, setTagDraft] = useState("");
   const [validation, setValidation] = useState("");
   const [saved, setSaved] = useState(false);
 
@@ -37,16 +41,21 @@ export function AddBookmarkDialog({
     queryFn: getFolders,
     enabled: open,
   });
+  const allTags = useQuery({ queryKey: TAGS_QUERY_KEY, queryFn: getTags, enabled: open });
 
   useEffect(() => {
     if (!open) return;
     setUrl(initialUrl);
     setTitle(initialTitle);
     setFolderId("");
+    setTags([]);
+    setTagDraft("");
     setValidation("");
     setSaved(false);
   }, [initialTitle, initialUrl, open]);
 
+  // How many tags the last save sent, for the "already exists" message.
+  const sentTags = useRef(0);
   const mutation = useMutation({
     mutationFn: createBookmark,
     onSuccess: async (result) => {
@@ -54,7 +63,14 @@ export function AddBookmarkDialog({
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
-      notify(result.created ? "Bookmark saved." : "That bookmark already exists.", "success");
+      notify(
+        result.created
+          ? "Bookmark saved."
+          : sentTags.current > 0
+            ? "That bookmark already exists. Tags added."
+            : "That bookmark already exists.",
+        "success",
+      );
       // Let the check land before the dialog leaves.
       setSaved(true);
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -78,10 +94,13 @@ export function AddBookmarkDialog({
       return;
     }
 
+    const finalTags = withDraft(tags, tagDraft);
+    sentTags.current = finalTags.length;
     mutation.mutate({
       url: parsed.toString(),
       title: title.trim() || undefined,
       folderId: folderId || undefined,
+      tags: finalTags.length ? finalTags.map((name) => ({ name, source: "manual" as const })) : undefined,
     });
   }
 
@@ -168,6 +187,20 @@ export function AddBookmarkDialog({
                 </option>
               ))}
           </select>
+        </div>
+
+        <div className={field()}>
+          <label className={label()} htmlFor="bookmark-tags">
+            Tags <span className={optional()}>(optional, Enter or comma to add)</span>
+          </label>
+          <TagInput
+            id="bookmark-tags"
+            tags={tags}
+            onTagsChange={setTags}
+            draft={tagDraft}
+            onDraftChange={setTagDraft}
+            suggestions={tagSuggestions(allTags.data?.tags ?? [], tags)}
+          />
         </div>
 
         {mutation.isError ? (

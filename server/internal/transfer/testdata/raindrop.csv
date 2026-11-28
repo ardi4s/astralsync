@@ -1,0 +1,4 @@
+folder,url,title,note,tags,created
+"Folder",https://example.com/r1,Raindrop one,"A note","search, app",1629980125
+"Folder/Nested folder",https://example.com/r2,"Two, with comma",,,2021-08-26T12:55:25.000Z
+,https://example.com/r3,No folder,,,

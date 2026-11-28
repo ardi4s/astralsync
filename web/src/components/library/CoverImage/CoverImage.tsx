@@ -1,23 +1,29 @@
 import { Bookmark } from "lucide-react";
 import { useState } from "react";
+import { coverLabel } from "../../../lib/coverPlaceholder";
 import { PushLink } from "../../ui/PushLink";
+import { CoverPlaceholder } from "../CoverPlaceholder";
 import { cover, coverLink } from "./CoverImage.styles";
 
 export function CoverImage({
   url,
   title,
   shape = "card",
-  compact = false,
+  mobile = false,
+  siteName,
+  pageUrl = "",
 }: {
   url: string;
   title: string;
   shape?: "card" | "tile";
-  /** Mobile: no cover means no empty cover area. */
-  compact?: boolean;
+  /** Phone: no cover (or one that fails to load) shows the site name on a colour mesh. */
+  mobile?: boolean;
+  siteName?: string;
+  pageUrl?: string;
 }) {
   const [failed, setFailed] = useState(false);
   if (!url || failed) {
-    if (compact) return null;
+    if (mobile) return <CoverPlaceholder name={coverLabel(siteName, pageUrl)} shape={shape} />;
     return (
       <div className={cover({ shape, empty: true })} aria-hidden="true">
         <Bookmark size={20} />
@@ -36,7 +42,8 @@ export function CoverImage({
 
 /**
  * The cover as a link that keyboards and screen readers skip (the title is the
- * real link). On a phone a bookmark without a cover has no cover area at all.
+ * real link). A bookmark without a cover keeps its cover area: a quiet icon box on the
+ * web, the site name on a colour mesh on a phone, so every card is the same size.
  */
 export function CoverLink({
   url,
@@ -46,6 +53,7 @@ export function CoverLink({
   shape,
   vt,
   detailTo,
+  siteName,
 }: {
   /** Phone: open the Detail screen instead of the site. */
   detailTo?: string;
@@ -55,8 +63,9 @@ export function CoverLink({
   mobile: boolean;
   shape: "card" | "tile";
   vt: string;
+  /** The server's short site name, drawn on the phone's placeholder. */
+  siteName?: string;
 }) {
-  if (mobile && !coverUrl) return null;
   if (detailTo) {
     return (
       <PushLink
@@ -68,7 +77,7 @@ export function CoverLink({
         tabIndex={-1}
         aria-hidden="true"
       >
-        <CoverImage url={coverUrl} title={title} shape={shape} compact={mobile} />
+        <CoverImage url={coverUrl} title={title} shape={shape} mobile={mobile} siteName={siteName} pageUrl={url} />
       </PushLink>
     );
   }
@@ -83,7 +92,7 @@ export function CoverLink({
       tabIndex={-1}
       aria-hidden="true"
     >
-      <CoverImage url={coverUrl} title={title} shape={shape} compact={mobile} />
+      <CoverImage url={coverUrl} title={title} shape={shape} mobile={mobile} siteName={siteName} pageUrl={url} />
     </a>
   );
 }

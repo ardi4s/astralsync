@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Layers } from "lucide-react";
+import { parseTags } from "../lib/saved";
 import { defaultFolderName, planTabs, type TabsOutcome } from "../lib/saveTabs";
+import { TagsField } from "./TagsField";
 
 /**
  * Asks before saving every web tab of a window into one new folder: how many,
@@ -19,6 +21,7 @@ export function SaveAllPanel({
 }) {
   const [count, setCount] = useState<{ saveable: number; skipped: number; repeated: number } | null>(null);
   const [name, setName] = useState(defaultFolderName());
+  const [tags, setTags] = useState("");
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<TabsOutcome | null>(null);
   const [target, setTarget] = useState<number | undefined>(windowId);
@@ -39,7 +42,7 @@ export function SaveAllPanel({
     if (!name.trim()) return;
     setBusy(true);
     try {
-      const reply = (await browser.runtime.sendMessage({ type: "save-all-tabs", name, windowId: target, toast })) as TabsOutcome;
+      const reply = (await browser.runtime.sendMessage({ type: "save-all-tabs", name, windowId: target, toast, tags: parseTags(tags) })) as TabsOutcome;
       setOutcome(reply);
     } catch {
       setOutcome({ ok: false, message: "The extension did not answer. Reload it and try again." });
@@ -99,6 +102,7 @@ export function SaveAllPanel({
           onChange={(event) => setName(event.target.value)}
         />
       </div>
+      <TagsField id="tabs-tags" label="Tags for every tab" value={tags} onChange={setTags} disabled={busy} />
       <div className="actions">
         <button className="button primary" type="submit" disabled={busy || !count?.saveable || !name.trim()}>
           <Layers size={15} aria-hidden="true" />

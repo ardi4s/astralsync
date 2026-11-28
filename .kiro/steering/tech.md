@@ -23,10 +23,18 @@
 - Mutations from a web session require `X-CSRF-Token`; bearer device requests do
   not.
 - Do not log passwords, tokens, cookies, pairing codes, URLs, or request bodies.
+- Every request gets one log line from `api.Server.middleware` (status, duration,
+  caller, and for 4xx/5xx the error code and why). Level follows status; web
+  files and health checks are `debug`. Handlers add counts with
+  `logAttrs(r, key, value…)` (ids and counts only, never content); a new
+  endpoint that changes data should add its counts. `request_id` in the log
+  equals `error.requestId` in the body. `ASTRALSYNC_LOG_LEVEL` sets the level.
 - `ASTRALSYNC_OWNER_EMAIL` and `ASTRALSYNC_OWNER_PASSWORD` are required (password at
   least 8 characters, stored only as a bcrypt hash). Never ship a default.
 - Failed sign-ins are rate limited per client address and per email.
 - Tests use `httptest`, a temporary SQLite file, and real login/pairing flows.
+- Import and export (R19): parsers are pure (`internal/transfer`); `ApplyImport` runs in one transaction and logs every row in `sync_changes`; every imported row carries `import_id` so it can be undone. Previews live in memory for 15 minutes. The upload is the raw request body, capped by `ASTRALSYNC_IMPORT_MAX_MB`. Log counts and the format ID only, never an address, title, note, tag or file name. The XML parser must never expand entities. Export escapes per format and guards CSV cells that start with `=`, `+`, `-` or `@`.
+- Importer layouts come from each app's documentation or a real export. Reading another project's importer to learn a layout is fine; copying its code is not (Karakeep is AGPL-3.0). If code is ever reused, stop and ask the owner first.
 
 ## Web
 
@@ -61,7 +69,8 @@
   and single-purpose.
 - Fonts are Fontsource static weights imported in `web/src/main.tsx`: Geist Sans
   300 to 600 for both layouts, 700 and 800 for the phone titles only, Geist Mono
-  300, 400 and 500. Adding a weight means adding its import there.
+  300, 400 and 500, and 700 for addresses on the phone's cover placeholder. Adding a
+  weight means adding its import there.
 - Motion uses the `motion` library (`web/src/lib/motion.ts` holds the spring and
   duration presets; `PLAYED` are the springs as the old CSS played them). No CSS
   keyframes or transitions for gesture-driven motion. Kept as CSS on purpose
@@ -109,12 +118,13 @@
 - Feature-detect bookmark/history/tabs APIs and report a clear warning.
 - Quick capture (owner decision 2026-11-24): right-click save with the nested
   folder tree, a keyboard command, the `as` omnibox keyword, save all tabs and
-  Promote from the popup. Extra permissions: `contextMenus` (valid in Firefox as an alias of `menus`)
+  Keep (promote) from the popup. Extra permissions: `contextMenus` (valid in Firefox as an alias of `menus`)
   and `scripting`. The result of every save is a toast injected into the page
   (Shadow DOM; it writes one element and reads nothing) with a popup fallback,
   never a toolbar badge, which stays the sync status. Result texts never contain
   a URL or title. Menus are rebuilt from a cached folder tree with removeAll then
   create, because the MV3 service worker restarts.
+- Import (R19): the extension uploads the file to the vault with its device key and never writes imported bookmarks into the browser; sync carries them into the sync folder. Result texts are fixed and never echo the server's text, an address or a file name. The popup only links to Options, because it closes when the file chooser opens.
 - Build Chrome, Firefox and Edge before claiming completion.
 
 ## Commands

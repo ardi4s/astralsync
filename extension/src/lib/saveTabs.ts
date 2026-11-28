@@ -69,6 +69,8 @@ export async function saveTabs(
   name: string,
   tabs: TabLike[],
   deps: { config?: ExtensionConfig; fetchImpl?: typeof fetch } = {},
+  /** Put on every saved tab. */
+  tags: string[] = [],
 ): Promise<TabsOutcome> {
   const plan = planTabs(tabs);
   if (plan.links.length === 0) return { ok: false, message: "There are no web pages in this window to save." };
@@ -84,7 +86,7 @@ export async function saveTabs(
   const worker = async () => {
     while (next < plan.links.length && !stop) {
       const link = plan.links[next++]!;
-      const result = await saveLink({ ...link, folderId: created.folder.id }, { config, fetchImpl: deps.fetchImpl });
+      const result = await saveLink({ ...link, folderId: created.folder.id, tags }, { config, fetchImpl: deps.fetchImpl });
       if (result.status === "failed") {
         failedCount += 1;
         // The key or the connection is the problem, so the rest would fail the same way.

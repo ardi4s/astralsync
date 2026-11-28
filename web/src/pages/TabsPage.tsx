@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Inbox, MonitorSmartphone, PanelsTopLeft } from "lucide-react";
+import { ArrowDownRight, MonitorSmartphone, PanelsTopLeft } from "lucide-react";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
+import { BrowserChips } from "../components/app/BrowserChips";
 import { PageHeader } from "../components/app/PageHeader";
 import { GroupHeading } from "../components/ephemeral/GroupHeading";
 import { EphemeralRow } from "../components/ephemeral/EphemeralRow";
@@ -9,7 +10,9 @@ import { EphemeralEmpty, EphemeralScreen, EphemeralSkeleton } from "../component
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { StatusButton } from "../components/ui/StatusButton";
+import { iconForUrl } from "../lib/hostIcons";
 import { useFlash } from "../lib/useFlash";
+import { useHostIcons } from "../lib/useHostIcons";
 import { FilterBar, FilterSwitch } from "../components/ui/FilterBar";
 import { ActionsCell, DataCell, DataRow, DataTable, PageCell, mutedInline } from "../components/ui/DataTable";
 import { InsetList } from "../components/ui/InsetList";
@@ -28,10 +31,10 @@ export function TabsPage() {
   const queryClient = useQueryClient();
   const { notify } = useToast();
   const mobile = useMediaQuery(MOBILE_SHELL_QUERY);
-  const [query, setQuery] = useUrlQuery();
+  const [query] = useUrlQuery();
   const [params, setParams] = useSearchParams();
-  // Device chips and the active toggle are desktop-only; phones group by device.
-  const device = mobile ? "" : (params.get("device") ?? "");
+  // The browser chip works on both layouts; the active toggle is desktop-only.
+  const device = params.get("device") ?? "";
   const activeOnly = !mobile && params.get("active") === "1";
 
   function setParam(key: "device" | "active", value: string) {
@@ -47,6 +50,7 @@ export function TabsPage() {
   }
   const tabs = useQuery({ queryKey: ["tabs"], queryFn: getTabs });
 
+  const icons = useHostIcons(mobile);
   const [promoted, flashPromoted] = useFlash<string>();
   const promote = useMutation({
     mutationFn: promoteTab,
@@ -56,7 +60,7 @@ export function TabsPage() {
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
-      notify("Tab promoted to Inbox.", "success");
+      notify("Tab kept in Inbox.", "success");
       flashPromoted(id);
       haptic("success");
     },
@@ -91,6 +95,14 @@ export function TabsPage() {
               ? `${filtered.length} ${query ? "matching" : filtered.length === 1 ? "tab" : "tabs"}`
               : undefined
           }
+          search={
+            <BrowserChips
+              browsers={devices}
+              value={device}
+              onChange={(id) => setParam("device", id)}
+              total={rows.length}
+            />
+          }
         />
 
         {tabs.isError ? (
@@ -101,16 +113,19 @@ export function TabsPage() {
 
         {!tabs.isLoading && !tabs.isError && filtered.length === 0 ? (
           <EphemeralEmpty
-            title={query ? "No matching tabs" : "No open tabs reported"}
+            title={query || device ? "No matching tabs" : "No open tabs reported"}
             text={
-              query
-                ? "Try a shorter query or a device name."
+              query || device
+                ? "Try a shorter query or another browser."
                 : "Paired browsers send a tab snapshot while the extension is connected. Snapshots expire."
             }
           >
-            {query ? (
-              <Button variant="secondary" onClick={() => setQuery("")}>
-                Clear search
+            {query || device ? (
+              <Button
+                variant="secondary"
+                onClick={() => setParams(new URLSearchParams(), { replace: true })}
+              >
+                Clear filters
               </Button>
             ) : null}
           </EphemeralEmpty>
@@ -124,6 +139,7 @@ export function TabsPage() {
                 <EphemeralRow
                   key={tab.id}
                   url={tab.url}
+                  icon={iconForUrl(icons, tab.url)}
                   title={tab.title}
                   active={tab.active}
                   subtitle={<span className="font-mono">{hostname(tab.url)}</span>}
@@ -138,7 +154,7 @@ export function TabsPage() {
 
         {groups.length > 0 ? (
           <p className={footnote()}>
-            Tabs are read-only. Promote one to keep it in your Inbox.
+            Tabs are read-only. Keep one to save it in your Inbox.
           </p>
         ) : null}
       </EphemeralScreen>
@@ -149,7 +165,7 @@ export function TabsPage() {
     <>
       <PageHeader
         title="Open tabs"
-        description="A short-lived snapshot of tabs on paired browsers. Promote a tab to keep the link."
+        description="A short-lived snapshot of tabs on paired browsers. Keep a tab to save its link."
         actions={
           <Badge variant="warning">
             <PanelsTopLeft size={13} aria-hidden="true" /> Ephemeral
@@ -230,10 +246,10 @@ export function TabsPage() {
                               ? "pending"
                               : "idle"
                         }
-                        pendingLabel="Promoting"
-                        successLabel="Promoted"
+                        pendingLabel="Keeping"
+                        successLabel="Kept"
                       >
-                        <Inbox size={14} aria-hidden="true" /> Promote
+                        <ArrowDownRight size={14} aria-hidden="true" /> Keep
                       </StatusButton>
                     </ActionsCell>
                   </DataRow>

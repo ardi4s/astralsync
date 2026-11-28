@@ -70,6 +70,21 @@
   /* The soft fill of a bookmark card: barely off the page colour, the elevation does the rest. */
   --color-card: var(--phone-card);
 
+  /* Tag colours (owner decision 2026-11-25): a soft Geist tint with its own ink, one hue
+     per tag name (lib/tagColor.ts). Both layouts; they follow the light/dark switch. */
+  --color-tag-blue: var(--geist-blue-200);
+  --color-on-tag-blue: var(--geist-blue-900);
+  --color-tag-purple: var(--geist-purple-200);
+  --color-on-tag-purple: var(--geist-purple-900);
+  --color-tag-pink: var(--geist-pink-200);
+  --color-on-tag-pink: var(--geist-pink-900);
+  --color-tag-amber: var(--geist-amber-200);
+  --color-on-tag-amber: var(--geist-amber-900);
+  --color-tag-green: var(--geist-green-200);
+  --color-on-tag-green: var(--geist-green-900);
+  --color-tag-teal: var(--geist-teal-200);
+  --color-on-tag-teal: var(--geist-teal-900);
+
   /* Glass fills and edges (materials.css). */
   --color-glass-regular: var(--material-glass-regular);
   --color-glass-thick: var(--material-glass-thick);

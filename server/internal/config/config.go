@@ -11,17 +11,21 @@ import (
 )
 
 type Config struct {
-	Addr                 string
-	DBPath               string
-	PublicURL            string
-	OwnerEmail           string
-	OwnerPassword        string
-	TrustProxy           bool
+	Addr          string
+	DBPath        string
+	PublicURL     string
+	OwnerEmail    string
+	OwnerPassword string
+	TrustProxy    bool
+	// LogLevel is debug, info, warn or error. Debug also logs web asset and health requests.
+	LogLevel             string
 	HistoryRetentionDays int
 	TabTTL               time.Duration
 	WebDist              string
 	MediaDir             string
 	CORSOrigins          []string
+	// ImportMaxMB caps an uploaded import file (R19.12). Zero means 10.
+	ImportMaxMB int
 }
 
 func Load() (Config, error) {
@@ -32,13 +36,23 @@ func Load() (Config, error) {
 		OwnerEmail:           strings.TrimSpace(os.Getenv("ASTRALSYNC_OWNER_EMAIL")),
 		OwnerPassword:        strings.TrimSpace(os.Getenv("ASTRALSYNC_OWNER_PASSWORD")),
 		TrustProxy:           getbool("ASTRALSYNC_TRUST_PROXY", false),
+		LogLevel:             strings.ToLower(strings.TrimSpace(os.Getenv("ASTRALSYNC_LOG_LEVEL"))),
 		HistoryRetentionDays: getint("ASTRALSYNC_HISTORY_RETENTION_DAYS", 30),
 		TabTTL:               time.Duration(getint("ASTRALSYNC_TAB_TTL_SECONDS", 120)) * time.Second,
 		WebDist:              getenv("ASTRALSYNC_WEB_DIST", "../web/dist"),
+		ImportMaxMB:          getint("ASTRALSYNC_IMPORT_MAX_MB", 10),
 		CORSOrigins:          split(getenv("ASTRALSYNC_CORS_ORIGINS", "http://localhost:4321,http://localhost:5173")),
 	}
 
 	cfg.MediaDir = getenv("ASTRALSYNC_MEDIA_DIR", filepath.Join(filepath.Dir(cfg.DBPath), "media"))
+
+	switch cfg.LogLevel {
+	case "":
+		cfg.LogLevel = "info"
+	case "debug", "info", "warn", "error":
+	default:
+		return Config{}, errors.New("ASTRALSYNC_LOG_LEVEL must be debug, info, warn or error")
+	}
 
 	if cfg.OwnerEmail == "" {
 		return Config{}, errors.New("ASTRALSYNC_OWNER_EMAIL is required")
@@ -52,10 +66,21 @@ func Load() (Config, error) {
 	if cfg.HistoryRetentionDays < 1 || cfg.HistoryRetentionDays > 365 {
 		return Config{}, fmt.Errorf("ASTRALSYNC_HISTORY_RETENTION_DAYS must be between 1 and 365")
 	}
+	if cfg.ImportMaxMB < 1 || cfg.ImportMaxMB > 200 {
+		return Config{}, fmt.Errorf("ASTRALSYNC_IMPORT_MAX_MB must be between 1 and 200")
+	}
 	if cfg.TabTTL < 30*time.Second {
 		return Config{}, fmt.Errorf("ASTRALSYNC_TAB_TTL_SECONDS must be at least 30")
 	}
 	return cfg, nil
+}
+
+// ImportMaxBytes is the largest import file the server reads.
+func (c Config) ImportMaxBytes() int64 {
+	if c.ImportMaxMB <= 0 {
+		return 10 << 20
+	}
+	return int64(c.ImportMaxMB) << 20
 }
 
 func (c Config) SecureCookies() bool {

@@ -227,8 +227,32 @@ CREATE TABLE IF NOT EXISTS sync_meta (
 		{"meta_checked_at", "TEXT NOT NULL DEFAULT ''"},
 		// Pipeline version that produced the cached images; see MediaVersion.
 		{"media_version", "INTEGER NOT NULL DEFAULT 0"},
+		// The paired browser that first saved the bookmark; '' for the dashboard and share target.
+		{"source_device_id", "TEXT NOT NULL DEFAULT ''"},
 	} {
 		if err := s.ensureColumn(ctx, "bookmarks", col.name, col.def); err != nil {
+			return err
+		}
+	}
+
+	// Files imported from other apps (R19). import_id lets one import be undone.
+	if _, err := s.db.ExecContext(ctx, `
+		CREATE TABLE IF NOT EXISTS imports (
+		  id TEXT PRIMARY KEY,
+		  owner_id TEXT NOT NULL REFERENCES owners(id) ON DELETE CASCADE,
+		  format TEXT NOT NULL,
+		  root_folder_id TEXT NOT NULL,
+		  folders INTEGER NOT NULL DEFAULT 0,
+		  bookmarks INTEGER NOT NULL DEFAULT 0,
+		  created_at TEXT NOT NULL,
+		  undone_at TEXT NOT NULL DEFAULT ''
+		);
+		CREATE INDEX IF NOT EXISTS imports_owner_idx ON imports(owner_id, created_at);
+	`); err != nil {
+		return err
+	}
+	for _, table := range []string{"bookmarks", "folders"} {
+		if err := s.ensureColumn(ctx, table, "import_id", "TEXT NOT NULL DEFAULT ''"); err != nil {
 			return err
 		}
 	}
@@ -529,12 +553,14 @@ func (s *Store) resolveFolder(ctx context.Context, ownerID, folderID string) (st
 	return id, err
 }
 
-func (s *Store) ListBookmarks(ctx context.Context, ownerID, query, folderID, sort string) ([]model.Bookmark, error) {
-	return s.listBookmarks(ctx, ownerID, query, folderID, sort, 500)
+// ListBookmarks lists live bookmarks. tag, when set, keeps only bookmarks
+// carrying that tag (compared without case).
+func (s *Store) ListBookmarks(ctx context.Context, ownerID, query, folderID, tag, sort string) ([]model.Bookmark, error) {
+	return s.listBookmarks(ctx, ownerID, query, folderID, tag, sort, 500)
 }
 
 // listBookmarks is ListBookmarks with an explicit row limit; -1 means no limit.
-func (s *Store) listBookmarks(ctx context.Context, ownerID, query, folderID, sort string, limit int) ([]model.Bookmark, error) {
+func (s *Store) listBookmarks(ctx context.Context, ownerID, query, folderID, tag, sort string, limit int) ([]model.Bookmark, error) {
 	folderFilter := ""
 	args := []any{ownerID}
 	if folderID != "" {
@@ -555,6 +581,13 @@ func (s *Store) listBookmarks(ctx context.Context, ownerID, query, folderID, sor
 		))`
 		args = append(args, like, like, like, like)
 	}
+	if trimmed := strings.TrimSpace(tag); trimmed != "" {
+		search += ` AND EXISTS (
+			SELECT 1 FROM bookmark_tags t
+			WHERE t.bookmark_id = b.id AND LOWER(t.name) = ?
+		)`
+		args = append(args, strings.ToLower(trimmed))
+	}
 
 	orderBy := "b.updated_at DESC, b.created_at DESC"
 	switch sort {
@@ -571,8 +604,10 @@ func (s *Store) listBookmarks(ctx context.Context, ownerID, query, folderID, sor
 
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT b.id, b.title, b.url, b.description, b.favicon_mime, b.cover_mime, b.meta_checked_at,
-		       b.folder_id, f.name, b.created_at, b.updated_at, b.version, b.position
+		       b.folder_id, f.name, b.created_at, b.updated_at, b.version, b.position,
+		       b.source_device_id, COALESCE(d.name, '')
 		FROM bookmarks b JOIN folders f ON f.id = b.folder_id
+		LEFT JOIN devices d ON d.id = b.source_device_id AND d.owner_id = b.owner_id
 		WHERE b.owner_id = ? AND b.deleted_at IS NULL`+folderFilter+search+`
 		ORDER BY `+orderBy+`
 		LIMIT ?`, args...)
@@ -605,8 +640,10 @@ func (s *Store) listBookmarks(ctx context.Context, ownerID, query, folderID, sor
 func (s *Store) GetBookmark(ctx context.Context, ownerID, id string) (model.Bookmark, error) {
 	row := s.db.QueryRowContext(ctx, `
 		SELECT b.id, b.title, b.url, b.description, b.favicon_mime, b.cover_mime, b.meta_checked_at,
-		       b.folder_id, f.name, b.created_at, b.updated_at, b.version, b.position
+		       b.folder_id, f.name, b.created_at, b.updated_at, b.version, b.position,
+		       b.source_device_id, COALESCE(d.name, '')
 		FROM bookmarks b JOIN folders f ON f.id = b.folder_id
+		LEFT JOIN devices d ON d.id = b.source_device_id AND d.owner_id = b.owner_id
 		WHERE b.id = ? AND b.owner_id = ? AND b.deleted_at IS NULL`, id, ownerID)
 	bookmark, err := scanBookmark(row)
 	if err != nil {
@@ -624,6 +661,12 @@ func (s *Store) GetBookmark(ctx context.Context, ownerID, id string) (model.Book
 }
 
 func (s *Store) CreateBookmark(ctx context.Context, ownerID, folderID, title, rawURL, normalized string) (model.Bookmark, bool, error) {
+	return s.CreateBookmarkFrom(ctx, ownerID, "", folderID, title, rawURL, normalized)
+}
+
+// CreateBookmarkFrom is CreateBookmark that records which paired browser the
+// bookmark came from ("" for the dashboard). An existing bookmark keeps its source.
+func (s *Store) CreateBookmarkFrom(ctx context.Context, ownerID, deviceID, folderID, title, rawURL, normalized string) (model.Bookmark, bool, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
 		title = model.TitleFromURL(rawURL)
@@ -662,9 +705,9 @@ func (s *Store) CreateBookmark(ctx context.Context, ownerID, folderID, title, ra
 	}
 	_, err = tx.ExecContext(ctx, `
 		INSERT INTO bookmarks
-			(id, owner_id, folder_id, title, url, normalized_url, position, version, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
-		id, ownerID, resolvedFolder, title, rawURL, normalized, position, now, now)
+			(id, owner_id, folder_id, title, url, normalized_url, position, version, created_at, updated_at, source_device_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
+		id, ownerID, resolvedFolder, title, rawURL, normalized, position, now, now, deviceID)
 	if err == nil {
 		err = recordChange(ctx, tx, ownerID, "bookmark", id, "upsert", 1, now)
 	}
@@ -974,6 +1017,91 @@ func softDeleteBookmark(ctx context.Context, x execer, ownerID, id, now string) 
 	return version, nil
 }
 
+// AddTags adds tags to a bookmark and keeps the ones it has (a save of a link
+// that is already in the vault must not drop its tags). Blank names are
+// skipped. The version, updated_at and the change log move only when a tag
+// was actually added.
+func (s *Store) AddTags(ctx context.Context, ownerID, id string, tags []model.Tag) (model.Bookmark, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return model.Bookmark{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	var exists int
+	if err := tx.QueryRowContext(ctx,
+		`SELECT 1 FROM bookmarks WHERE id = ? AND owner_id = ? AND deleted_at IS NULL`, id, ownerID).
+		Scan(&exists); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return model.Bookmark{}, ErrNotFound
+		}
+		return model.Bookmark{}, err
+	}
+
+	added := int64(0)
+	for _, tag := range tags {
+		name := strings.TrimSpace(tag.Name)
+		if name == "" {
+			continue
+		}
+		source := tag.Source
+		if source == "" {
+			source = "manual"
+		}
+		res, err := tx.ExecContext(ctx,
+			`INSERT OR IGNORE INTO bookmark_tags (bookmark_id, owner_id, name, source) VALUES (?, ?, ?, ?)`,
+			id, ownerID, name, source)
+		if err != nil {
+			return model.Bookmark{}, err
+		}
+		n, _ := res.RowsAffected()
+		added += n
+	}
+
+	if added > 0 {
+		now := model.Now()
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE bookmarks SET updated_at = ?, version = version + 1 WHERE id = ?`, now, id); err != nil {
+			return model.Bookmark{}, err
+		}
+		var version int
+		if err := tx.QueryRowContext(ctx, `SELECT version FROM bookmarks WHERE id = ?`, id).Scan(&version); err != nil {
+			return model.Bookmark{}, err
+		}
+		if err := recordChange(ctx, tx, ownerID, "bookmark", id, "upsert", version, now); err != nil {
+			return model.Bookmark{}, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return model.Bookmark{}, err
+	}
+	return s.GetBookmark(ctx, ownerID, id)
+}
+
+// TagCounts lists every tag on a live bookmark with how many bookmarks carry
+// it, most used first, then by name.
+func (s *Store) TagCounts(ctx context.Context, ownerID string) ([]model.TagCount, error) {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT MIN(t.name), COUNT(DISTINCT t.bookmark_id) AS n
+		FROM bookmark_tags t JOIN bookmarks b ON b.id = t.bookmark_id
+		WHERE t.owner_id = ? AND b.owner_id = ? AND b.deleted_at IS NULL
+		GROUP BY LOWER(t.name)
+		ORDER BY n DESC, LOWER(t.name) ASC`, ownerID, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	counts := make([]model.TagCount, 0)
+	for rows.Next() {
+		var tag model.TagCount
+		if err := rows.Scan(&tag.Name, &tag.Count); err != nil {
+			return nil, err
+		}
+		counts = append(counts, tag)
+	}
+	return counts, rows.Err()
+}
+
 func (s *Store) tags(ctx context.Context, bookmarkID string) ([]model.Tag, error) {
 	rows, err := s.db.QueryContext(ctx,
 		`SELECT name, source FROM bookmark_tags WHERE bookmark_id = ? ORDER BY name`, bookmarkID)
@@ -1017,7 +1145,7 @@ func (s *Store) Overview(ctx context.Context, ownerID string) (model.Overview, e
 		return overview, err
 	}
 
-	bookmarks, err := s.ListBookmarks(ctx, ownerID, "", "", "")
+	bookmarks, err := s.ListBookmarks(ctx, ownerID, "", "", "", "")
 	if err != nil {
 		return overview, err
 	}
@@ -1423,7 +1551,7 @@ func (s *Store) SyncSnapshot(ctx context.Context, ownerID string) (model.SyncSna
 		ownerID, ownerID).Scan(&cursor); err != nil {
 		return model.SyncSnapshot{}, err
 	}
-	bookmarks, err := s.listBookmarks(ctx, ownerID, "", "", "", -1)
+	bookmarks, err := s.listBookmarks(ctx, ownerID, "", "", "", "", -1)
 	if err != nil {
 		return model.SyncSnapshot{}, err
 	}
@@ -1536,11 +1664,13 @@ func scanBookmark(row rowScanner) (model.Bookmark, error) {
 		&description, &faviconMime, &coverMime, &checkedAt,
 		&bookmark.FolderID, &bookmark.FolderName,
 		&bookmark.CreatedAt, &bookmark.UpdatedAt, &bookmark.Version, &bookmark.Position,
+		&bookmark.DeviceID, &bookmark.DeviceName,
 	)
 	if err != nil {
 		return model.Bookmark{}, err
 	}
 	bookmark.Description = description.String
+	bookmark.SiteName = model.SiteName(bookmark.URL)
 	// Images are served from this server only. A remote URL is never exposed,
 	// so rendering the library does not contact the bookmarked sites.
 	version := url.QueryEscape(checkedAt.String)

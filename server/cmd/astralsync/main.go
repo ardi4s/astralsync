@@ -28,6 +28,13 @@ func main() {
 		logger.Error("configuration error", "error", err)
 		os.Exit(1)
 	}
+	var level slog.Level
+	_ = level.UnmarshalText([]byte(cfg.LogLevel))
+	logger = slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: level}))
+	slog.SetDefault(logger)
+	logger.Info("starting", "log_level", cfg.LogLevel, "trust_proxy", cfg.TrustProxy,
+		"history_retention_days", cfg.HistoryRetentionDays, "tab_ttl", cfg.TabTTL.String(),
+		"cors_origins", len(cfg.CORSOrigins), "media_dir", cfg.MediaDir, "web_dist", cfg.WebDist)
 
 	st, err := store.Open(cfg.DBPath)
 	if err != nil {
@@ -43,6 +50,7 @@ func main() {
 		logger.Error("migration failed", "error", err)
 		os.Exit(1)
 	}
+	logger.Info("database ready", "path", cfg.DBPath)
 	if err := st.Seed(ctx); err != nil {
 		logger.Error("seed failed", "error", err)
 		os.Exit(1)

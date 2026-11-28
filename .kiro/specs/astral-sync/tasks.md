@@ -376,13 +376,14 @@ the reproducible checks are `scripts/e2e-*.mjs`, see S11):
 | History (R6) | Ingest, dedupe, read-only UI, promote | Retention purge, date/device filters |
 | Tabs (R7) | Snapshot replace, private filter, promote | TTL purge, pinned/window detail |
 | Promote (R8) | History/tab → Inbox, idempotent | — |
-| Dashboard (R9) | Overview, bookmarks, history, tabs, devices, search, settings | Data export/delete |
+| Dashboard (R9) | Overview, bookmarks, history, tabs, devices, search, settings, import and export (R19) | Delete all data |
 | PWA/share (R10) | Manifest, GET share target, dedupe, offline page, bookmarklet, iOS | Offline replay |
 | AI (R11) | — | All |
 | Browsers (R12) | Chrome/Firefox builds, PWA-only Android, Safari/iOS fallbacks | iOS extension |
 | Security (R13) | Token/cookie/CSRF, login and pairing throttling, hashed keys, origins, validation | Rate limiting on sync/share, app CSP, encryption at rest |
 | Reliability (R14) | Tests, builds, request IDs, WAL, health | Backups, perf budget |
 | Geist (R15) | Tokens, themes, responsive, a11y, stitched seam | Full manual SR audit |
+| Import and export (R19) | 13 importers with detection, preview, one-transaction apply, undo; HTML, CSV and JSON export with round trip; web, PWA and extension | Wallabag, Omnivore ZIP, OPML, Safari Reading List (layouts not verified) |
 | Kiro/submission (R16) | Spec, steering, hooks, seed, README (with disclosures), CI; Devpost text drafted locally | Public video, public remote |
 
 ## Kiro task protocol
@@ -459,3 +460,24 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **Q9** Save all tabs (R18.7).
 - [x] **Q10** Promote from popup (R18.8).
 - [x] **Q11** Edge build, docs, verification (R18.11). 2026-11-24: Go vet and tests, web 298/298, extension 225/225, token audit, Chrome/Firefox/Edge builds, `e2e-extension-capture` 86/86 and `e2e-extension-sync` 61/61. Firefox and Edge were not run in a browser.
+
+## Tags when saving, and on Home (R3.11, R3.12, 2026-11-25)
+
+- [x] **T1** Spec first.
+- [x] **T2** `POST /api/bookmarks` takes `tags` (merged into an existing bookmark), `GET /api/tags`, `?tag=` on the list. Go tests in `server/internal/api/tags_test.go`.
+- [x] **T3** `TagInput` (taken out of the Edit dialog) in the Add bookmark dialog, with the vault's tags as suggestions.
+- [x] **T4** Home's Tags row (`TagChips`) and the `#tag` list in Library, with a clear button on the web.
+- [x] **T5** Verification: Go vet and tests, web 477/477, typecheck, build, token audit; 390px browser run on a copy of the owner's vault.
+
+## Import and export (R19, 2026-11-28)
+
+- [x] **I1** Verify the formats against their own documentation and write R19, the design addendum and these tasks.
+- [x] **I2** `transfer` package: `Tree`, `Plan`, detection, `netscape-html`, `xbel`, fixtures and tests (R19.1, R19.5 to R19.6, R19.12).
+- [x] **I3** JSON parsers: `firefox-json`, `chrome-json`, `linkwarden-json`, `karakeep-json`, `pinboard-json`, `omnivore-json`.
+- [x] **I4** CSV and text parsers: `pocket-csv`, `raindrop-csv`, `generic-csv`, `url-list`.
+- [x] **I5** Store: `imports` table, `import_id` columns, `ApplyImport`, `UndoImport`, change-feed rows (R19.7, R19.8).
+- [x] **I6** API: preview, import, undo, with limits, auth and request-log counts (R19.2, R19.12, R19.14, R19.15).
+- [x] **I7** Export writers, `GET /api/export` and round-trip tests (R19.9 to R19.11).
+- [x] **I8** Web and PWA: Settings Import and Export, desktop and phone styles (R19.16, R19.17).
+- [x] **I9** Extension: Options and popup Sync tab (R19.16).
+- [x] **I10** Steering (`structure.md` ownership row for `transfer`), README, `docs/browser-matrix.md`, full verification gates. 2026-11-28: `go vet` and 195 Go tests, web 514/514, extension 238/238, token audit, Chrome/Firefox/Edge builds, `e2e-import-export` 41/41 and `e2e-extension-import` 15/15. Firefox and Edge were not run in a browser; no real exports were available for the fixtures.

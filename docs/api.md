@@ -8,6 +8,10 @@ then also need `X-CSRF-Token`) or a paired device's `Authorization: Bearer st_�
 key. Routes marked **web only** refuse a device key; routes marked **device
 only** refuse a session.
 
+Every response carries an `X-Request-ID` header (a client may send its own, up
+to 80 characters). The server logs the same value as `request_id`, with the
+status, the caller and, for failures, the error code.
+
 Errors:
 
 ```json
@@ -98,12 +102,15 @@ Revokes a device. Requires CSRF.
 
 `{ counts, recentBookmarks, recentHistory, devices, lastSyncAt }`.
 
-### `GET /api/bookmarks?q=&folder=`
+### `GET /api/bookmarks?q=&folder=&tag=`
 
 `folder` accepts a folder ID or the literal `inbox`; an unknown folder gives
 `404`. At most 500 bookmarks are returned and `total` is the number returned.
 Response (shortened; bookmarks also carry `description`, `faviconUrl`,
-`coverUrl` and `position`, folders `parentId`, `position` and `version`):
+`coverUrl`, `position`, `siteName` (the short site name for the phone's cover placeholder:
+the registrable domain from the public suffix list, capitalised, such as `Exness` for
+`my.exness.com`, or the IP address as it is) and `deviceId`/`deviceName`, the paired browser
+that first saved it, empty for the dashboard and share target; folders `parentId`, `position` and `version`):
 
 ```json
 {
@@ -128,12 +135,21 @@ Response (shortened; bookmarks also carry `description`, `faviconUrl`,
 ### `POST /api/bookmarks`
 
 ```json
-{ "url": "https://example.com/", "title": "Example", "folderId": "inbox" }
+{ "url": "https://example.com/", "title": "Example", "folderId": "inbox",
+  "tags": [{ "name": "design", "source": "manual" }] }
 ```
 
 `201` with `{bookmark, created:true}` for a new URL; `200` with
 `{bookmark, created:false}` for a duplicate. `url` is at most 8192 characters and
-`title` 1024; an unknown folder gives `404`.
+`title` 1024; an unknown folder gives `404`. `tags` is optional: at most 50, each
+at most 64 characters (`400` otherwise); blank names are dropped and `source`
+defaults to `manual`. A duplicate keeps its tags and gains the new ones.
+
+### `GET /api/tags`
+
+`{"tags":[{"name":"design","count":3}, …]}`: every tag on a live bookmark and how
+many bookmarks carry it, most used first, then by name. `GET /api/bookmarks?tag=design`
+lists them (compared without case).
 
 ### `GET /api/folders`
 
@@ -156,7 +172,7 @@ Current tab snapshot rows with device name and `lastSeenAt`.
 
 ### `POST /api/tabs/{id}/promote`
 
-Same as promoting a history event. The tab row is unchanged.
+Same as keeping a history event (the UI says Keep; the route keeps its original name). The tab row is unchanged.
 
 ### `GET /api/sync/snapshot`
 
@@ -268,6 +284,41 @@ true.
 - `GET /api/bookmarks/deleted` → `{ bookmarks, retentionDays: 90 }`.
 - `POST /api/bookmarks/{id}/restore` → `{bookmark, created:false}`, in its old
   folder or Inbox; `409` when the same address is live again.
+
+## Import and export (web session or device)
+
+### `POST /api/import/preview`
+
+The request body is the file itself (any content type). Query: `format` (an importer ID, to override
+detection) and `parentId` (a folder to import into; default top level). Reads and plans, writes nothing.
+
+```json
+{
+  "previewId": "imp_…", "format": {"id": "netscape-html", "label": "…"}, "formats": [{"id": "…", "label": "…"}],
+  "counts": {"folders": 2, "total": 5, "new": 3, "tags": 4, "skipped": {"already_in_vault": 1, "unsupported_scheme": 1}},
+  "samples": [{"title": "…", "url": "…", "folder": "…"}], "expiresAt": "…"
+}
+```
+
+Errors: `422 unknown_format`, `422 unreadable_file`, `413 file_too_large` (limit `ASTRALSYNC_IMPORT_MAX_MB`),
+`400 validation_error` (empty file, unknown `format`, folder too deep), `404 not_found` (unknown `parentId`).
+A preview is kept in memory for 15 minutes (at most four).
+
+### `POST /api/import`
+
+`{"previewId": "imp_…", "name": "optional folder name"}`. Applies the preview in one transaction into a new
+folder (default `Imported <date>`) and answers `201 {"import": {"id", "rootFolderId", "folders", "bookmarks", "duplicates"}}`.
+`410 preview_expired` when the preview is gone or used; `422 nothing_to_import` when nothing is new.
+
+### `DELETE /api/import/{id}`
+
+Moves the import's bookmarks to Recently deleted and removes the folders it created that are now empty.
+`200 {"undone": {"bookmarks", "folders"}}`; `409 conflict` when already undone; `404` for an unknown import.
+
+### `GET /api/export`
+
+Query: `format` = `netscape-html` (default), `csv` or `astralsync-json`; `folderId` limits it to a folder
+and its subfolders. A file download (`Content-Disposition: attachment`). No history, tabs, covers or deleted items.
 
 ## Rate limiting
 

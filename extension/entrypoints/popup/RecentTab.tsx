@@ -127,10 +127,10 @@ export function RecentTab({ onOpenOptions }: { onOpenOptions: () => void }) {
                 className="button"
                 type="button"
                 disabled={busy === item.id}
-                aria-label={`Promote ${item.title || host(item.url)}`}
+                aria-label={`Keep ${item.title || host(item.url)}`}
                 onClick={() => void promoteItem(item)}
               >
-                {busy === item.id ? "Saving…" : "Promote"}
+                {busy === item.id ? "Saving…" : "Keep"}
               </button>
             )}
           </li>

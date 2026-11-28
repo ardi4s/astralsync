@@ -32,11 +32,35 @@ nor arbitrary color values.
   colour on top, never as text or icon colour: blue (`phone-blue`, Apple
   systemBlue) for actions, links and the selected tab; yellow (`phone-yellow`)
   for what needs a look, such as the Inbox badge and the selected filter; green
-  (`phone-green`) for data moving between planes, such as Synced and Promote;
+  (`phone-green`) for data moving between planes, such as Synced and Keep;
   red only for delete. Link text uses `phone-blue-text`, which reaches 4.5:1.
   White on the `phone-blue` fill is about 4.0:1 in light and 3.7:1 in dark, so
   button labels stay 16px or larger at weight 600 or more
-  (`phonePalette.test.ts` holds the budget). No gradients, no tinted pages.
+  (`phonePalette.test.ts` holds the budget). No gradients, no tinted pages, with
+  one exception below.
+- **Tag colours (web and phone, owner decision 2026-11-25).** Every tag wears one
+  Geist hue, picked from a hash of its name (`web/src/lib/tagColor.ts`, the same
+  function in `extension/src/lib/tagColor.ts`), so a tag has one colour on every
+  screen: fill `<hue>-200`, ink `<hue>-900` (`--color-tag-*` / `--color-on-tag-*`,
+  at least 4.5:1 in both themes, `tagColor.test.ts`). Hues: blue, purple, pink,
+  amber, green, teal; never red (delete) or gray (neutral). Tags are content, so
+  this is the one place soft colour appears on the phone besides covers. Use
+  `TagBadge` or `tagTone`, never a neutral `Badge`, for a tag.
+- **Cover placeholder (phone, owner decision 2026-11-25).** A bookmark with no cover
+  image (none found, the site unreachable from the server, or the image fails to load)
+  still gets a cover area, so every card and tile in the Card and Grid layouts is the
+  same size. It shows the site's name (`siteName` from the server: the registrable
+  domain from the public suffix list, "Exness" for `my.exness.com`) in Geist 800 with
+  tight tracking, bottom left, sized to fill the width with 10px of padding; an IP
+  address is kept as it is, in Geist Mono 700, at most 22px. Behind it is a vibrant
+  mesh gradient: four radial blobs over a base colour from one of five palettes
+  (`cover-{blue,sunset,green,violet,coral}-*` in `tokens.json`). The palette and the
+  blob positions come from a hash of the name, so a site always looks the same. These
+  colours are decoration on content, like a cover photo: they carry no status meaning
+  and are never used for controls, text elsewhere or pages. Every stop keeps at least
+  3:1 against its palette's text colour (`coverPlaceholder.test.ts`). The web (≥961px)
+  keeps its quiet icon box. Known limit: a domain whose suffix is not on the public
+  suffix list but acts like one (`home.example.qzz.io`) shows the suffix ("Qzz").
 
 ## Type
 
@@ -99,6 +123,15 @@ nor arbitrary color values.
     refraction is the same for all four too: the physical lens in `web/src/lib/liquidGlass.ts`
     (Snell's law, specular rim, a 1px blur before the bend, scale ratio 0.5). The selection toolbar and menus keep a
     gentler lens and a denser fill because they hold text.
+  - Bottom sheets (`Modal`, also the phone's action menus) wear the same clear glass
+    (`glass-floating`, glass edge) with their own deeper shadow and no lens; alerts and menu
+    popovers keep the denser `glass-thick` because they are mostly text. A phone sheet does not
+    dim the page behind it (the backdrop only catches the dismiss tap); an alert still does.
+    `Modal.styles.test.ts` holds it.
+  - Browser chips (`components/app/BrowserChips`, same look as the Search scope chips) filter
+    History, Open tabs, Library and Search by paired browser (`?device=`). Data comes from
+    `deviceId`/`deviceName` on history, tabs and bookmarks (`lib/browserFilter.ts`); a bookmark's
+    browser is the one that first saved it, and the dashboard's own are the "Vault".
   - Use `--material-glass-*`, `--glass-*` and `--shadow-glass` tokens through the
     `glass-*` utilities in `web/src/styles/pwa/`; no raw colors. Every glass
     utility needs a solid fallback for no `backdrop-filter` and
@@ -151,6 +184,6 @@ no animated lightning.
 
 ## Copy
 
-Plain, specific, and honest. Say “Inbox”, “Promote”, “Paired browser”, “Share
+Plain, specific, and honest. Say “Inbox”, “Keep”, “Paired browser”, “Share
 target”. Avoid growth language, fake counts, and “AI-powered” when no provider is
 configured. The product’s voice is calm and technical.

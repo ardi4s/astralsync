@@ -122,7 +122,7 @@ export function titleFromShare(
 
 export function errorMessage(error: unknown): string {
   if (error instanceof Error && error.message) return error.message;
-  return "Something went wrong. Try again.";
+  return "The request failed and the server gave no reason. Check your connection and try again.";
 }
 
 /** One line about a browser's bookmark sync, for the Devices page. */

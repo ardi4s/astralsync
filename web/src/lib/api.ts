@@ -8,11 +8,15 @@ import type {
   Folder,
   GetBookmarksParams,
   HistoryResponse,
+  ImportPreview,
+  ImportResult,
+  ImportUndone,
   MeResponse,
   OverviewResponse,
   PairingCodeResponse,
   PromoteResponse,
   TabsResponse,
+  TagsResponse,
   UpdateBookmarkInput,
   UpdateFolderInput,
 } from "./types";
@@ -107,10 +111,22 @@ export async function getBookmarks(params: GetBookmarksParams): Promise<Bookmark
   const search = new URLSearchParams();
   if (params.q?.trim()) search.set("q", params.q.trim());
   if (params.folderId) search.set("folder", params.folderId);
+  if (params.tag) search.set("tag", params.tag);
   if (params.sort) search.set("sort", params.sort);
   const suffix = search.size > 0 ? `?${search.toString()}` : "";
   return request<BookmarkListResponse>(`/api/bookmarks${suffix}`);
 }
+
+/**
+ * Every tag with its bookmark count. The query key sits under "bookmarks"
+ * (`TAGS_QUERY_KEY`), so every save, edit or delete that refreshes the
+ * bookmarks refreshes the tags too.
+ */
+export async function getTags(): Promise<TagsResponse> {
+  return request<TagsResponse>("/api/tags");
+}
+
+export const TAGS_QUERY_KEY = ["bookmarks", "tags"] as const;
 
 export async function getBookmark(id: string): Promise<{ bookmark: import("./types").Bookmark }> {
   return request<{ bookmark: import("./types").Bookmark }>(`/api/bookmarks/${encodeURIComponent(id)}`);
@@ -219,4 +235,35 @@ export async function createPairingCode(): Promise<PairingCodeResponse> {
 
 export async function revokeDevice(id: string): Promise<void> {
   await mutation(`/api/devices/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/**
+ * Reads an exported file on the server and says what an import would do. The file
+ * is the request body; nothing is written until `applyImport`.
+ */
+export async function previewImport(
+  file: Blob,
+  options: { format?: string; parentId?: string } = {},
+): Promise<ImportPreview> {
+  const search = new URLSearchParams();
+  if (options.format) search.set("format", options.format);
+  if (options.parentId) search.set("parentId", options.parentId);
+  const suffix = search.size > 0 ? `?${search.toString()}` : "";
+  return mutation<ImportPreview>(`/api/import/preview${suffix}`, {
+    method: "POST",
+    headers: { "content-type": "application/octet-stream" },
+    body: file,
+  });
+}
+
+export async function applyImport(previewId: string): Promise<{ import: ImportResult }> {
+  return mutation<{ import: ImportResult }>("/api/import", {
+    method: "POST",
+    body: JSON.stringify({ previewId }),
+  });
+}
+
+/** Moves the import's bookmarks to Recently deleted. */
+export async function undoImport(id: string): Promise<{ undone: ImportUndone }> {
+  return mutation<{ undone: ImportUndone }>(`/api/import/${encodeURIComponent(id)}`, { method: "DELETE" });
 }

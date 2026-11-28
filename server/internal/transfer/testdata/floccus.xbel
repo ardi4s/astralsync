@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE xbel PUBLIC "+//IDN python.org//DTD XML Bookmark Exchange Language 1.0//EN//XML" "http://www.python.org/topics/xml/dtds/xbel-1.0.dtd">
+<xbel version="1.0">
+  <folder>
+    <title>Reading</title>
+    <bookmark href="https://example.com/post" added="2021-03-04T05:06:07Z">
+      <title>A &amp; B post</title>
+      <desc>Worth re-reading</desc>
+    </bookmark>
+    <folder>
+      <title>Deep</title>
+      <bookmark href="https://example.net/"><title>Net</title></bookmark>
+    </folder>
+  </folder>
+  <bookmark href="https://example.org/loose"><title>Loose</title></bookmark>
+  <separator/>
+</xbel>

@@ -1,0 +1,9 @@
+{"bookmarks":[
+ {"createdAt":1700000000,"title":"A link","tags":["x","y"],"lists":["l2"],"content":{"type":"link","url":"https://example.com/k"},"note":"remember","archived":false},
+ {"createdAt":1700000100,"title":null,"tags":[],"lists":[],"content":{"type":"link","url":"https://example.org/nolist"},"note":null,"archived":true},
+ {"createdAt":1700000200,"title":"just text","tags":[],"lists":[],"content":{"type":"text","text":"hello"},"note":null}
+],"lists":[
+ {"id":"l1","name":"Top","description":null,"icon":"x","type":"manual","query":null,"parentId":null},
+ {"id":"l2","name":"Child","description":null,"icon":"x","type":"manual","query":null,"parentId":"l1"},
+ {"id":"l3","name":"Smart","description":null,"icon":"x","type":"smart","query":"is:fav","parentId":null}
+]}

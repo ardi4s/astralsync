@@ -58,8 +58,9 @@ describe("findSaved", () => {
 });
 
 describe("parseTags", () => {
-  it("trims, drops empties and repeats (ignoring case), and keeps order", () => {
-    expect(parseTags(" go, Rust ,,go\nGO, web ")).toEqual(["go", "Rust", "web"]);
+  it("writes the dashboard's form: lower case, spaces as hyphens, no empties or repeats, in order", () => {
+    expect(parseTags(" go, Rust ,,go\nGO, web ")).toEqual(["go", "rust", "web"]);
+    expect(parseTags("UX Research,  to   read")).toEqual(["ux-research", "to-read"]);
   });
 
   it("limits the count and the length", () => {
@@ -105,6 +106,39 @@ describe("saveWithDetails", () => {
       tags: [{ name: "go", source: "manual" }, { name: "web", source: "manual" }],
     });
     expect(result.status).toBe("saved");
+  });
+
+  it("sends the tags with the save, so tags alone need no second call", async () => {
+    let body: Record<string, unknown> = {};
+    const calls: string[] = [];
+    const fetchImpl = router(
+      {
+        "POST /api/bookmarks": (init) => {
+          body = JSON.parse(String(init.body));
+          return created();
+        },
+      },
+      calls,
+    );
+    await saveWithDetails("https://example.com/p", { title: "Page", folderId: "f1", notes: "", tags: ["go"] }, { config, fetchImpl });
+    expect(calls).toEqual(["POST /api/bookmarks"]);
+    expect(body.tags).toEqual([{ name: "go", source: "manual" }]);
+  });
+
+  it("keeps the tags an already saved link had when notes are applied afterwards", async () => {
+    let patch: Record<string, unknown> = {};
+    const fetchImpl = router({
+      "POST /api/bookmarks": () => ({
+        created: false,
+        bookmark: { id: "b1", title: "Page", folderName: "Reading", tags: [{ name: "old" }, { name: "go" }] },
+      }),
+      "PATCH /api/bookmarks/b1": (init) => {
+        patch = JSON.parse(String(init.body));
+        return { bookmark: bm("https://example.com/p") };
+      },
+    });
+    await saveWithDetails("https://example.com/p", { title: "Page", folderId: "f1", notes: "why", tags: ["go", "new"] }, { config, fetchImpl });
+    expect((patch.tags as Array<{ name: string }>).map((tag) => tag.name)).toEqual(["old", "go", "new"]);
   });
 
   it("reports a failed second step instead of pretending it saved everything", async () => {

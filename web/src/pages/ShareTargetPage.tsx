@@ -12,11 +12,17 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandMark } from "../components/app/BrandMark";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
+import { TagInput } from "../components/dashboard/TagInput";
+import { TagList } from "../components/library/TagList";
 import { StandaloneScreen } from "../components/app/StandaloneScreen";
 import { Badge } from "../components/ui/Badge";
 import { Button, button } from "../components/ui/Button";
 import { mono } from "../components/settings/SettingsSection";
-import { createBookmark, ApiError } from "../lib/api";
+import { TAGS_QUERY_KEY, createBookmark, getTags, ApiError } from "../lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { tagSuggestions, withDraft } from "../lib/tags";
+import type { BookmarkTag, CreateBookmarkResponse } from "../lib/types";
+import { field, fieldError, label } from "../components/ui/FormControl";
 import { useAuth } from "../lib/auth";
 import {
   errorMessage,
@@ -24,7 +30,7 @@ import {
   hostname,
   titleFromShare,
 } from "../lib/format";
-import { actions, brand, brandName, column, description, footnote, panel, shareTitle, status, url } from "./ShareTargetPage.styles";
+import { actions, brand, brandName, column, description, footnote, panel, shareTitle, status, tagForm, url } from "./ShareTargetPage.styles";
 
 type ShareState = "extracting" | "saving" | "saved" | "missing" | "unauthorized" | "error";
 
@@ -41,6 +47,14 @@ export function ShareTargetPage() {
   const [alreadySaved, setAlreadySaved] = useState(false);
   const [failure, setFailure] = useState("");
   const [adding, setAdding] = useState(false);
+  // Tags: the link is saved at once; tags are added to it afterwards, which holds the redirect.
+  const [savedTags, setSavedTags] = useState<BookmarkTag[]>([]);
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagDraft, setTagDraft] = useState("");
+  const [tagging, setTagging] = useState<"idle" | "saving" | "saved">("idle");
+  const [tagFailure, setTagFailure] = useState("");
+  const [holding, setHolding] = useState(false);
+  const allTags = useQuery({ queryKey: TAGS_QUERY_KEY, queryFn: getTags, enabled: state === "saved" });
   const started = useRef(false);
   const redirect = useRef<number | null>(null);
 
@@ -71,15 +85,7 @@ export function ShareTargetPage() {
 
     setState("saving");
     createBookmark({ url, title })
-      .then(async (result) => {
-        setAlreadySaved(!result.created);
-        setState("saved");
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
-          queryClient.invalidateQueries({ queryKey: ["overview"] }),
-        ]);
-        redirect.current = window.setTimeout(() => navigate("/?shared=1", { replace: true }), 1800);
-      })
+      .then(onSaved)
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 401) {
           setState("unauthorized");
@@ -90,6 +96,54 @@ export function ShareTargetPage() {
       });
   }, [loading, me, navigate, params, queryClient]);
 
+  function scheduleRedirect(delay: number) {
+    if (redirect.current !== null) window.clearTimeout(redirect.current);
+    redirect.current = window.setTimeout(() => navigate("/?shared=1", { replace: true }), delay);
+  }
+
+  async function onSaved(result: CreateBookmarkResponse) {
+    setAlreadySaved(!result.created);
+    setSavedTags(result.bookmark.tags ?? []);
+    setState("saved");
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+      queryClient.invalidateQueries({ queryKey: ["overview"] }),
+    ]);
+    scheduleRedirect(1800);
+  }
+
+  /** Touching the tag field stops the redirect: the owner is still here. */
+  function holdRedirect() {
+    if (redirect.current !== null) window.clearTimeout(redirect.current);
+    redirect.current = null;
+    setHolding(true);
+  }
+
+  async function saveTags() {
+    if (!sharedUrl) return;
+    const names = withDraft(tags, tagDraft);
+    if (names.length === 0) return;
+    setTagging("saving");
+    setTagFailure("");
+    try {
+      // Saving the same address again adds the tags to the bookmark (R3.11).
+      const result = await createBookmark({
+        url: sharedUrl,
+        title: sharedTitle,
+        tags: names.map((name) => ({ name, source: "manual" })),
+      });
+      setSavedTags(result.bookmark.tags ?? []);
+      setTags([]);
+      setTagDraft("");
+      setTagging("saved");
+      await queryClient.invalidateQueries({ queryKey: ["bookmarks"] });
+      scheduleRedirect(1200);
+    } catch (error: unknown) {
+      setTagging("idle");
+      setTagFailure(errorMessage(error));
+    }
+  }
+
   const loginNext = `/login?next=${encodeURIComponent(
     `${location.pathname}${location.search}`,
   )}`;
@@ -99,15 +153,7 @@ export function ShareTargetPage() {
     setState("saving");
     setFailure("");
     createBookmark({ url: sharedUrl, title: sharedTitle })
-      .then(async (result) => {
-        setAlreadySaved(!result.created);
-        setState("saved");
-        await Promise.all([
-          queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
-          queryClient.invalidateQueries({ queryKey: ["overview"] }),
-        ]);
-        redirect.current = window.setTimeout(() => navigate("/?shared=1", { replace: true }), 1800);
-      })
+      .then(onSaved)
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 401) {
           setState("unauthorized");
@@ -155,10 +201,55 @@ export function ShareTargetPage() {
               </h1>
               <p className={description()}>
                 {alreadySaved
-                  ? "That link was already saved. Nothing was duplicated."
+                  ? "This link is already in your vault, so it was not added again."
                   : "The bookmark is now available on every paired browser."}
               </p>
               {sharedUrl ? <code className={url()}>{sharedUrl}</code> : null}
+
+              <form
+                className={tagForm()}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void saveTags();
+                }}
+                onFocusCapture={holdRedirect}
+                onPointerDownCapture={holdRedirect}
+              >
+                <div className={field()}>
+                  <label className={label()} htmlFor="share-tags">
+                    Tags
+                  </label>
+                  {savedTags.length ? (
+                    <TagList tags={savedTags} limit={50} vt="share-tags" />
+                  ) : null}
+                  <TagInput
+                    id="share-tags"
+                    tags={tags}
+                    onTagsChange={setTags}
+                    draft={tagDraft}
+                    onDraftChange={setTagDraft}
+                    suggestions={tagSuggestions(
+                      allTags.data?.tags ?? [],
+                      [...tags, ...savedTags.map((tag) => tag.name)],
+                    )}
+                  />
+                </div>
+                {tagFailure ? (
+                  <p className={fieldError()} role="alert">
+                    {tagFailure}
+                  </p>
+                ) : null}
+                {holding ? (
+                  <Button
+                    variant="secondary"
+                    type="submit"
+                    disabled={tagging === "saving" || withDraft(tags, tagDraft).length === 0}
+                  >
+                    {tagging === "saving" ? "Adding tags…" : "Add tags"}
+                  </Button>
+                ) : null}
+              </form>
+
               <div className={actions()} data-stretch-buttons="">
                 <Link className={button({ variant: "primary" })} to="/">
                   Back to dashboard <ArrowRight size={16} aria-hidden="true" />
@@ -167,7 +258,13 @@ export function ShareTargetPage() {
                   <Inbox size={16} aria-hidden="true" /> Open Inbox
                 </Link>
               </div>
-              <p className={footnote()}>Redirecting to your dashboard…</p>
+              <p className={footnote()} role="status">
+                {tagging === "saved"
+                  ? "Tags added. Redirecting to your dashboard…"
+                  : holding
+                    ? "Add tags, or go back when you are done."
+                    : "Redirecting to your dashboard… Tap Tags to add some first."}
+              </p>
             </>
           ) : null}
 

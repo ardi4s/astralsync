@@ -8,8 +8,8 @@ export function NotFoundPage() {
     <StandaloneScreen>
       <StandaloneCard
         kickerText="404"
-        heading="This route is not stitched in"
-        text="The page may have moved, or the link may belong to a different vault."
+        heading="Page not found"
+        text="This address does not match any page. It may have been mistyped, or the link may point to a different AstralSync server."
       >
         <div className={actions()} data-stretch-buttons="">
           <Link className={button({ variant: "primary" })} to="/">

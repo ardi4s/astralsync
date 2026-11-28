@@ -18,6 +18,12 @@ that shape, not for multi-tenant SaaS.
   every visitor shares the proxy's address; the client address is then the last
   `X-Forwarded-For` entry, which the proxy appended. With it unset, that header is
   ignored so it cannot be forged to dodge the limit.
+- **Request log**: one line per request with method, path, status, duration,
+  caller (`auth=device|session`, device id and name) and, for failures, the
+  client address, origin, error code and why authentication failed. Query
+  strings, request bodies, URLs, titles, passwords, keys, cookies and pairing
+  codes are never logged. `ASTRALSYNC_LOG_LEVEL` sets the level; web files and
+  health checks appear only at `debug`.
 - **Pairing throttling**: wrong or expired pairing codes are counted in memory:
   after 5 from one client address, or 20 from all addresses together, within 15
   minutes, pairing answers `429` with `Retry-After`, even for the right code. A
@@ -77,6 +83,24 @@ counts and error kinds only. AI providers are not configured, so no content is
 sent anywhere.
 
 The server can read everything it stores. There is no end-to-end encryption.
+
+## Import and export
+
+- An import file is read by the server only, through `http.MaxBytesReader`: at most
+  `ASTRALSYNC_IMPORT_MAX_MB` (default 10) and 100,000 bookmarks. Larger files answer `413`.
+- Only `http` and `https` addresses are imported; `javascript:`, `data:`, `file:` and `place:` are
+  skipped and counted. Titles, notes, folder names and tags are cleaned of control characters and cut
+  to fixed lengths.
+- XML (XBEL) is read with Go's strict decoder: no DTD, no external entity, and an unknown entity is
+  an error, so an entity bomb is refused. A test covers it.
+- An import is one database transaction. Every row is logged for sync and carries an `import_id`, so
+  the import can be undone (to Recently deleted, 90 days).
+- Previews are kept in memory for 15 minutes (four at most) and can be applied only by the owner who
+  made them.
+- The request log records the format and counts, never an address, title, note, tag or file name.
+- Export is a download with `Content-Disposition: attachment`, `nosniff` and `no-store`. HTML values
+  are escaped; CSV cells that start with `=`, `+`, `-`, `@`, tab or CR get a leading `'`. The file holds
+  your addresses and notes in plain text: keep it private.
 
 ## Known gaps
 

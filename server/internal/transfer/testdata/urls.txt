@@ -1,0 +1,4 @@
+# my links
+https://example.com/u1
+
+http://example.org/u2

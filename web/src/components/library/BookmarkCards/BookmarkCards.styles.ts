@@ -26,18 +26,11 @@ export const card = cva([
 ]);
 
 /**
- * `bare`: a phone card without a cover keeps clear of the menu, and of the checkbox while selecting.
- * Phone: every card is the same size. The body reserves the room of the fullest card (domain, two title
- * lines, two description lines, tags), so a card without a description or tags keeps the same height.
+ * Phone: every card is the same size. The cover (a real one or the placeholder) is 140px and the body
+ * reserves the room of the fullest card (domain, two title lines, two description lines, tags), so a card
+ * without a description or tags keeps the same height.
  */
-export const body = cva("flex flex-1 flex-col gap-2 p-3 pwa:min-h-[168px] pwa:px-4 pwa:pt-3 pwa:pb-4", {
-  variants: {
-    bare: { true: "pwa:pr-[calc(var(--space-2)+44px)]", false: "" },
-    selecting: { true: "", false: "" },
-  },
-  compoundVariants: [{ bare: true, selecting: true, class: "pwa:pl-[calc(var(--space-2)+30px+var(--space-2))]" }],
-  defaultVariants: { bare: false, selecting: false },
-});
+export const body = cva("flex flex-1 flex-col gap-2 p-3 pwa:min-h-[168px] pwa:px-4 pwa:pt-3 pwa:pb-4");
 
 export const header = cva("flex items-center gap-1");
 

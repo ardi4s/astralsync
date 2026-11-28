@@ -125,7 +125,7 @@ func (s *Store) ApplyOps(ctx context.Context, ownerID, deviceID string, ops []mo
 			continue
 		}
 
-		result, err := applyOp(ctx, tx, ownerID, op, created)
+		result, err := applyOp(ctx, tx, ownerID, deviceID, op, created)
 		if err != nil {
 			return model.OpsResponse{}, err
 		}
@@ -183,7 +183,7 @@ func storedOpResults(ctx context.Context, x execer, deviceID string, ops []model
 
 // applyOp executes one operation. A rule or lookup failure becomes a status;
 // only an unexpected database error is returned, which aborts the batch.
-func applyOp(ctx context.Context, x execer, ownerID string, op model.SyncOp, created map[string]string) (model.OpResult, error) {
+func applyOp(ctx context.Context, x execer, ownerID, deviceID string, op model.SyncOp, created map[string]string) (model.OpResult, error) {
 	var (
 		result model.OpResult
 		err    error
@@ -196,7 +196,7 @@ func applyOp(ctx context.Context, x execer, ownerID string, op model.SyncOp, cre
 	case model.OpDeleteFolder:
 		result, err = opDeleteFolder(ctx, x, ownerID, op)
 	case model.OpCreateBookmark:
-		result, err = opCreateBookmark(ctx, x, ownerID, op, created)
+		result, err = opCreateBookmark(ctx, x, ownerID, deviceID, op, created)
 	case model.OpUpdateBookmark:
 		result, err = opUpdateBookmark(ctx, x, ownerID, op, created)
 	case model.OpDeleteBookmark:
@@ -375,7 +375,7 @@ func resolveFolderTx(ctx context.Context, x execer, ownerID string, folder *stri
 	return id, err
 }
 
-func opCreateBookmark(ctx context.Context, x execer, ownerID string, op model.SyncOp, created map[string]string) (model.OpResult, error) {
+func opCreateBookmark(ctx context.Context, x execer, ownerID, deviceID string, op model.SyncOp, created map[string]string) (model.OpResult, error) {
 	if op.URL == nil || !model.ValidHTTPURL(strings.TrimSpace(*op.URL)) {
 		return model.OpResult{}, rule(RuleInvalid, "a valid http or https url is required")
 	}
@@ -426,9 +426,9 @@ func opCreateBookmark(ctx context.Context, x execer, ownerID string, op model.Sy
 	now := model.Now()
 	if _, err := x.ExecContext(ctx, `
 		INSERT INTO bookmarks
-			(id, owner_id, folder_id, title, url, normalized_url, position, version, created_at, updated_at)
-		VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
-		id, ownerID, folderID, title, rawURL, normalized, position, now, now); err != nil {
+			(id, owner_id, folder_id, title, url, normalized_url, position, version, created_at, updated_at, source_device_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
+		id, ownerID, folderID, title, rawURL, normalized, position, now, now, deviceID); err != nil {
 		return model.OpResult{}, err
 	}
 	if err := recordChange(ctx, x, ownerID, "bookmark", id, "upsert", 1, now); err != nil {

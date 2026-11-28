@@ -1,0 +1,3 @@
+Name,URL,Collection,Tags,Added
+Sheet one,https://example.com/s1,Work,a;b|c,2020-01-02
+'=HYPERLINK("x"),https://example.com/s2,,,

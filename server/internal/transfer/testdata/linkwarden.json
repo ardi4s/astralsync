@@ -1,0 +1,4 @@
+{"username":"me","collections":[
+ {"id":1,"name":"Reading","parentId":null,"links":[{"name":"Post","url":"https://example.com/post","description":"nice","createdAt":"2024-05-06T07:08:09.000Z","tags":[{"name":"blog"},{"name":"go"}]}]},
+ {"id":2,"name":"Deep","parentId":1,"links":[{"name":"Nested","url":"https://example.net/","createdAt":"2024-05-07T00:00:00.000Z","tags":[]}]}
+]}

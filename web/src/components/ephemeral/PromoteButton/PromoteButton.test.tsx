@@ -9,16 +9,16 @@ beforeAll(installMatchMedia);
 afterEach(cleanup);
 
 describe("PromoteButton", () => {
-  it("promotes on press, named by what it promotes", () => {
+  it("keeps on press, named by what it keeps", () => {
     const onPromote = vi.fn();
     render(<PromoteButton name="Go by Example" onPromote={onPromote} />);
-    fireEvent.click(screen.getByRole("button", { name: "Promote Go by Example to Inbox" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keep Go by Example in Inbox" }));
     expect(onPromote).toHaveBeenCalledTimes(1);
   });
 
   it("is busy and disabled while working", () => {
     render(<PromoteButton name="Go by Example" onPromote={() => {}} pending />);
-    const button = screen.getByRole("button", { name: "Promote Go by Example to Inbox" }) as HTMLButtonElement;
+    const button = screen.getByRole("button", { name: "Keep Go by Example in Inbox" }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     expect(button.getAttribute("aria-busy")).toBe("true");
   });
@@ -26,7 +26,7 @@ describe("PromoteButton", () => {
   it("says it is saved once done, and cannot be pressed again", () => {
     const onPromote = vi.fn();
     render(<PromoteButton name="Go by Example" onPromote={onPromote} done />);
-    const button = screen.getByRole("button", { name: "Go by Example saved to Inbox" }) as HTMLButtonElement;
+    const button = screen.getByRole("button", { name: "Go by Example kept in Inbox" }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     fireEvent.click(button);
     expect(onPromote).not.toHaveBeenCalled();

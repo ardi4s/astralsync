@@ -187,6 +187,73 @@ select.input {
   color: var(--color-success-text);
 }
 
+/* Tags: the dashboard's colours (one Geist hue per tag, src/lib/tagColor.ts). */
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  padding: 0 8px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.tag--add {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.tag--add:hover {
+  color: var(--color-text);
+}
+
+.tag--add:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tag--blue {
+  background: var(--geist-blue-200);
+  color: var(--geist-blue-900);
+}
+
+.tag--purple {
+  background: var(--geist-purple-200);
+  color: var(--geist-purple-900);
+}
+
+.tag--pink {
+  background: var(--geist-pink-200);
+  color: var(--geist-pink-900);
+}
+
+.tag--amber {
+  background: var(--geist-amber-200);
+  color: var(--geist-amber-900);
+}
+
+.tag--green {
+  background: var(--geist-green-200);
+  color: var(--geist-green-900);
+}
+
+.tag--teal {
+  background: var(--geist-teal-200);
+  color: var(--geist-teal-900);
+}
+
 .result {
   margin: 0;
   color: var(--color-success-text);

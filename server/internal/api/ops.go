@@ -32,6 +32,7 @@ func (s *Server) syncOps(w http.ResponseWriter, r *http.Request) {
 		var ruleErr *store.RuleError
 		switch {
 		case errors.As(err, &guard):
+			logAttrs(r, "error_code", "deletion_guard", "ops", len(input.Ops), "deletes", guard.Deletes, "limit", guard.Limit)
 			writeJSON(w, http.StatusConflict, map[string]any{"error": map[string]any{
 				"code":      "deletion_guard",
 				"message":   guard.Error(),
@@ -44,6 +45,16 @@ func (s *Server) syncOps(w http.ResponseWriter, r *http.Request) {
 			s.internalError(w, r, err)
 		}
 		return
+	}
+	counts := map[string]int{}
+	for _, result := range response.Results {
+		counts[result.Status]++
+	}
+	logAttrs(r, "ops", len(input.Ops), "confirm", input.Confirm, "cursor", response.Cursor)
+	for _, status := range []string{model.OpApplied, model.OpMerged, model.OpConflict, model.OpRejected, model.OpGone} {
+		if counts[status] > 0 {
+			logAttrs(r, status, counts[status])
+		}
 	}
 	writeJSON(w, http.StatusOK, response)
 
@@ -101,6 +112,8 @@ func (s *Server) syncStatus(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusBadRequest, "validation_error", "counts are out of range")
 		return
 	}
+	logAttrs(r, "strategy", input.Strategy, "notify_only", input.NotifyOnly,
+		"pending", input.Pending, "ignored", input.Ignored, "needs_review", input.NeedsReview)
 	if err := s.store.ReportDeviceSync(r.Context(), principal.Owner.ID, principal.Device.ID, model.DeviceSync{
 		Strategy:    input.Strategy,
 		NotifyOnly:  input.NotifyOnly,

@@ -12,6 +12,7 @@ const bookmark: Bookmark = {
   title: "MDN: Web Share Target API",
   url: "https://developer.mozilla.org/en-US/docs/Web/Manifest/share_target",
   description: "The share_target member of the web app manifest.",
+  siteName: "Mozilla",
   faviconUrl: "",
   coverUrl: "",
   folderId: "f1",
@@ -20,6 +21,8 @@ const bookmark: Bookmark = {
   createdAt: "2026-11-24T10:00:00Z",
   updatedAt: "2026-11-24T10:00:00Z",
   version: 1,
+  deviceId: "",
+  deviceName: "",
 };
 
 vi.mock("../lib/api", async (original) => ({

@@ -37,6 +37,8 @@ export type Bookmark = {
   id: string;
   title: string;
   url: string;
+  /** Short name of the site from the server ("Exness" for my.exness.com, or the address itself). */
+  siteName: string;
   description: string;
   faviconUrl: string;
   coverUrl: string;
@@ -46,6 +48,9 @@ export type Bookmark = {
   createdAt: string;
   updatedAt: string;
   version: number;
+  /** The paired browser that first saved this bookmark; empty for the dashboard and share target. */
+  deviceId: string;
+  deviceName: string;
 };
 
 export type HistoryEvent = {
@@ -129,6 +134,8 @@ export type CreateBookmarkInput = {
   url: string;
   title?: string;
   folderId?: string;
+  /** Added to the bookmark; a link that is already saved keeps its tags and gains these. */
+  tags?: BookmarkTag[];
 };
 
 export type UpdateBookmarkInput = {
@@ -156,7 +163,19 @@ export type PairingCodeResponse = {
 export type GetBookmarksParams = {
   q?: string;
   folderId?: string;
+  /** Only bookmarks with this tag (compared without case). */
+  tag?: string;
   sort?: string;
+};
+
+/** A tag and how many bookmarks carry it (`GET /api/tags`, most used first). */
+export type TagCount = {
+  name: string;
+  count: number;
+};
+
+export type TagsResponse = {
+  tags: TagCount[];
 };
 
 
@@ -174,3 +193,36 @@ export type DeletedBookmarksResponse = {
   bookmarks: DeletedBookmark[];
   retentionDays: number;
 };
+
+/** One importer the server knows (`POST /api/import/preview`). */
+export type ImportFormat = { id: string; label: string };
+
+export type ImportCounts = {
+  folders: number;
+  total: number;
+  /** Bookmarks the import would add. */
+  new: number;
+  tags: number;
+  /** Reason code to count: `already_in_vault`, `repeated_in_file`, `unsupported_scheme`, ... */
+  skipped: Record<string, number>;
+};
+
+export type ImportPreview = {
+  previewId: string;
+  format: ImportFormat;
+  /** Every format, for the "Format" menu. */
+  formats: ImportFormat[];
+  counts: ImportCounts;
+  samples: Array<{ title: string; url: string; folder: string }>;
+  expiresAt: string;
+};
+
+export type ImportResult = {
+  id: string;
+  rootFolderId: string;
+  folders: number;
+  bookmarks: number;
+  duplicates: number;
+};
+
+export type ImportUndone = { bookmarks: number; folders: number };

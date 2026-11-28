@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { avatar, ephemeralRow, rowBox } from "./EphemeralRow.styles";
+import { letter } from "../SiteAvatar/SiteAvatar.styles";
+import { ephemeralRow, rowBox } from "./EphemeralRow.styles";
 
 const classes = (value: string) => value.split(/\s+/);
 
@@ -13,7 +14,7 @@ describe("ephemeral row styles", () => {
   });
 
   it("draws the host's first letter plainly: the grey disc comes from the list row", () => {
-    const value = classes(avatar());
+    const value = classes(letter());
     expect(value).toContain("font-bold");
     expect(value.join(" ")).not.toMatch(/border|glass/);
   });

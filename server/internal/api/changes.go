@@ -39,6 +39,7 @@ func (s *Server) syncChanges(w http.ResponseWriter, r *http.Request) {
 	page, err := s.store.Changes(r.Context(), principal.Owner.ID, since, limit)
 	if err != nil {
 		if errors.Is(err, store.ErrCursorExpired) {
+			logAttrs(r, "since", since)
 			writeError(w, r, http.StatusGone, "cursor_expired",
 				"This cursor is older than the retained change history. Fetch a new snapshot.")
 			return
@@ -46,6 +47,7 @@ func (s *Server) syncChanges(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, err)
 		return
 	}
+	logAttrs(r, "since", since, "returned", len(page.Changes), "cursor", page.Cursor, "has_more", page.HasMore)
 	writeJSON(w, http.StatusOK, page)
 }
 

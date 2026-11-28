@@ -17,11 +17,20 @@ import {
 import { searchPill } from "../components/ui/SearchPill";
 import { muted, section, sectionDescription, sectionHeader, sectionTitle, stack } from "../components/ui/Section/Section.styles";
 import { PageHeader } from "../components/app/PageHeader";
+import { BrowserChips } from "../components/app/BrowserChips";
 import { SearchScopeChips } from "../components/app/SearchScopeChips";
 import { Badge } from "../components/ui/Badge";
 import { Button, button } from "../components/ui/Button";
 import { EmptyPanel, ErrorState, LoadingRows } from "../components/ui/StateViews";
-import { getBookmarks, getHistory, getTabs } from "../lib/api";
+import { getBookmarks, getDevices, getHistory, getTabs } from "../lib/api";
+import {
+  VAULT_ID,
+  VAULT_NAME,
+  bookmarkBrowser,
+  filterBookmarksByBrowser,
+  filterByBrowser,
+  parseBrowser,
+} from "../lib/browserFilter";
 import { matchesText } from "../lib/ephemeralFilters";
 import { parseScope, scopeIncludes, type SearchScope } from "../lib/searchScope";
 import { InsetList, InsetListRow } from "../components/ui/InsetList";
@@ -63,6 +72,8 @@ export function SearchPage() {
 
   // "What to search" is a phone feature: the chips under the field. The web searches bookmarks and history.
   const scope: SearchScope = mobile ? parseScope(params.get("in")) : "all";
+  // Which browser the results come from: the chips under the scope chips (phone only).
+  const browser = mobile ? parseBrowser(params.get("device")) : "";
 
   const bookmarks = useQuery({
     queryKey: ["bookmarks", "search", query],
@@ -80,28 +91,31 @@ export function SearchPage() {
     enabled: mobile && query.length > 0 && scopeIncludes(scope, "tabs"),
   });
 
-  const tabResults = useMemo(() => {
+  const devices = useQuery({ queryKey: ["devices"], queryFn: getDevices, enabled: mobile });
+
+  // Matches before the browser filter, so the chips keep counting every browser.
+  const tabMatches = useMemo(() => {
     if (!mobile || !scopeIncludes(scope, "tabs") || !query.trim()) return [];
-    return (tabs.data?.tabs ?? []).filter((tab) => matchesText(tab, query)).slice(0, 20);
+    return (tabs.data?.tabs ?? []).filter((tab) => matchesText(tab, query));
   }, [mobile, scope, tabs.data?.tabs, query]);
 
-  const historyResults = useMemo(() => {
+  const historyMatches = useMemo(() => {
     const needle = query.trim().toLowerCase();
     if (!needle || !scopeIncludes(scope, "history")) return [];
-    return (history.data?.events ?? [])
-      .filter(
-        (event) =>
-          event.title.toLowerCase().includes(needle) ||
-          event.url.toLowerCase().includes(needle),
-      )
-      .slice(0, 20);
+    return (history.data?.events ?? []).filter(
+      (event) => event.title.toLowerCase().includes(needle) || event.url.toLowerCase().includes(needle),
+    );
   }, [history.data?.events, query, scope]);
 
+  const tabResults = useMemo(() => filterByBrowser(tabMatches, browser).slice(0, 20), [tabMatches, browser]);
+  const historyResults = useMemo(() => filterByBrowser(historyMatches, browser).slice(0, 20), [historyMatches, browser]);
+
   /** The address for a query, keeping the chosen scope. */
-  function withScope(q: string, chosen: SearchScope = scope): URLSearchParams {
+  function withScope(q: string, chosen: SearchScope = scope, chosenBrowser: string = browser): URLSearchParams {
     const next = new URLSearchParams();
     if (q.trim()) next.set("q", q.trim());
     if (mobile && chosen !== "all") next.set("in", chosen);
+    if (mobile && chosenBrowser) next.set("device", chosenBrowser);
     return next;
   }
 
@@ -129,7 +143,27 @@ export function SearchPage() {
     setParams(withScope(query, next), { replace: true });
   }
 
-  const shownBookmarks = scopeIncludes(scope, "bookmarks") ? (bookmarks.data?.bookmarks ?? []) : [];
+  function chooseBrowser(next: string) {
+    setParams(withScope(query, scope, next), { replace: true });
+  }
+
+  const bookmarkMatches = scopeIncludes(scope, "bookmarks") ? (bookmarks.data?.bookmarks ?? []) : [];
+  const shownBookmarks = filterBookmarksByBrowser(bookmarkMatches, browser);
+
+  // One chip per paired browser, even before you type; with a query each shows how many results it has.
+  const browserChips = useMemo(() => {
+    const counts = new Map<string, number>();
+    const add = (id: string) => counts.set(id, (counts.get(id) ?? 0) + 1);
+    for (const bookmark of bookmarkMatches) add(bookmarkBrowser(bookmark));
+    for (const row of [...historyMatches, ...tabMatches]) add(row.deviceId);
+    const known = (devices.data?.devices ?? []).map((device) => ({
+      id: device.id,
+      name: device.name,
+      count: query ? (counts.get(device.id) ?? 0) : undefined,
+    }));
+    const vault = counts.get(VAULT_ID);
+    return vault ? [...known, { id: VAULT_ID, name: VAULT_NAME, count: vault }] : known;
+  }, [bookmarkMatches, historyMatches, tabMatches, devices.data?.devices, query]);
   const bookmarkCount = shownBookmarks.length;
   const resultCount = bookmarkCount + historyResults.length + tabResults.length;
 
@@ -178,6 +212,7 @@ export function SearchPage() {
             <div className={searchStack()}>
               {searchField}
               <SearchScopeChips value={scope} onChange={chooseScope} />
+              <BrowserChips browsers={browserChips} value={browser} onChange={chooseBrowser} />
             </div>
           }
         />

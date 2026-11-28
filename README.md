@@ -19,7 +19,8 @@ On a phone (≤960px) the installed app has its own layout:
 
 ## What works
 
-- **Curated bookmarks** with folders, tags, search, and share-to-Inbox.
+- **Curated bookmarks** with folders, tags (added when saving, sharing or editing,
+  each tag in its own soft Geist colour), search, and share-to-Inbox.
 - **Android Web Share Target** at `GET /share-target` with URL extraction,
   deduplication, save status, and dashboard redirect.
 - **Safari and iOS fallbacks**: a draggable bookmarklet and a copyable iOS
@@ -40,7 +41,8 @@ On a phone (≤960px) the installed app has its own layout:
   nested folders (deleting one moves its contents to Inbox).
 - **Opt-in tab snapshots** and **opt-in history import**, both read-only in the
   dashboard and excluded from private windows.
-- **Promote to Bookmark** from history and open tabs.
+- **Keep** (the API and spec call it Promote) turns a history item or open tab into a
+  bookmark in Inbox.
 - **Library** in table, list, card or grid (2 to 8 columns) with sorting, search,
   tags, notes, bulk select (via a Select button), and one plain "⋯" menu per bookmark. Deleting always asks
   first. Covers and icons are fetched once by your server and served from it, so
@@ -48,7 +50,7 @@ On a phone (≤960px) the installed app has its own layout:
 - **Phone layout** when installed (≤960px), redesigned 2026-11-24:
   - Pure white or pure black pages. Colour appears only in components, as fills:
     Apple blue for actions, yellow for what needs a look (the Inbox count), green
-    for data moving between browsers and the vault (Synced, Promote), red only for
+    for data moving between browsers and the vault (Synced, Keep), red only for
     delete.
   - Full-capsule controls, no rules and no cards. Spacing and a soft edge blur
     separate things. Stats are a flat row of numbers.
@@ -57,16 +59,26 @@ On a phone (≤960px) the installed app has its own layout:
     menus, alerts, the selection toolbar and toasts.
   - Geist only, with a strong weight and size hierarchy. Folders are glass folder
     icons with a symbol in the middle.
-  - Home is Vault (sync status, stat row, Inbox, folders, "From other
-    browsers"). Library opens on the folder list. Tapping a bookmark opens a
+  - Home is Vault (sync status, stat row, Inbox, tags, folders, "From other
+    browsers"). Tags is a row of chips with their counts, most used first; one opens
+    the bookmarks with that tag. Library opens on the folder list. Tapping a bookmark opens a
     Detail screen with Open, Edit and Delete (Delete asks first). History is
-    grouped by day and Open tabs by browser, each row with a round Promote
-    button. There is no search field on any page: the round Search button next to
+    grouped by day and Open tabs by browser, each row with a round Keep
+    button (a ↘ arrow). A row shows the site's icon when a bookmark on the same host has one cached by
+    your server, otherwise the host's first letter; nothing is fetched for other hosts.
+    A bookmark without a cover image (none found, or the site is not reachable from your
+    server, such as a LAN address) shows the site's name in heavy Geist on a colourful
+    mesh gradient, or its IP address in Geist Mono, so every card is the same size. The
+    colour comes from the name, so a site always looks the same; nothing is fetched.
+    There is no search field on any page: the round Search button next to
     the tab bar opens Search with the keyboard already up, and chips under the field
-    choose what to search (All, Bookmarks, History, Tabs). More holds Devices,
-    Recently deleted, Settings, the theme and Sign out.
-  - Bottom sheets you can drag down to dismiss, swipe a row right to edit (or
-    promote, in History and Tabs) or left to delete (with confirmation), and pull
+    choose what to search (All, Bookmarks, History, Tabs). History, Open tabs, Library
+    and Search also have **browser chips** (All browsers, then one per paired browser with
+    its count; Library adds a Vault chip for bookmarks no browser saved). A bookmark
+    remembers the browser that first saved it (sync, quick save or Keep). More holds Devices,
+    Recently deleted, Settings, the theme and Sign out, each with a plain symbol (they are screens, not folders).
+  - Bottom sheets (same clear glass as the tab bar) you can drag down to dismiss, swipe a row right to edit (or
+    keep, in History and Tabs) or left to delete (with confirmation), and pull
     down to refresh. Every gesture has a button or menu equivalent. Spring
     transitions move only `transform` and `opacity`; reduced motion and reduced
     transparency are honored.
@@ -77,6 +89,26 @@ On a phone (≤960px) the installed app has its own layout:
     their shadow.
   - Desktop (≥961px) is unchanged: Web 1280px screenshots are pixel- and
     style-identical to the baseline from before the redesign.
+- **Import and export** in Settings (web, installed app and the extension's Options):
+  - Import reads a bookmarks file on your server and shows what it found before it writes
+    anything: the format (detected, or chosen by you), new bookmarks, folders, tags, and what is
+    skipped and why (already in your vault, repeated in the file, not an http or https address).
+    Everything lands in a new `Imported <date>` folder with the source's folders inside it, tags,
+    notes and added dates kept, and one **Undo** that moves it to Recently deleted. Covers are not
+    fetched during an import.
+  - Formats: bookmarks HTML (Chrome, Edge, Brave, Firefox, Safari, Linkding, Shiori, Pinboard,
+    Raindrop, Linkwarden), XBEL (Floccus), Firefox backup JSON, the Chrome/Edge/Brave `Bookmarks`
+    file, Linkwarden, Karakeep, Pinboard and Omnivore JSON, Pocket, Raindrop and spreadsheet CSV,
+    a plain list of addresses, and AstralSync's own JSON.
+  - Export downloads everything or one folder as bookmarks HTML, CSV (Raindrop's columns) or
+    AstralSync JSON. History, tabs, covers and deleted bookmarks are not included. Exporting and
+    importing again gives back the same folders, order, tags, notes and dates (CSV loses empty
+    folders; HTML and CSV turn a comma in a tag into a space, and CSV turns a `/` in a folder name
+    into `∕`).
+  - The extension only uploads the file to the vault; sync then brings it into the sync folder.
+  - Most layouts are written from the app's own documentation and hand-written fixtures, not from
+    real exports; see `server/internal/transfer/testdata/README.md`. Chrome's and Firefox's file
+    layouts have no public specification.
 - **Device management**, live/offline heartbeats, and revocation.
 - **Geist design system** with light, dark, and system themes, semantic tokens,
   keyboard-visible focus, reduced-motion support, and a restrained stitched-seam
@@ -109,7 +141,7 @@ Two data planes are kept separate on purpose:
 
 - **Curated**: folders and bookmarks. Durable, tagged, searchable.
 - **Ephemeral**: history events and active tabs. Read-only, time-bounded, never
-  allowed to mutate bookmarks directly. The only bridge is **Promote**.
+  allowed to mutate bookmarks directly. The only bridge is **Keep** (called Promote in the API).
 
 The PWA is a client-side route (`/share-target`) that authenticates with the
 existing cookie, obtains CSRF from `/api/auth/me`, and calls
@@ -164,6 +196,37 @@ docker compose up --build
 The database lives in the `astralsync-data` volume. The container serves the
 PWA and API on port `8080`.
 
+### Logs
+
+The server writes one line per API request to stdout (`docker logs -f <container>`):
+
+```text
+level=INFO msg=request method=POST path=/api/sync/tabs status=200 duration_ms=11 bytes=28 auth=device device=01a2… device_name="Dia on Windows" received=14 stored=14 complete=true request_id=req_4871ed8ec5ca0b10
+level=WARN msg=request method=GET path=/api/sync/changes status=401 … client=10.0.0.5 error_code=unauthorized auth_error="device key unknown or revoked" request_id=req_…
+```
+
+- Level follows the status: 5xx is `ERROR`, 4xx is `WARN`, the rest `INFO`.
+- `auth=device|session` and the device id and name say who called. A failed
+  request adds `client`, `origin`, `error_code`, `error` and, for a 401, why
+  (`device key unknown or revoked`, `session cookie expired or unknown` or `no
+  credentials sent`).
+- Sync endpoints add counts: `sync/ops` the batch size and the result per status
+  (`applied`, `conflict`, …), `sync/changes` the cursor and `returned`, tabs and
+  history what was received and kept, `sync/status` the pending counts.
+- `request_id` is the same value as `error.requestId` in the response body and
+  the `X-Request-ID` header, so an error shown in a browser can be searched in
+  the log.
+- Logs never contain passwords, keys, cookies, pairing codes, URLs, titles or
+  request bodies.
+- `ASTRALSYNC_LOG_LEVEL` is `debug`, `info` (default), `warn` or `error`. Web
+  files (`/assets`, `/icons`, `/sw.js`) and health checks are logged only at
+  `debug`.
+
+```bash
+docker logs astralsync-dev 2>&1 | grep -E "level=(WARN|ERROR)"   # problems only
+docker logs astralsync-dev 2>&1 | grep req_4871ed8ec5ca0b10        # one request
+```
+
 ## Android share target
 
 `web/public/manifest.webmanifest` declares:
@@ -181,7 +244,8 @@ PWA and API on port `8080`.
 3. Share any link and choose **AstralSync**.
 4. `/share-target` extracts the first valid `http(s)` URL from `url` or `text`,
    strips trailing prose punctuation and fragments for dedupe, saves to Inbox,
-   and redirects to the dashboard.
+   and redirects to the dashboard. Touching the Tags field on the saved screen holds
+   the redirect; **Add tags** adds them to the saved link.
 
 If the shared text has no URL, the page offers a manual add dialog. If the
 session expired, the URL stays in the query string and the page links to login
@@ -189,7 +253,7 @@ with a safe `next` path.
 
 ## Safari, iOS, and browsers without Share Target
 
-Settings → **One-click bookmarklet**: drag the stitched link to the bookmarks
+Settings → **One-click bookmarklet**: drag the link to the bookmarks
 bar. It opens `/share-target?url=…&title=…` in a short-lived tab.
 
 Settings → **iOS Shortcut fallback**: build a Shortcut with **URL Encode** and
@@ -208,6 +272,8 @@ bun run build:edge       # .output/edge-mv3 (the Chromium build, for Edge)
 Load the unpacked build, open **Devices** in the dashboard, generate a one-time
 code, then paste it into the extension's Options page.
 
+- **Import** is in Options (the popup's Sync tab links to it): choose a file, check the preview,
+  import, undo. It writes to the vault only, never into the browser.
 - Bookmark sync works inside one folder: the dedicated **AstralSync** folder
   under Other Bookmarks, or another folder you pick in Options → Sync folder.
   The browser's top-level node cannot be picked. Every write is checked against
@@ -238,9 +304,11 @@ code, then paste it into the extension's Options page.
     nothing from the page, and its text never contains an address or a title.
   - Type `as` plus a space in the address bar to search your bookmarks (five
     suggestions; Enter opens one, or the dashboard search).
+  - Tags can be added in the popup, the folder picker and Save all tabs (they go to every
+    tab); the vault's most used tags are offered.
   - The popup has three tabs: **Save** (title, folder, tags, notes, and where the page
     is already saved, plus **Save all tabs** into one new folder), **Recent**
-    (history and open tabs with **Promote**) and **Sync**.
+    (history and open tabs with **Keep**) and **Sync**.
   - Extra permissions: `contextMenus` and `scripting`. Safari has no bookmarks or
     omnibox API and needs macOS and Xcode, so it stays on the bookmarklet and Shortcut.
 - Device keys are stored in `browser.storage.local`; the server stores only a
@@ -256,7 +324,8 @@ original spec contract. Key endpoints:
 | `POST` | `/api/auth/login` | email + password | Exchange for session + CSRF |
 | `GET` | `/api/auth/me` | cookie | Owner and CSRF token |
 | `GET` | `/api/overview` | cookie/device | Counts and recent activity |
-| `GET`/`POST` | `/api/bookmarks` | cookie+CSRF/device | List/search/sort or create |
+| `GET`/`POST` | `/api/bookmarks` | cookie+CSRF/device | List/search/sort/filter by `tag`, or create (with tags) |
+| `GET` | `/api/tags` | cookie/device | Tags with bookmark counts |
 | `GET`/`PATCH`/`DELETE` | `/api/bookmarks/{id}` | cookie+CSRF/device | Read, edit title/notes/folder/tags, delete |
 | `POST` | `/api/bookmarks/bulk-delete` | cookie+CSRF/device | Delete up to 200 |
 | `POST` | `/api/bookmarks/{id}/fetch-metadata` | cookie+CSRF/device | Refresh cover, icon, description |
@@ -267,9 +336,13 @@ original spec contract. Key endpoints:
 | `GET` | `/api/bookmarks/deleted` | cookie/device | Recently deleted (90 days) |
 | `POST` | `/api/bookmarks/{id}/restore` | cookie+CSRF/device | Restore a deleted bookmark |
 | `GET` | `/api/history` | cookie/device | Read-only timeline |
-| `POST` | `/api/history/{id}/promote` | cookie+CSRF/device | Promote to Inbox |
+| `POST` | `/api/history/{id}/promote` | cookie+CSRF/device | Keep in Inbox |
 | `GET` | `/api/tabs` | cookie/device | Read-only open tabs |
-| `POST` | `/api/tabs/{id}/promote` | cookie+CSRF/device | Promote to Inbox |
+| `POST` | `/api/tabs/{id}/promote` | cookie+CSRF/device | Keep in Inbox |
+| `POST` | `/api/import/preview` | cookie+CSRF/device | The file is the body (`?format=`, `?parentId=`). Detects the format and returns counts; writes nothing |
+| `POST` | `/api/import` | cookie+CSRF/device | Apply a preview (`{previewId}`); one transaction |
+| `DELETE` | `/api/import/{id}` | cookie+CSRF/device | Undo an import (to Recently deleted) |
+| `GET` | `/api/export` | cookie/device | `?format=netscape-html\|csv\|astralsync-json`, `?folderId=` |
 | `GET` | `/api/devices` | cookie | Paired devices |
 | `POST` | `/api/devices/pairing-code` | cookie+CSRF | One-time code |
 | `POST` | `/api/devices/pair` | code | Create device + API key |
@@ -292,6 +365,10 @@ original spec contract. Key endpoints:
   keep that file private.
 - Owner login exchanges email and password for a 7-day HttpOnly, SameSite=Lax
   session cookie. Mutations also require `X-CSRF-Token`.
+- Import files are read by your server only: at most `ASTRALSYNC_IMPORT_MAX_MB` (10) and 100,000
+  bookmarks, only http(s) addresses, XML entities are never expanded, and the log records the
+  format and counts, never an address, title, note or file name. Exported CSV cells that start
+  with `=`, `+`, `-` or `@` are prefixed with `'` so a spreadsheet does not run them.
 - Failed sign-ins are rate limited: 5 per client address or 20 per email in 15
   minutes, then `429`. Set `ASTRALSYNC_TRUST_PROXY=true` behind a reverse proxy so
   the limit applies per visitor.
@@ -331,14 +408,25 @@ make typecheck
 make build
 ```
 
-Verified in this repository (2026-11-24, after the phone redesign):
+Verified in this repository (2026-11-28, after import and export): `go vet` and `go test` (195
+top-level tests), web 514/514, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
+and Edge builds. Import and export were also run in real Chromium:
+`scripts/e2e-import-export.mjs` (41 checks, web at 1280px and the installed layout at 390px: refused
+file, preview, import, undo, nothing-new, three downloads, no overflow, no console errors) and
+`scripts/e2e-extension-import.mjs` (15 checks with the real MV3 extension: unpaired state, refused
+file, preview, import, tags, undo, popup link). Run both on a throwaway vault.
 
-- `go vet ./...` and `go test ./...` — 132 tests, including folder rules,
+The checks below were last run on 2026-11-24, after the phone redesign:
+
+- `go vet ./...` and `go test ./...` — 135 tests (plus the site name from the public
+  suffix list, 2026-11-25), including folder rules,
   tombstones and the change feed, cursor expiry after a purge, idempotent sync
   batches, edit-beats-delete conflicts, the deletion guard, the URL
-  re-normalization migration, pairing throttling, and removal of cached images
+  re-normalization migration, pairing throttling, the request log (status, reason, device, no key), and removal of cached images
   on every delete path.
-- `bun run test` in `web` — 409/409 (includes the scroll-edge opacity mapping, the theme-color selection, the phone palette contrast budget, the shape rules, the tab-bar scroll logic, day grouping and the Detail screen).
+- `bun run test` in `web` — 459/459 (2026-11-25, with the cover placeholder: site name, palette
+  hash, every palette stop at 3:1 or more against its text, the fit to width, and the swap
+  when a cover fails to load). Before that, 429/429 (includes the browser filter and chips,  the scroll-edge opacity mapping, the theme-color selection, the phone palette contrast budget, the shape rules, the tab-bar scroll logic, day grouping and the Detail screen).
 - `bun run test` in `extension` — 225/225 (2026-11-24), including a seeded simulation of two
   browsers and the dashboard editing at random (80 seeds × 8 rounds, with and
   without deletions, by default;
@@ -354,7 +442,7 @@ Verified in this repository (2026-11-24, after the phone redesign):
     to the popup and tooltip), the right-click menu built from a 160+ folder vault
     (no browser errors), saving a page and a link into nested folders, the picker window
     (search, keyboard, new folder rules), the popup's quick save, already-saved and
-    update, the omnibox suggestions and Enter, save all tabs, and Promote.
+    update, the omnibox suggestions and Enter, save all tabs, and Keep.
   - `scripts/e2e-extension-sync.mjs` — 61 checks with two Chrome profiles and the
     real MV3 service worker: nested folders, moves and order both ways,
     deletions and restore, edit beats delete, the failsafe with Apply once and
@@ -365,6 +453,9 @@ Verified in this repository (2026-11-24, after the phone redesign):
   - `scripts/e2e-deleted.mjs` — 8 checks (Recently deleted and restore).
   - `scripts/e2e-gestures.mjs` — 16 checks (sheet drag and flick, swipe to
     delete asks first, sliding pills, press, reduced motion; read-only).
+  - `scripts/e2e-browser-chips.mjs` — 17 checks at 390px (browser chips on History, Open
+    tabs, Library and Search with two paired browsers, and the sheet glass against the tab
+    bar; run it on a throwaway vault, it pairs and fills two fake browsers).
   - `scripts/e2e-grid-columns.mjs` — 25 checks (2 to 8 columns at 1280px; 390px
     has no slider), `scripts/e2e-morph-corners.mjs` — 14 checks and
     `scripts/e2e-settings-sections.mjs` — 18 checks.
@@ -409,6 +500,9 @@ was copied:
   sync approach.
 - [Shiori](https://github.com/go-shiori/shiori) (MIT) for how cover images are
   chosen and built.
+- [Karakeep](https://github.com/karakeep-app/karakeep) (AGPL-3.0): its importers show the file
+  layouts of Pocket, Linkwarden, Omnivore and its own export. We read them to learn the layouts and
+  wrote our own parsers; no code was copied.
 - Faved and DesignBookmark Motion for a few interface patterns.
 - [liquid-glass](https://github.com/archisvaze/liquid-glass) by archisvaze (MIT) for the
   refraction of the phone's glass bars: the Snell's-law displacement map over a squircle

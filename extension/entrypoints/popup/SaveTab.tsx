@@ -6,6 +6,7 @@ import { buildTree, flatten, pathOf, type VaultFolder } from "../../src/lib/fold
 import { editBookmark, findSaved, parseTags, saveWithDetails, type SavedBookmark } from "../../src/lib/saved";
 import { isSyncableUrl } from "../../src/lib/sync/url";
 import { isPaired } from "../../src/lib/vault";
+import { TagsField } from "../../src/ui/TagsField";
 
 type Page = { url: string; title: string };
 type Outcome = { ok: boolean; text: string } | null;
@@ -147,17 +148,7 @@ export function SaveTab({ onOpenOptions, onSaveAll }: { onOpenOptions: () => voi
         </select>
       </div>
 
-      <div className="field">
-        <label htmlFor="save-tags">Tags</label>
-        <input
-          id="save-tags"
-          className="input"
-          value={tags}
-          placeholder="reading, go"
-          disabled={!saveable}
-          onChange={(event) => setTags(event.target.value)}
-        />
-      </div>
+      <TagsField id="save-tags" value={tags} onChange={setTags} disabled={!saveable} />
 
       <div className="field">
         <label htmlFor="save-notes">Notes</label>

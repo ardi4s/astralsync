@@ -14,6 +14,8 @@ import { parsePickerQuery, type LinkPickerArgs } from "../../src/lib/picker";
 import { saveLink } from "../../src/lib/save";
 import { showResult } from "../../src/lib/toast/show";
 import { SaveAllPanel } from "../../src/ui/SaveAllPanel";
+import { TagsField } from "../../src/ui/TagsField";
+import { parseTags } from "../../src/lib/saved";
 
 function hostOf(url: string): string {
   try {
@@ -57,6 +59,7 @@ function FolderPicker({ args }: { args: LinkPickerArgs }) {
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [tags, setTags] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const treeRef = useRef<HTMLUListElement>(null);
@@ -133,7 +136,7 @@ function FolderPicker({ args }: { args: LinkPickerArgs }) {
   }
 
   async function deliver(folderId: string | undefined) {
-    const result = await saveLink({ url: args.url, title: args.title, folderId });
+    const result = await saveLink({ url: args.url, title: args.title, folderId, tags: parseTags(tags) });
     if (result.status === "failed") {
       setError(result.message);
       return false;
@@ -307,6 +310,8 @@ function FolderPicker({ args }: { args: LinkPickerArgs }) {
           );
         })}
       </ul>
+
+      <TagsField id="picker-tags" value={tags} onChange={setTags} disabled={busy} />
 
       {creating ? (
         <form

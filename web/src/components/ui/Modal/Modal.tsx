@@ -282,7 +282,7 @@ export function Modal({
     >
       <motion.div
         ref={backdropRef}
-        className={dialogBackdrop()}
+        className={dialogBackdrop({ alert })}
         aria-hidden="true"
         style={{ opacity: backdropOpacity }}
       />

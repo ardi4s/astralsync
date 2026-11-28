@@ -21,6 +21,7 @@ import {
 } from "../src/lib/omnibox";
 import { openPicker } from "../src/lib/picker";
 import { describeTabs, saveTabs } from "../src/lib/saveTabs";
+import { parseTags } from "../src/lib/saved";
 import { showPayload } from "../src/lib/toast/show";
 import { isPaired } from "../src/lib/vault";
 import { getConfig, saveStatus, type SyncStatus } from "../src/lib/config";
@@ -324,10 +325,11 @@ export default defineBackground(() => {
       return true;
     }
     if (type === "save-all-tabs") {
-      const { name, windowId, toast } = message as { name?: string; windowId?: number; toast?: boolean };
+      const { name, windowId, toast, tags } = message as { name?: string; windowId?: number; toast?: boolean; tags?: unknown };
       void (async () => {
         const tabs = await browser.tabs.query(windowId === undefined ? { currentWindow: true } : { windowId });
-        const outcome = await saveTabs(String(name ?? ""), tabs);
+        const tagList = Array.isArray(tags) ? parseTags(tags.filter((tag) => typeof tag === "string").join(",")) : [];
+        const outcome = await saveTabs(String(name ?? ""), tabs, {}, tagList);
         // A failure is already written in the window that asked; only a success needs a toast.
         if (toast && outcome.ok) {
           const target = tabs.find((candidate) => candidate.active);

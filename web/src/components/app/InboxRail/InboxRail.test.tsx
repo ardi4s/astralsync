@@ -13,6 +13,7 @@ const bookmark = (over: Partial<Bookmark>): Bookmark => ({
   title: "MDN: Web Share Target API",
   url: "https://developer.mozilla.org/en-US/docs/Web/Manifest/share_target",
   description: "",
+  siteName: "Mozilla",
   faviconUrl: "",
   coverUrl: "",
   folderId: "inbox",
@@ -21,6 +22,8 @@ const bookmark = (over: Partial<Bookmark>): Bookmark => ({
   createdAt: "2026-11-24T10:00:00Z",
   updatedAt: "2026-11-24T10:00:00Z",
   version: 1,
+  deviceId: "",
+  deviceName: "",
   ...over,
 });
 

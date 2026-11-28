@@ -72,6 +72,15 @@ describe("saveTabs", () => {
     expect(outcome).toMatchObject({ ok: true, saved: 10, existing: 0, failed: 0, skipped: 1, folderName: "My tabs" });
   });
 
+  it("puts the given tags on every tab, and none when there are none", async () => {
+    const v = vault();
+    await saveTabs("n", tabs.slice(0, 3), { config, fetchImpl: v.fetchImpl }, ["research", "q4"]);
+    expect(v.posted.every((p) => JSON.stringify(p.tags) === JSON.stringify([{ name: "research", source: "manual" }, { name: "q4", source: "manual" }]))).toBe(true);
+    const w = vault();
+    await saveTabs("n", tabs.slice(0, 2), { config, fetchImpl: w.fetchImpl });
+    expect(w.posted.every((p) => p.tags === undefined)).toBe(true);
+  });
+
   it("counts tabs the vault already had", async () => {
     const v = vault({ existing: new Set(["https://t1.example/", "https://t2.example/"]) });
     const outcome = await saveTabs("n", tabs, { config, fetchImpl: v.fetchImpl });

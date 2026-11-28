@@ -44,3 +44,6 @@ export const url = cva([
 export const actions = cva("mt-6 flex flex-wrap gap-2");
 
 export const footnote = cva("mt-4 text-[12px]/[16px] text-text-muted");
+
+/** Tags for the saved link: added after the save, so the share stays one tap. */
+export const tagForm = cva("mt-6 grid gap-3");

@@ -361,6 +361,12 @@ export function Popup() {
                 Pull once
               </button>
             </div>
+            <p className="muted">
+              <button className="link" type="button" onClick={openOptions}>
+                Import a bookmarks file
+              </button>{" "}
+              from another browser or app. It opens Options, because a popup closes when the file chooser opens.
+            </p>
           </div>
         ) : null}
       </div>

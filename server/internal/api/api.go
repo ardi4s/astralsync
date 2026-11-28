@@ -10,6 +10,7 @@ import (
 	"log/slog"
 	"net/http"
 	neturl "net/url"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"sync"
@@ -58,6 +59,7 @@ type Server struct {
 	media      *media.Store
 	pause      time.Duration
 	handler    http.Handler
+	previews   *importPreviews
 
 	// background tracks the enrichBookmark goroutines that requests start, so
 	// a caller (the tests) can wait for them before closing the store or
@@ -93,6 +95,7 @@ func NewServer(cfg config.Config, st *store.Store, manager *auth.Manager, logger
 	server := &Server{
 		cfg: cfg, store: st, auth: manager, logger: logger, web: web,
 		fetch: opts.Fetch, fetchImage: opts.FetchImage, media: opts.Media, pause: opts.BackfillPause,
+		previews: newImportPreviews(),
 	}
 
 	root := http.NewServeMux()
@@ -122,6 +125,7 @@ func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("GET "+prefix+"/bookmarks", s.listBookmarks)
 	mux.HandleFunc("POST "+prefix+"/bookmarks", s.createBookmark)
 	mux.HandleFunc("POST "+prefix+"/bookmarks/bulk-delete", s.bulkDeleteBookmarks)
+	mux.HandleFunc("GET "+prefix+"/tags", s.listTags)
 	mux.HandleFunc("GET "+prefix+"/bookmarks/deleted", s.listDeletedBookmarks)
 	mux.HandleFunc("POST "+prefix+"/bookmarks/{id}/restore", s.restoreBookmark)
 	mux.HandleFunc("GET "+prefix+"/bookmarks/{id}", s.getBookmark)
@@ -138,6 +142,11 @@ func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("POST "+prefix+"/history/{id}/promote", s.promoteHistory)
 	mux.HandleFunc("GET "+prefix+"/tabs", s.listTabs)
 	mux.HandleFunc("POST "+prefix+"/tabs/{id}/promote", s.promoteTab)
+
+	mux.HandleFunc("POST "+prefix+"/import/preview", s.previewImport)
+	mux.HandleFunc("POST "+prefix+"/import", s.applyImport)
+	mux.HandleFunc("DELETE "+prefix+"/import/{id}", s.undoImport)
+	mux.HandleFunc("GET "+prefix+"/export", s.exportBookmarks)
 
 	mux.HandleFunc("GET "+prefix+"/devices", s.listDevices)
 	mux.HandleFunc("POST "+prefix+"/devices/pairing-code", s.createPairingCode)
@@ -180,6 +189,9 @@ type bookmarkInput struct {
 	URL      string `json:"url"`
 	Title    string `json:"title"`
 	FolderID string `json:"folderId"`
+	// Tags are added to the bookmark; a link that is already saved keeps its
+	// tags and gains these.
+	Tags []model.Tag `json:"tags"`
 }
 
 type bookmarkUpdateInput struct {
@@ -344,6 +356,7 @@ func (s *Server) listBookmarks(w http.ResponseWriter, r *http.Request) {
 		principal.Owner.ID,
 		r.URL.Query().Get("q"),
 		r.URL.Query().Get("folder"),
+		r.URL.Query().Get("tag"),
 		sort,
 	)
 	if err != nil {
@@ -389,10 +402,18 @@ func (s *Server) createBookmark(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusBadRequest, "validation_error", "title is too long")
 		return
 	}
+	if !validTags(w, r, input.Tags) {
+		return
+	}
 
-	bookmark, created, err := s.store.CreateBookmark(
+	sourceDevice := ""
+	if principal.Device != nil {
+		sourceDevice = principal.Device.ID
+	}
+	bookmark, created, err := s.store.CreateBookmarkFrom(
 		r.Context(),
 		principal.Owner.ID,
+		sourceDevice,
 		strings.TrimSpace(input.FolderID),
 		input.Title,
 		rawURL,
@@ -406,6 +427,15 @@ func (s *Server) createBookmark(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, err)
 		return
 	}
+	if len(input.Tags) > 0 {
+		tagged, err := s.store.AddTags(r.Context(), principal.Owner.ID, bookmark.ID, input.Tags)
+		if err != nil {
+			s.internalError(w, r, err)
+			return
+		}
+		bookmark = tagged
+		logAttrs(r, "tags", len(input.Tags))
+	}
 
 	status := http.StatusOK
 	if created {
@@ -417,6 +447,40 @@ func (s *Server) createBookmark(w http.ResponseWriter, r *http.Request) {
 	if created {
 		s.enrichInBackground(bookmark.ID, principal.Owner.ID, rawURL)
 	}
+}
+
+// maxTags and maxTagLength bound the tags of one bookmark.
+const (
+	maxTags      = 50
+	maxTagLength = 64
+)
+
+func validTags(w http.ResponseWriter, r *http.Request, tags []model.Tag) bool {
+	if len(tags) > maxTags {
+		writeError(w, r, http.StatusBadRequest, "validation_error", "too many tags")
+		return false
+	}
+	for _, tag := range tags {
+		if len(strings.TrimSpace(tag.Name)) > maxTagLength {
+			writeError(w, r, http.StatusBadRequest, "validation_error", "tag is too long")
+			return false
+		}
+	}
+	return true
+}
+
+func (s *Server) listTags(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.principal(w, r)
+	if !ok {
+		return
+	}
+	tags, err := s.store.TagCounts(r.Context(), principal.Owner.ID)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	logAttrs(r, "returned", len(tags))
+	writeJSON(w, http.StatusOK, map[string]any{"tags": tags})
 }
 
 func (s *Server) getBookmark(w http.ResponseWriter, r *http.Request) {
@@ -459,8 +523,7 @@ func (s *Server) updateBookmark(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusBadRequest, "validation_error", "description is too long")
 		return
 	}
-	if len(input.Tags) > 50 {
-		writeError(w, r, http.StatusBadRequest, "validation_error", "too many tags")
+	if !validTags(w, r, input.Tags) {
 		return
 	}
 
@@ -785,8 +848,8 @@ func (s *Server) promoteHistory(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusUnprocessableEntity, "unprocessable", "This event has no promotable URL.")
 		return
 	}
-	bookmark, created, err := s.store.CreateBookmark(
-		r.Context(), principal.Owner.ID, "", event.Title, event.URL, model.NormalizeURL(event.URL),
+	bookmark, created, err := s.store.CreateBookmarkFrom(
+		r.Context(), principal.Owner.ID, event.DeviceID, "", event.Title, event.URL, model.NormalizeURL(event.URL),
 	)
 	if err != nil {
 		s.internalError(w, r, err)
@@ -830,8 +893,8 @@ func (s *Server) promoteTab(w http.ResponseWriter, r *http.Request) {
 		writeError(w, r, http.StatusUnprocessableEntity, "unprocessable", "This tab has no promotable URL.")
 		return
 	}
-	bookmark, created, err := s.store.CreateBookmark(
-		r.Context(), principal.Owner.ID, "", tab.Title, tab.URL, model.NormalizeURL(tab.URL),
+	bookmark, created, err := s.store.CreateBookmarkFrom(
+		r.Context(), principal.Owner.ID, tab.DeviceID, "", tab.Title, tab.URL, model.NormalizeURL(tab.URL),
 	)
 	if err != nil {
 		s.internalError(w, r, err)
@@ -910,6 +973,8 @@ func (s *Server) pairDevice(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.auth.PairLimiter.Reset(client)
+	logAttrs(r, "paired_device", result.Device.ID, "device_name", result.Device.Name,
+		"browser", result.Device.Browser, "platform", result.Device.Platform)
 	writeJSON(w, http.StatusCreated, result)
 }
 
@@ -996,6 +1061,7 @@ func (s *Server) syncHistory(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, err)
 		return
 	}
+	logAttrs(r, "received", len(input.Events), "accepted", accepted, "skipped", len(input.Events)-len(events))
 	writeJSON(w, http.StatusOK, map[string]any{
 		"received": len(input.Events),
 		"accepted": accepted,
@@ -1040,6 +1106,7 @@ func (s *Server) syncTabs(w http.ResponseWriter, r *http.Request) {
 		s.internalError(w, r, err)
 		return
 	}
+	logAttrs(r, "received", len(input.Tabs), "stored", count, "complete", complete)
 	writeJSON(w, http.StatusOK, map[string]any{
 		"tabs":     count,
 		"complete": complete,
@@ -1061,8 +1128,14 @@ func (s *Server) requireDevice(w http.ResponseWriter, r *http.Request) (auth.Pri
 func (s *Server) principal(w http.ResponseWriter, r *http.Request) (auth.Principal, bool) {
 	principal, err := s.auth.Authenticate(r)
 	if err != nil {
+		if info := infoFrom(r); info != nil {
+			info.authErr = authFailure(r)
+		}
 		writeError(w, r, http.StatusUnauthorized, "unauthorized", "Sign in to continue.")
 		return auth.Principal{}, false
+	}
+	if info := infoFrom(r); info != nil {
+		info.setPrincipal(principal)
 	}
 	return principal, true
 }
@@ -1099,27 +1172,61 @@ func (s *Server) notFound(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) internalError(w http.ResponseWriter, r *http.Request, err error) {
-	s.logger.Error("request failed", "method", r.Method, "path", r.URL.Path, "error", err)
+	s.logger.Error("request failed", "method", r.Method, "path", r.URL.Path, "request_id", requestID(r), "error", err)
 	writeError(w, r, http.StatusInternalServerError, "internal_error", "Something went wrong.")
 }
 
 func (s *Server) middleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		requestID := requestID(r)
-		w.Header().Set("X-Request-ID", requestID)
+		id := requestID(r)
+		// Pin the id on the request so error bodies and the log line agree.
+		r.Header.Set("X-Request-ID", id)
+		w.Header().Set("X-Request-ID", id)
+		r, info := withReqInfo(r)
+		sw := &statusWriter{ResponseWriter: w}
+		w = sw
 
 		defer func() {
 			if recovered := recover(); recovered != nil {
-				s.logger.Error("panic", "path", r.URL.Path, "panic", recovered)
-				writeError(w, r, http.StatusInternalServerError, "internal_error", "Something went wrong.")
+				s.logger.Error("panic", "method", r.Method, "path", r.URL.Path,
+					"request_id", id, "panic", recovered, "stack", string(debug.Stack()))
+				if sw.status == 0 {
+					writeError(w, r, http.StatusInternalServerError, "internal_error", "Something went wrong.")
+				}
 			}
-			s.logger.Info("request",
+			status := sw.status
+			if status == 0 {
+				status = http.StatusOK
+			}
+			attrs := []any{
 				"method", r.Method,
 				"path", r.URL.Path,
+				"status", status,
 				"duration_ms", time.Since(start).Milliseconds(),
-				"request_id", requestID,
-			)
+				"bytes", sw.bytes,
+			}
+			if info.actor != "" {
+				attrs = append(attrs, "auth", info.actor)
+			}
+			if info.device != "" {
+				attrs = append(attrs, "device", info.device, "device_name", info.name)
+			}
+			if status >= 400 {
+				attrs = append(attrs, "client", auth.ClientAddress(r, s.cfg.TrustProxy))
+				if origin := r.Header.Get("Origin"); origin != "" {
+					attrs = append(attrs, "origin", origin)
+				}
+				if info.authErr != "" {
+					attrs = append(attrs, "auth_error", info.authErr)
+				}
+				if info.errCode != "" {
+					attrs = append(attrs, "error_code", info.errCode, "error", info.errMsg)
+				}
+			}
+			attrs = append(attrs, info.attrs...)
+			attrs = append(attrs, "request_id", id)
+			s.logger.Log(r.Context(), requestLevel(status, r.URL.Path), "request", attrs...)
 		}()
 
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -1193,6 +1300,9 @@ func writeJSON(w http.ResponseWriter, status int, value any) {
 }
 
 func writeError(w http.ResponseWriter, r *http.Request, status int, code, message string) {
+	if info := infoFrom(r); info != nil {
+		info.errCode, info.errMsg = code, message
+	}
 	writeJSON(w, status, errorEnvelope{
 		Error: errorBody{
 			Code:      code,

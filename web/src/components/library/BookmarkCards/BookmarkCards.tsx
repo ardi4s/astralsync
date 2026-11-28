@@ -13,7 +13,7 @@ import { actions, body, card, cards, description, domain, footer, header, title 
 
 type Props = {
   bookmarks: Bookmark[];
-  /** The phone shell (≤960px): glass cards, no empty cover area. */
+  /** The phone shell (≤960px): glass cards, a cover area on every card. */
   mobile: boolean;
   selectMode: boolean;
   selected: ReadonlySet<string>;
@@ -53,8 +53,9 @@ export function BookmarkCards({ bookmarks, mobile, selectMode, selected, onToggl
               detailTo={mobile ? `/bookmarks/${encodeURIComponent(bookmark.id)}` : undefined}
               shape="card"
               vt={morphName("bmc", bookmark.id)}
+              siteName={bookmark.siteName}
             />
-            <div className={body({ bare: mobile && !bookmark.coverUrl, selecting: selectMode })}>
+            <div className={body()}>
               <div className={header()}>
                 <Favicon url={bookmark.faviconUrl} size={14} vt={morphName("bmi", bookmark.id)} />
                 <span className={domain()} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">

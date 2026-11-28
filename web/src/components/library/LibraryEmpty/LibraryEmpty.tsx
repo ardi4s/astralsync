@@ -18,11 +18,11 @@ export function LibraryEmpty({ filtered, onAdd }: { filtered: boolean; onAdd: ()
         <span className={emptyIcon()} aria-hidden="true">
           <Bookmark size={18} />
         </span>
-        <h2 className={emptyTitle()}>{filtered ? "No matching bookmarks" : "Nothing stitched here yet"}</h2>
+        <h2 className={emptyTitle()}>{filtered ? "No matching bookmarks" : "No bookmarks yet"}</h2>
         <p className={emptyDescription()}>
           {filtered
-            ? "Try a broader search or switch folders."
-            : "Add a link manually, or share a page from Android to land in Inbox."}
+            ? "No bookmark matches the current search, folder or filters. Clear them to see everything."
+            : "Add a link here, share a page from Android, or pair a browser to sync its bookmarks. New links go to Inbox."}
         </p>
         <div className={emptyActions()}>
           <Button variant="primary" onClick={onAdd}>

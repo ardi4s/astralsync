@@ -7,6 +7,8 @@ export type SaveInput = {
   title?: string;
   /** Vault folder ID. Empty or missing means Inbox. */
   folderId?: string;
+  /** Tag names (already in the vault's form, see `parseTags`). A link that is already saved gains them. */
+  tags?: string[];
 };
 
 /**
@@ -15,12 +17,20 @@ export type SaveInput = {
  * data for the caller, not part of the message.
  */
 export type SaveResult =
-  | { status: "saved" | "exists"; message: string; title: string; folderName: string; bookmarkId: string }
+  | {
+      status: "saved" | "exists";
+      message: string;
+      title: string;
+      folderName: string;
+      bookmarkId: string;
+      /** The bookmark's tags after the save (the vault keeps old ones and adds new ones). */
+      tags?: string[];
+    }
   | { status: "failed"; code: FailCode; message: string };
 
 type BookmarkReply = {
   created: boolean;
-  bookmark: { id: string; title: string; folderName: string };
+  bookmark: { id: string; title: string; folderName: string; tags?: Array<{ name: string }> };
 };
 
 export type SaveDeps = {
@@ -47,6 +57,7 @@ export async function saveLink(input: SaveInput, deps: SaveDeps = {}): Promise<S
           url,
           title: input.title?.trim() || undefined,
           folderId: input.folderId || undefined,
+          tags: input.tags?.length ? input.tags.map((name) => ({ name, source: "manual" })) : undefined,
         }),
       },
       deps.fetchImpl,
@@ -58,6 +69,7 @@ export async function saveLink(input: SaveInput, deps: SaveDeps = {}): Promise<S
       title: bookmark.title,
       folderName: bookmark.folderName,
       bookmarkId: bookmark.id,
+      tags: bookmark.tags?.map((tag) => tag.name) ?? [],
     };
   } catch (error) {
     return failed(codeOf(error));

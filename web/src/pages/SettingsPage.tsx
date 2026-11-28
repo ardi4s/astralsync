@@ -1,12 +1,14 @@
 import {
   Bookmark,
   Clipboard,
+  Download,
   LogOut,
   Monitor,
   Moon,
   Share2,
   Smartphone,
   Sun,
+  Upload,
 } from "lucide-react";
 import { useCallback, type ReactNode } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
@@ -28,6 +30,7 @@ import {
 } from "../components/settings/SettingsSection";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useAuth, useTheme, type Theme } from "../lib/auth";
+import { ExportPanel, ImportPanel } from "../components/settings/ImportExport";
 import { InstallControl } from "../components/app/InstallControl";
 import { segmentRow, settings, toolbar } from "./SettingsPage.styles";
 
@@ -41,9 +44,15 @@ const SECTIONS = {
   share: { title: "Share from Android", icon: Share2 },
   bookmarklet: { title: "Bookmarklet", icon: Bookmark },
   shortcut: { title: "iOS Shortcut", icon: Smartphone },
+  import: { title: "Import bookmarks", icon: Upload },
+  export: { title: "Export bookmarks", icon: Download },
 } as const;
 
 type SectionId = keyof typeof SECTIONS;
+
+/** The phone's two groups of sub pages. */
+const SAVE_SECTIONS: SectionId[] = ["share", "bookmarklet", "shortcut"];
+const DATA_SECTIONS: SectionId[] = ["import", "export"];
 
 function isSection(value: string | undefined): value is SectionId {
   return value !== undefined && Object.prototype.hasOwnProperty.call(SECTIONS, value);
@@ -136,7 +145,7 @@ export function SettingsPage() {
 
       <Steps framed>
         <li>
-          Make the bookmarks bar visible, then <strong>drag the stitched link</strong> onto it.
+          Make the bookmarks bar visible, then <strong>drag the link above</strong> onto it.
         </li>
         <li>
           On any page, click the bookmarklet. A short-lived tab opens the AstralSync share view.
@@ -198,10 +207,34 @@ export function SettingsPage() {
     </SettingsSection>
   );
 
+  const importSection = (
+    <SettingsSection
+      id="import"
+      title="Import bookmarks"
+      description="Bring in bookmarks from another browser or app: browser bookmark files (HTML), Floccus (XBEL), Firefox and Chrome files, Linkwarden, Karakeep, Pinboard, Omnivore, Pocket, Raindrop, a CSV or a list of addresses. The file is read by your server and nothing is sent anywhere else."
+      hideTitle={isMobile}
+    >
+      <ImportPanel />
+    </SettingsSection>
+  );
+
+  const exportSection = (
+    <SettingsSection
+      id="export"
+      title="Export bookmarks"
+      description="Download your folders, bookmarks, tags and notes. Bookmarks HTML opens in any browser; AstralSync JSON restores a vault exactly."
+      hideTitle={isMobile}
+    >
+      <ExportPanel />
+    </SettingsSection>
+  );
+
   const sectionContent: Record<SectionId, ReactNode> = {
     share: androidSection,
     bookmarklet: bookmarkletSection,
     shortcut: iosSection,
+    import: importSection,
+    export: exportSection,
   };
 
   if (isMobile) {
@@ -238,7 +271,21 @@ export function SettingsPage() {
           </InsetList>
 
           <InsetList header="Save links from other apps">
-            {(Object.keys(SECTIONS) as SectionId[]).map((id) => {
+            {SAVE_SECTIONS.map((id) => {
+              const Icon = SECTIONS[id].icon;
+              return (
+                <InsetListRow
+                  key={id}
+                  to={`/settings/${id}`}
+                  leading={<Icon size={18} aria-hidden="true" />}
+                  title={SECTIONS[id].title}
+                />
+              );
+            })}
+          </InsetList>
+
+          <InsetList header="Your bookmarks">
+            {DATA_SECTIONS.map((id) => {
               const Icon = SECTIONS[id].icon;
               return (
                 <InsetListRow
@@ -304,6 +351,10 @@ export function SettingsPage() {
         {bookmarkletSection}
 
         {iosSection}
+
+        {importSection}
+
+        {exportSection}
 
         <SettingsSection
           id="session"

@@ -94,7 +94,7 @@ session.
    suggestion to open it; Enter on plain words opens the dashboard search.
 4. Popup → **Save all tabs**: it counts the web tabs, asks for a folder name and
    saves them into one new folder.
-5. Popup → **Recent** lists history and open tabs from the vault. **Promote** makes a
+5. Popup → **Recent** lists history and open tabs from the vault. **Keep** makes a
    bookmark in Inbox; nothing else is writable there.
 
 If a page cannot be scripted (the browser's own pages, extension stores, PDFs), the
@@ -119,13 +119,21 @@ words appear in the popup instead, or in the toolbar tooltip as a last resort.
 If demonstrating tabs/history, enable them in Options first. They are opt-in and
 private windows are excluded.
 
-### 7. Promote (20s)
+### 6c. Import and export (30s)
 
-- **History** → pick a row → **Promote**. Toast: “Promoted to Inbox.”
-- **Open tabs** → pick a tab → **Promote**. Toast: “Tab promoted to Inbox.”
+Settings → **Import bookmarks**. Choose a bookmarks file (for example Chrome's exported HTML). The
+preview names the detected format and shows how many bookmarks are new, which are skipped and why;
+nothing is written yet. Press **Import**: everything lands in a new `Imported <date>` folder. Press
+**Undo this import** to move it to Recently deleted. Then Settings → **Export bookmarks** and download
+HTML, CSV or JSON. The extension's Options page has the same Import section.
+
+### 7. Keep (20s)
+
+- **History** → pick a row → **Keep**. Toast: “Kept in Inbox.”
+- **Open tabs** → pick a tab → **Keep**. Toast: “Tab kept in Inbox.”
 - Open **Bookmarks → Inbox** to show both.
 
-The original history/tab rows remain read-only; promotion never mutates them.
+The original history/tab rows remain read-only; keeping never mutates them.
 
 ### 8. Close (10s)
 

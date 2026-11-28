@@ -142,6 +142,8 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 8. **R3.8** THE SYSTEM SHALL reject bookmark URLs that are not `http:` or `https:` and SHALL return a field-level validation error.
 9. **R3.9** THE SYSTEM SHALL NOT fetch arbitrary user-supplied URLs to obtain favicons; it SHALL use favicon data supplied by the browser or omit it.
 10. **R3.10** THE SYSTEM SHALL paginate bookmark listings and support filtering by folder, tag, text, and updated-since time.
+11. **R3.11** (2026-11-25) WHEN the owner saves a bookmark from the dashboard's Add bookmark dialog, THE SYSTEM SHALL accept tags with it. A save of an address that is already in the vault SHALL add the new tags and keep the existing ones; the version moves only when a tag was added. At most 50 tags of at most 64 characters each.
+12. **R3.12** (2026-11-25) THE SYSTEM SHALL list every tag on a live bookmark with its bookmark count, most used first (`GET /api/tags`), and the phone's Home SHALL show them as a row between Inbox and Folders, each opening the bookmarks with that tag (`/bookmarks?tag=`).
 
 ## Requirement 4 — Two-Way Bookmark Delta Sync (R4)
 
@@ -384,6 +386,8 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 | Dashboard, PWA, share | R9, R10, R15 | 8.1–8.7, 9 | M5, M6 |
 | AI tagging/search | R11 | 10, 11 | — (deferred in MVP) |
 | Compatibility and submission | R12, R16 | 8, 12, 14 | M3, M8 |
+| Quick capture | R18 | Addendum 2026-11-24 | Q1–Q11 |
+| Import and export | R19 | Addendum 2026-11-28 | I1–I10 |
 
 ## Open Decisions Deferred to Design
 
@@ -504,3 +508,102 @@ Xcode to build.
     New permissions are `contextMenus` (valid in Firefox as an alias of `menus`) and `scripting`.
 11. **R18.11** Edge SHALL have its own build target. Firefox behaviour is
     documented as untested until the owner has run it against a vault.
+
+## Requirement 19 — Import and Export (R19)
+
+**User story:** As the owner, I want to bring my bookmarks in from other
+browsers and bookmark apps, and take them out again, without a cloud account.
+
+Added 2026-11-28 (owner decision). Surfaces: web (≥961px), installed PWA
+(≤960px) and the extension's Options and popup. All three call the same server
+endpoints. Every format has its own parser; the server detects the format
+itself and the owner can override the guess in the preview.
+
+### Import formats
+
+Each parser is written from the source app's own documentation or from a real
+export, and has a fixture in `server/internal/transfer/testdata/`. A format
+whose file layout could not be confirmed is not offered.
+
+| ID | File | Used by | Source of the layout |
+|---|---|---|---|
+| `netscape-html` | HTML | Chrome, Edge, Brave, Firefox, Safari, Linkding, Shiori, Pinboard, Raindrop, Linkwarden | de-facto Netscape format; `TAGS`, `ADD_DATE`, `<DD>` |
+| `xbel` | XML | Floccus (its sync file), other XBEL tools | XBEL 1.0; Floccus syncs XBEL or HTML files and has no bookmark export of its own |
+| `firefox-json` | JSON | Firefox "Backup" | Mozilla places backup |
+| `chrome-json` | JSON | the `Bookmarks` file of Chrome, Edge, Brave | Chromium profile |
+| `linkwarden-json` | JSON | Linkwarden `backup.json` | `collections[].links[]` |
+| `karakeep-json` | JSON | Karakeep (Hoarder) export | `bookmarks[]`, `lists[]` |
+| `pinboard-json` | JSON | Pinboard | `href`, `description`, `extended`, `tags`, `time` |
+| `omnivore-json` | JSON | Omnivore (array form) | `title`, `url`, `labels`, `savedAt` |
+| `pocket-csv` | CSV | Pocket | `title,url,time_added,tags,status`; tags split on `|` |
+| `raindrop-csv` | CSV | Raindrop export and import template | `folder,url,title,note,tags,created`, plus the extra columns of the export; nested folders as `a/b/c` |
+| `generic-csv` | CSV | a spreadsheet | header row with `url` and any of `title`, `folder`, `tags`, `note`, `created` |
+| `url-list` | text | anything | one address per line |
+| `astralsync-json` | JSON | this app's own export | R19.9 |
+
+Not offered until verified against a real file: Wallabag, Omnivore ZIP, OPML,
+Safari Reading List.
+
+### Acceptance Criteria
+
+1. **R19.1** THE SERVER SHALL detect the format from the file's content, not its
+   name. WHEN no parser recognises the file it SHALL answer `422
+   unknown_format` and import nothing. THE PREVIEW SHALL name the detected
+   format and let the owner pick another one.
+2. **R19.2** IMPORT SHALL be two steps. `POST /api/import/preview` parses the
+   file and returns counts (folders, bookmarks, new, duplicates, skipped with
+   reasons, tags) and a `previewId`. `POST /api/import` applies that preview.
+   Nothing is written by the preview. A preview is kept in memory for 15
+   minutes; an expired one answers `410 preview_expired`.
+3. **R19.3** IMPORTED items SHALL go into one new folder named `Imported
+   <YYYY-MM-DD>` in the owner's chosen parent (default: top level), with the
+   source's folders recreated inside it. Folders deeper than 8 levels SHALL be
+   flattened into the deepest allowed one. Bookmarks the source keeps outside a
+   folder SHALL go directly into the import folder.
+4. **R19.4** TAGS, NOTES (description) and the added date SHALL be kept when the
+   source has them. A date that is missing, unparsable, before 1990 or more than
+   a day in the future SHALL become the import time.
+5. **R19.5** ONLY `http` and `https` addresses SHALL be imported. Anything else
+   (`javascript:`, `data:`, `file:`, `place:`, empty) SHALL be skipped and counted
+   by reason. Addresses are normalised with `model.NormalizeURL`.
+6. **R19.6** A bookmark whose normalised address is already in the vault, or
+   earlier in the same file, SHALL be skipped and counted as a duplicate.
+   Existing bookmarks SHALL NOT be changed.
+7. **R19.7** APPLY SHALL run in one database transaction: it completes or
+   writes nothing. Every created folder and bookmark SHALL appear in
+   `sync_changes` in the same transaction, so paired browsers receive them
+   through normal sync and the R17 failsafe applies there.
+8. **R19.8** EACH import SHALL be recorded (`imports`: id, format, time, counts)
+   and every bookmark it created SHALL carry its `import_id`. `DELETE
+   /api/import/{id}` SHALL move those bookmarks to Recently deleted (tombstones,
+   90 days) and remove folders it created that are then empty.
+9. **R19.9** EXPORT SHALL offer `GET /api/export?format=` with `netscape-html`,
+   `csv` (the Raindrop columns, so Raindrop and the generic importer read it) and
+   `astralsync-json` (version, folders, bookmarks, tags, notes, dates). Optional
+   `folderId` limits it to one folder and its descendants. It contains no
+   history, tabs, covers, device keys or deleted items.
+10. **R19.10** A file exported by R19.9 and imported into an empty vault SHALL give
+    the same folders, order, addresses, titles, notes, tags and dates
+    (round-trip test for all three formats).
+11. **R19.11** EXPORT SHALL escape every value for its format: HTML attributes and
+    text, CSV quoting, and for CSV a leading `=`, `+`, `-` or `@` in a text cell
+    gets a leading `'` (spreadsheet formula injection). The importer removes that
+    `'` again.
+12. **R19.12** LIMITS: a file up to 10 MB (`ASTRALSYNC_IMPORT_MAX_MB`, default 10;
+    larger answers `413`), up to 100,000 bookmarks, titles cut at 500 and notes at
+    5,000 characters. The XML parser SHALL NOT resolve external entities or DTDs.
+13. **R19.13** IMPORT SHALL NOT contact any saved site. Covers and icons are
+    fetched later by the existing "refresh metadata" action, one bookmark at a time.
+14. **R19.14** AUTH: a web session (with CSRF on writes) or a device key.
+    Imported bookmarks have no `source_device_id`, so they show as the Vault.
+15. **R19.15** THE REQUEST LOG SHALL record the detected format, counts and
+    result, never an address, title, filename or file content.
+16. **R19.16** THE WEB AND PWA SHALL have Import and Export in Settings (phone: its own
+    Settings screen, file chosen with the system picker). The flow is: choose file →
+    preview (format, counts, skipped reasons, a format dropdown) → Import →
+    result with an Undo. THE EXTENSION SHALL offer the same in Options; the
+    popup's Sync tab links to it, because a popup closes when the file chooser opens. The extension only uploads to the vault; it never writes
+    imported bookmarks into the browser. Sync carries them into the sync folder
+    under the owner's direction setting.
+17. **R19.17** THE UI SHALL be usable at 390px without horizontal overflow, name
+    every control, announce the result in a live region, and use only tokens.

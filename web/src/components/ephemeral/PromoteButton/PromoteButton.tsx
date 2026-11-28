@@ -1,4 +1,4 @@
-import { ArrowUp, Check, Loader2 } from "lucide-react";
+import { ArrowDownRight, Check, Loader2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { DURATIONS, EASE_OUT } from "../../../lib/motion";
@@ -10,7 +10,7 @@ type PromoteButtonProps = {
   pending?: boolean;
   done?: boolean;
   shape?: "pill" | "round";
-  /** What is being promoted, for the accessible name: "Promote Go by Example to Inbox". */
+  /** What is being promoted, for the accessible name: "Keep Go by Example in Inbox". */
   name: string;
 };
 
@@ -21,7 +21,7 @@ export function PromoteButton({ onPromote, pending = false, done = false, shape 
   const press = usePress(pending || done);
   const reduced = useReducedMotion();
   const stage: Stage = done ? "done" : pending ? "pending" : "idle";
-  const label = stage === "done" ? "Saved" : "Promote";
+  const label = stage === "done" ? "Kept" : "Keep";
   const motionFace = {
     initial: { opacity: 0, scale: reduced ? 1 : 0.8 },
     animate: { opacity: 1, scale: 1 },
@@ -34,7 +34,7 @@ export function PromoteButton({ onPromote, pending = false, done = false, shape 
       className={promoteButton({ shape, done })}
       disabled={pending || done}
       aria-busy={pending || undefined}
-      aria-label={stage === "done" ? `${name} saved to Inbox` : `Promote ${name} to Inbox`}
+      aria-label={stage === "done" ? `${name} kept in Inbox` : `Keep ${name} in Inbox`}
       onClick={onPromote}
       {...press}
     >
@@ -48,7 +48,7 @@ export function PromoteButton({ onPromote, pending = false, done = false, shape 
               {shape === "pill" ? label : null}
             </>
           ) : shape === "round" ? (
-            <ArrowUp size={18} strokeWidth={2.4} aria-hidden="true" />
+            <ArrowDownRight size={18} strokeWidth={2.4} aria-hidden="true" />
           ) : (
             label
           )}

@@ -1,0 +1,8 @@
+{"checksum":"abc","roots":{
+ "bookmark_bar":{"type":"folder","name":"Bookmarks bar","children":[
+   {"type":"url","name":"Go","url":"https://go.dev/","date_added":"13245000000000000"},
+   {"type":"folder","name":"Work","children":[{"type":"url","name":"Docs","url":"https://example.com/docs","date_added":"0"}]}
+ ]},
+ "other":{"type":"folder","name":"Other bookmarks","children":[]},
+ "synced":{"type":"folder","name":"Mobile bookmarks","children":[{"type":"url","name":"Phone","url":"https://example.org/m"}]}
+},"version":1}
