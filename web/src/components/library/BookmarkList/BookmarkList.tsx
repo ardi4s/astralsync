@@ -1,6 +1,7 @@
-import type { MouseEvent, ReactNode } from "react";
+import { useRef, type MouseEvent, type ReactNode } from "react";
 import { formatRelativeTime, hostname } from "../../../lib/format";
 import { morphName } from "../../../lib/layoutMorph";
+import { useListMotion } from "../../../lib/listMotion";
 import type { Bookmark } from "../../../lib/types";
 import { SwipeRow } from "../../dashboard/SwipeRow";
 import { Favicon } from "../Favicon";
@@ -36,8 +37,13 @@ export function BookmarkList({
   onTap,
   renderMenu,
 }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  useListMotion(
+    ref,
+    bookmarks.map((bookmark) => bookmark.id),
+  );
   return (
-    <div className={list()}>
+    <div className={list()} ref={ref}>
       {bookmarks.map((bookmark) => (
         <SwipeRow
           key={bookmark.id}
@@ -49,6 +55,7 @@ export function BookmarkList({
           <div
             className={item()}
             data-appear=""
+            data-flip={bookmark.id}
             data-vt={morphName("bm", bookmark.id)}
             data-selected={selected.has(bookmark.id) ? "true" : undefined}
             data-select-mode={selectMode ? "true" : undefined}

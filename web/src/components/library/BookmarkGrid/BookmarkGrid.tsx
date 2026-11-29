@@ -1,4 +1,5 @@
-import type { CSSProperties, MouseEvent, ReactNode } from "react";
+import { useRef, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useListMotion } from "../../../lib/listMotion";
 import { hostname } from "../../../lib/format";
 import { morphName } from "../../../lib/layoutMorph";
 import type { Bookmark } from "../../../lib/types";
@@ -24,13 +25,19 @@ type Props = {
 };
 
 export function BookmarkGrid({ bookmarks, columns, mobile, selectMode, selected, onToggle, onTap, renderMenu }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  useListMotion(
+    ref,
+    bookmarks.map((bookmark) => bookmark.id),
+  );
   return (
-    <div className={grid()} style={{ "--as-grid-cols": columns } as CSSProperties} data-columns={columns}>
+    <div ref={ref} className={grid()} style={{ "--as-grid-cols": columns } as CSSProperties} data-columns={columns}>
       {bookmarks.map((bookmark) => (
         <PressArticle
           key={bookmark.id}
           className={tile()}
-          data-appear={mobile ? "" : undefined}
+          data-appear=""
+          data-flip={bookmark.id}
           data-selected={selected.has(bookmark.id) ? "true" : undefined}
           data-select-mode={selectMode ? "true" : undefined}
           data-vt={morphName("bm", bookmark.id)}

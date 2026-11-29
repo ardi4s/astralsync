@@ -360,7 +360,8 @@ try {
         hasTouch: viewport.hasTouch,
         deviceScaleFactor: viewport.deviceScaleFactor ?? 1,
         colorScheme: theme,
-        reducedMotion: "no-preference",
+        // Screenshots must not catch an animation half way: motion is reduced unless VISUAL_MOTION=play.
+        reducedMotion: process.env.VISUAL_MOTION === "play" ? "no-preference" : "reduce",
       });
       await context.addInitScript((value) => {
         localStorage.setItem("astralsync-theme", value);

@@ -17,8 +17,11 @@ import { App } from "./App";
 import { QueryProvider } from "./components/QueryProvider";
 import { AuthProvider, ThemeProvider } from "./lib/auth";
 import { ToastProvider } from "./lib/toast";
+import { holdBootShell, releaseBootShell } from "./lib/bootFade";
 
-createRoot(document.getElementById("root")!).render(
+const rootElement = document.getElementById("root")!;
+holdBootShell(rootElement);
+createRoot(rootElement).render(
   <StrictMode>
     <QueryProvider>
       <BrowserRouter>
@@ -35,6 +38,7 @@ createRoot(document.getElementById("root")!).render(
     </QueryProvider>
   </StrictMode>,
 );
+releaseBootShell();
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {

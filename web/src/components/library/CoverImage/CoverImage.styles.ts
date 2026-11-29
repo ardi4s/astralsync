@@ -11,7 +11,8 @@ export const coverLink = cva("block leading-[0] web:overflow-hidden");
 export const cover = cva(
   [
     "w-full object-cover web:border-b web:border-solid web:border-b-border",
-    "web:[transition:transform_var(--duration-overlay)_var(--ease-nav)] web:motion-reduce:transition-none",
+    "[transition:opacity_var(--motion-fast)_var(--ease-out)] data-[loaded=false]:opacity-0",
+    "web:[transition:transform_var(--duration-overlay)_var(--ease-nav),opacity_var(--motion-fast)_var(--ease-out)] web:motion-reduce:transition-none",
     "web:group-hover/item:[transform:scale(1.02)] web:motion-reduce:group-hover/item:[transform:none]",
   ],
   {

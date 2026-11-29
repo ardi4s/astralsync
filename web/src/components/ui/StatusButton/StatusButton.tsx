@@ -73,7 +73,9 @@ export function StatusButton({
       <span className={statusStack()}>
         <motion.span {...faceProps("idle")}>{children}</motion.span>
         <motion.span {...faceProps("pending")} aria-hidden="true">
-          <LoaderCircle size={14} className="animate-spin motion-reduce:animate-none" />
+          {/* Spins only while pending. The face is always rendered (the faces slide into each other), and
+              an idle spinner left running at opacity 0 cost a style recalc per row on every frame. */}
+          <LoaderCircle size={14} className={status === "pending" ? "animate-spin motion-reduce:animate-none" : undefined} />
         </motion.span>
         <motion.span {...faceProps("success")} aria-hidden="true">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" className={statusCheck()}>

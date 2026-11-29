@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, ExternalLink, Folder, Pencil, Plus, RefreshCw, SlidersHorizontal, Trash2, Undo2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -140,6 +140,9 @@ export function BookmarksPage() {
         tag: tag || undefined,
         sort: sort !== "newest" ? sort : undefined,
       }),
+    // A new search, folder, sort or tag keeps the current rows until the answer arrives, so the
+    // list glides to the result (lib/listMotion.ts) instead of cutting to a skeleton and back.
+    placeholderData: keepPreviousData,
   });
 
   /**

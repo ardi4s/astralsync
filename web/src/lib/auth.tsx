@@ -1,3 +1,5 @@
+import { flushSync } from "react-dom";
+import { crossFadeTheme } from "./themeFade";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
@@ -111,12 +113,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setTheme = useCallback((next: Theme) => {
-    setThemeState(next);
-    try {
-      localStorage.setItem("astralsync-theme", next);
-    } catch {
-      // The document still changes for this session.
-    }
+    const apply = () => {
+      // Set here too (the effect below does the same): the view transition snapshots the new
+      // colours right after this callback, before a passive effect would run.
+      if (next === "system") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = next;
+      setThemeState(next);
+      try {
+        localStorage.setItem("astralsync-theme", next);
+      } catch {
+        // The document still changes for this session.
+      }
+    };
+    // The old and new colours cross-fade (lib/themeFade.ts); without the API, or under reduced
+    // motion, the theme changes at once.
+    crossFadeTheme(() => flushSync(apply));
   }, []);
 
   const resolved = theme === "system" ? system : theme;

@@ -93,3 +93,15 @@
     opacity: 0;
   }
 }
+
+/*
+ * Theme switch (lib/themeFade.ts): the page in the old colours cross-fades into the new
+ * ones over the base duration. Only while html[data-theme-switch] is set, so it never
+ * touches the phone's pushes or the layout morph. Reduced motion never starts it.
+ */
+:root[data-theme-switch]::view-transition-old(root),
+:root[data-theme-switch]::view-transition-new(root) {
+  animation-duration: var(--motion-base);
+  animation-timing-function: var(--ease-out);
+  mix-blend-mode: normal;
+}

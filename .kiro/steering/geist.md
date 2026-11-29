@@ -171,6 +171,28 @@ no animated lightning.
   layout change may morph items with the View Transitions API over
   `--duration-morph` (320ms). Only `transform` and `opacity` move; reduced
   motion snaps the pill and cross-fades the layout.
+- **Motion scale (owner request 2026-11-29).** One vocabulary for web and phone:
+  `--motion-micro` 120ms (press, hover), `--motion-fast` 200ms (reveals, entrances,
+  dialogs), `--motion-base` 300ms (list glides, theme cross-fade), `--motion-slow`
+  450ms (reserved for pages and modals that need it), on `--ease-out`. `MOTION` in
+  `web/src/lib/motion.ts` mirrors them (`motion.test.ts`). The older `--duration-*`
+  values and the springs stay as they are: existing motion keeps its timing.
+- Same timing, two feels. Web: restrained tweens, 6px of travel, a 2% press dip, a
+  1px hover lift with `shadow-raised` on cards and tiles. Phone: the springs
+  (`SPRINGS`/`PLAYED`), 8px of travel, the 0.96 press scale.
+- Entrances: the page on a web route change (`lib/pageEnter.ts`; the phone keeps its
+  push/pop), rows on first mount (`data-appear`, `lib/rowAppear.ts`: web 30ms apart,
+  at most 10 rows; phone 24ms, 7 rows; rows below the fold do not animate), content
+  that replaces a skeleton fades in, the boot shell fades out over the app
+  (`lib/bootFade.ts`), covers fade in once loaded, headings and stat cards below the
+  fold rise when scrolled to (`data-reveal`, `lib/scrollReveal.ts`).
+- Lists that change (filter, sort, delete, new data) glide with FLIP (`data-flip`,
+  `lib/listMotion.ts`): rows that stay move, new ones rise in, leaving ones fade as
+  inert copies. Only rows near the viewport are measured, and each kind is capped.
+- The theme switch cross-fades the page with a View Transition (`lib/themeFade.ts`),
+  never a transition on every element (that cost a style recalc on every scroll frame).
+- Nothing waits on an animation: content is clickable throughout, and reduced motion
+  makes every entrance instant.
 - Loading uses a restrained spinner or skeleton, never a pulsing glow.
 - The share success state may use a single check icon; no confetti.
 

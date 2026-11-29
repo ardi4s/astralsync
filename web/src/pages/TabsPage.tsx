@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { BrowserChips } from "../components/app/BrowserChips";
 import { PageHeader } from "../components/app/PageHeader";
 import { GroupHeading } from "../components/ephemeral/GroupHeading";
+import { FlipGroup } from "../components/ui/FlipGroup";
 import { EphemeralRow } from "../components/ephemeral/EphemeralRow";
 import { EphemeralEmpty, EphemeralScreen, EphemeralSkeleton } from "../components/ephemeral/EphemeralScreen";
 import { Badge } from "../components/ui/Badge";
@@ -138,6 +139,7 @@ export function TabsPage() {
           </EphemeralEmpty>
         ) : null}
 
+        <FlipGroup ids={filtered.map((tab) => tab.id)}>
         {groups.map(([deviceId, group]) => (
           <section key={deviceId} aria-label={group.name}>
             <GroupHeading total={group.tabs.length}>{group.name}</GroupHeading>
@@ -145,6 +147,7 @@ export function TabsPage() {
               {group.tabs.map((tab) => (
                 <EphemeralRow
                   key={tab.id}
+                  flipId={tab.id}
                   url={tab.url}
                   icon={iconForUrl(icons, tab.url)}
                   title={tab.title}
@@ -158,6 +161,7 @@ export function TabsPage() {
             </InsetList>
           </section>
         ))}
+        </FlipGroup>
 
         {groups.length > 0 ? (
           <p className={footnote()}>
@@ -222,11 +226,11 @@ export function TabsPage() {
           ) : null}
 
           {filtered.length ? (
-            <DataTable caption="Live tab snapshots by device" columns={["Tab", "Device", "Last seen"]}>
+            <DataTable flipIds={filtered.map((tab) => tab.id)} caption="Live tab snapshots by device" columns={["Tab", "Device", "Last seen"]}>
               {filtered.map((tab) => {
                 const safeUrl = normalizeHttpUrl(tab.url) ?? tab.url;
                 return (
-                  <DataRow key={tab.id}>
+                  <DataRow key={tab.id} flipId={tab.id}>
                     <PageCell
                       href={safeUrl}
                       label={tab.title || hostname(tab.url)}

@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { BrowserChips } from "../components/app/BrowserChips";
 import { PageHeader } from "../components/app/PageHeader";
 import { GroupHeading } from "../components/ephemeral/GroupHeading";
+import { FlipGroup } from "../components/ui/FlipGroup";
 import { EphemeralRow } from "../components/ephemeral/EphemeralRow";
 import {
   EphemeralEmpty,
@@ -183,6 +184,7 @@ export function HistoryPage() {
           </EphemeralEmpty>
         ) : null}
 
+        <FlipGroup ids={filtered.map((event) => event.id)}>
         {days.map((day) => (
           <section key={day.key} aria-label={day.label}>
             <GroupHeading>{day.label}</GroupHeading>
@@ -190,6 +192,7 @@ export function HistoryPage() {
               {day.items.map((event) => (
                 <EphemeralRow
                   key={event.id}
+                  flipId={event.id}
                   url={event.url}
                   icon={iconForUrl(icons, event.url)}
                   title={event.title}
@@ -209,6 +212,7 @@ export function HistoryPage() {
             </InsetList>
           </section>
         ))}
+        </FlipGroup>
 
         {footnoteText}
       </EphemeralScreen>
@@ -296,6 +300,7 @@ export function HistoryPage() {
 
           {filtered.length ? (
             <DataTable
+              flipIds={filtered.map((event) => event.id)}
               caption="Read-only history events"
               columns={["Page", "Device", "Visited"]}
             >
@@ -305,7 +310,7 @@ export function HistoryPage() {
                   {day.items.map((event) => {
                     const safeUrl = normalizeHttpUrl(event.url) ?? event.url;
                     return (
-                      <DataRow key={event.id}>
+                      <DataRow key={event.id} flipId={event.id}>
                         <PageCell
                           href={safeUrl}
                           label={event.title || hostname(event.url)}

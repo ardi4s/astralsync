@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { cn } from "../../../lib/cn";
+import { useListMotion } from "../../../lib/listMotion";
 import {
   actions,
   caption as captionStyle,
@@ -22,9 +23,13 @@ type DataTableProps = {
   /** Column names. A last, visually hidden "Actions" column is added. */
   columns: string[];
   children: ReactNode;
+  /** Ids of the rows (`DataRow flipId`), in order: when they change the rows glide, arrive and leave. */
+  flipIds?: readonly string[];
 };
 
-export function DataTable({ caption, columns, children }: DataTableProps) {
+export function DataTable({ caption, columns, children, flipIds = [] }: DataTableProps) {
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  useListMotion(bodyRef, flipIds);
   return (
     <div className={tableWrap()}>
       <table className={table()}>
@@ -41,7 +46,7 @@ export function DataTable({ caption, columns, children }: DataTableProps) {
             </th>
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody ref={bodyRef}>{children}</tbody>
       </table>
     </div>
   );
@@ -50,7 +55,7 @@ export function DataTable({ caption, columns, children }: DataTableProps) {
 /** A heading row that spans the table: the day a run of rows belongs to. */
 export function DataGroupRow({ label, span }: { label: string; span: number }) {
   return (
-    <tr>
+    <tr data-reveal="">
       <th scope="rowgroup" colSpan={span} className={groupHeading()}>
         {label}
       </th>
@@ -58,8 +63,12 @@ export function DataGroupRow({ label, span }: { label: string; span: number }) {
   );
 }
 
-export function DataRow({ children }: { children: ReactNode }) {
-  return <tr className={row()}>{children}</tr>;
+export function DataRow({ children, flipId }: { children: ReactNode; flipId?: string }) {
+  return (
+    <tr className={row()} data-appear="" data-flip={flipId}>
+      {children}
+    </tr>
+  );
 }
 
 export function DataCell({ children, className }: { children: ReactNode; className?: string }) {

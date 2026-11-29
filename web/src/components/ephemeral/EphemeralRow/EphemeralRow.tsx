@@ -30,9 +30,11 @@ type Props = {
   onPromote: () => void;
   pending?: boolean;
   done?: boolean;
+  /** The row's id: lets the list glide, add and remove it (lib/listMotion.ts). */
+  flipId?: string;
 };
 
-export function EphemeralRow({ url, title, subtitle, icon, active, onPromote, pending, done }: Props) {
+export function EphemeralRow({ url, title, subtitle, icon, active, onPromote, pending, done, flipId }: Props) {
   const safeUrl = normalizeHttpUrl(url) ?? url;
   const host = hostname(url);
   const name = title || host;
@@ -48,7 +50,7 @@ export function EphemeralRow({ url, title, subtitle, icon, active, onPromote, pe
         onSwipeRight={pending || done ? () => undefined : onPromote}
         onSwipeLeft={() => undefined}
       >
-        <div className={rowBox()} data-appear="">
+        <div className={rowBox()} data-appear="" data-flip={flipId}>
           <a
             className={cn(insetMain(), ephemeralMain())}
             data-inset-main=""

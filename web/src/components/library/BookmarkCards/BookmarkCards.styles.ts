@@ -20,8 +20,10 @@ export const card = cva([
   "group/item relative flex flex-col overflow-hidden web:rounded-md web:border web:border-solid web:border-border web:bg-surface pwa:overflow-visible",
   cardFrame,
   "data-[selected=true]:-outline-offset-2 data-[selected=true]:outline-2 data-[selected=true]:outline-solid data-[selected=true]:outline-primary",
-  "web:transition-[background-color,border-color] web:duration-(--duration-state) web:ease-standard web:motion-reduce:transition-none",
+  "web:transition-[background-color,border-color,transform,box-shadow] web:duration-(--duration-state) web:ease-standard web:motion-reduce:transition-none",
   "web:hover:border-border-strong web:focus-within:border-border-strong",
+  // Hover lift: a hair up and larger (never a plain shift, so the cursor on the bottom edge stays inside) and a soft shadow.
+  "web:hover:shadow-raised web:hover:[transform:translateY(-1px)_scale(1.012)] web:motion-reduce:hover:[transform:none]",
   "pwa:data-[selected=true]:outline-ios-tint",
 ]);
 

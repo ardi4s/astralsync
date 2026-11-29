@@ -16,7 +16,7 @@ export function HomeSection({
 }): ReactNode {
   return (
     <section className={homeSection()} aria-label={name}>
-      <div className={heading()}>
+      <div className={heading()} data-reveal="">
         <h2 className={title()}>
           {name}
           {total ? (

@@ -12,7 +12,7 @@ import { createPortal } from "react-dom";
 import { Loader2, X } from "lucide-react";
 import { MOBILE_SHELL_QUERY, PHONE_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
 import { haptic } from "../../../lib/haptics";
-import { DURATIONS, EASE_NAV, EASE_OUT, FADE_REDUCED, PLAYED, fade, sheetDismissDuration } from "../../../lib/motion";
+import { DURATIONS, EASE_NAV, EASE_OUT, FADE_REDUCED, MOTION, PLAYED, fade, sheetDismissDuration } from "../../../lib/motion";
 import { useTransientBack } from "../../../lib/useTransientBack";
 import { navBarButton } from "../NavBarButton";
 import {
@@ -122,6 +122,10 @@ export function Modal({
     if (shell) {
       backdropOpacity.jump(0);
       play(animate(backdropOpacity, 1, { duration: DURATIONS.overlay, ease: EASE_OUT }));
+    } else {
+      // Desktop: the backdrop fades in with the panel (fast, 200 ms).
+      backdropOpacity.jump(0);
+      play(animate(backdropOpacity, 1, { duration: MOTION.fast, ease: EASE_OUT }));
     }
     if (sheet && panel) {
       if (reduced) {
@@ -141,6 +145,19 @@ export function Modal({
         play(
           animate(scale, 1, PLAYED.snappy380),
           animate(panelOpacity, 1, { duration: DURATIONS.popover, ease: EASE_OUT }),
+        );
+      }
+    }
+    if (!sheet && !alertMode && panel) {
+      // A centred dialog (desktop and tablet): fades in from 97% (reduced motion: fade only).
+      panelOpacity.jump(0);
+      if (reduced) {
+        play(animate(panelOpacity, 1, fade(FADE_REDUCED)));
+      } else {
+        scale.jump(0.97);
+        play(
+          animate(scale, 1, { duration: MOTION.fast, ease: EASE_OUT }),
+          animate(panelOpacity, 1, { duration: MOTION.fast, ease: EASE_OUT }),
         );
       }
     }

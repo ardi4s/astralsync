@@ -123,6 +123,12 @@ On a phone (≤960px) the installed app has its own layout:
     layouts have no public specification.
 - **Recently deleted** keeps deleted bookmarks for 90 days with **Restore**, **Delete forever**
   (one bookmark) and **Empty trash**, each of the last two after a confirmation.
+- **Motion** on the web and the installed app, from one scale in the design tokens (120, 200, 300
+  and 450ms): the page fades in on a route change, rows appear once, lists glide when you filter,
+  sort, delete or Keep, cards lift on hover, dialogs and covers fade in, the theme cross-fades, and
+  headings below the fold rise in as you scroll. The web stays restrained and the phone keeps its
+  springs. Only `transform` and `opacity` move, nothing waits for an animation, and reduced motion
+  makes it all instant.
 - **Keyboard** (web): `/` searches the page, `Ctrl/⌘ K` opens the command palette, `Ctrl/⌘ B` toggles
   the sidebar, `?` lists them. Rows of chips that scroll sideways fade the side that hides chips.
 - **Device management**, live/offline heartbeats, and revocation.
@@ -431,7 +437,17 @@ make typecheck
 make build
 ```
 
-Verified in this repository (2026-11-29, after the dashboard clarity changes): `go vet` and `go test` (207
+Verified in this repository (2026-11-29, after the motion changes, R21): `go vet` and `go test` (207
+top-level tests), web 585/585, extension 240/240, `bun run audit:tokens`, and the Chrome, Firefox and Edge
+builds. Browser checks on a throwaway vault with 696 history rows: `e2e-motion` 26/26 (route enter, row
+stagger, list exit and glide, hover lift, dialog, theme cross-fade, scroll reveal, reduced motion, phone,
+and the History scroll cost: 0.1ms of style a frame at 4x CPU, down from about 57ms), `e2e-gestures`
+16/16, `e2e-deleted` 12/12, `e2e-folders` 15/15, `e2e-browser-chips` 17/17, `e2e-history-retention`
+24/24, `e2e-settings-sections` 18/18, `e2e-grid-columns` 25/25, `e2e-offline` 10/10. `e2e-morph-corners`
+13/14: its reduced-motion check fails the same way on the build before the change. The visual baseline
+was not re-recorded.
+
+Earlier run (2026-11-29, after the dashboard clarity changes): `go vet` and `go test` (207
 top-level tests), web 568/568, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox and Edge
 builds. Browser checks on a throwaway vault: `e2e-deleted` 12/12 (including Delete forever and Empty
 trash), `e2e-folders` 15/15, `e2e-browser-chips` 17/17, `e2e-gestures` 16/16, `e2e-history-retention`

@@ -17,7 +17,9 @@ export const button = cva(
     // Phone: a label that is too long for the row wraps inside the capsule instead of spilling out of it.
     "pwa:h-auto pwa:max-w-full pwa:whitespace-normal pwa:text-center",
     "font-medium focus-visible:outline-none focus-visible:shadow-focus",
-    "web:transition-[background-color,border-color,color] web:duration-(--duration-state) web:ease-standard",
+    "web:transition-[background-color,border-color,color,transform] web:duration-(--duration-state) web:ease-standard web:motion-reduce:transition-none",
+    // Web press: a restrained 2% dip. The phone scales with `motion` (usePress).
+    "web:not-disabled:active:[transform:scale(0.98)] web:motion-reduce:not-disabled:active:[transform:none]",
     "pwa:[transition:opacity_160ms_var(--ease-out),background-color_160ms_var(--ease-out)]",
     "web:rounded-sm pwa:rounded-full pwa:font-semibold pwa:[-webkit-tap-highlight-color:transparent]",
     "web:in-data-large-controls:h-(--control-height-lg) web:in-data-large-controls:text-[14px]",

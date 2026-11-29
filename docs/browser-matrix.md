@@ -604,3 +604,33 @@ Chromium 1228, copy of the owner's vault, local build on port 8099 (`/tmp/shots/
 - More at 390px: no folder icons (0), three plain symbols.
 - Share target and the extension's tag fields are covered by Vitest (`ShareTargetPage.test.tsx`,
   `saved.test.ts`, `saveTabs.test.ts`) and the extension builds; they were not run in a browser.
+
+### Motion system (2026-11-29)
+
+Chromium 1228 (headless, aarch64), throwaway vault with 696 history rows and 40 bookmarks, local
+build on port 8091; the build before the change on port 8092 with a copy of the same vault
+(`scripts/e2e-motion.mjs`, 24 checks, `MOTION_BASELINE_URL` set):
+
+- Web 1280px: the page animates on a route change and keeps no inline transform; first rows
+  stagger with a bounded number of animations; filtering fades the leaving rows out as inert
+  copies, glides the rest, and a row stays clickable meanwhile; a hovered card lifts with a
+  shadow; a dialog fades in with focus inside; the theme cross-fades and changes; headings below
+  the fold reveal when scrolled to.
+- Reduced motion: no `motion` entrances and no theme cross-fade.
+- Phone 390px: rows keep their staggered entrance, no horizontal overflow.
+- Scrolling History at 4x CPU: 1280px 19 frames, 59 ms style per frame, against 18 frames and
+  61 ms for the build before the change; 390px 132 frames against 136, 1.7 ms against 1.5 ms of
+  style. Both builds recalculated the style of the 504-row desktop table on every scroll frame
+  (about 57 ms at 4x). Cause, found with a trace (`StyleRecalcInvalidationTracking`, reason
+  `Animation`): `StatusButton` (the Keep button in every desktop row) always renders its spinner
+  face, at opacity 0 while idle, and its `animate-spin` ran forever, about 500 infinite CSS
+  animations. The spinner now spins only while pending (`StatusButton.test.tsx`). After the fix:
+  0 running animations at rest, style recalc 0.1 ms per frame (3 elements instead of 500),
+  1280px scrolling at 1x 179 frames in 3 s (median 16.7 ms, was 33 ms) and at 4x 134–143 frames
+  (was 19). The motion script now checks style time per frame (≤ 4 ms) and at most 10% of frames
+  over 50 ms; the slow frames left come from software paint in headless Chromium without a GPU.
+- The existing e2e scripts still pass (gestures, deleted, folders, browser-chips,
+  history-retention, settings-sections, grid-columns, offline). `e2e-morph-corners` fails its
+  reduced-motion check ("morph ends and clears", 500 ms wait) on this machine on both builds.
+- Not verified: WebKit, a real phone, screen recordings, the visual baseline (recorded on the
+  owner's vault; it now runs with reduced motion unless `VISUAL_MOTION=play`).

@@ -25,7 +25,7 @@ export function StatLedger({ stats }: { stats: LedgerStat[] }): ReactNode {
         {stats.map((stat) => {
           const text = typeof stat.value === "number" ? formatNumber(stat.value) : "—";
           return (
-            <li key={stat.label} data-appear="" className="min-w-0">
+            <li key={stat.label} data-appear="" data-reveal="" className="min-w-0">
               <MotionPushLink
                 to={stat.to}
                 className={cell()}

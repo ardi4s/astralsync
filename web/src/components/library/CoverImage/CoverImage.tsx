@@ -24,6 +24,11 @@ export function CoverImage({
 }) {
   const [failed, setFailed] = useState(false);
   const [fit, setFit] = useState(false);
+  // The image fades in once it has loaded (a cached one is already complete when it mounts).
+  const [loaded, setLoaded] = useState(false);
+  const settle = (image: HTMLImageElement | null) => {
+    if (image?.complete && image.naturalWidth > 0) setLoaded(true);
+  };
   if (!url || failed) {
     if (mobile) return <CoverPlaceholder name={coverLabel(siteName, pageUrl)} shape={shape} />;
     return (
@@ -47,9 +52,12 @@ export function CoverImage({
     <img
       src={url}
       alt={`Cover for ${title}`}
+      ref={settle}
+      data-loaded={loaded ? "true" : "false"}
       className={cover({ shape })}
       onLoad={(event) => {
         const image = event.currentTarget;
+        setLoaded(true);
         if (coverNeedsFit(image.naturalWidth, image.naturalHeight, image.clientWidth, image.clientHeight)) setFit(true);
       }}
       onError={() => setFailed(true)}

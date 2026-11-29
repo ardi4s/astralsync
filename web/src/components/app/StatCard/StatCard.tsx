@@ -11,7 +11,7 @@ type StatCardProps = {
 
 export function StatCard({ label: name, value: text, detail: note }: StatCardProps): ReactNode {
   return (
-    <div className={statCard()} data-appear="">
+    <div className={statCard()} data-appear="" data-reveal="">
       <p className={label()}>{name}</p>
       <p className={value()}>
         <RollingNumber value={text} className="[--roll-line:32px]" />

@@ -11,6 +11,13 @@
   /* Spring-like overshoot for shared primitives; the web app swaps in its linear() spring. */
   --ease-spring: cubic-bezier(0.2, 1.1, 0.3, 1);
   --duration-morph: 320ms;
+  /* The motion scale (owner request 2026-11-29). One vocabulary for every surface: micro for press and
+     hover, fast for small reveals, base for transitions, slow for pages and modals. The older
+     --duration-* values above stay (existing motion keeps its timing); --ease-out is the one curve. */
+  --motion-micro: 120ms;
+  --motion-fast: 200ms;
+  --motion-base: 300ms;
+  --motion-slow: 450ms;
 }
 
 @media (prefers-reduced-motion: reduce) {

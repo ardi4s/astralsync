@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import {
   consumeForwardPending,
@@ -9,7 +9,9 @@ import {
   setHostMounted,
 } from "../../../lib/navTransition";
 import { playPop } from "../../../lib/navMotion";
+import { playPageEnter } from "../../../lib/pageEnter";
 import { startRowAppear } from "../../../lib/rowAppear";
+import { startScrollReveal } from "../../../lib/scrollReveal";
 
 /**
  * Renders nothing. Tells `navTransition` that a router is present, releases a running
@@ -34,13 +36,32 @@ export function NavTransitionHost() {
     if (pop && main) playPop(main, pop, prefersReducedMotion());
   }, [location.key, location.pathname]);
 
-  // Rows appear once per page mount, never on later re-renders or data changes.
-  // Phone layout only, and not while a push or pop is running or motion is reduced.
+  // Web only: the page fades in and rises 6 px when the route changes. The phone has its own
+  // push/pop above. The first page of a visit does not animate (the boot shell fades out instead).
+  const previousPath = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const first = previousPath.current === null;
+    const changed = previousPath.current !== location.pathname;
+    previousPath.current = location.pathname;
+    const main = document.getElementById("main");
+    if (first || !changed || !main || window.matchMedia("(max-width: 960px)").matches || prefersReducedMotion()) return;
+    playPageEnter(main);
+  }, [location.pathname]);
+
+  // Rows appear once per page mount (phone: 24 ms apart; web: 30 ms apart, at most 10 rows), and
+  // content that replaces a loading skeleton fades in. Not while a push or pop is running or when
+  // motion is reduced. Sections and stat cards below the fold reveal as they scroll into view.
   useLayoutEffect(() => {
     const animating = Boolean(document.documentElement.dataset.navDir);
     const main = document.getElementById("main");
-    if (animating || !main || !window.matchMedia("(max-width: 960px)").matches || prefersReducedMotion()) return;
-    return startRowAppear(main);
+    if (animating || !main || prefersReducedMotion()) return;
+    const phone = window.matchMedia("(max-width: 960px)").matches;
+    const stopAppear = startRowAppear(main, { phone });
+    const stopReveal = startScrollReveal(main);
+    return () => {
+      stopAppear();
+      stopReveal();
+    };
   }, [location.pathname]);
 
   return null;

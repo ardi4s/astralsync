@@ -36,6 +36,16 @@ export const DURATIONS = {
 
 export type DurationName = keyof typeof DURATIONS;
 
+/**
+ * The motion scale, in seconds, mirroring `--motion-*` in design-tokens motion.css
+ * (motion.test.ts keeps them in sync). micro: press and hover. fast: small reveals.
+ * base: transitions. slow: pages and modals.
+ */
+export const MOTION = { micro: 0.12, fast: 0.2, base: 0.3, slow: 0.45 } as const;
+
+/** Distance (px) a web entrance travels. The phone's springs carry their own travel. */
+export const WEB_SHIFT = 6;
+
 /** A `motion` spring transition from one of the presets. */
 export function spring(name: SpringName) {
   return { type: "spring", ...SPRINGS[name] } as const;
@@ -197,4 +207,13 @@ export const APPEAR_WINDOW_MS = 700;
 export function appearDelay(index: number): number {
   if (!(index > 0)) return 0;
   return Math.min(index, APPEAR_STAGGER_ROWS) * APPEAR_STAGGER_MS;
+}
+
+/** The web's stagger: 30 ms apart, at most 10 rows, so a long table never feels slow. */
+export const WEB_STAGGER_ROWS = 10;
+export const WEB_STAGGER_MS = 30;
+
+export function webAppearDelay(index: number): number {
+  if (!(index > 0)) return 0;
+  return Math.min(index, WEB_STAGGER_ROWS) * WEB_STAGGER_MS;
 }

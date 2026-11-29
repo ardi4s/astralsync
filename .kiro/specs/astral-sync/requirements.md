@@ -627,3 +627,16 @@ Safari Reading List.
 10. **R20.10** A cover whose shape is far from its box SHALL be shown whole over a blurred copy of itself instead of cropped.
 11. **R20.11** EVERY form that saves one bookmark (Share target, Add bookmark on the web and the phone, the extension popup) SHALL offer **Save** and **Save and open**. Save saves and closes the form by itself (the popup leaves the result as a toast in the page, and stays open with the result only when the page cannot show it); Save and open also opens the bookmark's folder in the vault's Library. Enter in a field means Save.
 
+## Requirement 21 — Motion Across Every Surface (R21)
+
+**User Story:** As an owner, I want the app to show what changed through short, consistent motion on the web and the installed app, without it ever slowing me down or hiding content.
+
+### Acceptance Criteria
+
+1. **R21.1** Motion SHALL use one scale defined in the design tokens: `--motion-micro` 120ms, `--motion-fast` 200ms, `--motion-base` 300ms and `--motion-slow` 450ms on `--ease-out`. Motion that existed before (phone push and pop, tab bar collapse and auto-hide, collapsing large title, sliding pills, layout morph, sheets, toasts, Keep → Kept) SHALL keep its trigger and timing.
+2. **R21.2** Motion SHALL animate only `transform` and `opacity`, through the `motion` library, the View Transitions API or a CSS transition. No new animation library.
+3. **R21.3** ON a web route change the page SHALL fade in and rise. Rows SHALL appear once on first render, staggered (web 30ms apart up to 10 rows, phone 24ms up to 7), and rows below the fold SHALL NOT animate. Content that replaces a loading skeleton SHALL fade in. The boot shell SHALL fade out over the app.
+4. **R21.4** WHEN the rows of the Library, History or Open tabs change (filter, sort, add, delete, Keep), rows that stay SHALL glide to their new place, new rows SHALL rise in and removed rows SHALL fade out, near the viewport only and capped per kind. A Library search, folder, sort or tag change SHALL keep the current rows until the new ones arrive.
+5. **R21.5** ON the web, cards and tiles SHALL lift with a soft shadow on hover, buttons SHALL dip 2% when pressed, a dialog SHALL fade in from 97% with its backdrop, covers SHALL fade in once loaded, and the theme switch SHALL cross-fade the page. Headings and stat cards that start below the fold SHALL rise in when scrolled into view.
+6. **R21.6** Nothing SHALL wait on an animation: content is clickable throughout and focus handling is unchanged. Under `prefers-reduced-motion` every entrance, glide, lift and cross-fade SHALL be instant or a plain fade.
+7. **R21.7** No animation SHALL run while nobody can see it. Scrolling the History table (500 rows, 4x CPU throttling) SHALL cost at most 4ms of style recalculation a frame.

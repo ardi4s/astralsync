@@ -1,6 +1,7 @@
-import type { ReactNode, Ref } from "react";
+import { useRef, type ReactNode, type Ref } from "react";
 import { formatRelativeTime, hostname } from "../../../lib/format";
 import { morphName } from "../../../lib/layoutMorph";
+import { useListMotion } from "../../../lib/listMotion";
 import type { Bookmark } from "../../../lib/types";
 import { Badge } from "../../ui/Badge";
 import { FolderDot } from "../FolderDot";
@@ -49,6 +50,11 @@ export function BookmarkTable({
   renderMenu,
 }: Props) {
   // A column of dashes says nothing: show Tags only when something in this list has a tag.
+  const bodyRef = useRef<HTMLTableSectionElement>(null);
+  useListMotion(
+    bodyRef,
+    bookmarks.map((bookmark) => bookmark.id),
+  );
   const showTags = bookmarks.some((bookmark) => bookmark.tags.length > 0);
   return (
     <div className={tableWrap()}>
@@ -97,11 +103,13 @@ export function BookmarkTable({
             </th>
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={bodyRef}>
           {bookmarks.map((bookmark) => (
             <tr
               key={bookmark.id}
               className={row()}
+              data-appear=""
+              data-flip={bookmark.id}
               data-selected={selected.has(bookmark.id) ? "true" : undefined}
               data-vt={morphName("bm", bookmark.id)}
             >

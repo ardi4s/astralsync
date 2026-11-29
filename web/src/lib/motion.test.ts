@@ -89,6 +89,28 @@ describe("motion library presets", () => {
   });
 });
 
+describe("motion scale", () => {
+  it("matches --motion-* in motion.css", async () => {
+    const fsModule = "node:fs";
+    const { readFileSync } = (await import(/* @vite-ignore */ fsModule)) as {
+      readFileSync: (path: URL, encoding: string) => string;
+    };
+    const css = readFileSync(new URL("../../../packages/design-tokens/src/motion.css", import.meta.url), "utf8");
+    const { MOTION } = await import("./motion");
+    for (const [name, seconds] of Object.entries(MOTION)) {
+      expect(css).toContain(`--motion-${name}: ${Math.round(seconds * 1000)}ms;`);
+    }
+  });
+
+  it("staggers the web 30 ms apart and stops at 10 rows", async () => {
+    const { webAppearDelay } = await import("./motion");
+    expect(webAppearDelay(0)).toBe(0);
+    expect(webAppearDelay(1)).toBe(30);
+    expect(webAppearDelay(10)).toBe(300);
+    expect(webAppearDelay(400)).toBe(300);
+  });
+});
+
 describe("sheetDismissDuration", () => {
   it("follows the finger's speed within bounds", () => {
     expect(sheetDismissDuration(300, 3)).toBe(120);

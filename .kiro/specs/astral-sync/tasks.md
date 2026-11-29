@@ -509,3 +509,13 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **D9** Keep is a quiet grey capsule with a bookmark-plus icon; toasts on the phone are a centred capsule.
 - [x] **D10** README, steering, API doc and the verification gates below.
 - [x] **D11** Save and Save and open in the Share target, Add bookmark and the extension popup (R20.11). Tests: `ShareTargetPage.test.tsx`, `AddBookmarkDialog.test.tsx`, `libraryUrl.test.ts`, `scripts/e2e-extension-capture.mjs` 92/92.
+
+## Motion (R21, 2026-11-29)
+
+- [x] **M1** Motion scale in the tokens and `MOTION` in `lib/motion.ts` (`motion.test.ts`).
+- [x] **M2** Web route enter, row stagger on both layouts, skeleton hand-off, boot shell fade (`lib/pageEnter.ts`, `lib/rowAppear.ts`, `lib/bootFade.ts`).
+- [x] **M3** List glide, enter and exit for Library, History and Open tabs (`lib/listMotion.ts`, `listMotion.test.ts`); the Library keeps its rows while a new query loads.
+- [x] **M4** Card hover lift, button press, cover fade-in, dialog entrance, theme cross-fade (`lib/themeFade.ts`), scroll reveal (`lib/scrollReveal.ts`, `scrollReveal.test.ts`).
+- [x] **M5** `StatusButton` spins only while pending (`StatusButton.test.tsx`); History table scroll at 4x CPU from ~57ms to 0.1ms of style a frame.
+- [x] **M6** `scripts/e2e-motion.mjs` 26/26; the visual baseline runs with reduced motion.
+- Not done: a search field that expands on focus; WebKit and a real phone; screen recordings (skipped at the owner's request).
