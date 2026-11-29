@@ -672,3 +672,10 @@ live build before the change:
 - Web 589/589, `e2e-motion` 33/33, `e2e-gestures` 16/16, `e2e-browser-chips` 17/17,
   `e2e-settings-sections` 18/18, `e2e-folders` 15/15 (fresh vault). Not checked on an iPhone: there
   the bar starts 8px under the status bar, as before.
+
+### Phone: words under row titles in Geist Sans (2026-11-29)
+
+Chromium 1228 at 390px, every visible text node in Geist Mono listed per page: More had its three
+subtitles in mono, the Library folder list had the Stash line. Both now use `note` (Geist Sans,
+`phone-meta`, secondary). Left in mono on purpose: counts ("23 items", chip counts) and the
+bookmarklet link, which is shown as code. Devices, Settings and its subpages had no mono text.

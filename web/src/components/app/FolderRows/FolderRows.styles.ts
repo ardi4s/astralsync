@@ -18,6 +18,9 @@ export const name = cva("truncate text-phone-row font-semibold");
 
 export const count = cva("font-mono text-[12px]/[16px] text-text-muted tabular-nums");
 
+/** A line of words under a row title (the Stash, More's destinations): Geist Sans, as meta text. Counts stay `count`. */
+export const note = cva("truncate font-sans text-phone-meta text-text-secondary");
+
 /** Yellow means "needs a look": the Stash row says how many are waiting. */
 export const badge = cva(
   "grid h-7 min-w-7 place-items-center rounded-full bg-attention px-2 text-[14px]/[20px] font-bold text-on-attention tabular-nums",

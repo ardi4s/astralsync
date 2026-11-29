@@ -4,7 +4,7 @@ import { formatNumber } from "../../../lib/format";
 import type { Folder } from "../../../lib/types";
 import { PressPushLink } from "../../ui/Pressable";
 import { FolderIcon } from "../FolderIcon";
-import { badge, chevron, copy, count, name, row, rows } from "./FolderRows.styles";
+import { badge, chevron, copy, count, name, note, row, rows } from "./FolderRows.styles";
 
 /**
  * The folders directly inside `parentId` (`null` is the top level), in the saved order,
@@ -37,7 +37,11 @@ export function FolderRows({
             <FolderIcon kind={folder.systemKind === "stash" ? "stash" : "folder"} className="w-16" />
             <span className={copy()}>
               <span className={name()}>{folder.name}</span>
-              <span className={count()}>{folder.systemKind === "stash" ? "Newest saves land here" : describe(folder)}</span>
+              {folder.systemKind === "stash" ? (
+                <span className={note()}>Newest saves land here</span>
+              ) : (
+                <span className={count()}>{describe(folder)}</span>
+              )}
             </span>
             {folder.systemKind === "stash" && folder.count > 0 ? (
               <span className={badge()} aria-label={describe(folder)}>
