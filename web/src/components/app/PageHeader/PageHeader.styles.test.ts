@@ -30,12 +30,12 @@ describe("scroll edge", () => {
     expect(steps[steps.length - 1]).toBeLessThan(middle / 3);
   });
 
-  it("holds the page colour to the middle of the bar, so the bar title has a backing (30px on Android, inset 0)", () => {
-    expect(scrollEdge()).toContain("var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-2)_+_22px),");
+  it("holds the page colour only to 8px into the capsules, so their glass sees content below that", () => {
+    expect(scrollEdge()).toContain("var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-4)),");
   });
 
-  it("falls over a long stretch below the bar, so the edge is soft", () => {
-    expect(scrollEdge()).toContain("[inset:0_0_-56px]");
+  it("ends 28px below the bar", () => {
+    expect(scrollEdge()).toContain("[inset:0_0_-28px]");
   });
 });
 

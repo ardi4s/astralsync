@@ -716,3 +716,7 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
   `e2e-browser-chips` 17/17, `e2e-history-retention` 24/24, `e2e-grid-columns` 25/25,
   `e2e-offline` 10/10. Running the lockout check locks sign-in from that address for 15 minutes, so
   it runs last.
+- Follow-up the same day (owner report: the capsules' glass showed only white): the scroll edge now
+  holds the page colour to 8px into the capsules (inset + 16px) and ends 28px below the bar, about
+  68px of fall on Android. At 390px on Stash the lower half of the capsules shows the rows under them
+  again, and the small title stays on page colour. The bar keeps its 8px-higher position.

@@ -46,25 +46,26 @@ export const navbar = cva([
 ]);
 
 /**
- * Scroll edge (iOS 26 style). One layer behind the bar, from the very top of the screen to 56px
+ * Scroll edge (iOS 26 style). One layer behind the bar, from the very top of the screen to 28px
  * below the bar. It is transparent at scroll 0 and fades in with the scroll position (PageHeader
  * sets `opacity` from `scrollEdgeOpacity`). It is the page colour, with no blur and no glass: the
  * capsules over it are clear glass that bends what is under them, and a blurred strip would hide that.
  *
  * The fade is an S-curve (smoothstep, 9 stops) so it has no kink where one linear piece meets the
  * next, which read as a seam between the status bar and the app:
- *   - 100% from the very top to C = the middle of the bar (the safe-area inset, the bar's 8px top
- *     padding and half the 44px capsule): the status bar where iOS draws the page under it, and the
- *     upper half of the bar, so the small title never sits on top of a cover or a folder that scrolls
- *     under it. On Android (inset 0) that is 30px, so no cropped line shows at the viewport's edge;
+ *   - 100% from the very top to C = 8px into the capsules (the safe-area inset and 16px): the status
+ *     bar where iOS draws the page under it, and on Android (inset 0) 16px, so no cropped line shows
+ *     at the viewport's edge;
  *   - then 1 - (3t^2 - 2t^3) of the page colour down to clear at the bottom of the layer, t going
  *     from 0 at C to 1 at the bottom. It starts and ends flat, so neither end shows an edge.
- * The fall runs from the middle of the bar to 56px below it (about 80px), long enough to read as a
- * soft edge, and the clear capsules still see content at their lower edge.
+ * The fall runs from near the top of the capsules to 28px below the bar (about 68px on Android), so
+ * the clear glass of the capsules sees content in its lower half (owner request 2026-11-29: the
+ * longer fade that held to the middle of the bar left the glass on plain white), while the small
+ * title in the middle of the bar still sits on about 88% page colour.
  */
 export const scrollEdge = cva([
-  "pointer-events-none absolute -z-1 [inset:0_0_-56px]",
-  "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-2)_+_22px),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-2)_+_22px)*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-2)_+_22px)*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-2)_+_22px)*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-2)_+_22px)*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-2)_+_22px)*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-2)_+_22px)*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-2)_+_22px)*0.125_+_87.5%),transparent_100%)]",
+  "pointer-events-none absolute -z-1 [inset:0_0_-28px]",
+  "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-4)),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.125_+_87.5%),transparent_100%)]",
 ]);
 
 export const navbarTitle = cva(
