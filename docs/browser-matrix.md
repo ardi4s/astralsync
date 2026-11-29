@@ -732,3 +732,7 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
   (inset 59px, the variable forced to 30px): capsules at 101-145px, page colour held to 79px, rows visible
   above the capsules, title readable.
 - The iPhone offset is now 20px (owner choice; 30px first).
+- Search tap on the phone: the keyboard bridge input moved out of the tab bar. The bar hides itself while a
+  field has focus, which hid the bridge and dropped focus to BODY before the Search field took it (focus trail
+  on the old build: A, INPUT, BODY, search-page-input); iOS closes the keyboard at that BODY. New build: A,
+  INPUT, search-page-input, no BODY. Chromium 390px with touch; the iPhone keyboard itself is checked on device.

@@ -150,6 +150,10 @@ export function BottomNav() {
       >
         <Search size={22} strokeWidth={searchActive ? 2.3 : 1.75} aria-hidden="true" />
       </PressLink>
+      </motion.nav>
+      {/* Outside the tab bar on purpose: the bar hides itself while any field has focus
+          (BottomNav.styles), and on iOS an input inside a hidden parent loses focus at once,
+          which closes the keyboard the Search tap just raised. */}
       <input
         ref={bridgeRef}
         className={keyboardBridge()}
@@ -159,7 +163,6 @@ export function BottomNav() {
         tabIndex={-1}
         aria-hidden="true"
       />
-      </motion.nav>
     </>
   );
 }

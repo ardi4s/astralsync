@@ -22,6 +22,17 @@ describe("BottomNav search button", () => {
     expect(document.activeElement).toBe(bridge);
   });
 
+  it("keeps the bridge outside the tab bar, which hides itself while a field has focus", () => {
+    const { container } = render(
+      <MemoryRouter initialEntries={["/bookmarks"]}>
+        <BottomNav />
+      </MemoryRouter>,
+    );
+    const bridge = container.querySelector('input[type="search"]') as HTMLInputElement;
+    expect(bridge.closest("[data-tabbar]")).toBeNull();
+    expect(bridge.closest("nav")).toBeNull();
+  });
+
   it("hands the focus to the Search page's own field when it is already open", () => {
     render(
       <MemoryRouter initialEntries={["/search"]}>
