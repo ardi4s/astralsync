@@ -84,6 +84,8 @@ type InsetListRowProps = {
   className?: string;
   /** Accessible name for the tappable area when the visible text is not enough. */
   "aria-label"?: string;
+  /** Id for list motion (lib/listMotion.ts): the row glides, enters, leaves and reveals with its list. */
+  flipId?: string;
 };
 
 export function InsetListRow({
@@ -100,6 +102,7 @@ export function InsetListRow({
   children,
   className = "",
   "aria-label": ariaLabel,
+  flipId,
 }: InsetListRowProps) {
   const interactive = Boolean(to || href || onClick);
   const showChevron = chevron ?? Boolean(to);
@@ -156,6 +159,7 @@ export function InsetListRow({
     <li
       className={cn(insetRow(), className)}
       data-appear=""
+      data-flip={flipId}
       data-leading={leading ? "true" : undefined}
       data-destructive={destructive ? "true" : undefined}
       data-interactive={interactive ? "true" : undefined}

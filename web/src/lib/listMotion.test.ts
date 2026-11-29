@@ -68,3 +68,36 @@ describe("planListMotion", () => {
     expect(plan).toEqual({ enter: [], exit: [], move: [] });
   });
 });
+
+describe("reveal after a filter change", () => {
+  it("is pending only after a chip press, once per list, and expires", async () => {
+    const { currentRevealToken, pendingReveal, requestListReveal, REVEAL_WINDOW_MS } = await import("./listMotion");
+    const seen = currentRevealToken();
+    expect(pendingReveal(seen, 0)).toBe(0);
+    requestListReveal(1000);
+    const token = pendingReveal(seen, 1500);
+    expect(token).toBeGreaterThan(seen);
+    // A list that already used this press does not reveal again.
+    expect(pendingReveal(token, 1600)).toBe(0);
+    // Too old: the next change glides as usual.
+    expect(pendingReveal(seen, 1000 + REVEAL_WINDOW_MS + 1)).toBe(0);
+  });
+
+  it("staggers the rows on screen in reading order, capped", async () => {
+    const { revealOrder } = await import("./listMotion");
+    const boxes = new Map<string, Box>([
+      ["c", box(80)],
+      ["a", box(0)],
+      ["b", box(40)],
+      ["below", box(900)],
+      ["above", box(-100)],
+    ]);
+    expect(revealOrder(boxes, 800, 10)).toEqual(["a", "b", "c"]);
+    expect(revealOrder(boxes, 800, 2)).toEqual(["a", "b"]);
+    const grid = new Map<string, Box>([
+      ["right", box(0, 300)],
+      ["left", box(0, 0)],
+    ]);
+    expect(revealOrder(grid, 800, 10)).toEqual(["left", "right"]);
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { segmentedItem, segmentedTrack } from "./SegmentedControl.styles";
+import { segmentedItem, segmentedPill, segmentedTrack } from "./SegmentedControl.styles";
 
 const classes = (value: string) => value.split(/\s+/);
 
@@ -12,6 +12,13 @@ describe("segmented control styles", () => {
 
   it("marks the checked segment through aria-checked, never a class", () => {
     const item = classes(segmentedItem());
-    expect(item).toEqual(expect.arrayContaining(["web:aria-checked:bg-bg", "pwa:aria-checked:bg-glass-thick"]));
+    expect(item).toEqual(expect.arrayContaining(["aria-checked:text-text", "relative", "z-1"]));
+  });
+
+  it("paints the selection with one sliding pill, the look the checked segment had", () => {
+    const pill = classes(segmentedPill());
+    expect(pill).toEqual(expect.arrayContaining(["web:bg-bg", "web:border-border-strong", "pwa:bg-glass-thick", "pwa:shadow-glass-card"]));
+    // The segments stay transparent so the pill shows through.
+    expect(classes(segmentedItem()).some((name) => name.includes("aria-checked:bg-"))).toBe(false);
   });
 });

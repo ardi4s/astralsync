@@ -126,8 +126,10 @@ On a phone (≤960px) the installed app has its own layout:
 - **Motion** on the web and the installed app, from one scale in the design tokens (120, 200, 300
   and 450ms): the page fades in on a route change, rows appear once, lists glide when you filter,
   sort, delete or Keep, cards lift on hover, dialogs and covers fade in, the theme cross-fades, and
-  headings below the fold rise in as you scroll. The web stays restrained and the phone keeps its
-  springs. Only `transform` and `opacity` move, nothing waits for an animation, and reduced motion
+  headings below the fold rise in as you scroll. Every single-choice control (sidebar, tab bar,
+  chips, layout, theme and history choices, and the extension's tabs and Sync direction) slides its
+  highlight to the new choice, and the content then reveals row by row. The web stays restrained
+  and the phone keeps its springs. Only `transform` and `opacity` move, nothing waits for an animation, and reduced motion
   makes it all instant.
 - **Keyboard** (web): `/` searches the page, `Ctrl/⌘ K` opens the command palette, `Ctrl/⌘ B` toggles
   the sidebar, `?` lists them. Rows of chips that scroll sideways fade the side that hides chips.

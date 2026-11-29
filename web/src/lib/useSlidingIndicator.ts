@@ -29,7 +29,7 @@ export function indicatorTarget(rect: IndicatorRect | null, keepCssUntilPlaced =
   return { x: rect.x, y: rect.y, width: rect.w, height: rect.h, opacity: 1 };
 }
 
-export type PillSpeed = "web" | "tabbar";
+export type PillSpeed = "web" | "any" | "tabbar";
 
 /**
  * How the pill moves: the snappy spring as the CSS played it (360 ms on the web,

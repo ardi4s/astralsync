@@ -189,6 +189,12 @@ no animated lightning.
 - Lists that change (filter, sort, delete, new data) glide with FLIP (`data-flip`,
   `lib/listMotion.ts`): rows that stay move, new ones rise in, leaving ones fade as
   inert copies. Only rows near the viewport are measured, and each kind is capped.
+- Every single-choice control shows its selection as one highlight that slides
+  (`SlidingPill` + `useSlidingIndicator`, `PLAYED.snappy360`; the extension uses a CSS
+  pill on `--duration-slide`): sidebar, tab bar, chips, layout toggle, segmented
+  controls, the extension's tabs and Sync direction. Never repaint the chosen item
+  itself; it stays transparent so the pill shows through. Content does not slide: after a
+  chip press or a tab switch the rows reveal one by one (`requestListReveal`).
 - The theme switch cross-fades the page with a View Transition (`lib/themeFade.ts`),
   never a transition on every element (that cost a style recalc on every scroll frame).
 - Nothing waits on an animation: content is clickable throughout, and reduced motion

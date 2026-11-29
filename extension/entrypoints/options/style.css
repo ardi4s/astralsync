@@ -211,3 +211,57 @@ code {
   margin: 0;
   padding-left: var(--space-4);
 }
+
+/*
+ * Segmented choice with one sliding pill (Sync direction), the same look and timing as the
+ * popup's tabs: only transform moves, on --duration-slide and the snappy spring.
+ */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--seg-count), minmax(0, 1fr));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  padding: 2px;
+}
+
+.segmented__pill {
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  width: calc((100% - 4px) / var(--seg-count));
+  border: 1px solid var(--color-border-strong);
+  border-radius: calc(var(--radius-md) - 3px);
+  background: var(--color-bg);
+  transform: translateX(calc(var(--seg-index) * 100%));
+  transition: transform var(--duration-slide) var(--ease-spring);
+}
+
+.segmented__item {
+  position: relative;
+  min-height: 32px;
+  border: 0;
+  border-radius: calc(var(--radius-md) - 3px);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--duration-state) var(--ease-out);
+}
+
+.segmented__item[aria-checked="true"] {
+  color: var(--color-text);
+}
+
+.segmented__item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmented__pill,
+  .segmented__item {
+    transition: none;
+  }
+}

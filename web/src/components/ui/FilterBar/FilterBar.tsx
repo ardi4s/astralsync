@@ -1,3 +1,4 @@
+import { requestListReveal } from "../../../lib/listMotion";
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 import { overflowEdges, useOverflowEdges } from "../../../lib/useOverflowEdges";
 import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
@@ -90,7 +91,10 @@ export function FilterBar({ label, chips, value, onChange, children, meta }: Fil
               data-chip=""
               aria-pressed={active}
               tabIndex={active || (!chips.some((c) => c.id === value) && chip === chips[0]) ? 0 : -1}
-              onClick={() => onChange(chip.id)}
+              onClick={() => {
+                if (!active) requestListReveal();
+                onChange(chip.id);
+              }}
             >
               {chip.icon}
               <span>{chip.label}</span>

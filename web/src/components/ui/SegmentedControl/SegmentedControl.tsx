@@ -1,6 +1,8 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "../../../lib/cn";
-import { segmentedItem, segmentedTrack } from "./SegmentedControl.styles";
+import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
+import { SlidingPill } from "../SlidingPill";
+import { segmentedItem, segmentedPill, segmentedTrack } from "./SegmentedControl.styles";
 
 export type SegmentOption<T extends string> = {
   value: T;
@@ -46,10 +48,13 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   const groupId = useId();
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const track = useRef<HTMLDivElement>(null);
   const selected = Math.max(
     0,
     options.findIndex((option) => option.value === value),
   );
+
+  const pill = useSlidingIndicator(track, '[aria-checked="true"]', `${value}|${options.length}`);
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const next = nextSegmentIndex(event.key, index, options.length);
@@ -61,11 +66,13 @@ export function SegmentedControl<T extends string>({
 
   return (
     <div
+      ref={track}
       className={cn(segmentedTrack(), className)}
       role="radiogroup"
       aria-label={label}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
+      <SlidingPill speed="any" className={segmentedPill()} rect={pill.rect} animate={pill.animate} />
       {options.map((option, index) => {
         const checked = index === selected;
         return (

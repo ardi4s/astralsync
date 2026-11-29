@@ -141,12 +141,14 @@ try {
     // Theme switch cross-fade.
     await page.goto(`${base}/settings`);
     const theme = sample(page, `() => ({ fade: document.documentElement.hasAttribute("data-theme-switch"), transitions: document.getAnimations().filter((a) => String(a.effect?.pseudoElement ?? "").startsWith("::view-transition")).length })`, 800);
-    await page.getByRole("button", { name: "Dark" }).click();
+    await page.getByRole("radio", { name: "Dark" }).click();
     const frames = await theme;
+    const webPill = page.locator('[role="radiogroup"][aria-label="Theme"] > span');
+    check("web theme choice is one control with a sliding highlight", (await webPill.count()) === 1);
     check("theme switch cross-fades colours", frames.some((f) => f.fade) && Math.max(...frames.map((f) => f.transitions)) > 0, JSON.stringify(frames.slice(0, 3)));
     check("the theme actually changed", (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark");
     check("the cross-fade switches itself off", frames.at(-1).fade === false);
-    await page.getByRole("button", { name: "Light" }).click();
+    await page.getByRole("radio", { name: "Light" }).click();
     await page.waitForTimeout(500);
 
     // Scroll reveal: a section heading below the fold waits, then rises when scrolled to.
@@ -184,9 +186,9 @@ try {
     const animations = await sample(page, `() => document.getElementById("main").getAnimations({subtree:true}).filter((a) => !["CSSAnimation", "CSSTransition"].includes(a.constructor.name)).length`, 300);
     check("reduced motion: no entrance animations", Math.max(...animations) === 0, JSON.stringify(animations.slice(0, 5)));
     await page.goto(`${base}/settings`);
-    await page.getByRole("button", { name: "Dark" }).click();
+    await page.getByRole("radio", { name: "Dark" }).click();
     check("reduced motion: no theme cross-fade", !(await page.evaluate(() => document.documentElement.hasAttribute("data-theme-switch"))));
-    await page.getByRole("button", { name: "Light" }).click();
+    await page.getByRole("radio", { name: "Light" }).click();
     await context.close();
   }
 
@@ -201,10 +203,86 @@ try {
     });
     await page.goto(`${base}/history`);
     await page.waitForSelector("[data-flip]");
-    const entrance = await sample(page, `() => document.getElementById("main").getAnimations({subtree:true}).length`, 300);
+    const entrance = await sample(page, `() => [...document.querySelectorAll("#main [data-appear]")].filter((el) => el.getAnimations().some((a) => a.playState === "running") || (el.style.opacity !== "" && Number(el.style.opacity) < 0.95)).length`, 600);
     check("phone: rows keep their staggered entrance", Math.max(...entrance) > 0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     check("phone: no horizontal overflow", !overflow);
+
+    // Browser chips: the yellow highlight is one pill that slides; the rows reveal again one by one.
+    // `motion` drives the pill and rows from JS, so the checks sample inline styles over time.
+    // The sampling starts when the chosen chip is marked, because History re-renders every row first.
+    const sampleAfterPress = (buttonIndex, readSource, ms) =>
+      page.evaluate(
+        ([buttonIndex, readSource, ms]) =>
+          new Promise((resolve) => {
+            const read = new Function(`return (${readSource})()`);
+            const button = document.querySelectorAll('[aria-label="Browser"] button')[buttonIndex];
+            const out = [];
+            const start = () => {
+              const end = performance.now() + ms;
+              const tick = () => {
+                out.push(read());
+                if (performance.now() < end) requestAnimationFrame(tick);
+                else resolve(out);
+              };
+              tick();
+            };
+            const observer = new MutationObserver(() => {
+              if (button.getAttribute("aria-pressed") !== "true") return;
+              observer.disconnect();
+              start();
+            });
+            observer.observe(button, { attributes: true });
+            button.click();
+          }),
+        [buttonIndex, readSource, ms],
+      );
+    const chipRow = page.getByRole("list", { name: "Browser" });
+    const chipButtons = chipRow.getByRole("button");
+    if ((await chipButtons.count()) > 1) {
+      await page.waitForTimeout(800);
+      const frames = await sampleAfterPress(
+        1,
+        `() => ({
+          pill: document.querySelector('[aria-label="Browser"] li[aria-hidden="true"] > span').getBoundingClientRect().left,
+          hidden: [...document.querySelectorAll("#main [data-flip]")].filter((el) => el.getAnimations().some((a) => a.playState === "running") || (el.style.opacity !== "" && Number(el.style.opacity) < 0.95)).length,
+          exits: document.querySelectorAll("[data-list-exit]").length,
+        })`,
+        700,
+      );
+      const target = await chipButtons.nth(1).evaluate((el) => el.getBoundingClientRect().left);
+      const positions = [...new Set(frames.map((f) => Math.round(f.pill)))];
+      check("phone chips: the highlight slides (passes through in-between positions)", positions.length > 3 && Math.abs(frames.at(-1).pill - target) < 3, `${positions.length} positions, end ${frames.at(-1).pill} target ${target}`);
+      check("phone chips: the rows reveal one by one", Math.max(...frames.map((f) => f.hidden)) > 2, JSON.stringify(frames.slice(0, 4)));
+      check("phone chips: a chip change reveals instead of fading copies out", frames.every((f) => f.exits === 0));
+      check("phone chips: the chosen chip shows the pill through", (await chipButtons.nth(1).evaluate((el) => getComputedStyle(el).backgroundColor)) === "rgba(0, 0, 0, 0)");
+      await chipButtons.first().click();
+      await page.waitForTimeout(900);
+    } else {
+      console.log("     (one browser in this vault: chip checks skipped)");
+    }
+
+    // Tab switch: the new page's rows reveal one by one inside the tab bar's cross-fade.
+    const tabWatch = sample(
+      page,
+      `() => [...document.querySelectorAll("#main [data-appear]")].filter((el) => el.getAnimations().some((a) => a.playState === "running") || (el.style.opacity !== "" && Number(el.style.opacity) < 0.95)).length`,
+      900,
+    );
+    await page.locator("[data-tabbar]").getByRole("link", { name: /tabs/i }).first().click();
+    const tabFrames = await tabWatch;
+    check("phone tab switch: rows reveal one by one", Math.max(...tabFrames) > 1, JSON.stringify(tabFrames.filter((_, i) => i % 5 === 0)));
+
+    // Segmented controls (theme, history retention) slide on the phone too.
+    await page.goto(`${base}/settings`);
+    const theme = page.getByRole("radiogroup", { name: "Theme" });
+    await theme.waitFor();
+    await page.waitForTimeout(600);
+    const segWatch = sample(page, `() => Math.round(document.querySelector('[role="radiogroup"][aria-label="Theme"] > span').getBoundingClientRect().left)`, 500);
+    await theme.getByRole("radio", { name: "Dark" }).click();
+    check("phone theme choice: the highlight slides", new Set(await segWatch).size > 3);
+    await page.waitForTimeout(400);
+    await theme.getByRole("radio", { name: "System" }).click();
+    await page.waitForTimeout(400);
     await context.close();
   }
 

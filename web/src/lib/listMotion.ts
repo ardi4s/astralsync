@@ -1,6 +1,6 @@
 import { animate, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useRef, type RefObject } from "react";
-import { EASE_OUT, MOTION, PLAYED, WEB_SHIFT } from "./motion";
+import { APPEAR_DURATION, EASE_OUT, MOTION, PLAYED, WEB_SHIFT, appearDelay, webAppearDelay } from "./motion";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "./useMediaQuery";
 
 /**
@@ -20,6 +20,41 @@ export const FLIP_SELECTOR = "[data-flip]";
 /** Rows further than this (px) outside the viewport are neither measured nor animated. */
 export const NEAR_PX = 240;
 export const LIMITS = { enter: 12, exit: 8, move: 60 } as const;
+
+/* ---- Reveal after a filter change ---- */
+
+/** A chip press older than this no longer turns the next list change into a reveal. */
+export const REVEAL_WINDOW_MS = 3000;
+let revealToken = 0;
+let revealAt = 0;
+
+/**
+ * Called by filter chips (browser, scope, folder, range): the next time a list's rows
+ * change, the rows on screen reveal again one by one instead of gliding. Deletes, Keep
+ * and new data still glide.
+ */
+export function requestListReveal(now = Date.now()): void {
+  revealToken += 1;
+  revealAt = now;
+}
+
+/** The token a list has not used yet, or 0 when there is none or it is too old. Pure apart from the module state. */
+export function pendingReveal(lastSeen: number, now = Date.now()): number {
+  return revealToken > lastSeen && now - revealAt <= REVEAL_WINDOW_MS ? revealToken : 0;
+}
+
+export function currentRevealToken(): number {
+  return revealToken;
+}
+
+/** Rows on screen in reading order, at most `cap`: the ones a reveal staggers. */
+export function revealOrder(boxes: ReadonlyMap<string, Box>, viewportHeight: number, cap: number): string[] {
+  return [...boxes]
+    .filter(([, box]) => box.top + box.height > 0 && box.top < viewportHeight)
+    .sort(([, a], [, b]) => a.top - b.top || a.left - b.left)
+    .slice(0, cap)
+    .map(([id]) => id);
+}
 
 export type Box = { top: number; left: number; width: number; height: number };
 export type Plan = { enter: string[]; exit: string[]; move: { id: string; dx: number; dy: number }[] };
@@ -62,6 +97,9 @@ export function planListMotion(
 
 type Snapshot = { boxes: Map<string, Box>; nodes: Map<string, HTMLElement> };
 
+/** Placeholder snapshot for a change that will reveal: nothing measured. */
+const EMPTY: Snapshot = { boxes: new Map(), nodes: new Map() };
+
 function measure(container: HTMLElement): Snapshot {
   const boxes = new Map<string, Box>();
   const nodes = new Map<string, HTMLElement>();
@@ -83,6 +121,23 @@ function clearInline(element: HTMLElement) {
   requestAnimationFrame(() => {
     element.style.removeProperty("transform");
     element.style.removeProperty("opacity");
+  });
+}
+
+/** Filter change: the rows on screen fade and rise in again, staggered as on a first mount. */
+function reveal(container: HTMLElement, phone: boolean): void {
+  const after = measure(container);
+  const ids = revealOrder(after.boxes, window.innerHeight, 40);
+  ids.forEach((id, index) => {
+    const element = after.nodes.get(id);
+    if (!element) return;
+    const delay = (phone ? appearDelay(index) : webAppearDelay(index)) / 1000;
+    const controls = animate(
+      element,
+      { opacity: [0, 1], transform: [`translateY(${phone ? 8 : WEB_SHIFT}px)`, "none"] },
+      { duration: phone ? APPEAR_DURATION : MOTION.fast, ease: EASE_OUT, delay },
+    );
+    controls.then(() => clearInline(element), () => clearInline(element));
   });
 }
 
@@ -157,10 +212,12 @@ export function useListMotion(ref: RefObject<HTMLElement | null>, ids: readonly 
   const phone = useMediaQuery(MOBILE_SHELL_QUERY);
   const committed = useRef<readonly string[]>(ids);
   const pending = useRef<Snapshot | null>(null);
+  const seenReveal = useRef(currentRevealToken());
 
   // Render phase: the DOM still shows the previous list, so this is the moment to measure it.
+  // A chip press reveals the new rows instead of gliding them, which needs no old positions.
   if (!reduced && ref.current && committed.current.length > 0 && !sameIds(committed.current, ids)) {
-    if (!pending.current) pending.current = measure(ref.current);
+    if (!pending.current) pending.current = pendingReveal(seenReveal.current) ? EMPTY : measure(ref.current);
   }
 
   useLayoutEffect(() => {
@@ -169,6 +226,12 @@ export function useListMotion(ref: RefObject<HTMLElement | null>, ids: readonly 
     committed.current = ids;
     const container = ref.current;
     if (!before || !container || reduced) return;
+    const token = pendingReveal(seenReveal.current);
+    if (token) {
+      seenReveal.current = token;
+      reveal(container, phone);
+      return;
+    }
     run(container, before, phone);
   });
 }

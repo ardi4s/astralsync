@@ -638,3 +638,20 @@ build on port 8091; the build before the change on port 8092 with a copy of the 
   healthy, same bundle as the local build, `e2e-motion` 26/26 (1280px 142 frames at 4x CPU,
   0.0 ms style a frame). The filter check now searches the second row's title, so it works on any
   vault (it searched a word only the throwaway vault had).
+
+### Sliding selection and reveal on filter and tab change (2026-11-29)
+
+Chromium 1228 (headless, aarch64), throwaway vault with two paired browsers, port 8091:
+
+- `scripts/e2e-motion.mjs` 33/33. New checks: at 390px the browser chips' yellow pill passes
+  through in-between positions and ends under the chosen chip, the rows reveal one by one, no
+  leaving copies are made, and the chosen chip is transparent; a tab bar switch reveals the new
+  page's rows; the phone theme choice slides; the web theme is one segmented control.
+- Extension Options in real Chromium with the MV3 build (local script): Sync direction is a
+  radiogroup of three, the pill slides and ends under the choice, the choice is saved, arrow keys
+  move it, the popup tabs keep their pill (8/8). `e2e-extension-sync` 61/61 on a fresh vault (it
+  uses the new radio). On the seeded vault its failsafe step fails because 7 of 53 bookmarks is
+  under 20%, which is about the vault's size, not this change. `e2e-extension-import` 15/15.
+- The other e2e scripts pass; `e2e-morph-corners` keeps its pre-existing 13/14.
+- A chip press on History at 390px takes about 390 to 470 ms to paint the new selection, both
+  before and after this change (it re-renders about 500 rows); the reveal adds no measurement.

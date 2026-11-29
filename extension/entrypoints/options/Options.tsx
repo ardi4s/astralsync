@@ -39,6 +39,13 @@ function platformName(): string {
   return "Unknown";
 }
 
+/** Sync direction choices, in the order of the segmented control. */
+const STRATEGIES: Array<{ value: SyncStrategy; label: string; description: string }> = [
+  { value: "merge", label: "Both ways", description: "Merge changes from here and elsewhere." },
+  { value: "upload", label: "Send only", description: "This browser is the source; changes made elsewhere are undone." },
+  { value: "download", label: "Receive only", description: "The vault is the source; changes made here are undone." },
+];
+
 export function Options() {
   const [config, setConfig] = useState<ExtensionConfig>(DEFAULT_CONFIG);
   const [serverUrl, setServerUrl] = useState(DEFAULT_CONFIG.serverUrl);
@@ -477,16 +484,46 @@ export function Options() {
       <section className="panel" aria-labelledby="strategy-heading">
         <h2 id="strategy-heading">Sync direction</h2>
         <div className="field">
-          <label htmlFor="sync-strategy">For this browser</label>
-          <select
+          <span id="sync-strategy-label">For this browser</span>
+          <div
+            className="segmented"
             id="sync-strategy"
-            value={config.syncStrategy}
-            onChange={(event) => void setStrategy(event.target.value as SyncStrategy)}
+            role="radiogroup"
+            aria-labelledby="sync-strategy-label"
+            style={{
+              ["--seg-index" as string]: Math.max(0, STRATEGIES.findIndex((item) => item.value === config.syncStrategy)),
+              ["--seg-count" as string]: STRATEGIES.length,
+            }}
+            onKeyDown={(event) => {
+              const index = STRATEGIES.findIndex((item) => item.value === config.syncStrategy);
+              const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+              if (!step) return;
+              event.preventDefault();
+              const next = STRATEGIES[(index + step + STRATEGIES.length) % STRATEGIES.length];
+              if (!next) return;
+              void setStrategy(next.value);
+              event.currentTarget.querySelector<HTMLButtonElement>(`[data-value="${next.value}"]`)?.focus();
+            }}
           >
-            <option value="merge">Both ways: merge changes from here and elsewhere</option>
-            <option value="upload">Send only: this browser is the source, changes elsewhere are undone</option>
-            <option value="download">Receive only: the vault is the source, changes here are undone</option>
-          </select>
+            <span className="segmented__pill" aria-hidden="true" />
+            {STRATEGIES.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                role="radio"
+                data-value={item.value}
+                className="segmented__item"
+                aria-checked={config.syncStrategy === item.value}
+                tabIndex={config.syncStrategy === item.value ? 0 : -1}
+                onClick={() => void setStrategy(item.value)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <p className="muted" aria-live="polite">
+            {STRATEGIES.find((item) => item.value === config.syncStrategy)?.description}
+          </p>
         </div>
         <p className="muted">
           A one-way direction starts after the first sync, which always merges and deletes nothing.

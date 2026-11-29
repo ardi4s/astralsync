@@ -376,7 +376,7 @@ try {
   await a.sync();
   const optionsA = await a.context.newPage();
   await optionsA.goto(`chrome-extension://${a.id}/options.html`);
-  await optionsA.locator("#sync-strategy").selectOption("download");
+  await optionsA.getByRole("radio", { name: "Receive only" }).click();
   await optionsA.getByText("This browser now receives only").waitFor();
   await optionsA.close();
   const waitingA = await findIn(a, ["Stash", "Waiting"]);

@@ -52,7 +52,10 @@ export function NavTransitionHost() {
   // content that replaces a loading skeleton fades in. Not while a push or pop is running or when
   // motion is reduced. Sections and stat cards below the fold reveal as they scroll into view.
   useLayoutEffect(() => {
-    const animating = Boolean(document.documentElement.dataset.navDir);
+    // A push or pop slides the whole page, so rows stay still. A tab switch only cross-fades
+    // ("fade"): its rows reveal one by one inside the fade, which shows the live new page.
+    const dir = document.documentElement.dataset.navDir;
+    const animating = Boolean(dir) && dir !== "fade";
     const main = document.getElementById("main");
     if (animating || !main || prefersReducedMotion()) return;
     const phone = window.matchMedia("(max-width: 960px)").matches;

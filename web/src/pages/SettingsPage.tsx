@@ -338,22 +338,16 @@ export function SettingsPage() {
           title="Appearance"
           description="Geist tokens drive both themes. System follows the operating system and is the default."
         >
-          <div className={toolbar()} role="group" aria-label="Theme">
-            {THEMES.map((option) => {
+          <SegmentedControl
+            className="web:w-fit"
+            label="Theme"
+            value={theme}
+            onChange={(value) => setTheme(value as Theme)}
+            options={THEMES.map((option) => {
               const Icon = option.icon;
-              return (
-                <Button
-                  key={option.id}
-                  variant={theme === option.id ? "primary" : "secondary"}
-                  onClick={() => setTheme(option.id)}
-                  aria-pressed={theme === option.id}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  {option.label}
-                </Button>
-              );
+              return { value: option.id, label: option.label, icon: <Icon size={16} aria-hidden="true" /> };
             })}
-          </div>
+          />
         </SettingsSection>
 
         <SettingsSection

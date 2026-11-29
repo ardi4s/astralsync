@@ -1,7 +1,10 @@
+import { requestListReveal } from "../../../lib/listMotion";
 import { useRef, type ReactNode } from "react";
 import { useOverflowEdges } from "../../../lib/useOverflowEdges";
+import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
+import { SlidingPill } from "../../ui/SlidingPill";
 import { PressButton } from "../../ui/Pressable";
-import { chip, chips, count } from "./BrowserChips.styles";
+import { chip, chipPill, chips, count } from "./BrowserChips.styles";
 
 /**
  * "Which browser": a row of capsule chips under the title (History, Open tabs, Library)
@@ -26,6 +29,7 @@ export function BrowserChips({
 }): ReactNode {
   const list = useRef<HTMLUListElement>(null);
   const edges = useOverflowEdges(list, browsers.map((browser) => `${browser.id}:${browser.count ?? ""}`).join("|"));
+  const pill = useSlidingIndicator(list, '[aria-pressed="true"]', `${value}|${browsers.length}`);
   if (browsers.length === 0) return null;
   const all = { id: "", name: allLabel, count: total };
   return (
@@ -36,13 +40,20 @@ export function BrowserChips({
       data-fade-start={edges.start ? "true" : undefined}
       data-fade-end={edges.end ? "true" : undefined}
     >
+      {/* A list holds only items: the pill sits in a box-less one. */}
+      <li aria-hidden="true" className="contents">
+        <SlidingPill speed="any" className={chipPill()} rect={pill.rect} animate={pill.animate} />
+      </li>
       {[all, ...browsers].map((item) => (
         <li key={item.id || "all"}>
           <PressButton
             type="button"
             className={chip()}
             aria-pressed={value === item.id}
-            onClick={() => onChange(item.id)}
+            onClick={() => {
+              if (item.id !== value) requestListReveal();
+              onChange(item.id);
+            }}
           >
             {item.name}
             {item.count !== undefined ? <span className={count()}>{item.count}</span> : null}

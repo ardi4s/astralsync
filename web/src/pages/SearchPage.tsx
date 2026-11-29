@@ -17,6 +17,7 @@ import {
 import { searchPill } from "../components/ui/SearchPill";
 import { muted, section, sectionDescription, sectionHeader, sectionTitle, stack } from "../components/ui/Section/Section.styles";
 import { PageHeader } from "../components/app/PageHeader";
+import { FlipGroup } from "../components/ui/FlipGroup";
 import { BrowserChips } from "../components/app/BrowserChips";
 import { SearchScopeChips } from "../components/app/SearchScopeChips";
 import { Badge } from "../components/ui/Badge";
@@ -245,7 +246,13 @@ export function SearchPage() {
               <p className={plain()}>Search your bookmarks, history and open tabs.</p>
             )
           ) : (
-            <>
+            <FlipGroup
+              ids={[
+                ...shownBookmarks.map((bookmark) => `b${bookmark.id}`),
+                ...historyResults.map((event) => `h${event.id}`),
+                ...tabResults.map((tab) => `t${tab.id}`),
+              ]}
+            >
               {bookmarks.isError ? (
                 <ErrorState
                   message={errorMessage(bookmarks.error)}
@@ -266,6 +273,7 @@ export function SearchPage() {
                   {shownBookmarks.map((bookmark) => (
                     <InsetListRow
                       key={bookmark.id}
+                      flipId={`b${bookmark.id}`}
                       leading={<Bookmark size={18} aria-hidden="true" />}
                       title={bookmark.title}
                       subtitle={`${bookmark.folderName} · ${hostname(bookmark.url)}`}
@@ -284,6 +292,7 @@ export function SearchPage() {
                   {historyResults.map((event) => (
                     <InsetListRow
                       key={event.id}
+                      flipId={`h${event.id}`}
                       leading={<Clock3 size={18} aria-hidden="true" />}
                       title={event.title}
                       subtitle={`${event.deviceName} · ${hostname(event.url)}`}
@@ -300,6 +309,7 @@ export function SearchPage() {
                   {tabResults.map((tab) => (
                     <InsetListRow
                       key={tab.id}
+                      flipId={`t${tab.id}`}
                       leading={<PanelsTopLeft size={18} aria-hidden="true" />}
                       title={tab.title || hostname(tab.url)}
                       subtitle={`${tab.deviceName} · ${hostname(tab.url)}`}
@@ -308,7 +318,7 @@ export function SearchPage() {
                   ))}
                 </InsetList>
               ) : null}
-            </>
+            </FlipGroup>
           )}
         </div>
       </>
