@@ -8,3 +8,17 @@ describe("[data-flat-controls]", () => {
     expect(button()).toContain("pwa:in-data-flat-controls:rounded-sm");
   });
 });
+
+describe("[data-flat-controls] border colours", () => {
+  it("restores the Geist border tokens on the phone instead of the iOS separator", async () => {
+    const fsModule = "node:fs";
+    const { readFileSync } = (await import(/* @vite-ignore */ fsModule)) as {
+      readFileSync: (path: URL, encoding: string) => string;
+    };
+    const css = readFileSync(new URL("../../../styles/pwa/colors.css", import.meta.url), "utf8");
+    const block = css.slice(css.indexOf("[data-flat-controls]"));
+    expect(block).toContain("--color-border: var(--geist-gray-alpha-400);");
+    expect(block).toContain("--color-border-subtle: var(--geist-gray-alpha-200);");
+    expect(block).toContain("--color-border-strong: var(--geist-gray-alpha-600);");
+  });
+});

@@ -111,7 +111,7 @@ export function LoginPage() {
   const describedBy = (own: string | false) => [own, problem ? "login-error" : false].filter(Boolean).join(" ") || undefined;
 
   return (
-    <div className={screen()}>
+    <div className={screen()} data-flat-controls="">
       <main className={column()}>
         <div className={brand()}>
           <span className={brandTile()}>
@@ -128,7 +128,7 @@ export function LoginPage() {
             <p className={description()}>Enter your email and password below.</p>
           </div>
 
-            <form className={form()} data-large-controls="" data-flat-controls="" data-stretch-buttons="" onSubmit={handleSubmit} noValidate>
+            <form className={form()} data-large-controls="" data-stretch-buttons="" onSubmit={handleSubmit} noValidate>
               <div className={fields()}>
                 <div className={field()}>
                   <label className={label()} htmlFor="login-email">

@@ -27,7 +27,7 @@ export const brandTile = cva("grid size-8 place-items-center rounded-sm bg-text 
 export const brandName = cva("text-[20px]/[28px] font-semibold tracking-[-0.4px] pwa:font-bold");
 
 export const card = cva([
-  "grid gap-6 rounded-md border border-solid border-border pwa:border-border-subtle bg-bg p-6 shadow-raised",
+  "grid gap-6 rounded-md border border-solid border-border bg-bg p-6 shadow-raised",
   "web:p-8",
 ]);
 
@@ -43,7 +43,8 @@ export const fields = cva("grid gap-4");
 
 /**
  * The field's shape, height and padding come from FormControl and its tokens; the form sets
- * `data-flat-controls`, so the phone keeps the Geist input radius instead of the capsule.
+ * `data-flat-controls` (on the screen), so the phone keeps the Geist input radius and border
+ * colours instead of the capsule and the iOS separator.
  */
 export const input = cva("web:h-(--control-height-lg) web:text-[14px]");
 

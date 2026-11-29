@@ -76,3 +76,16 @@
     --phone-card: var(--geist-phone-card);
   }
 }
+
+/*
+ * Screens outside the app (sign in) keep the Geist border colours on the phone too, so their fields
+ * and card match the web: the same semantic tokens as semantic.css, not the iOS separator
+ * (owner request 2026-11-29). The raw variables flip with the theme, as above.
+ */
+@media (max-width: 960px) {
+  :root:root [data-flat-controls] {
+    --color-border: var(--geist-gray-alpha-400);
+    --color-border-subtle: var(--geist-gray-alpha-200);
+    --color-border-strong: var(--geist-gray-alpha-600);
+  }
+}
