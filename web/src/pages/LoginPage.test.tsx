@@ -32,6 +32,7 @@ describe("LoginPage", () => {
   it("names the server you sign in to", () => {
     renderAt();
     expect(screen.getByRole("heading", { name: "Sign in to your vault" })).toBeTruthy();
+    expect(screen.getByText("Enter your email and password below.")).toBeTruthy();
     expect(screen.getByText(window.location.host)).toBeTruthy();
   });
 

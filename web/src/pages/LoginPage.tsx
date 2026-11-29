@@ -13,25 +13,25 @@ import {
   alertIcon,
   brand,
   brandName,
+  brandTile,
+  card,
   column,
+  description,
   fields,
   footer,
   form,
   header,
   hint,
-  host,
   input,
-  main,
+  mono,
   note,
   reveal,
   screen,
   secret,
   secretInput,
-  server,
   spinner,
   submit,
   title,
-  version,
 } from "./LoginPage.styles";
 
 export function safeNext(value: string | null): string {
@@ -112,116 +112,122 @@ export function LoginPage() {
 
   return (
     <div className={screen()}>
-      <header>
-        <span className={brand()}>
-          <BrandMark size={22} />
+      <main className={column()}>
+        <div className={brand()}>
+          <span className={brandTile()}>
+            <BrandMark size={18} />
+          </span>
           <span className={brandName()}>AstralSync</span>
-        </span>
-      </header>
+        </div>
 
-      <main className={main()}>
-        <div className={column()}>
+        <section className={card()} aria-labelledby="login-title">
           <div className={header()}>
-            <h1 className={title()}>Sign in to your vault</h1>
-            <p className={server()}>
-              <span className={host()}>{window.location.host}</span>
-            </p>
+            <h1 className={title()} id="login-title">
+              Sign in to your vault
+            </h1>
+            <p className={description()}>Enter your email and password below.</p>
           </div>
 
-          <form className={form()} data-large-controls="" data-stretch-buttons="" onSubmit={handleSubmit} noValidate>
-            <div className={fields()}>
-              <div className={field()}>
-                <label className={label()} htmlFor="login-email">
-                  Email
-                </label>
-                <input
-                  ref={emailRef}
-                  id="login-email"
-                  name="email"
-                  className={cn(formControl(), input())}
-                  type="email"
-                  inputMode="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  autoFocus
-                  aria-invalid={problem?.email ? "true" : undefined}
-                  aria-describedby={describedBy(false)}
-                />
-              </div>
-
-              <div className={field()}>
-                <label className={label()} htmlFor="login-password">
-                  Password
-                </label>
-                <div className={secret()}>
+            <form className={form()} data-large-controls="" data-stretch-buttons="" onSubmit={handleSubmit} noValidate>
+              <div className={fields()}>
+                <div className={field()}>
+                  <label className={label()} htmlFor="login-email">
+                    Email
+                  </label>
                   <input
-                    ref={passwordRef}
-                    id="login-password"
-                    name="password"
-                    className={cn(formControl(), input(), secretInput())}
-                    type={shown ? "text" : "password"}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    onKeyDown={trackCapsLock}
-                    onKeyUp={trackCapsLock}
-                    onBlur={() => setCapsLock(false)}
-                    autoComplete="current-password"
+                    ref={emailRef}
+                    id="login-email"
+                    name="email"
+                    className={cn(formControl(), input())}
+                    type="email"
+                    inputMode="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    placeholder="you@example.com"
+                  autoComplete="username"
                     autoCapitalize="none"
                     spellCheck={false}
-                    aria-invalid={problem?.password ? "true" : undefined}
-                    aria-describedby={describedBy(capsLock && "login-caps")}
+                    autoFocus
+                    aria-invalid={problem?.email ? "true" : undefined}
+                    aria-describedby={describedBy(false)}
                   />
-                  <button
-                    type="button"
-                    className={reveal()}
-                    aria-label={shown ? "Hide password" : "Show password"}
-                    aria-controls="login-password"
-                    aria-pressed={shown}
-                    onClick={() => {
-                      setShown((value) => !value);
-                      passwordRef.current?.focus();
-                    }}
-                  >
-                    {shown ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                  </button>
                 </div>
-                {capsLock ? (
-                  <p className={hint()} id="login-caps" aria-live="polite">
-                    Caps Lock is on.
-                  </p>
-                ) : null}
+
+                <div className={field()}>
+                  <label className={label()} htmlFor="login-password">
+                    Password
+                  </label>
+                  <div className={secret()}>
+                    <input
+                      ref={passwordRef}
+                      id="login-password"
+                      name="password"
+                      className={cn(formControl(), input(), secretInput())}
+                      type={shown ? "text" : "password"}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      onKeyDown={trackCapsLock}
+                      onKeyUp={trackCapsLock}
+                      onBlur={() => setCapsLock(false)}
+                      placeholder="Enter your password"
+                    autoComplete="current-password"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      aria-invalid={problem?.password ? "true" : undefined}
+                      aria-describedby={describedBy(capsLock && "login-caps")}
+                    />
+                    <button
+                      type="button"
+                      className={reveal()}
+                      aria-label={shown ? "Hide password" : "Show password"}
+                      aria-controls="login-password"
+                      aria-pressed={shown}
+                      onClick={() => {
+                        setShown((value) => !value);
+                        passwordRef.current?.focus();
+                      }}
+                    >
+                      {shown ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                    </button>
+                  </div>
+                  {capsLock ? (
+                    <p className={hint()} id="login-caps" aria-live="polite">
+                      Caps Lock is on.
+                    </p>
+                  ) : null}
+                </div>
               </div>
-            </div>
 
-            {problem ? (
-              <p className={alert()} id="login-error" role="alert">
-                <AlertCircle className={alertIcon()} size={16} aria-hidden="true" />
-                {problem.message}
-              </p>
-            ) : null}
+              {problem ? (
+                <p className={alert()} id="login-error" role="alert">
+                  <AlertCircle className={alertIcon()} size={16} aria-hidden="true" />
+                  {problem.message}
+                </p>
+              ) : null}
 
-            <Button className={submit()} variant="primary" size="lg" type="submit" disabled={loading} aria-busy={submitting || undefined}>
-              {submitting ? (
-                <>
-                  <Loader2 className={spinner()} size={16} aria-hidden="true" />
-                  Signing in…
-                </>
-              ) : (
-                "Sign in"
-              )}
-            </Button>
-          </form>
+              <Button className={submit()} variant="primary" size="lg" type="submit" disabled={loading} aria-busy={submitting || undefined}>
+                {submitting ? (
+                  <>
+                    <Loader2 className={spinner()} size={16} aria-hidden="true" />
+                    Signing in…
+                  </>
+                ) : (
+                  "Sign in"
+                )}
+              </Button>
+            </form>
 
           <p className={note()}>You stay signed in on this browser for 7 days.</p>
-        </div>
-      </main>
+        </section>
 
-      <p className={footer()}>
-        AstralSync <span className={version()}>v{APP_VERSION}</span> · Self-hosted
-      </p>
+        <p className={footer()}>
+          <span className={mono()}>{window.location.host}</span>
+          <span aria-hidden="true">·</span>
+          <span>
+            AstralSync <span className={mono()}>v{APP_VERSION}</span>
+          </span>
+        </p>
+      </main>
     </div>
   );
 }

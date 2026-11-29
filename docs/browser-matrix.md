@@ -707,3 +707,12 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
 - `getByLabel("Password")` in the e2e scripts is now exact, because the Show password button also
   contains the word. `e2e-motion`, `e2e-gestures`, `e2e-browser-chips`, `e2e-settings-sections`,
   `e2e-history-retention`, `e2e-offline` and `e2e-grid-columns` pass with the new page.
+- Restyled the same day in the shadcn login pattern with Geist (owner request): a muted page (the
+  hover tint over the page colour), the brand on an inverted tile above one bordered card with a
+  soft shadow, title and description, square-cornered fields with placeholders, a full-width black
+  button (also on the phone, where primary is otherwise a blue capsule), and the host and version
+  under the card. Light and dark at 1280px and 390px checked by screenshot; the local flow script
+  7/7 again; `e2e-motion` 33/33, `e2e-settings-sections` 18/18, `e2e-gestures` 16/16,
+  `e2e-browser-chips` 17/17, `e2e-history-retention` 24/24, `e2e-grid-columns` 25/25,
+  `e2e-offline` 10/10. Running the lockout check locks sign-in from that address for 15 minutes, so
+  it runs last.
