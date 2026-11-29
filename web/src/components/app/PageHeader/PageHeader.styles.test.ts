@@ -45,7 +45,7 @@ describe("iOS scroll edge effect", () => {
     const { readFileSync } = (await import(/* @vite-ignore */ fsModule)) as { readFileSync: (p: URL, e: string) => string };
     const css = readFileSync(new URL("../../../styles/pwa/safe-area.css", import.meta.url), "utf8");
     expect(css).toMatch(/--as-ios-edge-clear: 0px;/);
-    expect(css).toMatch(/@supports \(-webkit-touch-callout: none\)[\s\S]*display-mode: standalone[\s\S]*--as-ios-edge-clear: 30px;/);
+    expect(css).toMatch(/@supports \(-webkit-touch-callout: none\)[\s\S]*display-mode: standalone[\s\S]*--as-ios-edge-clear: 20px;/);
     expect(navbar()).toContain("min-h-[calc(44px+var(--space-3)+var(--space-1)+var(--as-ios-edge-clear))]");
   });
 });

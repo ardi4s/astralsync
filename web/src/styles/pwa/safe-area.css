@@ -30,7 +30,7 @@
  * iOS 26+ draws its own Liquid Glass "scroll edge effect" over an installed web app that uses
  * black-translucent + viewport-fit=cover: a progressive blur, system chrome above the web view,
  * about 38-40pt past the status bar. CSS cannot turn it off, so the top chrome moves down out of
- * its strongest part. 30px (owner choice 2026-11-29); only in the installed iPhone app
+ * its strongest part. 20px (owner choice 2026-11-29; 30px first); only in the installed iPhone app
  * (WebKit touch + standalone); Safari tabs, Android and desktop keep 0.
  */
 :root {
@@ -40,7 +40,7 @@
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) and (max-width: 960px) {
     :root {
-      --as-ios-edge-clear: 30px;
+      --as-ios-edge-clear: 20px;
     }
   }
 }

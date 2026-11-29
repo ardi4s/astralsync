@@ -731,3 +731,4 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
   the status bar again (under the system blur) while the bar stays below the blur. Emulated in Chromium
   (inset 59px, the variable forced to 30px): capsules at 101-145px, page colour held to 79px, rows visible
   above the capsules, title readable.
+- The iPhone offset is now 20px (owner choice; 30px first).
