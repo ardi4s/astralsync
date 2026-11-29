@@ -81,9 +81,11 @@
   --shadow-glass: var(--glass-rim), 0 8px 24px -6px rgb(0 0 0 / 0.18), 0 1px 3px rgb(0 0 0 / 0.08);
   --shadow-glass-sheet: var(--glass-rim), 0 -8px 40px -8px rgb(0 0 0 / 0.25);
 
-  /* Floating chrome (phone). `float` at rest; `float-deep` fades in once content scrolls under it. */
+  /* Floating chrome (phone): `float`, the same at rest and while content scrolls under it. Its first two
+     layers are centred (no offset), so the top edge is as crisp as the bottom one (owner report 2026-11-29:
+     with only downward layers the top edge looked soft). */
   --shadow-float:
-    var(--glass-rim), var(--glass-inner-glow), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 14px rgb(0 0 0 / 0.07), 0 18px 36px rgb(0 0 0 / 0.08);
+    var(--glass-rim), var(--glass-inner-glow), 0 0 0 0.5px rgb(0 0 0 / 0.12), 0 0 2px rgb(0 0 0 / 0.08), 0 1px 2px rgb(0 0 0 / 0.06), 0 6px 14px rgb(0 0 0 / 0.07), 0 18px 36px rgb(0 0 0 / 0.08);
   --shadow-float-deep:
     0 2px 4px rgb(0 0 0 / 0.08), 0 10px 22px rgb(0 0 0 / 0.12), 0 28px 56px rgb(0 0 0 / 0.16);
 
@@ -99,7 +101,7 @@
   --shadow-glass: var(--glass-rim), 0 8px 28px -6px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-glass-sheet: var(--glass-rim), 0 -8px 40px -8px rgb(0 0 0 / 0.7);
   --shadow-float:
-    var(--glass-rim), var(--glass-inner-glow), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px rgb(0 0 0 / 0.5), 0 22px 44px rgb(0 0 0 / 0.55);
+    var(--glass-rim), var(--glass-inner-glow), 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 0 1px rgb(0 0 0 / 0.6), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px rgb(0 0 0 / 0.5), 0 22px 44px rgb(0 0 0 / 0.55);
   --shadow-float-deep:
     0 2px 4px rgb(0 0 0 / 0.6), 0 12px 26px rgb(0 0 0 / 0.65), 0 32px 64px rgb(0 0 0 / 0.7);
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.3), 0 10px 24px -8px rgb(0 0 0 / 0.35);
@@ -112,7 +114,7 @@
     --shadow-glass: var(--glass-rim), 0 8px 28px -6px rgb(0 0 0 / 0.6), 0 1px 3px rgb(0 0 0 / 0.4);
     --shadow-glass-sheet: var(--glass-rim), 0 -8px 40px -8px rgb(0 0 0 / 0.7);
     --shadow-float:
-      var(--glass-rim), var(--glass-inner-glow), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px rgb(0 0 0 / 0.5), 0 22px 44px rgb(0 0 0 / 0.55);
+      var(--glass-rim), var(--glass-inner-glow), 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 0 1px rgb(0 0 0 / 0.6), 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 18px rgb(0 0 0 / 0.5), 0 22px 44px rgb(0 0 0 / 0.55);
     --shadow-float-deep:
       0 2px 4px rgb(0 0 0 / 0.6), 0 12px 26px rgb(0 0 0 / 0.65), 0 32px 64px rgb(0 0 0 / 0.7);
     --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px rgb(0 0 0 / 0.3), 0 10px 24px -8px rgb(0 0 0 / 0.35);
