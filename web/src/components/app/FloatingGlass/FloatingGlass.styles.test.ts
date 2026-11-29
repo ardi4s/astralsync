@@ -28,6 +28,10 @@ describe("floating glass is one material", () => {
     expect(withoutNotEmpty(navbarSide({ side: "end" }))).toEqual(expect.arrayContaining(material));
   });
 
+  it("the top capsules keep the same shadow while content scrolls under them", () => {
+    expect(navbarSide({ side: "end" })).not.toMatch(/shadow-float-deep|data-\[scrolled=true\]/);
+  });
+
   it("none of them sets its own fill or shadow on top of it", () => {
     for (const value of [capsule(), mini(), search(), navbarSide({ side: "start" })]) {
       expect(value).not.toMatch(/(^|\s)(not-empty:)?(bg-|shadow-glass)/);

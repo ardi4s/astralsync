@@ -5,7 +5,7 @@ import { floatingGlass } from "../FloatingGlass/FloatingGlass.styles";
  * Phone tab bar (mounted only at ≤960px): a floating glass capsule with five
  * tabs, and Search as a round button beside it. Scrolling down shrinks the
  * capsule to a compact one with the active tab (`mini`); both float on the
- * `shadow-float` token and deepen it once content scrolls under them.
+ * `shadow-float` token, the same at rest and while content scrolls under them.
  *
  * Hooks for other code, all data attributes: `data-tabbar` (the nav itself, and the
  * view-transition name in pwa/view-transition.css), `data-glass="capsule"` and

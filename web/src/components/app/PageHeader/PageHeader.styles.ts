@@ -83,9 +83,6 @@ export const navbarSide = cva(
     // The same material as the tab bar and the Search button (components/app/FloatingGlass),
     // written with `not-empty:` because the slot is empty until a page fills it. A test keeps them equal.
     "not-empty:glass-floating not-empty:border not-empty:border-solid not-empty:border-glass-edge not-empty:shadow-float",
-    "not-empty:after:pointer-events-none not-empty:after:absolute not-empty:after:inset-0 not-empty:after:-z-1 not-empty:after:rounded-[inherit] not-empty:after:content-['']",
-    "not-empty:after:opacity-0 not-empty:after:shadow-float-deep not-empty:after:transition-opacity not-empty:after:duration-(--duration-overlay) not-empty:after:ease-standard",
-    "motion-reduce:not-empty:after:transition-none not-empty:data-[scrolled=true]:after:opacity-100",
   ],
   {
     variants: {

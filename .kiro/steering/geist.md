@@ -113,13 +113,13 @@ nor arbitrary color values.
     square with the circular radius zeroed (`web/src/styles/pwa/shape.css`). A mask clips outer
     shadows, so shapes with a shadow (sheets, menus, toasts) use `corner-squircle-native`, which is
     still a plain radius in WebKit. Never on a capsule (it turns a 999px radius into a rounded square).
-  - Floating means inset from the screen edge, layered shadow that deepens once
-    content scrolls under it, and the tab bar minimises to its active tab when
+  - Floating means inset from the screen edge, one float shadow that stays the same
+    while content scrolls under it, and the tab bar minimises to its active tab when
     scrolling down. Chrome fades in with `transform` and `opacity` only.
   - The navigation-bar capsules, the tab bar (and its compact form) and the round Search
     button are one material, not four lookalikes: they share the classes in
     `web/src/components/app/FloatingGlass/FloatingGlass.styles.ts` (glass fill, glass edge,
-    `shadow-float`, and the deeper shadow once content scrolls under). Do not give one of
+    `shadow-float`, the same at rest and while content scrolls under, owner decision 2026-11-29). Do not give one of
     them its own fill or shadow; `FloatingGlass.styles.test.ts` fails if they drift. The lens
     refraction is the same for all four too: the physical lens in `web/src/lib/liquidGlass.ts`
     (Snell's law, specular rim, a 1px blur before the bend, scale ratio 0.5). The selection toolbar and menus keep a

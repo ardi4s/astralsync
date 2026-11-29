@@ -19,11 +19,11 @@ describe("tab bar styles", () => {
     expect(classes(tabbar())).toContain("select-none");
   });
 
-  it("deepens the shadow with opacity only, once content scrolls under the bar", () => {
+  it("keeps the same float shadow at rest and while content scrolls under the bar", () => {
     for (const value of [capsule(), search(), mini()]) {
       const list = classes(value);
-      expect(list).toEqual(expect.arrayContaining(["after:shadow-float-deep", "after:opacity-0", "data-[scrolled=true]:after:opacity-100"]));
-      expect(list.some((name) => name.startsWith("transition-[") && name.includes("shadow"))).toBe(false);
+      expect(list).toContain("shadow-float");
+      expect(value).not.toMatch(/shadow-float-deep|data-\[scrolled=true\]/);
     }
   });
 
