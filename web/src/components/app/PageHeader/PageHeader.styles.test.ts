@@ -30,14 +30,18 @@ describe("scroll edge", () => {
     expect(steps[steps.length - 1]).toBeLessThan(middle / 3);
   });
 
-  it("keeps the hold at least 6px even where the inset is 0 (Android), so no cropped line shows at the edge, and holds to 45% of the layer so the bar title has a backing", () => {
-    expect(scrollEdge()).toContain("max(env(safe-area-inset-top),6px,45%)");
+  it("holds the page colour to the middle of the bar, so the bar title has a backing (30px on Android, inset 0)", () => {
+    expect(scrollEdge()).toContain("var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-2)_+_22px),");
+  });
+
+  it("falls over a long stretch below the bar, so the edge is soft", () => {
+    expect(scrollEdge()).toContain("[inset:0_0_-56px]");
   });
 });
 
 describe("navbar", () => {
-  it("keeps the capsules 8px under the status bar on iOS and at least 16px from the top on Android (inset 0)", () => {
-    expect(navbar()).toContain("pt-[max(calc(env(safe-area-inset-top)+var(--space-2)),var(--space-4))]");
+  it("keeps the capsules and the bar title 8px under the status bar (iOS) or the top of the viewport (Android)", () => {
+    expect(navbar()).toContain("pt-[calc(env(safe-area-inset-top)+var(--space-2))]");
   });
 });
 

@@ -658,3 +658,17 @@ Chromium 1228 (headless, aarch64), throwaway vault with two paired browsers, por
 - Deployed to `astralsync-dev` at commit bd4f62b (bundle `index-DEh5isTa.js`, the same on
   https://demo.example.com): `e2e-motion` 33/33 against the live URL, chip checks included.
   Backup taken with the container stopped; `integrity_check` ok, 84 bookmarks.
+
+### Phone navigation bar: higher bar title, longer scroll edge (2026-11-29)
+
+Chromium 1228 at 390px (Android-like, safe-area inset 0), Home scrolled 600px, measured against the
+live build before the change:
+
+- Bar 64px to 56px tall; the small title's middle from 38px to 30px from the top (8px higher); the
+  capsules move up with it.
+- Scroll edge: it holds the page colour to the middle of the bar, then fades over 56px below the bar
+  instead of 28px (82px of fall instead of about 51px). Screenshots show content fading under the
+  title with no hard line.
+- Web 589/589, `e2e-motion` 33/33, `e2e-gestures` 16/16, `e2e-browser-chips` 17/17,
+  `e2e-settings-sections` 18/18, `e2e-folders` 15/15 (fresh vault). Not checked on an iPhone: there
+  the bar starts 8px under the status bar, as before.
