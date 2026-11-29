@@ -99,7 +99,9 @@ try {
       350,
     );
     const search = page.getByRole("searchbox").first();
-    await search.fill("Library bookmark 1");
+    // Search for the second row's title: a filter that keeps some rows and drops most, in any vault.
+    const term = (await page.locator("tbody tr[data-flip] a").nth(1).innerText()).trim().slice(0, 40);
+    await search.fill(term);
     const states = await filtering;
     check("rows that leave fade out in place", Math.max(...states.map((s) => s.ghosts)) > 0, JSON.stringify(states.slice(0, 3)));
     check("rows that stay glide or rise into place", Math.max(...states.map((s) => s.gliding)) > 0);

@@ -634,3 +634,7 @@ build on port 8091; the build before the change on port 8092 with a copy of the 
   reduced-motion check ("morph ends and clears", 500 ms wait) on this machine on both builds.
 - Not verified: WebKit, a real phone, screen recordings, the visual baseline (recorded on the
   owner's vault; it now runs with reduced motion unless `VISUAL_MOTION=play`).
+- Deployed to `astralsync-dev` (port 8090, the owner's vault, 688 history rows) at commit 86d7cb7:
+  healthy, same bundle as the local build, `e2e-motion` 26/26 (1280px 142 frames at 4x CPU,
+  0.0 ms style a frame). The filter check now searches the second row's title, so it works on any
+  vault (it searched a word only the throwaway vault had).
