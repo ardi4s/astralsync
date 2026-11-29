@@ -36,6 +36,11 @@ export const td = cva(
   "h-11 border-b border-solid border-b-border-subtle px-4 py-2 align-middle group-last/row:[border-bottom:0]",
 );
 
+/** A page cell with a site icon in front: the icon, then the title over its host. */
+export const pageCell = cva("flex items-center gap-3");
+
+export const pageLead = cva("grid size-7 flex-none place-items-center overflow-hidden rounded-full bg-hover");
+
 export const title = cva(
   "block max-w-[460px] overflow-hidden font-medium text-ellipsis whitespace-nowrap text-text",
 );

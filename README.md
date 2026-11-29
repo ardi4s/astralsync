@@ -428,7 +428,7 @@ make build
 ```
 
 Verified in this repository (2026-11-29, after the dashboard clarity changes): `go vet` and `go test` (207
-top-level tests), web 565/565, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox and Edge
+top-level tests), web 568/568, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox and Edge
 builds. Browser checks on a throwaway vault: `e2e-deleted` 12/12 (including Delete forever and Empty
 trash), `e2e-folders` 15/15, `e2e-browser-chips` 17/17, `e2e-gestures` 16/16, `e2e-history-retention`
 24/24, `e2e-settings-sections` 18/18, plus screenshots of the boot shell, History by day, the shortcut

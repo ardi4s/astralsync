@@ -1,8 +1,10 @@
 import { Laptop, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { deviceSyncSummary, formatRelativeTime } from "../../../lib/format";
 import type { Device } from "../../../lib/types";
 import { Badge } from "../../ui/Badge";
 import { Button } from "../../ui/Button";
+import { ReviewDialog } from "../ReviewDialog";
 import { iconTile } from "../../ui/IconTile/IconTile.styles";
 import {
   deviceActions,
@@ -14,6 +16,7 @@ import {
 } from "./DeviceRow.styles";
 
 export function DeviceRow({ device, onRevoke }: { device: Device; onRevoke: () => void }) {
+  const [reviewing, setReviewing] = useState(false);
   return (
     <div className={deviceRow()}>
       <div className={deviceMain()}>
@@ -34,12 +37,18 @@ export function DeviceRow({ device, onRevoke }: { device: Device; onRevoke: () =
         </div>
       </div>
       <div className={deviceActions()}>
+        {device.sync?.needsReview ? (
+          <Button variant="secondary" size="sm" onClick={() => setReviewing(true)}>
+            What to do
+          </Button>
+        ) : null}
         <Badge variant={device.online ? "success" : "neutral"}>{device.online ? "Online" : "Offline"}</Badge>
         <Button variant="tertiary" size="sm" onClick={onRevoke} aria-label={`Revoke ${device.name}`}>
           <Trash2 size={15} aria-hidden="true" />
           Revoke
         </Button>
       </div>
+      <ReviewDialog open={reviewing} deviceName={device.name} onClose={() => setReviewing(false)} />
     </div>
   );
 }

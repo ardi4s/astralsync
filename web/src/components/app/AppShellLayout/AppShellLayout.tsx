@@ -25,9 +25,9 @@ export function AppShellLayout() {
   const sidebarShown = !mobile && sidebar.open;
   const [helpOpen, setHelpOpen] = useState(false);
 
-  // "?" lists the keyboard shortcuts (desktop only; a phone has no keyboard shortcuts).
+  // "?" lists the keyboard shortcuts. The narrow layout gets the short list: a desktop window
+  // can be that narrow, and a tablet can have a keyboard.
   useEffect(() => {
-    if (mobile) return;
     const onKey = (event: KeyboardEvent) => {
       if (!isHelpShortcut(event)) return;
       event.preventDefault();
@@ -35,7 +35,7 @@ export function AppShellLayout() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mobile]);
+  }, []);
 
   return (
     <>
@@ -61,7 +61,7 @@ export function AppShellLayout() {
         </div>
       </div>
       {mobile ? <BottomNav /> : <CommandPalette onToggleSidebar={sidebar.toggle} />}
-      {mobile ? null : <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />}
+      <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} compact={mobile} />
     </>
   );
 }

@@ -12,6 +12,7 @@ import { Button } from "../components/ui/Button";
 import { StatusButton } from "../components/ui/StatusButton";
 import { iconForUrl } from "../lib/hostIcons";
 import { useFlash } from "../lib/useFlash";
+import { SiteAvatar } from "../components/ephemeral/SiteAvatar";
 import { useHostIcons } from "../lib/useHostIcons";
 import { FilterBar, FilterSwitch } from "../components/ui/FilterBar";
 import { ActionsCell, DataCell, DataRow, DataTable, PageCell, mutedInline } from "../components/ui/DataTable";
@@ -51,7 +52,7 @@ export function TabsPage() {
   }
   const tabs = useQuery({ queryKey: ["tabs"], queryFn: getTabs });
 
-  const icons = useHostIcons(mobile);
+  const icons = useHostIcons();
   const [promoted, flashPromoted] = useFlash<string>();
   const promote = useMutation({
     mutationFn: promoteTab,
@@ -226,7 +227,12 @@ export function TabsPage() {
                 const safeUrl = normalizeHttpUrl(tab.url) ?? tab.url;
                 return (
                   <DataRow key={tab.id}>
-                    <PageCell href={safeUrl} label={tab.title || hostname(tab.url)} host={hostname(tab.url)} />
+                    <PageCell
+                      href={safeUrl}
+                      label={tab.title || hostname(tab.url)}
+                      host={hostname(tab.url)}
+                      leading={<SiteAvatar url={tab.url} icon={iconForUrl(icons, tab.url)} />}
+                    />
                     <DataCell>
                       <span className={mutedInline()}>
                         <MonitorSmartphone size={14} aria-hidden="true" />

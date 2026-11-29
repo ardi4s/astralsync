@@ -4,7 +4,7 @@ import { key, keys, list, rowItem } from "./ShortcutsDialog.styles";
 
 const MOD = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
 
-/** The keyboard shortcuts of the web dashboard. The phone has none, so it never opens there. */
+/** The keyboard shortcuts of the web dashboard (≥961px). */
 export const SHORTCUTS: Array<{ label: string; keys: string[] }> = [
   { label: "Search this page", keys: ["/"] },
   { label: "Command palette", keys: [MOD, "K"] },
@@ -13,11 +13,26 @@ export const SHORTCUTS: Array<{ label: string; keys: string[] }> = [
   { label: "Close a dialog or menu", keys: ["Esc"] },
 ];
 
-export function ShortcutsDialog({ open, onClose }: { open: boolean; onClose: () => void }): ReactNode {
+/** The installed-app layout (≤960px) has no search field, palette or sidebar to reach by key. */
+export const COMPACT_SHORTCUTS: Array<{ label: string; keys: string[] }> = [
+  { label: "This list", keys: ["?"] },
+  { label: "Close a dialog or menu", keys: ["Esc"] },
+];
+
+export function ShortcutsDialog({
+  open,
+  onClose,
+  compact = false,
+}: {
+  open: boolean;
+  onClose: () => void;
+  /** The narrow layout: only the keys that work there. */
+  compact?: boolean;
+}): ReactNode {
   return (
     <Modal open={open} title="Keyboard shortcuts" onClose={onClose}>
       <ul className={list()}>
-        {SHORTCUTS.map((shortcut) => (
+        {(compact ? COMPACT_SHORTCUTS : SHORTCUTS).map((shortcut) => (
           <li key={shortcut.label} className={rowItem()}>
             <span>{shortcut.label}</span>
             <span className={keys()}>

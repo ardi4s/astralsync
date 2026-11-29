@@ -30,8 +30,8 @@ describe("scroll edge", () => {
     expect(steps[steps.length - 1]).toBeLessThan(middle / 3);
   });
 
-  it("keeps the hold at least 6px even where the inset is 0 (Android), so no cropped line shows at the edge", () => {
-    expect(scrollEdge()).toContain("max(env(safe-area-inset-top),6px)");
+  it("keeps the hold at least 6px even where the inset is 0 (Android), so no cropped line shows at the edge, and holds to 45% of the layer so the bar title has a backing", () => {
+    expect(scrollEdge()).toContain("max(env(safe-area-inset-top),6px,45%)");
   });
 });
 

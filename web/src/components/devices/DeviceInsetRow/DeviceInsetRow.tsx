@@ -1,4 +1,5 @@
-import { Laptop, Trash2 } from "lucide-react";
+import { CircleAlert, Laptop, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { deviceSyncSummary, formatRelativeTime } from "../../../lib/format";
 import type { Device } from "../../../lib/types";
 import { SwipeRow } from "../../dashboard/SwipeRow";
@@ -12,6 +13,7 @@ import {
   insetText,
   insetTitle,
 } from "../../ui/InsetList";
+import { ReviewDialog } from "../ReviewDialog";
 import { deviceInsetRow, deviceItem, deviceStatus } from "./DeviceInsetRow.styles";
 
 function deviceSubtitle(device: Device) {
@@ -23,6 +25,7 @@ function deviceSubtitle(device: Device) {
 }
 
 export function DeviceInsetRow({ device, onRevoke }: { device: Device; onRevoke: () => void }) {
+  const [reviewing, setReviewing] = useState(false);
   return (
     <InsetListRow className={deviceInsetRow()}>
       <SwipeRow
@@ -52,6 +55,16 @@ export function DeviceInsetRow({ device, onRevoke }: { device: Device; onRevoke:
               label={`Actions for ${device.name}`}
               title={device.name}
               items={[
+                ...(device.sync?.needsReview
+                  ? [
+                      {
+                        id: "review",
+                        label: "Needs review: what to do",
+                        icon: <CircleAlert size={16} aria-hidden="true" />,
+                        onSelect: () => setReviewing(true),
+                      },
+                    ]
+                  : []),
                 {
                   id: "revoke",
                   label: "Revoke",
@@ -64,6 +77,7 @@ export function DeviceInsetRow({ device, onRevoke }: { device: Device; onRevoke:
           </div>
         </div>
       </SwipeRow>
+      <ReviewDialog open={reviewing} deviceName={device.name} onClose={() => setReviewing(false)} />
     </InsetListRow>
   );
 }

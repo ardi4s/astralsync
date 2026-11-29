@@ -1954,4 +1954,6 @@ opened in a tab.
 - **Folders.** `foldersWithBookmarks` (flat pills) and `foldersWithContent` (tree: keeps a parent that only has content below it).
 - **Purge.** `Store.PurgeDeletedBookmarks` deletes only rows with `deleted_at` set. The change feed already reports a missing row as a delete (`resolveChange`), so a browser that missed the deletion still gets it. The handler removes the cached images too.
 - **Fit covers.** `CoverImage` measures the loaded image against its box (`lib/coverFit.ts`) and, when they differ by more than 12%, draws it with `object-contain` over a blurred copy.
+- **Review.** `ReviewDialog` explains a held run and where to act. The review itself lives in the extension, which a web page cannot reach, so the dialog gives the steps instead of a link.
+- **Errors.** `ErrorBoundary` shows the error name and message (no stack, no data) so a screenshot says what failed.
 

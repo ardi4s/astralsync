@@ -85,7 +85,7 @@ export function HistoryPage() {
   const history = useQuery({ queryKey: ["history"], queryFn: getHistory });
   const settings = useQuery({ queryKey: ["settings"], queryFn: getSettings });
 
-  const icons = useHostIcons(mobile);
+  const icons = useHostIcons();
   const [promoted, flashPromoted] = useFlash<string>();
   const promote = useMutation({
     mutationFn: promoteHistory,

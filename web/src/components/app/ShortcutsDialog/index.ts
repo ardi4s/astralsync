@@ -1,1 +1,1 @@
-export { ShortcutsDialog, SHORTCUTS } from "./ShortcutsDialog";
+export { COMPACT_SHORTCUTS, SHORTCUTS, ShortcutsDialog } from "./ShortcutsDialog";

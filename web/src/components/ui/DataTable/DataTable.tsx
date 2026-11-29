@@ -5,6 +5,8 @@ import {
   actions,
   caption as captionStyle,
   groupHeading,
+  pageCell,
+  pageLead,
   linkAction,
   row,
   table,
@@ -65,13 +67,38 @@ export function DataCell({ children, className }: { children: ReactNode; classNa
 }
 
 /** Page title link with its host underneath. */
-export function PageCell({ href, label, host }: { href: string; label: string; host: string }) {
-  return (
-    <DataCell>
+export function PageCell({
+  href,
+  label,
+  host,
+  leading,
+}: {
+  href: string;
+  label: string;
+  host: string;
+  /** A site icon (`SiteAvatar`) shown in front of the title. */
+  leading?: ReactNode;
+}) {
+  const text = (
+    <div>
       <a className={title()} href={href} target="_blank" rel="noreferrer">
         {label}
       </a>
       <span className={url()}>{host}</span>
+    </div>
+  );
+  return (
+    <DataCell>
+      {leading ? (
+        <div className={pageCell()}>
+          <span className={pageLead()} aria-hidden="true">
+            {leading}
+          </span>
+          {text}
+        </div>
+      ) : (
+        text
+      )}
     </DataCell>
   );
 }

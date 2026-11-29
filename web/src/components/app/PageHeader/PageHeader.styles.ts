@@ -53,16 +53,18 @@ export const navbar = cva([
  *
  * The fade is an S-curve (smoothstep, 9 stops) so it has no kink where one linear piece meets the
  * next, which read as a seam between the status bar and the app:
- *   - 100% from the very top to C = max(env(safe-area-inset-top), 6px): the status bar where iOS draws
- *     the page under it, and a short hold on Android, where the viewport starts below the bar and
- *     crops whatever scrolls past its edge;
+ *   - 100% from the very top to C = max(env(safe-area-inset-top), 6px, 45% of the layer): the status
+ *     bar where iOS draws the page under it, a short hold on Android, where the viewport starts below
+ *     the bar and crops whatever scrolls past its edge, and the upper half of the bar, so the small
+ *     title never sits on top of a cover or a folder that scrolls under it;
  *   - then 1 - (3t^2 - 2t^3) of the page colour down to clear at the bottom of the layer, t going
  *     from 0 at C to 1 at the bottom. It starts and ends flat, so neither end shows an edge.
- * Roughly 100% at the top, 73% under the middle of a capsule, 50% half-way, 0% at the bottom.
+ * Roughly 100% down to the middle of the bar, then 73% to 0% over the rest, so the clear capsules still
+ * see content at their lower edge.
  */
 export const scrollEdge = cva([
   "pointer-events-none absolute -z-1 [inset:0_0_-28px]",
-  "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_max(env(safe-area-inset-top),6px),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc(max(env(safe-area-inset-top),6px)*0.125_+_87.5%),transparent_100%)]",
+  "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_max(env(safe-area-inset-top),6px,45%),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc(max(env(safe-area-inset-top),6px,45%)*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc(max(env(safe-area-inset-top),6px,45%)*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc(max(env(safe-area-inset-top),6px,45%)*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc(max(env(safe-area-inset-top),6px,45%)*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc(max(env(safe-area-inset-top),6px,45%)*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc(max(env(safe-area-inset-top),6px,45%)*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc(max(env(safe-area-inset-top),6px,45%)*0.125_+_87.5%),transparent_100%)]",
 ]);
 
 export const navbarTitle = cva(

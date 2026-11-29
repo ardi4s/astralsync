@@ -25,6 +25,7 @@ describe("ErrorBoundary", () => {
       </ErrorBoundary>,
     );
     expect(screen.getByRole("alert").textContent).toContain("This page failed to draw");
+    expect(screen.getByRole("alert").textContent).toContain("Error: boom");
     expect(screen.getByRole("button", { name: "Reload" })).toBeTruthy();
   });
 
