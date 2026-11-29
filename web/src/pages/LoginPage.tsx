@@ -1,16 +1,57 @@
-import { useState, type FormEvent } from "react";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
-import { StandaloneCard, StandaloneScreen } from "../components/app/StandaloneScreen";
-import { cn } from "../lib/cn";
-import { field, fieldError, formControl, label } from "../components/ui/FormControl";
-import { footer, form, input } from "./LoginPage.styles";
+import { BrandMark } from "../components/app/BrandMark";
 import { Button } from "../components/ui/Button";
+import { field, formControl, label } from "../components/ui/FormControl";
 import { ApiError } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { cn } from "../lib/cn";
+import { APP_VERSION } from "../lib/version";
+import {
+  alert,
+  alertIcon,
+  brand,
+  brandName,
+  column,
+  fields,
+  footer,
+  form,
+  header,
+  hint,
+  host,
+  input,
+  main,
+  note,
+  reveal,
+  screen,
+  secret,
+  secretInput,
+  server,
+  spinner,
+  submit,
+  title,
+  version,
+} from "./LoginPage.styles";
 
-function safeNext(value: string | null): string {
+export function safeNext(value: string | null): string {
   if (!value || !value.startsWith("/") || value.startsWith("//")) return "/";
   return value;
+}
+
+/** Which field a failed sign-in points at. */
+type Problem = { message: string; email?: boolean; password?: boolean };
+
+/** The message and the fields to mark for an error from `login`. */
+export function signInProblem(caught: unknown): Problem {
+  if (caught instanceof ApiError) {
+    if (caught.status === 401) return { message: "Email or password is incorrect.", email: true, password: true };
+    // The server says how long to wait ("Too many failed sign-in attempts. Try again in 12 min.").
+    if (caught.status === 429) return { message: caught.message || "Too many attempts. Try again later." };
+    if (caught.status >= 500) return { message: "The server could not sign you in. Try again in a moment." };
+  }
+  if (caught instanceof TypeError) return { message: "Can't reach the server. Check your connection and try again." };
+  return { message: caught instanceof Error && caught.message ? caught.message : "Sign-in failed. Try again." };
 }
 
 export function LoginPage() {
@@ -20,94 +61,167 @@ export function LoginPage() {
   const next = safeNext(params.get("next"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [shown, setShown] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   if (me) return <Navigate to={next} replace />;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError("");
+    if (submitting) return;
     if (!email.trim()) {
-      setError("Enter your email address.");
+      setProblem({ message: "Enter your email address.", email: true });
+      emailRef.current?.focus();
       return;
     }
     if (!password) {
-      setError("Enter your password.");
+      setProblem({ message: "Enter your password.", password: true });
+      passwordRef.current?.focus();
       return;
     }
-
+    setProblem(null);
     setSubmitting(true);
     try {
       await login(email.trim(), password);
       navigate(next, { replace: true });
     } catch (caught) {
-      if (caught instanceof ApiError && caught.status === 401) {
-        setError("Email or password is incorrect.");
-      } else {
-        setError(caught instanceof Error ? caught.message : "Login failed. Try again.");
+      const found = signInProblem(caught);
+      setProblem(found);
+      // A wrong password is the usual cause: put the cursor back in it, selected, ready to retype.
+      // After the message has rendered, so the focus change does not interrupt this update.
+      if (found.password) {
+        requestAnimationFrame(() => {
+          passwordRef.current?.focus();
+          passwordRef.current?.select();
+        });
       }
     } finally {
       setSubmitting(false);
     }
   }
 
+  function trackCapsLock(event: KeyboardEvent<HTMLInputElement>) {
+    setCapsLock(event.getModifierState?.("CapsLock") ?? false);
+  }
+
+  const describedBy = (own: string | false) => [own, problem ? "login-error" : false].filter(Boolean).join(" ") || undefined;
+
   return (
-    <StandaloneScreen>
-      <StandaloneCard
-        kickerText="Self-hosted vault"
-        heading="Sign in"
-        text="Signing in sets an HttpOnly session cookie that lasts 7 days. Your password is not stored in the browser."
-      >
-        <form className={form()} data-stretch-buttons="" onSubmit={handleSubmit}>
-          <div className={field()}>
-            <label className={label()} htmlFor="login-email">
-              Email
-            </label>
-            <input
-              id="login-email"
-              className={cn(formControl(), input())}
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
-              autoFocus
-              required
-              aria-invalid={error ? "true" : undefined}
-            />
+    <div className={screen()}>
+      <header>
+        <span className={brand()}>
+          <BrandMark size={22} />
+          <span className={brandName()}>AstralSync</span>
+        </span>
+      </header>
+
+      <main className={main()}>
+        <div className={column()}>
+          <div className={header()}>
+            <h1 className={title()}>Sign in to your vault</h1>
+            <p className={server()}>
+              <span className={host()}>{window.location.host}</span>
+            </p>
           </div>
 
-          <div className={field()}>
-            <label className={label()} htmlFor="login-password">
-              Password
-            </label>
-            <input
-              id="login-password"
-              className={cn(formControl(), input())}
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              autoComplete="current-password"
-              required
-              aria-invalid={error ? "true" : undefined}
-              aria-describedby={error ? "login-error" : undefined}
-            />
-            {error && (
-              <p className={fieldError()} id="login-error" role="alert">
-                {error}
+          <form className={form()} data-large-controls="" data-stretch-buttons="" onSubmit={handleSubmit} noValidate>
+            <div className={fields()}>
+              <div className={field()}>
+                <label className={label()} htmlFor="login-email">
+                  Email
+                </label>
+                <input
+                  ref={emailRef}
+                  id="login-email"
+                  name="email"
+                  className={cn(formControl(), input())}
+                  type="email"
+                  inputMode="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  autoFocus
+                  aria-invalid={problem?.email ? "true" : undefined}
+                  aria-describedby={describedBy(false)}
+                />
+              </div>
+
+              <div className={field()}>
+                <label className={label()} htmlFor="login-password">
+                  Password
+                </label>
+                <div className={secret()}>
+                  <input
+                    ref={passwordRef}
+                    id="login-password"
+                    name="password"
+                    className={cn(formControl(), input(), secretInput())}
+                    type={shown ? "text" : "password"}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    onKeyDown={trackCapsLock}
+                    onKeyUp={trackCapsLock}
+                    onBlur={() => setCapsLock(false)}
+                    autoComplete="current-password"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    aria-invalid={problem?.password ? "true" : undefined}
+                    aria-describedby={describedBy(capsLock && "login-caps")}
+                  />
+                  <button
+                    type="button"
+                    className={reveal()}
+                    aria-label={shown ? "Hide password" : "Show password"}
+                    aria-controls="login-password"
+                    aria-pressed={shown}
+                    onClick={() => {
+                      setShown((value) => !value);
+                      passwordRef.current?.focus();
+                    }}
+                  >
+                    {shown ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
+                  </button>
+                </div>
+                {capsLock ? (
+                  <p className={hint()} id="login-caps" aria-live="polite">
+                    Caps Lock is on.
+                  </p>
+                ) : null}
+              </div>
+            </div>
+
+            {problem ? (
+              <p className={alert()} id="login-error" role="alert">
+                <AlertCircle className={alertIcon()} size={16} aria-hidden="true" />
+                {problem.message}
               </p>
-            )}
-          </div>
+            ) : null}
 
-          <Button variant="primary" type="submit" disabled={submitting || loading}>
-            {submitting ? "Signing in…" : "Sign in"}
-          </Button>
-        </form>
+            <Button className={submit()} variant="primary" size="lg" type="submit" disabled={loading} aria-busy={submitting || undefined}>
+              {submitting ? (
+                <>
+                  <Loader2 className={spinner()} size={16} aria-hidden="true" />
+                  Signing in…
+                </>
+              ) : (
+                "Sign in"
+              )}
+            </Button>
+          </form>
 
-        <p className={footer()}>One operator. No cloud account.</p>
-      </StandaloneCard>
-    </StandaloneScreen>
+          <p className={note()}>You stay signed in on this browser for 7 days.</p>
+        </div>
+      </main>
+
+      <p className={footer()}>
+        AstralSync <span className={version()}>v{APP_VERSION}</span> · Self-hosted
+      </p>
+    </div>
   );
 }

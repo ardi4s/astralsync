@@ -17,7 +17,7 @@ for (const [w, mobile] of [[390, true], [1280, false]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, isMobile: mobile, hasTouch: mobile, colorScheme: "dark" });
   const page = await ctx.newPage();
   await page.goto(`${base}/login`);
-  await page.getByLabel("Email").fill(email); await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Email").fill(email); await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: /sign in/i }).click(); await page.waitForURL((u) => !u.pathname.startsWith("/login"));
   const api = (method, path, body) => page.evaluate(async ([m, p, b]) => { const csrf = (await (await fetch("/api/auth/me")).json()).csrfToken; const r = await fetch(p, { method: m, headers: { "content-type": "application/json", "x-csrf-token": csrf }, body: b ? JSON.stringify(b) : undefined }); return { status: r.status, body: await r.json().catch(() => null) }; }, [method, path, body]);
   const total = async () => (await api("GET", "/api/history?limit=1")).body.total;

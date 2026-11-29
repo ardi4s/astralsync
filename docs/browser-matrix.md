@@ -691,3 +691,19 @@ bookmarklet link, which is shown as code. Devices, Settings and its subpages had
   remains in mono besides hosts and the version is counts (stat numbers, the Stash badge, chip
   counts, "56 items", group counts) and the `#` of tags, left for the owner to decide.
 - Web 591/591, typecheck, build.
+
+### Sign-in page (2026-11-29)
+
+Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
+
+- Layout: brand in the top corner, one column (no card) with "Sign in to your vault" and the host
+  being signed in to in Geist Mono, Email and Password, Sign in, "You stay signed in on this browser
+  for 7 days.", and the version at the bottom. The phone uses its own title role and capsules.
+- Behaviour (local script, 7/7): the email has focus on load; Enter with nothing typed asks for the
+  email; Enter signs in and goes to `next`; after 5 wrong passwords the server's wait time is shown
+  ("Too many failed sign-in attempts. Try again in N min.") without marking the email; no overflow
+  at 390px; no page errors. Vitest `LoginPage.test.tsx`: field-specific messages, the password is
+  focused and selected after a wrong one, show/hide password, Caps Lock warning, safe `next`.
+- `getByLabel("Password")` in the e2e scripts is now exact, because the Show password button also
+  contains the word. `e2e-motion`, `e2e-gestures`, `e2e-browser-chips`, `e2e-settings-sections`,
+  `e2e-history-retention`, `e2e-offline` and `e2e-grid-columns` pass with the new page.

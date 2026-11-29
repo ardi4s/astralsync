@@ -277,7 +277,7 @@ async function setLayout(page, layout) {
 async function signIn(page) {
   await page.goto(`${base}/login`);
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: /sign in/i }).click();
   await page.waitForURL((url) => !url.pathname.startsWith("/login"));
 }
