@@ -18,6 +18,9 @@ export const controlBase = cva([
   "transition-[border-color,background-color] duration-(--duration-state) ease-standard placeholder:text-text-muted",
   "[&:hover:not([aria-invalid=true])]:border-border-strong aria-[invalid=true]:border-danger focus-visible:[outline:none] focus-visible:shadow-focus",
   "max-[600px]:min-h-11 pwa:rounded-full",
+  // Inside `[data-flat-controls]` (screens outside the app, such as sign in) the field keeps the Geist
+  // input shape on the phone too: the `input` token's radius (rounded.sm), not the capsule.
+  "pwa:in-data-flat-controls:rounded-sm",
   // Inside a glass sheet the field is a see-through fill with a glass edge, not an opaque grey slab.
   "pwa:in-data-glass-panel:border-glass-edge pwa:in-data-glass-panel:bg-ios-fill-tertiary",
 ]);

@@ -22,6 +22,8 @@ export const button = cva(
     "web:not-disabled:active:[transform:scale(0.98)] web:motion-reduce:not-disabled:active:[transform:none]",
     "pwa:[transition:opacity_160ms_var(--ease-out),background-color_160ms_var(--ease-out)]",
     "web:rounded-sm pwa:rounded-full pwa:font-semibold pwa:[-webkit-tap-highlight-color:transparent]",
+    // `[data-flat-controls]`: the Geist button shape on the phone too (the button token's rounded.sm).
+    "pwa:in-data-flat-controls:rounded-sm",
     "web:in-data-large-controls:h-(--control-height-lg) web:in-data-large-controls:text-[14px]",
     "max-[640px]:in-data-dialog-footer:w-full pwa:in-data-stretch-buttons:w-full",
     "disabled:border-transparent aria-disabled:border-transparent disabled:text-text-disabled aria-disabled:text-text-disabled",

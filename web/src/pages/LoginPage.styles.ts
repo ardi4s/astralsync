@@ -41,11 +41,11 @@ export const form = cva("grid gap-5");
 
 export const fields = cva("grid gap-4");
 
-/** Square-cornered like the reference on every width (the phone's fields are capsules elsewhere). */
-export const input = cva([
-  "web:h-(--control-height-lg) web:text-[14px] pwa:rounded-sm pwa:min-h-11 pwa:px-3",
-  "placeholder:text-text-muted",
-]);
+/**
+ * The field's shape, height and padding come from FormControl and its tokens; the form sets
+ * `data-flat-controls`, so the phone keeps the Geist input radius instead of the capsule.
+ */
+export const input = cva("web:h-(--control-height-lg) web:text-[14px]");
 
 /** The password field holds its show/hide button; the text never runs under it. */
 export const secret = cva("relative");
@@ -71,7 +71,7 @@ export const alertIcon = cva("mt-0.5 flex-none");
 /** The black button of the reference on the phone too (the phone's primary is otherwise a blue capsule). */
 export const submit = cva([
   "w-full",
-  "pwa:min-h-11 pwa:rounded-sm pwa:border-transparent pwa:bg-text pwa:text-bg pwa:text-[15px]/[20px]",
+  "pwa:border-transparent pwa:bg-text pwa:text-bg",
 ]);
 
 export const spinner = cva("animate-spin motion-reduce:animate-none");
