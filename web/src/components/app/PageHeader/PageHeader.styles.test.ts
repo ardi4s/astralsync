@@ -31,7 +31,7 @@ describe("scroll edge", () => {
   });
 
   it("holds the page colour only to 8px into the capsules, so their glass sees content below that", () => {
-    expect(scrollEdge()).toContain("var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-3)_+_var(--space-2)_+_var(--as-ios-edge-clear)),");
+    expect(scrollEdge()).toContain("var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-3)_+_var(--space-2)),");
   });
 
   it("ends 28px below the bar", () => {

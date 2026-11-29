@@ -727,3 +727,7 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
   (`--as-ios-edge-clear`, owner choice). Chromium: the variable stays 0px and the bar is unchanged (capsule
   top 12px). Not verifiable here: the effect is system chrome, so the iPhone check is the acceptance test.
   `e2e-motion` 33/33 (one flaky run of the phone stagger check, 32/33, passed on rerun).
+- Follow-up: the scroll edge no longer adds the 30px to its hold, so on the iPhone content shows up to
+  the status bar again (under the system blur) while the bar stays below the blur. Emulated in Chromium
+  (inset 59px, the variable forced to 30px): capsules at 101-145px, page colour held to 79px, rows visible
+  above the capsules, title readable.

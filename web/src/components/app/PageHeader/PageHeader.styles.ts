@@ -53,6 +53,9 @@ export const navbar = cva([
  *
  * The fade is an S-curve (smoothstep, 9 stops) so it has no kink where one linear piece meets the
  * next, which read as a seam between the status bar and the app:
+ *   - (in the installed iPhone app the bar sits --as-ios-edge-clear lower, out of the system's own
+ *     blur, but C does not move with it: content still shows up to the status bar, under that blur,
+ *     so the app stays edge to edge; owner report 2026-11-29)
  *   - 100% from the very top to C = 8px into the capsules (the safe-area inset, the bar's 12px top
  *     padding and 8px): the status bar where iOS draws the page under it, and on Android (inset 0) 20px, so no cropped line shows
  *     at the viewport's edge;
@@ -65,7 +68,7 @@ export const navbar = cva([
  */
 export const scrollEdge = cva([
   "pointer-events-none absolute -z-1 [inset:0_0_-28px]",
-  "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-3)_+_var(--space-2)_+_var(--as-ios-edge-clear)),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.125_+_87.5%),transparent_100%)]",
+  "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-3)_+_var(--space-2)),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.125_+_87.5%),transparent_100%)]",
 ]);
 
 export const navbarTitle = cva(
