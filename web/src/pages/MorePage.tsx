@@ -9,7 +9,7 @@ import { useAuth, useTheme, type Theme } from "../lib/auth";
 import { formatNumber } from "../lib/format";
 import { APP_VERSION } from "../lib/version";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
-import { appearance, footnote, heading, more, signOut } from "./MorePage.styles";
+import { appearance, footnote, heading, more, signOut, version } from "./MorePage.styles";
 
 const THEMES: Array<{ value: Theme; label: string }> = [
   { value: "system", label: "System" },
@@ -64,7 +64,9 @@ export function MorePage() {
           <Button variant="secondary" size="lg" onClick={handleLogout}>
             Sign out
           </Button>
-          <p className={footnote()}>AstralSync v{APP_VERSION} · Self-hosted</p>
+          <p className={footnote()}>
+            AstralSync <span className={version()}>v{APP_VERSION}</span> · Self-hosted
+          </p>
         </div>
       </div>
     </>

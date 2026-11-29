@@ -64,8 +64,9 @@ nor arbitrary color values.
 
 ## Type
 
-- Geist Sans for UI and prose; Geist Mono for URLs, timestamps, codes, and
-  tabular figures.
+- Geist Sans for UI and prose. Geist Mono only for hosts and URLs, codes, and
+  small technical details such as the version (owner decision 2026-11-29). A line of
+  words under a title is never mono.
 - Headings use tight negative tracking from the Geist scale; body copy stays at
   14–16px with 20–26px leading.
 - Desktop (≥961px) weights are one step lighter than the Geist defaults (owner
@@ -82,7 +83,7 @@ nor arbitrary color values.
   `phone-row` 16/21 at 600, `phone-bar-title` 17/22 at 600 (the small title in the navigation bar, as an iOS inline title), `phone-copy` 17/26 at 400, `phone-meta` 13/18 at 400,
   and `phone-stat` (Geist Mono, 34/36 at 500, tabular) for the stat row. Weights
   700 and 800 exist only on the phone (`font-bold`, `font-heavy`); desktop does
-  not use them. Hosts, URLs, times and counts are Geist Mono. Do not set every
+  not use them. Hosts, URLs and the version are Geist Mono (counts and times still are in places; see the owner decision above). Do not set every
   secondary line in the same grey: meta is `text-text-secondary`, hosts are mono.
 - Numbers in stats and tables use tabular figures.
 

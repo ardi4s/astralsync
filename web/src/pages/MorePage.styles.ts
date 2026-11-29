@@ -14,3 +14,6 @@ export const heading = cva("m-0 text-phone-section font-bold text-text");
 export const signOut = cva("grid content-end gap-3");
 
 export const footnote = cva("m-0 text-center text-phone-meta text-text-secondary");
+
+/** The version number in the footnote: a small technical detail, so Geist Mono. */
+export const version = cva("font-mono");

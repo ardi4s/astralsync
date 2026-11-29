@@ -8,3 +8,14 @@ describe("row secondary lines", () => {
     expect(count()).toContain("font-mono");
   });
 });
+
+describe("More's destinations", () => {
+  it("names them at the size and weight of the section headings on the same screen", async () => {
+    const { destination } = await import("../IconRows/IconRows.styles");
+    const { heading } = await import("../../../pages/MorePage.styles");
+    for (const role of ["text-phone-section", "font-bold"]) {
+      expect(destination()).toContain(role);
+      expect(heading()).toContain(role);
+    }
+  });
+});

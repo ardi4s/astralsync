@@ -1,8 +1,8 @@
 import { ChevronRight, MonitorSmartphone, Settings, Trash2, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { chevron, copy, name, note, row, rows } from "../FolderRows/FolderRows.styles";
+import { chevron, copy, note, row, rows } from "../FolderRows/FolderRows.styles";
 import { PressPushLink } from "../../ui/Pressable";
-import { symbol } from "./IconRows.styles";
+import { destination, symbol } from "./IconRows.styles";
 
 export type IconRowKind = "devices" | "deleted" | "settings";
 export type IconRow = { to: string; kind: IconRowKind; title: string; subtitle?: string };
@@ -26,7 +26,7 @@ export function IconRows({ items, label }: { items: IconRow[]; label: string }):
                 <Icon size={24} strokeWidth={1.75} />
               </span>
               <span className={copy()}>
-                <span className={name()}>{item.title}</span>
+                <span className={destination()}>{item.title}</span>
                 {item.subtitle ? <span className={note()}>{item.subtitle}</span> : null}
               </span>
               <ChevronRight size={20} aria-hidden="true" className={chevron()} />

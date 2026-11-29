@@ -8,7 +8,7 @@ import { useToast } from "../../../lib/toast";
 import { Button } from "../../ui/Button";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { Modal } from "../../ui/Modal";
-import { actions, list, meta, note, row, text, title } from "./RecentlyDeletedDialog.styles";
+import { actions, host, list, meta, note, row, text, title } from "./RecentlyDeletedDialog.styles";
 
 type Props = {
   open: boolean;
@@ -90,7 +90,7 @@ export function RecentlyDeletedDialog({ open, onClose }: Props) {
               <div className={text()}>
                 <span className={title()}>{bookmark.title}</span>
                 <span className={meta()}>
-                  {hostname(bookmark.url)} · deleted {formatRelativeTime(bookmark.deletedAt)} · from{" "}
+                  <span className={host()}>{hostname(bookmark.url)}</span> · deleted {formatRelativeTime(bookmark.deletedAt)} · from{" "}
                   {bookmark.folderExists ? bookmark.folderName : `${bookmark.folderName} (gone, restores to Stash)`}
                 </span>
               </div>

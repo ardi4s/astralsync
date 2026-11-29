@@ -14,4 +14,7 @@ export const title = cva("overflow-hidden text-ellipsis whitespace-nowrap text-t
 
 export const meta = cva("overflow-hidden text-[12px]/[16px] text-ellipsis whitespace-nowrap text-text-muted");
 
+/** The host in the meta line: Geist Mono, as hosts are everywhere else. */
+export const host = cva("font-mono");
+
 export const actions = cva("flex flex-none items-center gap-1");

@@ -679,3 +679,15 @@ Chromium 1228 at 390px, every visible text node in Geist Mono listed per page: M
 subtitles in mono, the Library folder list had the Stash line. Both now use `note` (Geist Sans,
 `phone-meta`, secondary). Left in mono on purpose: counts ("23 items", chip counts) and the
 bookmarklet link, which is shown as code. Devices, Settings and its subpages had no mono text.
+
+### More: destination names at the section size; mono only for hosts and small details (2026-11-29)
+
+- More at 390px: Devices, Recently deleted and Settings are named at the size and weight of
+  "Appearance" (`phone-section`, 22/26 at 700); their subtitles stay Geist Sans. The version in the
+  footnote ("v0.1.0") is Geist Mono.
+- Recently deleted: the host in each row is now Geist Mono (`sqlite.org`, `vercel.com`); the rest
+  of the line stays Geist Sans.
+- Mono scan of Home, Library, History, Tabs, Devices, More, Settings and Recently deleted: what
+  remains in mono besides hosts and the version is counts (stat numbers, the Stash badge, chip
+  counts, "56 items", group counts) and the `#` of tags, left for the owner to decide.
+- Web 591/591, typecheck, build.
