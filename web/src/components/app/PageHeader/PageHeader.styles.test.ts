@@ -31,7 +31,7 @@ describe("scroll edge", () => {
   });
 
   it("holds the page colour only to 8px into the capsules, so their glass sees content below that", () => {
-    expect(scrollEdge()).toContain("var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-4)),");
+    expect(scrollEdge()).toContain("var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-3)_+_var(--space-2)),");
   });
 
   it("ends 28px below the bar", () => {
@@ -40,8 +40,8 @@ describe("scroll edge", () => {
 });
 
 describe("navbar", () => {
-  it("keeps the capsules and the bar title 8px under the status bar (iOS) or the top of the viewport (Android)", () => {
-    expect(navbar()).toContain("pt-[calc(env(safe-area-inset-top)+var(--space-2))]");
+  it("keeps the capsules and the bar title 12px under the status bar (iOS) or the top of the viewport (Android)", () => {
+    expect(navbar()).toContain("pt-[calc(env(safe-area-inset-top)+var(--space-3))]");
   });
 });
 
