@@ -512,12 +512,12 @@ Order matters; each task is checked only when code and verification exist.
 
 ## Motion (R21, 2026-11-29)
 
-- [x] **M1** Motion scale in the tokens and `MOTION` in `lib/motion.ts` (`motion.test.ts`).
-- [x] **M2** Web route enter, row stagger on both layouts, skeleton hand-off, boot shell fade (`lib/pageEnter.ts`, `lib/rowAppear.ts`, `lib/bootFade.ts`).
-- [x] **M3** List glide, enter and exit for Library, History and Open tabs (`lib/listMotion.ts`, `listMotion.test.ts`); the Library keeps its rows while a new query loads.
-- [x] **M4** Card hover lift, button press, cover fade-in, dialog entrance, theme cross-fade (`lib/themeFade.ts`), scroll reveal (`lib/scrollReveal.ts`, `scrollReveal.test.ts`).
-- [x] **M5** `StatusButton` spins only while pending (`StatusButton.test.tsx`); History table scroll at 4x CPU from ~57ms to 0.1ms of style a frame.
-- [x] **M6** `scripts/e2e-motion.mjs` 26/26; the visual baseline runs with reduced motion.
-- [x] **M7** One sliding highlight on every single-choice control: browser and scope chips, `SegmentedControl` (theme, history retention) on web and phone, the web theme choice, extension Sync direction (R21.8). Tests: `SegmentedControl.styles.test.ts`, `scripts/e2e-motion.mjs`, `scripts/e2e-extension-sync.mjs`.
-- [x] **M8** Rows reveal one by one after a chip press and on a phone tab switch (R21.9). Tests: `listMotion.test.ts`, `scripts/e2e-motion.mjs` 33/33.
+- [x] **MO1** Motion scale in the tokens and `MOTION` in `lib/motion.ts` (`motion.test.ts`).
+- [x] **MO2** Web route enter, row stagger on both layouts, skeleton hand-off, boot shell fade (`lib/pageEnter.ts`, `lib/rowAppear.ts`, `lib/bootFade.ts`).
+- [x] **MO3** List glide, enter and exit for Library, History and Open tabs (`lib/listMotion.ts`, `listMotion.test.ts`); the Library keeps its rows while a new query loads.
+- [x] **MO4** Card hover lift, button press, cover fade-in, dialog entrance, theme cross-fade (`lib/themeFade.ts`), scroll reveal (`lib/scrollReveal.ts`, `scrollReveal.test.ts`).
+- [x] **MO5** `StatusButton` spins only while pending (`StatusButton.test.tsx`); History table scroll at 4x CPU from ~57ms to 0.1ms of style a frame.
+- [x] **MO6** `scripts/e2e-motion.mjs` (26 checks at first, 33 after MO7 and MO8); the visual baseline runs with reduced motion.
+- [x] **MO7** One sliding highlight on every single-choice control: browser and scope chips, `SegmentedControl` (theme, history retention) on web and phone, the web theme choice, extension Sync direction (R21.8). Tests: `SegmentedControl.styles.test.ts`, `scripts/e2e-motion.mjs`, `scripts/e2e-extension-sync.mjs`.
+- [x] **MO8** Rows reveal one by one after a chip press and on a phone tab switch (R21.9). Tests: `listMotion.test.ts`, `scripts/e2e-motion.mjs` 33/33.
 - Not done: a search field that expands on focus; WebKit and a real phone; screen recordings (skipped at the owner's request).

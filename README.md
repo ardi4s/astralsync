@@ -439,15 +439,18 @@ make typecheck
 make build
 ```
 
-Verified in this repository (2026-11-29, after the motion changes, R21): `go vet` and `go test` (207
-top-level tests), web 585/585, extension 240/240, `bun run audit:tokens`, and the Chrome, Firefox and Edge
-builds. Browser checks on a throwaway vault with 696 history rows: `e2e-motion` 26/26 (route enter, row
-stagger, list exit and glide, hover lift, dialog, theme cross-fade, scroll reveal, reduced motion, phone,
-and the History scroll cost: 0.1ms of style a frame at 4x CPU, down from about 57ms), `e2e-gestures`
-16/16, `e2e-deleted` 12/12, `e2e-folders` 15/15, `e2e-browser-chips` 17/17, `e2e-history-retention`
-24/24, `e2e-settings-sections` 18/18, `e2e-grid-columns` 25/25, `e2e-offline` 10/10. `e2e-morph-corners`
-13/14: its reduced-motion check fails the same way on the build before the change. The visual baseline
-was not re-recorded.
+Verified in this repository (2026-11-29, after the motion changes, R21, from a clean build): `go vet`
+and `go test` (207 top-level tests), web 588/588, extension 240/240, `bun run audit:tokens`, and the
+Chrome, Firefox and Edge builds. Browser checks on a throwaway vault with 696 history rows and two
+paired browsers: `e2e-motion` 33/33 (route enter, row stagger, list exit and glide, hover lift, dialog,
+theme cross-fade, scroll reveal, reduced motion, the phone's sliding chip and segmented highlights, rows
+revealing after a chip press and a tab switch, and the History scroll cost: 0.1ms of style a frame at 4x
+CPU, down from about 57ms), `e2e-gestures` 16/16, `e2e-deleted` 12/12, `e2e-folders` 15/15,
+`e2e-browser-chips` 17/17, `e2e-history-retention` 24/24, `e2e-settings-sections` 18/18,
+`e2e-grid-columns` 25/25, `e2e-offline` 10/10, `e2e-extension-import` 15/15 and `e2e-extension-sync`
+61/61 (on an empty vault: its failsafe step needs 7 deletions to be over 20% of the vault).
+`e2e-morph-corners` 13/14: its reduced-motion check fails the same way on the build before the change.
+`e2e-motion` 33/33 also passed against the deployed demo. The visual baseline was not re-recorded.
 
 Earlier run (2026-11-29, after the dashboard clarity changes): `go vet` and `go test` (207
 top-level tests), web 568/568, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox and Edge
@@ -510,6 +513,9 @@ The checks below were last run on 2026-11-24, after the phone redesign:
   - `scripts/e2e-grid-columns.mjs` — 25 checks (2 to 8 columns at 1280px; 390px
     has no slider), `scripts/e2e-morph-corners.mjs` — 14 checks and
     `scripts/e2e-settings-sections.mjs` — 18 checks.
+  - `scripts/e2e-motion.mjs` — 33 checks at 1280px and 390px (motion, reduced motion, sliding
+    highlights, reveal after a chip press or tab switch, scroll cost under CPU throttling;
+    `MOTION_BASELINE_URL` compares with another build on the same vault).
   - `scripts/e2e-offline.mjs` — 10 checks (offline shell, no authenticated
     routes cached).
   - `scripts/pwa-top-check.mjs` — phone scrollbar and top-edge measurements with
