@@ -131,7 +131,7 @@ export function OverviewPage() {
           <HomeSection
             title="Stash"
             count={stash?.count}
-            action={<QuietLink to={stash ? `/bookmarks?folder=${encodeURIComponent(stash.id)}` : "/bookmarks"}>Sort</QuietLink>}
+            action={<QuietLink to={stash ? `/bookmarks?folder=${encodeURIComponent(stash.id)}` : "/bookmarks"}>See all</QuietLink>}
           >
             {stashItems.isLoading || folders.isLoading ? (
               <LoadingRows rows={1} />
