@@ -192,8 +192,8 @@ export function BookmarkDetailPage() {
             <Button
               variant="danger"
               size="lg"
+              icon
               aria-label="Delete"
-              className="size-[50px] flex-none"
               onClick={() => setDeleting(true)}
             >
               <Trash2 size={20} aria-hidden="true" />

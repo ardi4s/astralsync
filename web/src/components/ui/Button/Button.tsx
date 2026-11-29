@@ -7,13 +7,15 @@ import { button, type ButtonVariants } from "./Button.styles";
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: NonNullable<ButtonVariants["variant"]>;
   size?: NonNullable<ButtonVariants["size"]>;
+  /** Only an icon inside (give it an aria-label): a square button with no side padding. */
+  icon?: boolean;
 };
 
-export function Button({ variant = "secondary", size = "md", className, type = "button", ...props }: ButtonProps) {
+export function Button({ variant = "secondary", size = "md", icon = false, className, type = "button", ...props }: ButtonProps) {
   const press = usePress(Boolean(props.disabled));
   return (
     <motion.button
-      className={cn(button({ variant, size }), className)}
+      className={cn(button({ variant, size, icon }), className)}
       type={type}
       {...press}
       {...(props as HTMLMotionProps<"button">)}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cn } from "../../../lib/cn";
 import { button } from "./Button.styles";
 
 const classes = (value: string) => value.split(/\s+/);
@@ -46,5 +47,14 @@ describe("button styles", () => {
 
   it("never animates on the PWA through CSS transitions", () => {
     expect(classes(button()).filter((c) => c.startsWith("transition") || c.startsWith("pwa:transition"))).toEqual([]);
+  });
+});
+
+describe("icon-only buttons", () => {
+  it("keep their icon's size and have no side padding, so a square button never hides the icon", () => {
+    // Button.tsx merges with cn() (tailwind-merge), so the icon variant's padding replaces the size's.
+    const classes = cn(button({ variant: "danger", size: "lg", icon: true })).split(/\s+/);
+    expect(classes).toEqual(expect.arrayContaining(["[&_svg]:shrink-0", "aspect-square", "px-0", "pwa:px-0", "pwa:w-[50px]"]));
+    expect(classes).not.toContain("pwa:px-6");
   });
 });

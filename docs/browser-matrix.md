@@ -742,3 +742,7 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
   Emulated (inset 59px): rows visible from the top, capsules at 71-115px. Android unchanged (capsule top 12px).
 - iPhone bar offset 10px (owner choice), hold stays 0.
 - iPhone bar offset 20px (owner choice), hold stays 0.
+- Bookmark Detail (phone): the Delete button showed an empty red circle. A large button has 24px side
+  padding on the phone, so a 50px button left 0px for the icon (measured: icon 0x20). Button now has an
+  `icon` variant (square, no side padding) and never shrinks an svg. Measured after: icon 20x20, centred, light
+  and dark. Scan of 14 pages at 390px (839 icons in buttons and links) and 1280px (2616): none squeezed.

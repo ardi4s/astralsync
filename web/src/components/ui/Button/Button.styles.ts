@@ -14,6 +14,8 @@ import { cva, type VariantProps } from "class-variance-authority";
 export const button = cva(
   [
     "inline-flex items-center justify-center gap-2 border border-solid whitespace-nowrap no-underline font-sans",
+    // An icon keeps its size: a narrow button must never squeeze it to nothing.
+    "[&_svg]:shrink-0",
     // Phone: a label that is too long for the row wraps inside the capsule instead of spilling out of it.
     "pwa:h-auto pwa:max-w-full pwa:whitespace-normal pwa:text-center",
     "font-medium focus-visible:outline-none focus-visible:shadow-focus",
@@ -68,8 +70,15 @@ export const button = cva(
           "web:text-[14px]/[18px] pwa:min-h-[50px] pwa:px-6 pwa:py-3 pwa:text-[16px]/[22px]",
         ],
       },
+      /** A button that holds only an icon (with an aria-label): square, the height of its size, no side padding. */
+      icon: { true: "aspect-square flex-none px-0 py-0 pwa:px-0 pwa:py-0", false: "" },
     },
-    defaultVariants: { variant: "secondary", size: "md" },
+    compoundVariants: [
+      { icon: true, size: "sm", class: "w-(--control-height-sm) pwa:w-9" },
+      { icon: true, size: "md", class: "w-(--control-height-md) pwa:w-11" },
+      { icon: true, size: "lg", class: "w-(--control-height-lg) pwa:w-[50px] pwa:h-[50px]" },
+    ],
+    defaultVariants: { variant: "secondary", size: "md", icon: false },
   },
 );
 
