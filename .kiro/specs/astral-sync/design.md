@@ -1945,3 +1945,13 @@ opened in a tab.
   rollback, undo, change-feed rows, and round-trip for all three export formats.
 - Web and extension: Vitest for the preview and result states; Playwright check
   at 390px and 1280px.
+
+## Addendum 2026-11-29: Dashboard clarity (R20)
+
+- **Kept state.** `Store.ListHistory` and `ListTabs` load the owner's live normalized addresses once (`bookmarkedAddresses`) and set `Bookmarked` per row, so the state comes from the vault, not from the click. The web marks the cached rows at once after a Keep (`lib/markKept.ts`) and the refetch replaces that with the server's answer.
+- **Sync line.** `summarizeFleet` (`lib/syncStatus.ts`) reads the overview's devices (`sync.needsReview`, `sync.pending`, `online`, `lastSeenAt`) and returns one tone and one sentence. `useFleetStatus` feeds the top bar and sidebar; `summarizeSync` feeds the phone's Home. `ignored` is the count of items the browser leaves out on purpose (separators, non-http links, duplicates), so it is worded as skipped.
+- **First paint.** `index.html` has a small inline style and a skeleton inside `#root`, using token variables; React replaces it. `AppShellSkeleton` has the same shape for the session check. `ErrorBoundary` wraps the routes and clears when the path changes.
+- **Folders.** `foldersWithBookmarks` (flat pills) and `foldersWithContent` (tree: keeps a parent that only has content below it).
+- **Purge.** `Store.PurgeDeletedBookmarks` deletes only rows with `deleted_at` set. The change feed already reports a missing row as a delete (`resolveChange`), so a browser that missed the deletion still gets it. The handler removes the cached images too.
+- **Fit covers.** `CoverImage` measures the loaded image against its box (`lib/coverFit.ts`) and, when they differ by more than 12%, draws it with `object-contain` over a blurred copy.
+

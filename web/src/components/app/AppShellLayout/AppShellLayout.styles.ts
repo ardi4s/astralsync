@@ -6,8 +6,9 @@ import { cva } from "class-variance-authority";
  *
  * Web (≥961px): a full-width grid; the sidebar column closes to 0 when
  * `data-sidebar="collapsed"`. PWA (≤960px): one column on the plain page colour
- * (pure white or black), and the content clears the floating tab bar
- * (`--as-glass-bar`, `--as-glass-gap`, pwa/shell.css).
+ * (pure white or black), and the content clears the floating tab bar and
+ * its scroll-edge fade, which is taller than the bar (`--as-glass-bar`, `--as-glass-gap`,
+ * pwa/shell.css; the fade is `edge` in BottomNav.styles.ts).
  *
  * `--as-gutter-start/end` are read by the navigation bar (PageHeader) and by
  * the library toolbar (ios/library.css), which run edge to edge.
@@ -30,7 +31,7 @@ export const page = cva([
   "mx-auto w-full max-w-(--content-max) px-(--page-gutter-desktop) pt-8 pb-16 web:max-w-none",
   "pwa:[--as-gutter-start:max(var(--page-gutter-tablet),env(safe-area-inset-left))]",
   "pwa:[--as-gutter-end:max(var(--page-gutter-tablet),env(safe-area-inset-right))]",
-  "pwa:pt-0 pwa:pr-(--as-gutter-end) pwa:pb-[calc(var(--as-glass-bar)+var(--as-glass-gap)+var(--space-6))] pwa:pl-(--as-gutter-start)",
+  "pwa:pt-0 pwa:pr-(--as-gutter-end) pwa:pb-[calc(var(--as-glass-bar)+var(--as-glass-gap)+var(--space-8)+var(--space-6))] pwa:pl-(--as-gutter-start)",
   // No navigation bar on this screen: still clear the status bar.
   "pwa:[&:not(:has([data-navbar]))]:pt-[calc(var(--space-4)+env(safe-area-inset-top))]",
 ]);

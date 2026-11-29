@@ -61,6 +61,12 @@ export function hostInitial(value: string): string {
   return host.charAt(0).toUpperCase() || "?";
 }
 
+/** True for an IPv4 or IPv6 host ("192.168.1.2"): it has no name to take a letter from. */
+export function isIpHost(value: string): boolean {
+  const host = hostname(value);
+  return /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.includes(":");
+}
+
 export function pathname(value: string): string {
   try {
     const url = new URL(value);
@@ -130,8 +136,8 @@ export function deviceSyncSummary(sync: import("./types").DeviceSync | undefined
   if (!sync) return "";
   const strategy = { merge: "Two-way", upload: "Sends only", download: "Receives only" }[sync.strategy];
   const parts = [sync.notifyOnly ? `${strategy}, asks first` : strategy];
-  if (sync.needsReview) parts.push("needs review");
+  if (sync.needsReview) parts.push("needs review: open the extension to apply or cancel");
   else if (sync.pending > 0) parts.push(`${sync.pending} change${sync.pending === 1 ? "" : "s"} waiting`);
-  if (sync.ignored > 0) parts.push(`${sync.ignored} not synced`);
+  if (sync.ignored > 0) parts.push(`${sync.ignored} skipped on purpose (see the extension's Sync tab)`);
   return parts.join(" · ");
 }

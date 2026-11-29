@@ -1230,7 +1230,40 @@ func (s *Store) ListHistory(ctx context.Context, ownerID string, limit int) ([]m
 		}
 		events = append(events, event)
 	}
-	return events, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if len(events) == 0 {
+		return events, nil
+	}
+	saved, err := s.bookmarkedAddresses(ctx, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range events {
+		_, events[i].Bookmarked = saved[model.NormalizeURL(events[i].URL)]
+	}
+	return events, nil
+}
+
+// bookmarkedAddresses is the set of normalized addresses of the owner's live bookmarks.
+// History and tabs use it to show which rows are already kept.
+func (s *Store) bookmarkedAddresses(ctx context.Context, ownerID string) (map[string]struct{}, error) {
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT normalized_url FROM bookmarks WHERE owner_id = ? AND deleted_at IS NULL`, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	saved := make(map[string]struct{})
+	for rows.Next() {
+		var address string
+		if err := rows.Scan(&address); err != nil {
+			return nil, err
+		}
+		saved[address] = struct{}{}
+	}
+	return saved, rows.Err()
 }
 
 func (s *Store) GetHistoryEvent(ctx context.Context, ownerID, id string) (model.HistoryEvent, error) {
@@ -1268,7 +1301,20 @@ func (s *Store) ListTabs(ctx context.Context, ownerID string) ([]model.ActiveTab
 		tab.Active = active == 1
 		tabs = append(tabs, tab)
 	}
-	return tabs, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if len(tabs) == 0 {
+		return tabs, nil
+	}
+	saved, err := s.bookmarkedAddresses(ctx, ownerID)
+	if err != nil {
+		return nil, err
+	}
+	for i := range tabs {
+		_, tabs[i].Bookmarked = saved[model.NormalizeURL(tabs[i].URL)]
+	}
+	return tabs, nil
 }
 
 func (s *Store) GetTab(ctx context.Context, ownerID, id string) (model.ActiveTab, error) {

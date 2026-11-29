@@ -15,7 +15,7 @@
 | `server/internal/webui` | static files and SPA fallback | API routes |
 | `web/src/pages` | route-level composition | fetch implementation |
 | `web/src/components` | shared visual primitives | business state |
-| `web/src/lib` | API client, auth, format, types, toasts, folder tree, UI hooks | JSX pages |
+| `web/src/lib` | API client, auth, format, types, toasts, folder tree, sync summary, UI hooks | JSX pages |
 | `web/src/styles/theme` | `@theme` token wiring and `@custom-variant`s | component selectors, palette values |
 | `web/src/styles/pwa` | `@utility` rules that cannot be classes (glass + fallbacks, safe areas, scrollbars) | page layout |
 | `web/src/**/<Name>.styles.ts` | `cva` class maps for one component | logic, raw colors |

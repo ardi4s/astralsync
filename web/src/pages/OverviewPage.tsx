@@ -23,8 +23,10 @@ import { button } from "../components/ui/Button";
 import { PushLink } from "../components/ui/PushLink";
 import { TAGS_QUERY_KEY, getBookmarks, getFolders, getOverview, getTags, promoteHistory } from "../lib/api";
 import { errorMessage, formatNumber, formatRelativeTime, hostname } from "../lib/format";
+import { foldersWithContent } from "../lib/folderTree";
 import { haptic } from "../lib/haptics";
 import { summarizeSync } from "../lib/syncStatus";
+import { keptMessage, markKept } from "../lib/markKept";
 import { useToast } from "../lib/toast";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { PageHeader } from "../components/app/PageHeader";
@@ -73,23 +75,24 @@ export function OverviewPage() {
     queryFn: () => getBookmarks({ folderId: stash?.id }),
     enabled: mobile && Boolean(stash),
   });
-  const shownFolders = homeFolders(folders.data?.folders ?? []);
+  const shownFolders = homeFolders(foldersWithContent(folders.data?.folders ?? []));
   const tags = useQuery({ queryKey: TAGS_QUERY_KEY, queryFn: getTags, enabled: mobile });
   const shownTags = tags.data?.tags ?? [];
   const fromBrowsers = (overview.data?.recentHistory ?? []).slice(0, 4);
 
   const promote = useMutation({
     mutationFn: promoteHistory,
-    onSuccess: async (_result, id) => {
+    onSuccess: async (result, id) => {
       setPromoted((current) => new Set(current).add(id));
+      markKept(queryClient, result.bookmark.url);
+      notify(keptMessage(result.created), "success");
+      haptic("success");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["history"] }),
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
         queryClient.invalidateQueries({ queryKey: ["folders"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
-      notify("Kept in Stash.", "success");
-      haptic("success");
     },
     onError: (error) => notify(errorMessage(error), "danger"),
   });
@@ -166,7 +169,7 @@ export function OverviewPage() {
                         <PromoteButton
                           name={event.title}
                           pending={promote.isPending && promote.variables === event.id}
-                          done={promoted.has(event.id)}
+                          done={promoted.has(event.id) || event.bookmarked}
                           onPromote={() => promote.mutate(event.id)}
                         />
                       }

@@ -27,6 +27,11 @@ export const row = cva([
   "web:transition-[background-color] web:duration-(--duration-state) web:ease-standard",
 ]);
 
+/** A day heading inside the table body ("Today", "Yesterday"): one quiet full-width row. */
+export const groupHeading = cva(
+  "h-9 border-b border-solid border-b-border-subtle bg-bg-subtle px-4 py-0 text-left text-[12px]/[16px] font-medium text-text-secondary",
+);
+
 export const td = cva(
   "h-11 border-b border-solid border-b-border-subtle px-4 py-2 align-middle group-last/row:[border-bottom:0]",
 );

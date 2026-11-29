@@ -24,9 +24,54 @@
         }
       } catch {}
     </script>
+    <!-- First paint before the bundle loads: the same shape as the signed-in app, so a reload or
+         a direct link never shows an empty white page. React replaces it. Colours come from the
+         token variables; sign-in and share-target skip it (the script below). -->
+    <style>
+      .boot { display: none; min-height: 100dvh; background: var(--color-bg); }
+      html[data-boot] .boot { display: grid; grid-template-columns: minmax(0, 1fr); }
+      .boot-side, .boot-top { display: none; }
+      .boot-main { padding: var(--space-8) var(--space-4); display: grid; align-content: start; gap: var(--space-3); }
+      .boot-bar { height: 20px; border-radius: var(--radius-sm); background: var(--color-hover); }
+      .boot-bar.title { height: 32px; width: 180px; margin-bottom: var(--space-3); }
+      .boot-bar.row { height: 44px; }
+      @media (min-width: 961px) {
+        html[data-boot] .boot { grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }
+        .boot-side { display: block; border-right: 1px solid var(--color-border); padding: var(--space-4); }
+        .boot-side .boot-bar { margin-bottom: var(--space-3); }
+        .boot-top { display: block; height: var(--topbar-height); border-bottom: 1px solid var(--color-border); }
+        .boot-main { padding: var(--space-8) var(--page-gutter-desktop); }
+      }
+    </style>
+    <script>
+      (function () {
+        var path = location.pathname;
+        if (path !== "/login" && path !== "/share-target") document.documentElement.dataset.boot = "";
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="boot" aria-hidden="true">
+        <div class="boot-side">
+          <div class="boot-bar title"></div>
+          <div class="boot-bar"></div>
+          <div class="boot-bar"></div>
+          <div class="boot-bar"></div>
+          <div class="boot-bar"></div>
+        </div>
+        <div>
+          <div class="boot-top"></div>
+          <div class="boot-main">
+            <div class="boot-bar title"></div>
+            <div class="boot-bar row"></div>
+            <div class="boot-bar row"></div>
+            <div class="boot-bar row"></div>
+            <div class="boot-bar row"></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <noscript>AstralSync needs JavaScript to load your library.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

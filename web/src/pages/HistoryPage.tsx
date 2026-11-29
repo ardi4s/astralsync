@@ -1,12 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownRight, Clock3 } from "lucide-react";
-import { useMemo } from "react";
+import { BookmarkPlus, Clock3 } from "lucide-react";
+import { Fragment, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BrowserChips } from "../components/app/BrowserChips";
 import { PageHeader } from "../components/app/PageHeader";
 import { GroupHeading } from "../components/ephemeral/GroupHeading";
 import { EphemeralRow } from "../components/ephemeral/EphemeralRow";
-import { EphemeralEmpty, EphemeralScreen, EphemeralSkeleton } from "../components/ephemeral/EphemeralScreen";
+import {
+  EphemeralEmpty,
+  EphemeralScreen,
+  EphemeralSkeleton,
+} from "../components/ephemeral/EphemeralScreen";
 import { ActionMenu } from "../components/ui/ActionMenu";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
@@ -15,9 +19,22 @@ import { iconForUrl } from "../lib/hostIcons";
 import { useFlash } from "../lib/useFlash";
 import { useHostIcons } from "../lib/useHostIcons";
 import { FilterBar } from "../components/ui/FilterBar";
-import { DataCell, DataRow, DataTable, ActionsCell, PageCell, muted, time } from "../components/ui/DataTable";
+import {
+  DataCell,
+  DataGroupRow,
+  DataRow,
+  DataTable,
+  ActionsCell,
+  PageCell,
+  muted,
+  time,
+} from "../components/ui/DataTable";
 import { InsetList } from "../components/ui/InsetList";
-import { EmptyPanel, ErrorState, LoadingRows } from "../components/ui/StateViews";
+import {
+  EmptyPanel,
+  ErrorState,
+  LoadingRows,
+} from "../components/ui/StateViews";
 import { getHistory, getSettings, promoteHistory } from "../lib/api";
 import { historyNote } from "../lib/historyNote";
 import { retentionLabel } from "../lib/historyRetention";
@@ -37,6 +54,7 @@ import {
 } from "../lib/format";
 import { groupByDay } from "../lib/dayGroups";
 import { haptic } from "../lib/haptics";
+import { keptMessage, markKept } from "../lib/markKept";
 import { useToast } from "../lib/toast";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useUrlQuery } from "../lib/useUrlQuery";
@@ -71,20 +89,25 @@ export function HistoryPage() {
   const [promoted, flashPromoted] = useFlash<string>();
   const promote = useMutation({
     mutationFn: promoteHistory,
-    onSuccess: async (_result, id) => {
+    onSuccess: async (result, id) => {
+      markKept(queryClient, result.bookmark.url);
+      notify(keptMessage(result.created), "success");
+      flashPromoted(id);
+      haptic("success");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["history"] }),
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+        queryClient.invalidateQueries({ queryKey: ["folders"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
-      notify("Kept in Stash.", "success");
-      flashPromoted(id);
-      haptic("success");
     },
     onError: (error) => notify(errorMessage(error), "danger"),
   });
 
-  const events = useMemo(() => history.data?.events ?? [], [history.data?.events]);
+  const events = useMemo(
+    () => history.data?.events ?? [],
+    [history.data?.events],
+  );
   const devices = useMemo(() => deviceChips(events), [events]);
   const filtered = useMemo(
     () => filterHistory(events, { query, device, range }),
@@ -92,22 +115,33 @@ export function HistoryPage() {
   );
   const filtering = Boolean(query || device || range !== "all");
 
-  const kept = settings.data ? `Visits are kept for ${retentionLabel(settings.data.historyRetentionDays)}.` : "";
-  const shown = [historyNote(events.length, history.data?.total), kept].filter(Boolean).join(" ");
+  const kept = settings.data
+    ? `Visits are kept for ${retentionLabel(settings.data.historyRetentionDays)}.`
+    : "";
+  const shown = [historyNote(events.length, history.data?.total), kept]
+    .filter(Boolean)
+    .join(" ");
   const footnoteText = shown ? (
     <p className={footnote()}>
       {shown} <QuietLink to="/settings">Change in Settings</QuietLink>
     </p>
   ) : null;
 
-  const days = useMemo(() => (mobile ? groupByDay(filtered, (event) => event.visitedAt) : []), [mobile, filtered]);
+  const days = useMemo(
+    () => groupByDay(filtered, (event) => event.visitedAt),
+    [filtered],
+  );
 
   if (mobile) {
     return (
       <EphemeralScreen>
         <PageHeader
           title="History"
-          subtitle={history.data ? `${filtered.length} ${query ? "matching" : "visits"}` : undefined}
+          subtitle={
+            history.data
+              ? `${filtered.length} ${query ? "matching" : "visits"}`
+              : undefined
+          }
           search={
             <BrowserChips
               browsers={devices}
@@ -119,7 +153,10 @@ export function HistoryPage() {
         />
 
         {history.isError ? (
-          <ErrorState message={errorMessage(history.error)} onRetry={() => history.refetch()} />
+          <ErrorState
+            message={errorMessage(history.error)}
+            onRetry={() => history.refetch()}
+          />
         ) : null}
 
         {history.isLoading ? <EphemeralSkeleton rows={8} /> : null}
@@ -136,7 +173,9 @@ export function HistoryPage() {
             {query || device ? (
               <Button
                 variant="secondary"
-                onClick={() => setParams(new URLSearchParams(), { replace: true })}
+                onClick={() =>
+                  setParams(new URLSearchParams(), { replace: true })
+                }
               >
                 Clear filters
               </Button>
@@ -156,11 +195,14 @@ export function HistoryPage() {
                   title={event.title}
                   subtitle={
                     <>
-                      {event.deviceName} · <time dateTime={event.visitedAt}>{formatClock(event.visitedAt)}</time>
+                      {event.deviceName} ·{" "}
+                      <time dateTime={event.visitedAt}>
+                        {formatClock(event.visitedAt)}
+                      </time>
                     </>
                   }
                   pending={promote.isPending && promote.variables === event.id}
-                  done={promoted === event.id}
+                  done={promoted === event.id || event.bookmarked}
                   onPromote={() => promote.mutate(event.id)}
                 />
               ))}
@@ -192,8 +234,16 @@ export function HistoryPage() {
             value={device}
             onChange={(id) => setParam("device", id)}
             chips={[
-              { id: "", label: "All devices", count: history.data ? events.length : undefined },
-              ...devices.map((chip) => ({ id: chip.id, label: chip.name, count: chip.count })),
+              {
+                id: "",
+                label: "All devices",
+                count: history.data ? events.length : undefined,
+              },
+              ...devices.map((chip) => ({
+                id: chip.id,
+                label: chip.name,
+                count: chip.count,
+              })),
             ]}
             meta={history.data ? `${filtered.length} visible` : "Loading…"}
           >
@@ -201,17 +251,22 @@ export function HistoryPage() {
               label={`Time range: ${TIME_RANGE_LABELS[range]}`}
               title="Time range"
               trigger={{ kind: "dropdown", text: TIME_RANGE_LABELS[range] }}
-              items={(Object.keys(TIME_RANGE_LABELS) as TimeRange[]).map((key) => ({
-                id: key,
-                label: TIME_RANGE_LABELS[key],
-                checked: range === key,
-                onSelect: () => setParam("range", key),
-              }))}
+              items={(Object.keys(TIME_RANGE_LABELS) as TimeRange[]).map(
+                (key) => ({
+                  id: key,
+                  label: TIME_RANGE_LABELS[key],
+                  checked: range === key,
+                  onSelect: () => setParam("range", key),
+                }),
+              )}
             />
           </FilterBar>
 
           {history.isError ? (
-            <ErrorState message={errorMessage(history.error)} onRetry={() => history.refetch()} />
+            <ErrorState
+              message={errorMessage(history.error)}
+              onRetry={() => history.refetch()}
+            />
           ) : null}
 
           {history.isLoading ? <LoadingRows rows={8} /> : null}
@@ -227,7 +282,12 @@ export function HistoryPage() {
               }
             >
               {filtering ? (
-                <Button variant="secondary" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    setParams(new URLSearchParams(), { replace: true })
+                  }
+                >
                   Clear filters
                 </Button>
               ) : null}
@@ -235,42 +295,57 @@ export function HistoryPage() {
           ) : null}
 
           {filtered.length ? (
-            <DataTable caption="Read-only history events" columns={["Page", "Device", "Visited"]}>
-              {filtered.map((event) => {
-                const safeUrl = normalizeHttpUrl(event.url) ?? event.url;
-                return (
-                  <DataRow key={event.id}>
-                    <PageCell href={safeUrl} label={event.title || hostname(event.url)} host={hostname(event.url)} />
-                    <DataCell>
-                      <span className={muted()}>{event.deviceName}</span>
-                    </DataCell>
-                    <DataCell>
-                      <time className={time()} dateTime={event.visitedAt}>
-                        {formatRelativeTime(event.visitedAt)}
-                      </time>
-                    </DataCell>
-                    <ActionsCell href={safeUrl} openLabel={`Open ${event.title}`}>
-                      <StatusButton
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => promote.mutate(event.id)}
-                        disabled={promote.isPending && promote.variables !== event.id}
-                        status={
-                          promoted === event.id
-                            ? "success"
-                            : promote.isPending && promote.variables === event.id
-                              ? "pending"
-                              : "idle"
-                        }
-                        pendingLabel="Keeping"
-                        successLabel="Kept"
-                      >
-                        <ArrowDownRight size={14} aria-hidden="true" /> Keep
-                      </StatusButton>
-                    </ActionsCell>
-                  </DataRow>
-                );
-              })}
+            <DataTable
+              caption="Read-only history events"
+              columns={["Page", "Device", "Visited"]}
+            >
+              {days.map((day) => (
+                <Fragment key={day.key}>
+                  <DataGroupRow label={day.label} span={4} />
+                  {day.items.map((event) => {
+                    const safeUrl = normalizeHttpUrl(event.url) ?? event.url;
+                    return (
+                      <DataRow key={event.id}>
+                        <PageCell
+                          href={safeUrl}
+                          label={event.title || hostname(event.url)}
+                          host={hostname(event.url)}
+                        />
+                        <DataCell>
+                          <span className={muted()}>{event.deviceName}</span>
+                        </DataCell>
+                        <DataCell>
+                          <time className={time()} dateTime={event.visitedAt}>
+                            {formatRelativeTime(event.visitedAt)}
+                          </time>
+                        </DataCell>
+                        <ActionsCell
+                          href={safeUrl}
+                          openLabel={`Open ${event.title}`}
+                        >
+                          <StatusButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => promote.mutate(event.id)}
+                            status={
+                              promoted === event.id || event.bookmarked
+                                ? "success"
+                                : promote.isPending &&
+                                    promote.variables === event.id
+                                  ? "pending"
+                                  : "idle"
+                            }
+                            pendingLabel="Keeping"
+                            successLabel="Kept"
+                          >
+                            <BookmarkPlus size={14} aria-hidden="true" /> Keep
+                          </StatusButton>
+                        </ActionsCell>
+                      </DataRow>
+                    );
+                  })}
+                </Fragment>
+              ))}
             </DataTable>
           ) : null}
 

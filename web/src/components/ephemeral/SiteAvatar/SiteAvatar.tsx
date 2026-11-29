@@ -1,5 +1,9 @@
+import { Server } from "lucide-react";
 import { useState } from "react";
-import { hostInitial } from "../../../lib/format";
+import { hostInitial, hostname, isIpHost } from "../../../lib/format";
+import { tagHue } from "../../../lib/tagColor";
+import { tagTone } from "../../library/TagBadge";
+import { cn } from "../../../lib/cn";
 import { icon, letter } from "./SiteAvatar.styles";
 
 /**
@@ -9,6 +13,13 @@ import { icon, letter } from "./SiteAvatar.styles";
  */
 export function SiteAvatar({ url, icon: src }: { url: string; icon?: string }) {
   const [failed, setFailed] = useState(false);
-  if (!src || failed) return <span className={letter()}>{hostInitial(url)}</span>;
+  if (!src || failed) {
+    const tone = tagTone({ hue: tagHue(hostname(url).replace(/^www\./, "")) });
+    return (
+      <span className={cn(letter(), tone)}>
+        {isIpHost(url) ? <Server size={16} aria-hidden="true" /> : hostInitial(url)}
+      </span>
+    );
+  }
   return <img src={src} alt="" className={icon()} onError={() => setFailed(true)} />;
 }

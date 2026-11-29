@@ -1,5 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Outlet } from "react-router-dom";
+import { isHelpShortcut } from "../../../lib/searchShortcut";
 import { useSidebar } from "../../../lib/sidebar";
 import { COARSE_QUERY, MOBILE_SHELL_QUERY, useMediaQuery } from "../../../lib/useMediaQuery";
 import { FolderClipDefs } from "../FolderIcon";
@@ -9,6 +11,7 @@ import { CommandPalette } from "../CommandPalette";
 import { NavTransitionHost } from "../NavTransitionHost";
 import { OfflineBanner } from "../OfflineBanner";
 import { PullToRefresh } from "../PullToRefresh";
+import { ShortcutsDialog } from "../ShortcutsDialog";
 import { Sidebar } from "../Sidebar";
 import { Topbar } from "../Topbar";
 import { main, page, shell, skipLink } from "./AppShellLayout.styles";
@@ -20,6 +23,19 @@ export function AppShellLayout() {
   // Desktop only: phones use the tab bar and More instead of a sidebar.
   const sidebar = useSidebar(!mobile);
   const sidebarShown = !mobile && sidebar.open;
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  // "?" lists the keyboard shortcuts (desktop only; a phone has no keyboard shortcuts).
+  useEffect(() => {
+    if (mobile) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (!isHelpShortcut(event)) return;
+      event.preventDefault();
+      setHelpOpen(true);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobile]);
 
   return (
     <>
@@ -45,6 +61,7 @@ export function AppShellLayout() {
         </div>
       </div>
       {mobile ? <BottomNav /> : <CommandPalette onToggleSidebar={sidebar.toggle} />}
+      {mobile ? null : <ShortcutsDialog open={helpOpen} onClose={() => setHelpOpen(false)} />}
     </>
   );
 }

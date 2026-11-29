@@ -60,6 +60,8 @@ export type HistoryEvent = {
   visitedAt: string;
   deviceId: string;
   deviceName: string;
+  /** A live bookmark already has this address. */
+  bookmarked: boolean;
 };
 
 export type ActiveTab = {
@@ -70,6 +72,8 @@ export type ActiveTab = {
   deviceName: string;
   lastSeenAt: string;
   active: boolean;
+  /** A live bookmark already has this address. */
+  bookmarked: boolean;
 };
 
 export type Device = {

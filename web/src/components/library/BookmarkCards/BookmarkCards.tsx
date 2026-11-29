@@ -57,7 +57,7 @@ export function BookmarkCards({ bookmarks, mobile, selectMode, selected, onToggl
             />
             <div className={body()}>
               <div className={header()}>
-                <Favicon url={bookmark.faviconUrl} size={14} vt={morphName("bmi", bookmark.id)} />
+                <Favicon url={bookmark.faviconUrl} size={14} site={bookmark.url} vt={morphName("bmi", bookmark.id)} />
                 <span className={domain()} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
                   {hostname(bookmark.url)}
                 </span>

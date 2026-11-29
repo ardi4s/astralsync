@@ -9,6 +9,10 @@ export const chips = cva([
   "m-0 flex list-none gap-2 overflow-x-auto p-0 no-scrollbar",
   "[margin-inline:calc(-1*var(--as-gutter-start))_calc(-1*var(--as-gutter-end))]",
   "[padding-inline:var(--as-gutter-start)_var(--as-gutter-end)]",
+  // A row that hides chips fades the hidden side (data-fade-* from useOverflowEdges).
+  "data-[fade-end=true]:[mask-image:linear-gradient(to_right,black_calc(100%_-_40px),transparent)]",
+  "data-[fade-start=true]:[mask-image:linear-gradient(to_left,black_calc(100%_-_40px),transparent)]",
+  "data-[fade-start=true]:data-[fade-end=true]:[mask-image:linear-gradient(to_right,transparent,black_40px,black_calc(100%_-_40px),transparent)]",
 ]);
 
 export const chip = cva([

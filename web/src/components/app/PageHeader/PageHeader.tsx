@@ -107,8 +107,8 @@ function MobileHeader({ title, subtitle, search, leading, trailing, bare }: Mobi
   const [collapsed, setCollapsed] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   // Scroll-linked, like UIKit: the large title fades and shrinks towards its
-  // leading edge over the first 56 px, the bar title fades and rises in from
-  // 28 to 64 px. Reduced motion keeps the fades and drops the movement.
+  // leading edge over the first 40 px, the bar title fades and rises in from
+  // 40 to 72 px, after the large one is gone, so the two never show together. Reduced motion keeps the fades and drops the movement.
   const { scrollY } = useScroll();
   const reduced = useReducedMotion();
   const titleOpacity = useTransform(scrollY, LARGE_TITLE_RANGE, [1, 0]);

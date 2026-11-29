@@ -2,8 +2,11 @@ import { formatRelativeTime } from "./format";
 import type { Device } from "./types";
 
 export type SyncSummary = {
-  /** `live`: a browser is online. `idle`: paired, none online. `none`: nothing paired. */
-  tone: "live" | "idle" | "none";
+  /**
+   * `live`: a browser is online. `idle`: paired, none online. `none`: nothing paired.
+   * `attention`: a browser's sync is waiting for the owner (review, or changes held back).
+   */
+  tone: "live" | "idle" | "none" | "attention";
   /** The pill text; empty when there is no pill. */
   label: string;
   /** "Chrome on macOS · 2 min ago". */
@@ -19,6 +22,10 @@ function seen(device: Device): number {
 export function summarizeSync(devices: Device[], lastSyncAt: string | null): SyncSummary {
   if (devices.length === 0) return { tone: "none", label: "", detail: "No browser paired yet" };
   const bySeen = [...devices].sort((a, b) => seen(b) - seen(a));
+  const review = bySeen.find((device) => device.sync?.needsReview);
+  if (review) {
+    return { tone: "attention", label: "Needs review", detail: `${review.name} · open the extension to apply or cancel` };
+  }
   const online = bySeen.find((device) => device.online);
   if (online) {
     return {
@@ -28,5 +35,27 @@ export function summarizeSync(devices: Device[], lastSyncAt: string | null): Syn
     };
   }
   const latest = bySeen[0];
-  return { tone: "idle", label: "Offline", detail: `${latest.name} · ${formatRelativeTime(latest.lastSeenAt)}` };
+  return { tone: "idle", label: "Last sync", detail: `${latest.name} · ${formatRelativeTime(latest.lastSeenAt)}` };
+}
+
+export type FleetStatus = {
+  tone: "live" | "idle" | "none" | "attention";
+  /** One line for the top bar and sidebar: what the sync is doing, or when it last ran. */
+  text: string;
+};
+
+/**
+ * The line shown on every desktop page. It reads the same devices as the Devices page, so the
+ * two cannot disagree: review and waiting changes come first, then online, then the last sync.
+ */
+export function summarizeFleet(devices: Device[], lastSyncAt: string | null): FleetStatus {
+  if (devices.length === 0) return { tone: "none", text: "No browser paired" };
+  const review = devices.filter((device) => device.sync?.needsReview).length;
+  if (review > 0) return { tone: "attention", text: review === 1 ? "1 browser needs review" : `${review} browsers need review` };
+  const waiting = devices.reduce((sum, device) => sum + (device.sync?.pending ?? 0), 0);
+  if (waiting > 0) return { tone: "attention", text: `${waiting} ${waiting === 1 ? "change" : "changes"} waiting` };
+  const latest = [...devices].sort((a, b) => seen(b) - seen(a))[0];
+  const when = formatRelativeTime(lastSyncAt ?? latest.lastSeenAt);
+  if (devices.some((device) => device.online)) return { tone: "live", text: `Synced · ${when}` };
+  return { tone: "idle", text: `Last sync ${when}` };
 }

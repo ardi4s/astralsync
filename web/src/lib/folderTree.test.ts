@@ -3,6 +3,8 @@ import {
   MAX_FOLDER_DEPTH,
   flattenFolders,
   folderPath,
+  foldersWithBookmarks,
+  foldersWithContent,
   parentChoices,
   subtreeHeight,
   subtreeIds,
@@ -89,5 +91,19 @@ describe("parentChoices", () => {
   it("allows every folder as a parent for a new folder", () => {
     const choices = parentChoices(sample, null);
     expect(choices.filter((c) => c.disabled)).toHaveLength(0);
+  });
+});
+
+describe("hiding empty folders", () => {
+  const counted = sample.map((f) => ({ ...f, count: f.id === "deep" ? 3 : 0 }));
+  const ids = (folders: Folder[]) => folders.map((f) => f.id).sort();
+
+  it("pills keep folders with bookmarks, the Stash and the viewed folder", () => {
+    expect(ids(foldersWithBookmarks(counted))).toEqual(["deep", "stash"]);
+    expect(ids(foldersWithBookmarks(counted, "rust"))).toEqual(["deep", "rust", "stash"]);
+  });
+
+  it("the phone tree keeps a folder that only has content below it", () => {
+    expect(ids(foldersWithContent(counted))).toEqual(["deep", "go", "reading", "stash"]);
   });
 });

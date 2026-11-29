@@ -1,4 +1,4 @@
-import { ArrowDownRight, Check, Loader2 } from "lucide-react";
+import { BookmarkPlus, Check, Loader2 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { DURATIONS, EASE_OUT } from "../../../lib/motion";
@@ -48,7 +48,7 @@ export function PromoteButton({ onPromote, pending = false, done = false, shape 
               {shape === "pill" ? label : null}
             </>
           ) : shape === "round" ? (
-            <ArrowDownRight size={18} strokeWidth={2.4} aria-hidden="true" />
+            <BookmarkPlus size={18} strokeWidth={2} aria-hidden="true" />
           ) : (
             label
           )}

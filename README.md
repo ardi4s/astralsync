@@ -46,7 +46,15 @@ On a phone (≤960px) the installed app has its own layout:
   (1, 7, 30 or 90 days, 30 by default): older visits are deleted automatically, and shortening the
   choice deletes them at once, after asking how many. Bookmarks are never deleted this way.
 - **Keep** (the API and spec call it Promote) turns a history item or open tab into a
-  bookmark in Stash.
+  bookmark in Stash. A row whose address is already a bookmark shows as **Kept**, from the vault,
+  until that bookmark is deleted; only the row you pressed is busy, and a repeat says
+  "Already in Stash." History is grouped by day on the web and the phone. The Keep button is a
+  quiet grey capsule with a bookmark-plus icon.
+- **Status you can trust.** The sync line (top bar, sidebar, Home on the phone) is computed from
+  your paired browsers: needs review, changes waiting, synced, or the time of the last sync. The
+  Devices page says "skipped on purpose" for items a browser leaves out and where to act on
+  "needs review". Reloading or opening a link shows the shape of the app at once, and a render error
+  shows a Reload screen instead of a blank page.
 - **Library** in table, list, card or grid (2 to 8 columns) with sorting, search,
   tags, notes, bulk select (via a Select button), and one plain "⋯" menu per bookmark. Deleting always asks
   first. Covers and icons are fetched once by your server and served from it, so
@@ -54,7 +62,7 @@ On a phone (≤960px) the installed app has its own layout:
 - **Phone layout** when installed (≤960px), redesigned 2026-11-24:
   - Pure white or pure black pages. Colour appears only in components, as fills:
     Apple blue for actions, yellow for what needs a look (the Stash count), green
-    for data moving between browsers and the vault (Synced, Keep), red only for
+    for data moving between browsers and the vault (Synced; the Keep buttons are quiet grey), red only for
     delete.
   - Full-capsule controls, no rules and no cards. Spacing and a soft edge blur
     separate things. Stats are a flat row of numbers.
@@ -68,7 +76,7 @@ On a phone (≤960px) the installed app has its own layout:
     the bookmarks with that tag. Library opens on the folder list. Tapping a bookmark opens a
     Detail screen with Open, Edit and Delete (Delete asks first). History is
     grouped by day and Open tabs by browser, each row with a round Keep
-    button (a ↘ arrow). A row shows the site's icon when a bookmark on the same host has one cached by
+    button (a bookmark-plus icon on a quiet grey capsule). A row shows the site's icon when a bookmark on the same host has one cached by
     your server, otherwise the host's first letter; nothing is fetched for other hosts.
     A bookmark without a cover image (none found, or the site is not reachable from your
     server, such as a LAN address) shows the site's name in heavy Geist on a colourful
@@ -91,8 +99,8 @@ On a phone (≤960px) the installed app has its own layout:
     `corner-shape: squircle` in Chromium and a mask of the same curve in WebKit; sheets,
     menus and toasts keep ordinary rounded corners in WebKit because a mask would clip
     their shadow.
-  - Desktop (≥961px) is unchanged: Web 1280px screenshots are pixel- and
-    style-identical to the baseline from before the redesign.
+  - Desktop (≥961px) keeps its flat Geist layout. The phone redesign did not change it; later
+    changes (below) apply to both.
 - **Import and export** in Settings (web, installed app and the extension's Options):
   - Import reads a bookmarks file on your server and shows what it found before it writes
     anything: the format (detected, or chosen by you), new bookmarks, folders, tags, and what is
@@ -113,6 +121,10 @@ On a phone (≤960px) the installed app has its own layout:
   - Most layouts are written from the app's own documentation and hand-written fixtures, not from
     real exports; see `server/internal/transfer/testdata/README.md`. Chrome's and Firefox's file
     layouts have no public specification.
+- **Recently deleted** keeps deleted bookmarks for 90 days with **Restore**, **Delete forever**
+  (one bookmark) and **Empty trash**, each of the last two after a confirmation.
+- **Keyboard** (web): `/` searches the page, `Ctrl/⌘ K` opens the command palette, `Ctrl/⌘ B` toggles
+  the sidebar, `?` lists them. Rows of chips that scroll sideways fade the side that hides chips.
 - **Device management**, live/offline heartbeats, and revocation.
 - **Geist design system** with light, dark, and system themes, semantic tokens,
   keyboard-visible focus, reduced-motion support, and a restrained stitched-seam
@@ -340,7 +352,8 @@ original spec contract. Key endpoints:
 | `PATCH`/`DELETE` | `/api/folders/{id}` | cookie+CSRF/device | Rename or move; delete (contents go to Stash, or `?cascade=true`) |
 | `GET` | `/api/bookmarks/deleted` | cookie/device | Recently deleted (90 days) |
 | `POST` | `/api/bookmarks/{id}/restore` | cookie+CSRF/device | Restore a deleted bookmark |
-| `GET` | `/api/history` | cookie/device | Read-only timeline: `?limit=` (default 100, at most 2000) and `total` |
+| `DELETE` | `/api/bookmarks/deleted/{id}`, `/api/bookmarks/deleted` | cookie+CSRF | Delete one forever, or empty Recently deleted |
+| `GET` | `/api/history` | cookie/device | Read-only timeline: `?limit=` (default 100, at most 2000), `total`, and `bookmarked` per row |
 | `GET`/`PATCH` | `/api/settings` | cookie (read: or device) | History retention in days (1 to 365); a change that deletes visits needs `confirm` |
 | `POST` | `/api/history/{id}/promote` | cookie+CSRF/device | Keep in Stash |
 | `GET` | `/api/tabs` | cookie/device | Read-only open tabs |
@@ -414,7 +427,14 @@ make typecheck
 make build
 ```
 
-Verified in this repository (2026-11-28, after import and export): `go vet` and `go test` (204
+Verified in this repository (2026-11-29, after the dashboard clarity changes): `go vet` and `go test` (207
+top-level tests), web 565/565, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox and Edge
+builds. Browser checks on a throwaway vault: `e2e-deleted` 12/12 (including Delete forever and Empty
+trash), `e2e-folders` 15/15, `e2e-browser-chips` 17/17, `e2e-gestures` 16/16, `e2e-history-retention`
+24/24, `e2e-settings-sections` 18/18, plus screenshots of the boot shell, History by day, the shortcut
+list and the phone's Tabs and More at 390px and 1280px.
+
+Earlier run (2026-11-28, after import and export): `go vet` and `go test` (204
 top-level tests), web 552/552, extension 238/238, `bun run audit:tokens`, and the Chrome, Firefox
 and Edge builds. Import and export were also run in real Chromium:
 `scripts/e2e-import-export.mjs` (41 checks, web at 1280px and the installed layout at 390px: refused

@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 import { useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+import { APP_VERSION } from "../../../lib/version";
+import { useFleetStatus } from "../../../lib/useFleetStatus";
 import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
 import { SlidingPill } from "../../ui/SlidingPill";
 import { BrandMark } from "../BrandMark";
@@ -50,6 +52,7 @@ const system = [
 export function Sidebar({ open, hidden, onClose }: SidebarProps) {
   const navRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
+  const fleet = useFleetStatus();
   const pill = useSlidingIndicator(navRef, '[data-nav-link][aria-current="page"]', pathname);
   return (
     <aside
@@ -92,12 +95,14 @@ export function Sidebar({ open, hidden, onClose }: SidebarProps) {
 
       <div className={footer()}>
         <div className={footerRow()}>
-          <span className={status()}>
-            <span className={statusDot()} />
-            Sync healthy
-          </span>
+          {fleet ? (
+            <span className={status()}>
+              <span className={statusDot({ tone: fleet.tone })} />
+              {fleet.text}
+            </span>
+          ) : null}
           <span className={version()}>
-            v0.1.0
+            v{APP_VERSION}
           </span>
         </div>
       </div>

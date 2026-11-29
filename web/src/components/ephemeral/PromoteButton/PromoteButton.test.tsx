@@ -33,7 +33,7 @@ describe("PromoteButton", () => {
   });
 
   it("is green until it is done, then quiet", () => {
-    expect(promoteButton().split(/\s+/)).toEqual(expect.arrayContaining(["bg-live", "text-on-live", "rounded-full"]));
+    expect(promoteButton().split(/\s+/)).toEqual(expect.arrayContaining(["bg-field", "text-text", "rounded-full"]));
     expect(promoteButton({ done: true }).split(/\s+/)).toContain("bg-field");
     expect(promoteButton({ shape: "round" }).split(/\s+/)).toContain("size-9");
   });

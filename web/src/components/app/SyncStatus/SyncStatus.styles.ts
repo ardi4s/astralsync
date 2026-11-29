@@ -13,6 +13,7 @@ export const pill = cva(
       tone: {
         live: "bg-live text-on-live",
         idle: "bg-field text-text-secondary",
+        attention: "bg-attention text-on-attention",
       },
     },
     defaultVariants: { tone: "idle" },

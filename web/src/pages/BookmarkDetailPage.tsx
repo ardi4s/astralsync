@@ -15,6 +15,7 @@ import { PushLink } from "../components/ui/PushLink";
 import { EmptyState, ErrorState, LoadingRows } from "../components/ui/StateViews";
 import { ApiError, bulkDeleteBookmarks, fetchBookmarkMetadata, getBookmark } from "../lib/api";
 import { cn } from "../lib/cn";
+import { dropFromLists } from "../lib/dropFromLists";
 import { errorMessage, formatRelativeTime, hostInitial, hostname, pathname } from "../lib/format";
 import { haptic } from "../lib/haptics";
 import { useToast } from "../lib/toast";
@@ -53,14 +54,16 @@ export function BookmarkDetailPage() {
 
   const remove = useMutation({
     mutationFn: () => bulkDeleteBookmarks([id]),
-    onSuccess: async () => {
-      await Promise.all([
+    onSuccess: () => {
+      // The server has answered: leave now and refresh in the background.
+      notify("Bookmark deleted.", "success");
+      dropFromLists(queryClient, new Set([id]));
+      navigate("/bookmarks", { replace: true });
+      void Promise.all([
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
         queryClient.invalidateQueries({ queryKey: ["folders"] }),
       ]);
-      notify("Bookmark deleted.", "success");
-      navigate("/bookmarks", { replace: true });
     },
     onError: (error) => notify(errorMessage(error), "danger"),
     onSettled: () => setDeleting(false),

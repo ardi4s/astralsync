@@ -76,8 +76,8 @@ describe("deviceSyncSummary", () => {
       "Receives only, asks first · 3 changes waiting",
     );
     expect(deviceSyncSummary({ ...base, strategy: "upload", pending: 1, ignored: 2 })).toBe(
-      "Sends only · 1 change waiting · 2 not synced",
+      "Sends only · 1 change waiting · 2 skipped on purpose (see the extension's Sync tab)",
     );
-    expect(deviceSyncSummary({ ...base, needsReview: true, pending: 9 })).toBe("Two-way · needs review");
+    expect(deviceSyncSummary({ ...base, needsReview: true, pending: 9 })).toBe("Two-way · needs review: open the extension to apply or cancel");
   });
 });

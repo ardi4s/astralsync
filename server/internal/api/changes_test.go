@@ -372,3 +372,68 @@ func TestPurgeExpiredForcesResync(t *testing.T) {
 		t.Fatalf("changes at a fresh cursor: %v", err)
 	}
 }
+
+func TestPurgeDeletedBookmarks(t *testing.T) {
+	env := newEnv(t)
+	key := env.deviceKey(t)
+
+	live := env.createBookmarkID(t, "https://example.com/purge-live", "")
+	one := env.createBookmarkID(t, "https://example.com/purge-one", "")
+	two := env.createBookmarkID(t, "https://example.com/purge-two", "")
+	three := env.createBookmarkID(t, "https://example.com/purge-three", "")
+	for _, id := range []string{one, two, three} {
+		expectStatus(t, env.request(t, http.MethodDelete, "/api/bookmarks/"+id, nil, true), http.StatusNoContent)
+	}
+
+	// One bookmark: gone for good, and the others stay in the trash.
+	expectStatus(t, env.request(t, http.MethodDelete, "/api/bookmarks/deleted/"+one, nil, true), http.StatusOK)
+	list := decode[deletedList](t, env.request(t, http.MethodGet, "/api/bookmarks/deleted", nil, false))
+	if len(list.Bookmarks) != 2 {
+		t.Fatalf("after purging one: %+v", list)
+	}
+	expectStatus(t, env.request(t, http.MethodPost, "/api/bookmarks/"+one+"/restore", map[string]any{}, true), http.StatusNotFound)
+	// A live bookmark is not in the trash, so it cannot be purged this way.
+	expectStatus(t, env.request(t, http.MethodDelete, "/api/bookmarks/deleted/"+live, nil, true), http.StatusNotFound)
+	if code, _ := env.get(t, live); code != http.StatusOK {
+		t.Fatalf("live bookmark after a purge attempt: %d", code)
+	}
+
+	// A browser that missed the deletion still hears about it.
+	page := env.changes(t, key, 0, "")
+	reported := false
+	for _, c := range page.Changes {
+		if c.EntityID == one && c.Operation == "delete" {
+			reported = true
+		}
+	}
+	if !reported {
+		t.Fatalf("purged bookmark not reported as a delete: %+v", page.Changes)
+	}
+
+	// Empty the trash.
+	purged := decode[struct {
+		Purged int `json:"purged"`
+	}](t, env.request(t, http.MethodDelete, "/api/bookmarks/deleted", nil, true))
+	if purged.Purged != 2 {
+		t.Fatalf("purged = %d, want 2", purged.Purged)
+	}
+	if after := decode[deletedList](t, env.request(t, http.MethodGet, "/api/bookmarks/deleted", nil, false)); len(after.Bookmarks) != 0 {
+		t.Fatalf("trash not empty: %+v", after)
+	}
+}
+
+func TestPurgeDeletedNeedsCSRFAndASession(t *testing.T) {
+	env := newEnv(t)
+	key := env.deviceKey(t)
+	id := env.createBookmarkID(t, "https://example.com/purge-csrf", "")
+	expectStatus(t, env.request(t, http.MethodDelete, "/api/bookmarks/"+id, nil, true), http.StatusNoContent)
+	expectStatus(t, env.request(t, http.MethodDelete, "/api/bookmarks/deleted", nil, false), http.StatusForbidden)
+	response := env.asDevice(t, key, http.MethodDelete, "/api/bookmarks/deleted", nil)
+	if response.StatusCode == http.StatusOK {
+		t.Fatalf("a device key emptied the trash")
+	}
+	response.Body.Close()
+	if list := decode[deletedList](t, env.request(t, http.MethodGet, "/api/bookmarks/deleted", nil, false)); len(list.Bookmarks) != 1 {
+		t.Fatalf("trash changed: %+v", list)
+	}
+}

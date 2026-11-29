@@ -2,6 +2,7 @@ import { PanelLeftClose, PanelLeftOpen, Search, User } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PAGE_SEARCH_DEBOUNCE_MS, pageSearchFor, withQuery } from "../../../lib/pageSearch";
+import { useFleetStatus } from "../../../lib/useFleetStatus";
 import { isSearchShortcut } from "../../../lib/searchShortcut";
 import { BrandMark } from "../BrandMark";
 import { cn } from "../../../lib/cn";
@@ -44,6 +45,7 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
   const [query, setQuery] = useState(urlQuery);
   const timer = useRef<number | undefined>(undefined);
   const input = useRef<HTMLInputElement>(null);
+  const fleet = useFleetStatus();
 
   // "/" jumps to the search field from anywhere on the page.
   useEffect(() => {
@@ -133,10 +135,12 @@ export function Topbar({ sidebarOpen = true, onToggleSidebar }: TopbarProps) {
       </div>
 
       <div className={right()}>
-        <span className={status()}>
-          <span className={statusDot()} />
-          All devices synced
-        </span>
+        {fleet ? (
+          <Link className={status()} to="/devices">
+            <span className={statusDot({ tone: fleet.tone })} />
+            {fleet.text}
+          </Link>
+        ) : null}
         <Link className={accountLink()} to="/settings">
           <span className={accountMeta()}>
             <span className={accountName()}>Owner</span>

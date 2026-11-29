@@ -496,3 +496,16 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **H3** Settings: History with 1, 7, 30 and 90 days (web section and phone group), the confirmation dialog, and a note under the History list ("Visits are kept for 30 days", and "Showing the latest 500 of 688" when the list is shorter than the vault). Tests: `HistoryRetention.test.tsx`, `historyRetention.test.ts`, `historyNote.test.ts`.
 - Checked: `scripts/e2e-history-retention.mjs` 24/24 at 390px and 1280px.
 
+## Dashboard clarity (R20, 2026-11-29)
+
+- [x] **D1** `bookmarked` on history, tabs and recent history (`store`, `model`); Keep shows Kept from the vault, per-row busy state, "Already in Stash." Test: `TestHistoryAndTabsReportWhatIsAlreadyBookmarked`.
+- [x] **D2** Real sync line: top bar, sidebar, Home, and the Devices wording. Tests: `syncStatus.test.ts`, `format.test.ts`.
+- [x] **D3** First-paint skeleton in `index.html`, `AppShellSkeleton`, `ErrorBoundary`.
+- [x] **D4** "All bookmarks" is the vault total; empty folders hidden (`folderTree.test.ts`).
+- [x] **D5** Chip rows fade the hidden side (`useOverflowEdges`); the page clears the tab bar fade; the large and the bar title no longer show together; More fills the screen.
+- [x] **D6** Web History by day, Tags column hidden when empty, host-coloured fallback icons.
+- [x] **D7** `?` shortcut list, Settings waits for its value, deletes close at once, fitted covers.
+- [x] **D8** Delete forever and Empty trash (`TestPurgeDeletedBookmarks`, `TestPurgeDeletedNeedsCSRFAndASession`, `scripts/e2e-deleted.mjs`).
+- [x] **D9** Keep is a quiet grey capsule with a bookmark-plus icon; toasts on the phone are a centred capsule.
+- [x] **D10** README, steering, API doc and the verification gates below.
+

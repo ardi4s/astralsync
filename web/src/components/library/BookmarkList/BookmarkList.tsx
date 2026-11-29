@@ -62,7 +62,7 @@ export function BookmarkList({
                 vt={morphName("bmx", bookmark.id)}
               />
             )}
-            <Favicon url={bookmark.faviconUrl} size={18} vt={morphName("bmi", bookmark.id)} />
+            <Favicon url={bookmark.faviconUrl} size={18} site={bookmark.url} vt={morphName("bmi", bookmark.id)} />
             <div className={body()}>
               <TitleLink
                 vt={morphName("bmt", bookmark.id)}

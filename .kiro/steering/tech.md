@@ -43,6 +43,7 @@
 - `web/src/lib/api.ts` is the only fetch layer. Components call typed functions.
 - `ApiError` carries status and code.
 - All mutations go through the CSRF-aware `mutation()` helper.
+- `index.html` carries a first-paint skeleton inside `#root` (inline style, token variables only; skipped on `/login` and `/share-target`) and `components/app/AppShellSkeleton` has the same shape for the session check. Routes sit inside `ErrorBoundary` (the one class component, React has no hook for it), so a render error shows a Reload screen, not a blank page.
 - Routes: `/login`, `/share-target`, and the authenticated shell. The share
   target must remain usable without a session and preserve the URL for login.
 - Use semantic HTML and labelled controls. Dialogs use the shared `Modal`.

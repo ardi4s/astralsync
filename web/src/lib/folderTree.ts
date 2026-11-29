@@ -109,3 +109,31 @@ export function parentChoices(folders: Folder[], folderId: string | null): Paren
 export function isSystemFolder(folder: Folder): boolean {
   return folder.systemKind !== "custom";
 }
+
+/**
+ * Folders worth a pill: those holding bookmarks themselves, plus the Stash (the place to sort
+ * from, even when empty) and the folder being viewed, so it never disappears under the user.
+ * Imports leave many empty folders; they stay in Manage Folders.
+ */
+export function foldersWithBookmarks(folders: Folder[], selectedId = ""): Folder[] {
+  return folders.filter((folder) => folder.count > 0 || folder.systemKind === "stash" || folder.id === selectedId);
+}
+
+/**
+ * Folders that hold bookmarks directly or anywhere below them, for the phone's tree where a
+ * folder with only sub-folders must stay reachable. The Stash and `selectedId` always stay.
+ */
+export function foldersWithContent(folders: Folder[], selectedId = ""): Folder[] {
+  const index = childrenIndex(folders);
+  const filled = new Set<string>();
+  const visit = (folder: Folder, seen: Set<string>): boolean => {
+    if (seen.has(folder.id)) return false;
+    seen.add(folder.id);
+    let any = folder.count > 0;
+    for (const child of index.get(folder.id) ?? []) if (visit(child, seen)) any = true;
+    if (any) filled.add(folder.id);
+    return any;
+  };
+  for (const folder of folders) visit(folder, new Set());
+  return folders.filter((folder) => filled.has(folder.id) || folder.systemKind === "stash" || folder.id === selectedId);
+}

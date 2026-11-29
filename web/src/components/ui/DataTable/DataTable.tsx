@@ -4,6 +4,7 @@ import { cn } from "../../../lib/cn";
 import {
   actions,
   caption as captionStyle,
+  groupHeading,
   linkAction,
   row,
   table,
@@ -41,6 +42,17 @@ export function DataTable({ caption, columns, children }: DataTableProps) {
         <tbody>{children}</tbody>
       </table>
     </div>
+  );
+}
+
+/** A heading row that spans the table: the day a run of rows belongs to. */
+export function DataGroupRow({ label, span }: { label: string; span: number }) {
+  return (
+    <tr>
+      <th scope="rowgroup" colSpan={span} className={groupHeading()}>
+        {label}
+      </th>
+    </tr>
   );
 }
 

@@ -108,8 +108,10 @@ try {
 
   await dialog.getByRole("button", { name: "Done" }).click();
   await page.getByRole("button", { name: "Add bookmark" }).first().click();
-  const addOptions = await page.getByLabel("Folder").locator("option").allTextContents();
-  check("add dialog lists the new folder", addOptions.includes("Reading"), addOptions.join("|"));
+  // The folder field is a tree under a button (FolderSelect), not a native select.
+  await page.getByRole("dialog").getByRole("button", { name: /Folder/ }).first().click();
+  const addOptions = (await page.getByRole("option").allTextContents()).map((text) => text.trim());
+  check("add dialog lists the new folder", addOptions.some((text) => text.startsWith("Reading")), addOptions.join("|"));
   await desktop.close();
 
   // Phone

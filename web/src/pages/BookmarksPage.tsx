@@ -36,9 +36,10 @@ import {
   writeLayout,
   type Layout,
 } from "../lib/layout";
-import { flattenFolders } from "../lib/folderTree";
+import { flattenFolders, foldersWithBookmarks, foldersWithContent } from "../lib/folderTree";
 import { haptic } from "../lib/haptics";
 import { runMorph } from "../lib/layoutMorph";
+import { dropFromLists } from "../lib/dropFromLists";
 import { useToast } from "../lib/toast";
 import type { Bookmark as BookmarkType } from "../lib/types";
 import { MOBILE_SHELL_QUERY, PHONE_QUERY, useMediaQuery } from "../lib/useMediaQuery";
@@ -141,18 +142,25 @@ export function BookmarksPage() {
       }),
   });
 
-  async function refreshLists() {
-    await Promise.all([
+  /**
+   * Refresh in the background. The server has already answered, so the dialog closes and the
+   * toast shows at once; waiting for the refetches made "Deleting…" hang for seconds. The
+   * deleted rows leave the lists now (`dropFromLists`), and the refetch confirms it.
+   */
+  function refreshLists(removedIds: string[] = []) {
+    if (removedIds.length > 0) dropFromLists(queryClient, new Set(removedIds));
+    void Promise.all([
       queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+      queryClient.invalidateQueries({ queryKey: ["folders"] }),
       queryClient.invalidateQueries({ queryKey: ["overview"] }),
     ]);
   }
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => bulkDeleteBookmarks([id]),
-    onSuccess: async () => {
-      await refreshLists();
+    onSuccess: (_result, id) => {
       notify("Bookmark deleted.", "success");
+      refreshLists([id]);
     },
     onError: (error) => notify(errorMessage(error), "danger"),
     onSettled: () => setDeleting(null),
@@ -160,10 +168,10 @@ export function BookmarksPage() {
 
   const bulkDeleteMutation = useMutation({
     mutationFn: (ids: string[]) => bulkDeleteBookmarks(ids),
-    onSuccess: async (result) => {
+    onSuccess: (result, ids) => {
       setSelected(new Set());
-      await refreshLists();
       notify(`${result.deleted} bookmark${result.deleted !== 1 ? "s" : ""} deleted.`, "success");
+      refreshLists(ids);
     },
     onError: (error) => notify(errorMessage(error), "danger"),
     onSettled: () => setConfirmingBulk(false),
@@ -233,16 +241,20 @@ export function BookmarksPage() {
   const bookmarks = useMemo(() => filterBookmarksByBrowser(inScope, device), [inScope, device]);
   const folders = flattenFolders(bookmarksQuery.data?.folders ?? []).map((row) => ({ ...row.folder, name: row.path }));
   const total = bookmarksQuery.data?.total ?? 0;
+  // "All bookmarks" is the whole vault, whatever the search or folder narrows the list to.
+  const vaultTotal = (bookmarksQuery.data?.folders ?? []).reduce((sum, folder) => sum + folder.count, 0);
+  const pillFolders = foldersWithBookmarks(folders, folderId);
 
   // Phone: Library opens on the folders. A folder, "All bookmarks" or a search opens the list.
   const allFolders = bookmarksQuery.data?.folders ?? [];
+  const filledFolders = foldersWithContent(allFolders, folderId);
   const currentFolder = folderId
     ? allFolders.find((folder) => folder.id === folderId || (folderId === "stash" && folder.systemKind === "stash"))
     : undefined;
   const atRoot = mobile && !folderId && !search && !showAll && !device && !tag;
   // Folders show at the root and inside a folder; "All bookmarks" and a search are flat lists.
   const folderRows =
-    mobile && !search && !device && !tag && (atRoot || currentFolder) ? childFolders(allFolders, atRoot ? null : (currentFolder?.id ?? null)) : [];
+    mobile && !search && !device && !tag && (atRoot || currentFolder) ? childFolders(filledFolders, atRoot ? null : (currentFolder?.id ?? null)) : [];
   const parentFolder = currentFolder?.parentId ? allFolders.find((folder) => folder.id === currentFolder.parentId) : undefined;
   const listed = atRoot ? [] : bookmarks;
   const allSelected = bookmarks.length > 0 && selected.size === bookmarks.length;
@@ -446,8 +458,8 @@ export function BookmarksPage() {
               value={folderId}
               onChange={(id) => updateParams({ folder: id })}
               chips={[
-                { id: "", label: "All bookmarks", count: bookmarksQuery.data ? total : undefined },
-                ...folders.map((folder) => ({ id: folder.id, label: folder.name, count: folder.count })),
+                { id: "", label: "All bookmarks", count: bookmarksQuery.data ? vaultTotal : undefined },
+                ...pillFolders.map((folder) => ({ id: folder.id, label: folder.name, count: folder.count })),
               ]}
               meta={tag ? `Tagged ${tag} · ${countText}` : countText}
             >
@@ -514,7 +526,7 @@ export function BookmarksPage() {
 
           {bookmarksQuery.isLoading ? <LoadingRows rows={8} /> : null}
 
-          {folderRows.length > 0 ? <FolderRows folders={folderRows} allCount={atRoot ? total : undefined} /> : null}
+          {folderRows.length > 0 ? <FolderRows folders={folderRows} allCount={atRoot ? vaultTotal : undefined} /> : null}
 
           {!atRoot && !bookmarksQuery.isLoading && !bookmarksQuery.isError && bookmarks.length === 0 && folderRows.length === 0 ? (
             <LibraryEmpty filtered={Boolean(search || folderId || device || tag)} onAdd={() => setAdding(true)} />

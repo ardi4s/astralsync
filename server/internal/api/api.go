@@ -127,6 +127,8 @@ func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("POST "+prefix+"/bookmarks/bulk-delete", s.bulkDeleteBookmarks)
 	mux.HandleFunc("GET "+prefix+"/tags", s.listTags)
 	mux.HandleFunc("GET "+prefix+"/bookmarks/deleted", s.listDeletedBookmarks)
+	mux.HandleFunc("DELETE "+prefix+"/bookmarks/deleted", s.purgeDeletedBookmarks)
+	mux.HandleFunc("DELETE "+prefix+"/bookmarks/deleted/{id}", s.purgeDeletedBookmarks)
 	mux.HandleFunc("POST "+prefix+"/bookmarks/{id}/restore", s.restoreBookmark)
 	mux.HandleFunc("GET "+prefix+"/bookmarks/{id}", s.getBookmark)
 	mux.HandleFunc("PATCH "+prefix+"/bookmarks/{id}", s.updateBookmark)

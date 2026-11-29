@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ApiError, getSettings, setHistoryRetention } from "../../../lib/api";
 import { errorMessage } from "../../../lib/format";
 import { retentionLabel, retentionOptions } from "../../../lib/historyRetention";
+import { cn } from "../../../lib/cn";
 import { useToast } from "../../../lib/toast";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { SegmentedControl } from "../../ui/SegmentedControl";
@@ -42,6 +43,12 @@ export function HistoryRetention({ className }: { className?: string }) {
       notify(errorMessage(error), "danger");
     },
   });
+
+  // Until the saved value arrives, show an empty track of the same size. A control with nothing
+  // chosen would otherwise mark its first option ("1 day") for a moment.
+  if (current === undefined && !settings.isError) {
+    return <div className={cn("h-11 rounded-md bg-hover pwa:rounded-full", className)} aria-busy="true" aria-label="Loading history setting" />;
+  }
 
   return (
     <>

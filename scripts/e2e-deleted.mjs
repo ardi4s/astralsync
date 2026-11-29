@@ -81,6 +81,38 @@ try {
   check("delete confirmation points to Recently deleted", /Recently deleted/.test(confirmText) && !/cannot be undone/i.test(confirmText), confirmText);
   await page.getByRole("button", { name: "Cancel" }).click();
 
+  // Delete forever and Empty trash.
+  const makeDeleted = async (name) => {
+    const made = await api("POST", "/api/bookmarks", { url: `https://example.com/e2e-${name}`, title: name });
+    await api("DELETE", `/api/bookmarks/${made.json.bookmark.id}`);
+  };
+  await makeDeleted("Purge one");
+  await makeDeleted("Purge two");
+  await page.goto(`${base}/bookmarks`);
+  await page.getByRole("button", { name: "Recently deleted" }).click();
+  const trash = page.getByRole("dialog", { name: "Recently deleted" });
+  await trash.waitFor();
+
+  await trash.getByRole("button", { name: "Delete Purge one forever" }).click();
+  const sure = page.getByRole("dialog", { name: "Delete forever?" });
+  await sure.waitFor();
+  check("asks before deleting one forever", /cannot be undone/i.test(await sure.innerText()));
+  await sure.getByRole("button", { name: "Cancel" }).click();
+  check("cancel keeps it", await trash.getByText("Purge one", { exact: true }).isVisible());
+
+  await trash.getByRole("button", { name: "Delete Purge one forever" }).click();
+  await page.getByRole("dialog", { name: "Delete forever?" }).getByRole("button", { name: "Delete forever" }).click();
+  await trash.getByText("Purge one", { exact: true }).waitFor({ state: "detached" });
+  check("one bookmark is deleted forever", (await trash.getByText("Purge two", { exact: true }).isVisible()));
+
+  await trash.getByRole("button", { name: "Empty trash" }).click();
+  const emptying = page.getByRole("dialog", { name: "Empty Recently deleted?" });
+  await emptying.waitFor();
+  await emptying.getByRole("button", { name: "Delete all forever" }).click();
+  await trash.getByText(/Nothing was deleted/).waitFor();
+  check("empty trash leaves nothing", (await trash.getByRole("button", { name: "Empty trash" }).count()) === 0);
+  await trash.getByRole("button", { name: "Done" }).click();
+
   await context.close();
 } finally {
   await browser.close();

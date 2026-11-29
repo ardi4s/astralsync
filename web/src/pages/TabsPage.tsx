@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownRight, MonitorSmartphone, PanelsTopLeft } from "lucide-react";
+import { BookmarkPlus, MonitorSmartphone, PanelsTopLeft } from "lucide-react";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BrowserChips } from "../components/app/BrowserChips";
@@ -22,6 +22,7 @@ import { getTabs, promoteTab } from "../lib/api";
 import { deviceChips, filterTabs } from "../lib/ephemeralFilters";
 import { errorMessage, formatRelativeTime, hostname, normalizeHttpUrl } from "../lib/format";
 import { haptic } from "../lib/haptics";
+import { keptMessage, markKept } from "../lib/markKept";
 import { useToast } from "../lib/toast";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
 import { useUrlQuery } from "../lib/useUrlQuery";
@@ -54,10 +55,15 @@ export function TabsPage() {
   const [promoted, flashPromoted] = useFlash<string>();
   const promote = useMutation({
     mutationFn: promoteTab,
-    onSuccess: async (_result, id) => {
+    onSuccess: async (result, id) => {
+      markKept(queryClient, result.bookmark.url);
+      notify(keptMessage(result.created), "success");
+      flashPromoted(id);
+      haptic("success");
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["tabs"] }),
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+        queryClient.invalidateQueries({ queryKey: ["folders"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
       notify("Tab kept in Stash.", "success");
@@ -144,7 +150,7 @@ export function TabsPage() {
                   active={tab.active}
                   subtitle={<span className="font-mono">{hostname(tab.url)}</span>}
                   pending={promote.isPending && promote.variables === tab.id}
-                  done={promoted === tab.id}
+                  done={promoted === tab.id || tab.bookmarked}
                   onPromote={() => promote.mutate(tab.id)}
                 />
               ))}
@@ -238,9 +244,8 @@ export function TabsPage() {
                         variant="secondary"
                         size="sm"
                         onClick={() => promote.mutate(tab.id)}
-                        disabled={promote.isPending && promote.variables !== tab.id}
                         status={
-                          promoted === tab.id
+                          promoted === tab.id || tab.bookmarked
                             ? "success"
                             : promote.isPending && promote.variables === tab.id
                               ? "pending"
@@ -249,7 +254,7 @@ export function TabsPage() {
                         pendingLabel="Keeping"
                         successLabel="Kept"
                       >
-                        <ArrowDownRight size={14} aria-hidden="true" /> Keep
+                        <BookmarkPlus size={14} aria-hidden="true" /> Keep
                       </StatusButton>
                     </ActionsCell>
                   </DataRow>

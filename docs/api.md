@@ -174,7 +174,8 @@ is every visit the vault holds, so a list can say "latest 500 of 688".
 
 ### `GET /api/tabs`
 
-Current tab snapshot rows with device name and `lastSeenAt`.
+Current tab snapshot rows with device name and `lastSeenAt`. History events and tabs also carry
+`bookmarked` (true when a live bookmark already has that address), so a list can show a row as kept.
 
 ### `POST /api/tabs/{id}/promote`
 
@@ -290,6 +291,10 @@ true.
 - `GET /api/bookmarks/deleted` → `{ bookmarks, retentionDays: 90 }`.
 - `POST /api/bookmarks/{id}/restore` → `{bookmark, created:false}`, in its old
   folder or Stash; `409` when the same address is live again.
+- `DELETE /api/bookmarks/deleted/{id}` removes one deleted bookmark for good and
+  `DELETE /api/bookmarks/deleted` empties Recently deleted: `{ purged }`. Web session with CSRF
+  only (a device key is refused). Live bookmarks are never touched (`404` for one). It cannot be
+  undone; browsers that have not synced yet still receive the deletion.
 
 ## Import and export (web session or device)
 

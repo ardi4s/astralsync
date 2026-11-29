@@ -1,7 +1,8 @@
 import { cva } from "class-variance-authority";
 
 /**
- * Promote (history or tab → Stash). Green because data is moving between planes.
+ * Promote (history or tab → Stash). A quiet grey capsule: a list full of these must not
+ * shout. The bookmark-plus icon says "save", not "open a link".
  * `pill` has a word (Home); `round` is an icon button (History, Tabs). The faces
  * (idle, working, done) share one grid cell so the button keeps its size.
  */
@@ -19,7 +20,7 @@ export const promoteButton = cva(
         round: "size-9",
       },
       done: {
-        false: "bg-live text-on-live",
+        false: "bg-field text-text",
         true: "bg-field text-text-secondary",
       },
     },

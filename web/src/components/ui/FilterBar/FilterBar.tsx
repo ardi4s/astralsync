@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, type KeyboardEvent, type ReactNode } from "react";
+import { overflowEdges, useOverflowEdges } from "../../../lib/useOverflowEdges";
 import { useSlidingIndicator } from "../../../lib/useSlidingIndicator";
 import { SlidingPill } from "../SlidingPill";
 import { AnimatedCount } from "../AnimatedCount";
@@ -25,10 +26,7 @@ type FilterBarProps = {
   meta?: ReactNode;
 };
 
-/** Which ends of a scroll box still hide content, for the edge fades. */
-export function overflowEdges(scrollLeft: number, clientWidth: number, scrollWidth: number) {
-  return { start: scrollLeft > 1, end: scrollLeft + clientWidth < scrollWidth - 1 };
-}
+export { overflowEdges };
 
 /** Index of the chip an arrow, Home or End key moves focus to, or null. */
 export function nextChipIndex(key: string, current: number, total: number): number | null {
@@ -54,26 +52,10 @@ export function nextChipIndex(key: string, current: number, total: number): numb
  */
 export function FilterBar({ label, chips, value, onChange, children, meta }: FilterBarProps) {
   const list = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: false, end: false });
   const pill = useSlidingIndicator(list, '[data-chip][aria-pressed="true"]', `${value}|${chips.length}`);
 
   // Fade the side that hides chips, so a cut-off chip reads as "scroll for more".
-  useEffect(() => {
-    const element = list.current;
-    if (!element) return;
-    const update = () => {
-      const next = overflowEdges(element.scrollLeft, element.clientWidth, element.scrollWidth);
-      setEdges((current) => (current.start === next.start && current.end === next.end ? current : next));
-    };
-    update();
-    element.addEventListener("scroll", update, { passive: true });
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    observer?.observe(element);
-    return () => {
-      element.removeEventListener("scroll", update);
-      observer?.disconnect();
-    };
-  }, [chips.length]);
+  const edges = useOverflowEdges(list, chips.map((chip) => chip.id).join("|"));
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const buttons = [...(list.current?.querySelectorAll<HTMLButtonElement>("[data-chip]") ?? [])];

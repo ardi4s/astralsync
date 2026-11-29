@@ -3,7 +3,8 @@ import { useState } from "react";
 import { coverLabel } from "../../../lib/coverPlaceholder";
 import { PushLink } from "../../ui/PushLink";
 import { CoverPlaceholder } from "../CoverPlaceholder";
-import { cover, coverLink } from "./CoverImage.styles";
+import { coverNeedsFit } from "../../../lib/coverFit";
+import { cover, coverBackdrop, coverFitted, coverLink } from "./CoverImage.styles";
 
 export function CoverImage({
   url,
@@ -22,6 +23,7 @@ export function CoverImage({
   pageUrl?: string;
 }) {
   const [failed, setFailed] = useState(false);
+  const [fit, setFit] = useState(false);
   if (!url || failed) {
     if (mobile) return <CoverPlaceholder name={coverLabel(siteName, pageUrl)} shape={shape} />;
     return (
@@ -30,11 +32,26 @@ export function CoverImage({
       </div>
     );
   }
+  // An image whose shape is far from the box (a wide social card in a narrow tile) would lose its
+  // sides, often mid-word. Show it whole over a blurred copy of itself instead, as the server does
+  // for small covers.
+  if (fit) {
+    return (
+      <span className={cover({ shape, fitted: true })}>
+        <img src={url} alt="" aria-hidden="true" className={coverBackdrop()} />
+        <img src={url} alt={`Cover for ${title}`} className={coverFitted()} onError={() => setFailed(true)} />
+      </span>
+    );
+  }
   return (
     <img
       src={url}
       alt={`Cover for ${title}`}
       className={cover({ shape })}
+      onLoad={(event) => {
+        const image = event.currentTarget;
+        if (coverNeedsFit(image.naturalWidth, image.naturalHeight, image.clientWidth, image.clientHeight)) setFit(true);
+      }}
       onError={() => setFailed(true)}
     />
   );

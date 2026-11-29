@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useOverflowEdges } from "../../../lib/useOverflowEdges";
 import { PressButton } from "../../ui/Pressable";
 import { chip, chips, count } from "./BrowserChips.styles";
 
@@ -23,10 +24,18 @@ export function BrowserChips({
   total?: number;
   allLabel?: string;
 }): ReactNode {
+  const list = useRef<HTMLUListElement>(null);
+  const edges = useOverflowEdges(list, browsers.map((browser) => `${browser.id}:${browser.count ?? ""}`).join("|"));
   if (browsers.length === 0) return null;
   const all = { id: "", name: allLabel, count: total };
   return (
-    <ul className={chips()} aria-label="Browser">
+    <ul
+      className={chips()}
+      aria-label="Browser"
+      ref={list}
+      data-fade-start={edges.start ? "true" : undefined}
+      data-fade-end={edges.end ? "true" : undefined}
+    >
       {[all, ...browsers].map((item) => (
         <li key={item.id || "all"}>
           <PressButton

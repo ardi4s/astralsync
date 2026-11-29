@@ -13,3 +13,5 @@ export const text = cva("grid min-w-0 gap-0.5");
 export const title = cva("overflow-hidden text-ellipsis whitespace-nowrap text-text");
 
 export const meta = cva("overflow-hidden text-[12px]/[16px] text-ellipsis whitespace-nowrap text-text-muted");
+
+export const actions = cva("flex flex-none items-center gap-1");

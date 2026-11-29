@@ -16,7 +16,8 @@ import { cva } from "class-variance-authority";
  * The `<ol>`: sonner places it from `--offset-*`, and `--toast-bottom` (set on
  * the region) is the distance of the stack from the bottom edge.
  */
-export const toaster = cva("z-(--z-toast)! [font-family:inherit]!");
+// pwa:w-auto!: sonner sets width 100% under 600px, which with a left offset pushes the lane 12px off centre.
+export const toaster = cva("z-(--z-toast)! [font-family:inherit]! pwa:w-auto!");
 
 /**
  * Parity shim: the old `.as-toast-region`, kept as an empty fixed box so the
@@ -32,18 +33,34 @@ export const toastRegion = cva([
 /** One toast (the `<li>`). */
 export const toast = cva([
   "flex! w-fit! max-w-[360px] items-start! gap-2! [overflow-wrap:normal]!",
-  "max-[600px]:w-full!",
   "rounded-sm border border-solid border-border bg-surface-overlay px-4 py-3 shadow-menu",
   "text-[14px]/[20px]! text-text",
-  "pwa:rounded-cover pwa:corner-squircle-native pwa:border-glass-edge pwa:glass-thick pwa:shadow-float",
+  // Phone: the <li> is only a full-width, click-through lane that centres the pill (`toastPill`).
+  "pwa:pointer-events-none! pwa:w-full! pwa:max-w-none pwa:justify-center! pwa:rounded-none pwa:border-none pwa:bg-transparent pwa:p-0 pwa:shadow-none",
 ]);
 
-export const toastMessage = cva("flex-1");
+/**
+ * The visible toast. On the web it adds no box (`contents`), so the flat toast above is
+ * unchanged. On the phone it is an iOS-style capsule: clear glass, icon then one line of
+ * text, centred above the tab bar. No dismiss button there; it closes by itself or by swipe.
+ */
+export const toastPill = cva([
+  "web:contents",
+  "pwa:pointer-events-auto pwa:flex pwa:max-w-full pwa:items-center pwa:gap-2 pwa:rounded-full pwa:border pwa:border-solid pwa:border-glass-edge",
+  "pwa:glass-thick pwa:px-4 pwa:py-3 pwa:text-[15px]/[20px] pwa:font-semibold pwa:text-text pwa:shadow-float",
+]);
+
+export const toastMessage = cva("flex-1 pwa:flex-none");
+
+export const toastDismiss = cva("pwa:hidden");
 
 export type ToastTone = "info" | "success" | "danger";
 
 /** Which icon each tone shows; the toast itself looks the same for all of them. */
-export const toastIconName: Record<ToastTone, "Info" | "CheckCircle2" | "AlertCircle"> = {
+export const toastIconName: Record<
+  ToastTone,
+  "Info" | "CheckCircle2" | "AlertCircle"
+> = {
   info: "Info",
   success: "CheckCircle2",
   danger: "AlertCircle",

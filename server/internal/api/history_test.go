@@ -76,3 +76,41 @@ func TestHistoryLimitAndTotal(t *testing.T) {
 		}
 	}
 }
+
+func TestHistoryAndTabsReportWhatIsAlreadyBookmarked(t *testing.T) {
+	env := newEnv(t)
+	key := env.deviceKey(t)
+	env.seedHistory(t, key, 2)
+	const kept = "https://history.example/page-0"
+	env.createBookmark(t, kept, "Kept")
+
+	type row struct {
+		URL        string `json:"url"`
+		Bookmarked bool   `json:"bookmarked"`
+	}
+	var history struct {
+		Events []row `json:"events"`
+	}
+	response := env.request(t, http.MethodGet, "/api/history?limit=500", nil, false)
+	history = decode[struct {
+		Events []row `json:"events"`
+	}](t, response)
+	seen := 0
+	for _, event := range history.Events {
+		switch event.URL {
+		case kept:
+			seen++
+			if !event.Bookmarked {
+				t.Fatalf("%s should be bookmarked", event.URL)
+			}
+		case "https://history.example/page-1":
+			seen++
+			if event.Bookmarked {
+				t.Fatalf("%s should not be bookmarked", event.URL)
+			}
+		}
+	}
+	if seen != 2 {
+		t.Fatalf("saw %d of the 2 seeded rows", seen)
+	}
+}

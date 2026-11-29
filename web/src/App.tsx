@@ -1,4 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { ErrorBoundary } from "./components/app/ErrorBoundary";
+import { AppShellSkeleton } from "./components/app/AppShellSkeleton";
 import { AppShellLayout } from "./components/app/AppShellLayout";
 import { StandaloneScreen } from "./components/app/StandaloneScreen";
 import { Button } from "./components/ui/Button";
@@ -7,7 +9,6 @@ import {
   emptyDescription,
   emptyTitle,
 } from "./components/ui/StateViews/StateViews.styles";
-import { cn } from "./lib/cn";
 import { useAuth } from "./lib/auth";
 import { BookmarkDetailPage } from "./pages/BookmarkDetailPage";
 import { BookmarksPage } from "./pages/BookmarksPage";
@@ -22,22 +23,11 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { ShareTargetPage } from "./pages/ShareTargetPage";
 import { TabsPage } from "./pages/TabsPage";
 
-const skeleton = () => "rounded-sm bg-hover";
-
 function RequireAuth() {
   const { me, loading, unreachable, retry } = useAuth();
   const location = useLocation();
 
-  if (loading) {
-    return (
-      <StandaloneScreen>
-        <div className={emptyBody()} aria-busy="true">
-          <div className={cn(skeleton(), "h-5 w-[180px]")} />
-          <div className={cn(skeleton(), "h-3 w-[260px]")} />
-        </div>
-      </StandaloneScreen>
-    );
-  }
+  if (loading) return <AppShellSkeleton />;
 
   if (!me && unreachable) {
     return (
@@ -64,27 +54,30 @@ function RequireAuth() {
 }
 
 export function App() {
+  const location = useLocation();
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/share-target" element={<ShareTargetPage />} />
+    <ErrorBoundary resetKey={location.pathname}>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/share-target" element={<ShareTargetPage />} />
 
-      <Route element={<RequireAuth />}>
-        <Route element={<AppShellLayout />}>
-          <Route index element={<OverviewPage />} />
-          <Route path="bookmarks" element={<BookmarksPage />} />
-          <Route path="bookmarks/:id" element={<BookmarkDetailPage />} />
-          <Route path="history" element={<HistoryPage />} />
-          <Route path="tabs" element={<TabsPage />} />
-          <Route path="devices" element={<DevicesPage />} />
-          <Route path="settings" element={<SettingsPage />} />
-          <Route path="settings/:section" element={<SettingsPage />} />
-          <Route path="more" element={<MorePage />} />
-          <Route path="search" element={<SearchPage />} />
+        <Route element={<RequireAuth />}>
+          <Route element={<AppShellLayout />}>
+            <Route index element={<OverviewPage />} />
+            <Route path="bookmarks" element={<BookmarksPage />} />
+            <Route path="bookmarks/:id" element={<BookmarkDetailPage />} />
+            <Route path="history" element={<HistoryPage />} />
+            <Route path="tabs" element={<TabsPage />} />
+            <Route path="devices" element={<DevicesPage />} />
+            <Route path="settings" element={<SettingsPage />} />
+            <Route path="settings/:section" element={<SettingsPage />} />
+            <Route path="more" element={<MorePage />} />
+            <Route path="search" element={<SearchPage />} />
+          </Route>
         </Route>
-      </Route>
 
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </ErrorBoundary>
   );
 }

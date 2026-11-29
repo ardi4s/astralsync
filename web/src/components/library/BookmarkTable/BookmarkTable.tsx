@@ -12,7 +12,6 @@ import {
   caption,
   description,
   morphBox,
-  muted,
   row,
   saved,
   table,
@@ -49,10 +48,14 @@ export function BookmarkTable({
   onToggle,
   renderMenu,
 }: Props) {
+  // A column of dashes says nothing: show Tags only when something in this list has a tag.
+  const showTags = bookmarks.some((bookmark) => bookmark.tags.length > 0);
   return (
     <div className={tableWrap()}>
       <table className={table()}>
-        <caption className={`${caption()} visually-hidden`}>{captionText}</caption>
+        <caption className={`${caption()} visually-hidden`}>
+          {captionText}
+        </caption>
         <thead>
           <tr>
             {selectMode && (
@@ -68,16 +71,26 @@ export function BookmarkTable({
               </th>
             )}
             <th scope="col" className={th()}>
-              <span data-vt="bmh-title" data-vt-class="bm-text">Bookmark</span>
+              <span data-vt="bmh-title" data-vt-class="bm-text">
+                Bookmark
+              </span>
             </th>
             <th scope="col" className={th({ column: "folder" })}>
-              <span data-vt="bmh-folder" data-vt-class="bm-text">Folder</span>
+              <span data-vt="bmh-folder" data-vt-class="bm-text">
+                Folder
+              </span>
             </th>
-            <th scope="col" className={th({ column: "tags" })}>
-              <span data-vt="bmh-tags" data-vt-class="bm-text">Tags</span>
-            </th>
+            {showTags && (
+              <th scope="col" className={th({ column: "tags" })}>
+                <span data-vt="bmh-tags" data-vt-class="bm-text">
+                  Tags
+                </span>
+              </th>
+            )}
             <th scope="col" className={th({ column: "saved" })}>
-              <span data-vt="bmh-saved" data-vt-class="bm-text">Saved</span>
+              <span data-vt="bmh-saved" data-vt-class="bm-text">
+                Saved
+              </span>
             </th>
             <th scope="col" className={th({ column: "actions" })}>
               <span className="visually-hidden">Actions</span>
@@ -105,7 +118,12 @@ export function BookmarkTable({
               )}
               <td className={td()}>
                 <div className={titleCell()}>
-                  <Favicon url={bookmark.faviconUrl} size={16} vt={morphName("bmi", bookmark.id)} />
+                  <Favicon
+                    site={bookmark.url}
+                    url={bookmark.faviconUrl}
+                    size={16}
+                    vt={morphName("bmi", bookmark.id)}
+                  />
                   <div className={titleText()}>
                     <a
                       data-vt={morphName("bmt", bookmark.id)}
@@ -118,32 +136,45 @@ export function BookmarkTable({
                       {bookmark.title}
                     </a>
                     {bookmark.description && (
-                      <p className={description()} data-vt={morphName("bmd", bookmark.id)} data-vt-class="bm-text">
+                      <p
+                        className={description()}
+                        data-vt={morphName("bmd", bookmark.id)}
+                        data-vt-class="bm-text"
+                      >
                         {bookmark.description}
                       </p>
                     )}
-                    <span className={url()} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
+                    <span
+                      className={url()}
+                      data-vt={morphName("bmu", bookmark.id)}
+                      data-vt-class="bm-text"
+                    >
                       {hostname(bookmark.url)}
                     </span>
                   </div>
                 </div>
               </td>
               <td className={td()}>
-                <span className={morphBox()} data-vt={morphName("bmf", bookmark.id)} data-vt-class="bm-text">
+                <span
+                  className={morphBox()}
+                  data-vt={morphName("bmf", bookmark.id)}
+                  data-vt-class="bm-text"
+                >
                   <Badge variant="neutral">
                     <FolderDot stash={bookmark.folderName === "Stash"} />
                     {bookmark.folderName}
                   </Badge>
                 </span>
               </td>
-              <td className={td()}>
-                <TagList
-                  tags={bookmark.tags}
-                  limit={3}
-                  vt={morphName("bmg", bookmark.id)}
-                  fallback={<span className={muted()}>—</span>}
-                />
-              </td>
+              {showTags && (
+                <td className={td()}>
+                  <TagList
+                    tags={bookmark.tags}
+                    limit={3}
+                    vt={morphName("bmg", bookmark.id)}
+                  />
+                </td>
+              )}
               <td className={td({ saved: true })}>
                 <time
                   className={saved()}

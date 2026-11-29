@@ -2,7 +2,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { ToastProvider, useToast } from "./toast";
-import { toast as toastClass, toastIconName, toastRegion } from "./toast.styles";
+import { toast as toastClass, toastIconName, toastPill, toastRegion } from "./toast.styles";
 
 function Trigger({ tone }: { tone?: "info" | "success" | "danger" }) {
   const { notify } = useToast();
@@ -50,8 +50,10 @@ describe("toasts on sonner", () => {
 
   it("is a flat card on the web and a glass pill above the tab bar at ≤960px", () => {
     const classes = toastClass().split(/\s+/);
-    expect(classes).toEqual(expect.arrayContaining(["bg-surface-overlay", "pwa:glass-thick", "pwa:rounded-cover"]));
-    expect(classes).not.toContain("glass-thick");
+    expect(classes).toEqual(expect.arrayContaining(["bg-surface-overlay", "pwa:bg-transparent"]));
+    const pill = toastPill().split(/\s+/);
+    expect(pill).toEqual(expect.arrayContaining(["web:contents", "pwa:glass-thick", "pwa:rounded-full"]));
+    expect(pill).not.toContain("glass-thick");
     expect(toastRegion()).toContain("pwa:[--toast-bottom:");
   });
 });

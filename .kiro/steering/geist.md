@@ -32,7 +32,7 @@ nor arbitrary color values.
   colour on top, never as text or icon colour: blue (`phone-blue`, Apple
   systemBlue) for actions, links and the selected tab; yellow (`phone-yellow`)
   for what needs a look, such as the Stash badge and the selected filter; green
-  (`phone-green`) for data moving between planes, such as Synced and Keep;
+  (`phone-green`) for data moving between planes, such as Synced (the Keep button on History and Tabs rows is a quiet grey capsule with a bookmark-plus icon instead, owner decision 2026-11-29: a list of green buttons is too loud, and a diagonal arrow reads as "open");
   red only for delete. Link text uses `phone-blue-text`, which reaches 4.5:1.
   White on the `phone-blue` fill is about 4.0:1 in light and 3.7:1 in dark, so
   button labels stay 16px or larger at weight 600 or more
@@ -125,6 +125,7 @@ nor arbitrary color values.
     gentler lens and a denser fill because they hold text.
   - Fields (inputs, selects, tag editors) inside a glass sheet are a see-through fill (`bg-ios-fill-tertiary`) with the glass edge, never an opaque slab; `Modal` marks its panel `data-glass-panel` and `FormControl`/`TagInput` react to it. No blur on a field: a field is glass on glass, which the rule above forbids.
   - Choosing a folder uses `FolderSelect` (`components/ui/FolderSelect`), never a native `<select>`: the system's full-screen list of "A / B / C" paths is unusable in a big vault. It opens an indented tree under the field (a search field past 7 rows, flat results with their path while searching), rows 44px on the phone, the list at most 40% of the screen height. Escape closes the list and not the sheet around it. Tags use `TagInput`, which shows the vault's tags as tappable chips under the field (every tag, most used first, narrowed by what is typed; the box shows about five rows, 6px apart both ways, and scrolls inside itself), never a `<datalist>`: the system suggestion list is unreliable on Android.
+  - Toasts on the phone are one centred capsule (clear glass, icon then one line, no dismiss button) above the tab bar; on the web they stay flat cards at the bottom right (`lib/toast.styles.ts`).
   - Phone buttons have 20px side padding (24px large) and wrap a long label inside the capsule (`Button.styles.test.ts`).
   - Bottom sheets (`Modal`, also the phone's action menus) wear the same clear glass
     (`glass-floating`, glass edge) with their own deeper shadow and no lens; alerts and menu

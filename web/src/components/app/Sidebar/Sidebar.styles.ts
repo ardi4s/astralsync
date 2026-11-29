@@ -49,6 +49,11 @@ export const footerRow = cva("flex flex-wrap items-center justify-between gap-2"
 
 export const status = cva("inline-flex items-center gap-2 text-[13px]/[18px] whitespace-nowrap text-text-secondary");
 
-export const statusDot = cva("size-1.5 flex-[0_0_6px] rounded-full bg-success");
+export const statusDot = cva("size-1.5 flex-[0_0_6px] rounded-full", {
+  variants: {
+    tone: { live: "bg-success", attention: "bg-warning", idle: "bg-text-muted", none: "bg-text-muted" },
+  },
+  defaultVariants: { tone: "idle" },
+});
 
 export const version = cva("font-mono text-[12px] text-text-secondary tabular-nums");

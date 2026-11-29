@@ -7,8 +7,9 @@ import { SegmentedControl } from "../components/ui/SegmentedControl";
 import { getOverview } from "../lib/api";
 import { useAuth, useTheme, type Theme } from "../lib/auth";
 import { formatNumber } from "../lib/format";
+import { APP_VERSION } from "../lib/version";
 import { MOBILE_SHELL_QUERY, useMediaQuery } from "../lib/useMediaQuery";
-import { appearance, heading, more, signOut } from "./MorePage.styles";
+import { appearance, footnote, heading, more, signOut } from "./MorePage.styles";
 
 const THEMES: Array<{ value: Theme; label: string }> = [
   { value: "system", label: "System" },
@@ -63,6 +64,7 @@ export function MorePage() {
           <Button variant="secondary" size="lg" onClick={handleLogout}>
             Sign out
           </Button>
+          <p className={footnote()}>AstralSync v{APP_VERSION} · Self-hosted</p>
         </div>
       </div>
     </>

@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/astralsync/astralsync/server/internal/model"
@@ -266,6 +267,56 @@ func (s *Store) ListDeletedBookmarks(ctx context.Context, ownerID string, limit 
 		out = append(out, d)
 	}
 	return out, rows.Err()
+}
+
+// PurgeDeletedBookmarks removes soft-deleted bookmarks for good: the ones in ids, or all of the
+// owner's when ids is empty. Live bookmarks are never touched. It returns the removed ids so their
+// cached images can go too. A browser that has not synced yet still learns of the deletion: a
+// bookmark that is gone from the table is reported as a delete (see resolveChange).
+func (s *Store) PurgeDeletedBookmarks(ctx context.Context, ownerID string, ids []string) ([]string, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	query := `SELECT id FROM bookmarks WHERE owner_id = ? AND deleted_at IS NOT NULL`
+	args := []any{ownerID}
+	if len(ids) > 0 {
+		marks := strings.TrimSuffix(strings.Repeat("?,", len(ids)), ",")
+		query += ` AND id IN (` + marks + `)`
+		for _, id := range ids {
+			args = append(args, id)
+		}
+	}
+	rows, err := tx.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil, err
+	}
+	removed := []string{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		removed = append(removed, id)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	rows.Close()
+	for _, id := range removed {
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM bookmarks WHERE id = ? AND owner_id = ? AND deleted_at IS NOT NULL`, id, ownerID); err != nil {
+			return nil, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return removed, nil
 }
 
 // RestoreBookmark brings a deleted bookmark back, into its old folder when that

@@ -17,11 +17,19 @@ export const cover = cva(
   {
     variants: {
       shape: { card: "h-[140px]", tile: "h-auto aspect-[16/10]" },
+      // The wrapper of a "fitted" cover: the image whole, over a blurred copy.
+      fitted: { true: "relative block overflow-hidden bg-bg-subtle", false: "" },
       empty: {
         true: "grid place-items-center bg-bg-subtle text-text-muted",
         false: "block",
       },
     },
-    defaultVariants: { shape: "card", empty: false },
+    defaultVariants: { shape: "card", empty: false, fitted: false },
   },
 );
+
+/** The blurred, brightened copy behind a fitted cover. */
+export const coverBackdrop = cva("absolute inset-0 size-full scale-125 object-cover blur-xl brightness-110");
+
+/** The cover itself, whole. */
+export const coverFitted = cva("relative block size-full object-contain");

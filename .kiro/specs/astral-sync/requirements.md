@@ -388,6 +388,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 | Compatibility and submission | R12, R16 | 8, 12, 14 | M3, M8 |
 | Quick capture | R18 | Addendum 2026-11-24 | Q1–Q11 |
 | Import and export | R19 | Addendum 2026-11-28 | I1–I10 |
+| Dashboard clarity | R20 | Addendum 2026-11-29 | D1–D10 |
 
 ## Open Decisions Deferred to Design
 
@@ -607,3 +608,21 @@ Safari Reading List.
     under the owner's direction setting.
 17. **R19.17** THE UI SHALL be usable at 390px without horizontal overflow, name
     every control, announce the result in a live region, and use only tokens.
+
+## Requirement 20 — Dashboard Clarity and State Honesty (R20)
+
+**User Story:** As an owner, I want every status the dashboard shows to be true and to stay true, so that I never have to wonder whether an action worked or whether my browsers are in sync.
+
+### Acceptance Criteria
+
+1. **R20.1** `GET /api/history`, `GET /api/tabs` and the overview's recent history SHALL carry `bookmarked: true` on a row whose address is already a live bookmark. THE WEB AND PWA SHALL show such a row as Kept until the bookmark is deleted, not for a moment after pressing Keep.
+2. **R20.2** WHILE one Keep is running, ONLY that row SHALL be busy. A Keep that finds the address already saved SHALL say "Already in Stash.", not "Kept in Stash.".
+3. **R20.3** THE sync line on every page (top bar and sidebar on the web, Home on the phone) SHALL be computed from the paired browsers: needs review, changes waiting, online ("Synced") or the time of the last sync. It SHALL NOT claim health it did not measure. The Devices page SHALL explain "needs review" (where to act) and call skipped items "skipped on purpose", not "not synced".
+4. **R20.4** `index.html` SHALL paint the shape of the signed-in app (sidebar, top bar, rows) before the bundle loads, except on `/login` and `/share-target`, and the session check SHALL show the same shape. A render error SHALL show a screen with a Reload button, never a blank page.
+5. **R20.5** The Library's "All bookmarks" count SHALL be the vault total whatever the search, folder or browser narrows the list to. Folder pills (web) and folder rows (phone, Home) SHALL hide folders that hold nothing, but keep the Stash and the folder being viewed.
+6. **R20.6** A row of chips that scrolls sideways SHALL fade the side that hides chips, and the page SHALL leave room under its last row for the floating tab bar and its fade.
+7. **R20.7** Recently deleted SHALL offer **Delete forever** for one bookmark and **Empty trash** for all, each after a confirmation, on the web and the phone: `DELETE /api/bookmarks/deleted/{id}` and `DELETE /api/bookmarks/deleted`, web session with CSRF only, answering `{ purged }`. A browser that has not synced yet SHALL still receive the deletion.
+8. **R20.8** WHERE the web shows a list by day on the phone (History), THE web table SHALL show the same day headings. A Tags column with no tag in the list SHALL be hidden. A bookmark or visit without an icon SHALL show a colour taken from its host, and an IP address a server glyph, not a letter or digit.
+9. **R20.9** `?` SHALL open a list of the keyboard shortcuts on the web. Settings SHALL NOT show a choice before the saved value arrives. A delete SHALL close its dialog and show its toast as soon as the server answers.
+10. **R20.10** A cover whose shape is far from its box SHALL be shown whole over a blurred copy of itself instead of cropped.
+

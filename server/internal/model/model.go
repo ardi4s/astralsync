@@ -76,6 +76,8 @@ type HistoryEvent struct {
 	VisitedAt  string `json:"visitedAt"`
 	DeviceID   string `json:"deviceId"`
 	DeviceName string `json:"deviceName"`
+	// Bookmarked is true when a live bookmark already has this address.
+	Bookmarked bool `json:"bookmarked"`
 }
 
 type ActiveTab struct {
@@ -86,6 +88,8 @@ type ActiveTab struct {
 	DeviceName string `json:"deviceName"`
 	LastSeenAt string `json:"lastSeenAt"`
 	Active     bool   `json:"active"`
+	// Bookmarked is true when a live bookmark already has this address.
+	Bookmarked bool `json:"bookmarked"`
 }
 
 type Device struct {

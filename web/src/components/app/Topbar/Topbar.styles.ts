@@ -41,10 +41,15 @@ export const searchKey = cva([
 ]);
 
 export const status = cva([
-  "hidden items-center gap-2 text-[13px]/[18px] whitespace-nowrap text-text-secondary web:inline-flex",
+  "hidden items-center gap-2 text-[13px]/[18px] whitespace-nowrap text-text-secondary no-underline hover:text-text web:inline-flex",
 ]);
 
-export const statusDot = cva("size-1.5 flex-[0_0_6px] rounded-full bg-success");
+export const statusDot = cva("size-1.5 flex-[0_0_6px] rounded-full", {
+  variants: {
+    tone: { live: "bg-success", attention: "bg-warning", idle: "bg-text-muted", none: "bg-text-muted" },
+  },
+  defaultVariants: { tone: "idle" },
+});
 
 export const accountMeta = cva("hidden web:grid web:gap-0 web:text-right");
 

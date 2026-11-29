@@ -45,7 +45,7 @@ export function EphemeralRow({ url, title, subtitle, icon, active, onPromote, pe
         leftEnabled={false}
         rightLabel="Keep in Stash"
         rightIcon={<StashIcon size={18} />}
-        onSwipeRight={onPromote}
+        onSwipeRight={pending || done ? () => undefined : onPromote}
         onSwipeLeft={() => undefined}
       >
         <div className={rowBox()} data-appear="">

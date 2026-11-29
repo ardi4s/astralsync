@@ -155,6 +155,16 @@ export async function restoreBookmark(id: string): Promise<{ bookmark: import(".
   );
 }
 
+/** Delete one bookmark from Recently deleted for good. It cannot be restored afterwards. */
+export async function purgeDeletedBookmark(id: string): Promise<{ purged: number }> {
+  return mutation<{ purged: number }>(`/api/bookmarks/deleted/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
+/** Empty Recently deleted for good. */
+export async function purgeAllDeletedBookmarks(): Promise<{ purged: number }> {
+  return mutation<{ purged: number }>("/api/bookmarks/deleted", { method: "DELETE" });
+}
+
 export async function bulkDeleteBookmarks(ids: string[]): Promise<{ deleted: number }> {
   return mutation<{ deleted: number }>("/api/bookmarks/bulk-delete", {
     method: "POST",

@@ -67,7 +67,7 @@ export function BookmarkGrid({ bookmarks, columns, mobile, selectMode, selected,
               </TitleLink>
               <div className={footer()}>
                 <span className={domain()}>
-                  <Favicon url={bookmark.faviconUrl} size={12} vt={morphName("bmi", bookmark.id)} />
+                  <Favicon url={bookmark.faviconUrl} size={12} site={bookmark.url} vt={morphName("bmi", bookmark.id)} />
                   <span className={domainText()} data-vt={morphName("bmu", bookmark.id)} data-vt-class="bm-text">
                     {hostname(bookmark.url)}
                   </span>

@@ -27,6 +27,8 @@ A bookmark remembers which paired browser first saved it (`source_device_id`: sy
 save, or Keep from that browser's history or tabs), so the phone can filter by browser.
 Bookmarks added in the dashboard or by the share target have none and show as the "Vault".
 
+A row in History or Open tabs whose address is already a bookmark shows as Kept, from the vault (`bookmarked` on the row), until the bookmark is deleted. Status lines (sync, kept, counts) must be computed, never fixed text.
+
 Never let history or tabs mutate bookmarks implicitly. Bookmark sync may create,
 move, reorder and delete items, but only inside the sync root the owner chose
 (owner decision 2026-11-23). The default root is the `AstralSync` folder; picking

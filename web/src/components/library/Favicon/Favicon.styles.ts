@@ -5,7 +5,14 @@ import { cva } from "class-variance-authority";
  * the phone a small globe (a grey square there reads as a broken image).
  */
 export const favicon = cva("block flex-none rounded-[2px] object-contain", {
-  variants: { placeholder: { true: "grid place-items-center bg-border pwa:bg-transparent pwa:text-text-muted", false: "" } },
+  variants: {
+    placeholder: {
+      true: "grid place-items-center bg-border pwa:bg-transparent pwa:text-text-muted",
+      // Tinted from the site's host (`tagTone` adds the colours), on the web and the phone alike.
+      tinted: "grid place-items-center",
+      false: "",
+    },
+  },
   defaultVariants: { placeholder: false },
 });
 

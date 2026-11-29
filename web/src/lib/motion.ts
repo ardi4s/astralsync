@@ -172,9 +172,9 @@ export function sheetDismissDuration(remaining: number, velocity: number): numbe
 /* ---- Navigation bar ---- */
 
 /** Scroll range (px) over which the large title fades out and shrinks. */
-export const LARGE_TITLE_RANGE = [0, 56];
+export const LARGE_TITLE_RANGE = [0, 40];
 /** Scroll range (px) over which the small bar title fades and rises in. */
-export const BAR_TITLE_RANGE = [28, 64];
+export const BAR_TITLE_RANGE = [40, 72];
 
 /** Scroll range (px) over which the scroll-edge layer under the status bar fades in. */
 export const SCROLL_EDGE_RANGE = [0, 32];

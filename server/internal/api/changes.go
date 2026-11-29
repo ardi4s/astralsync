@@ -81,6 +81,31 @@ func (s *Server) listDeletedBookmarks(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// purgeDeletedBookmarks removes bookmarks from Recently deleted for good: one (`/deleted/{id}`)
+// or all of them (`/deleted`). Only the signed-in owner can do this; it cannot be undone.
+func (s *Server) purgeDeletedBookmarks(w http.ResponseWriter, r *http.Request) {
+	principal, ok := s.requireWeb(w, r)
+	if !ok || !s.mutationAllowed(w, r, principal) {
+		return
+	}
+	var ids []string
+	if id := r.PathValue("id"); id != "" {
+		ids = []string{id}
+	}
+	removed, err := s.store.PurgeDeletedBookmarks(r.Context(), principal.Owner.ID, ids)
+	if err != nil {
+		s.internalError(w, r, err)
+		return
+	}
+	if len(ids) == 1 && len(removed) == 0 {
+		writeError(w, r, http.StatusNotFound, "not_found", "Deleted bookmark not found.")
+		return
+	}
+	s.removeMedia(removed)
+	logAttrs(r, "purged", len(removed))
+	writeJSON(w, http.StatusOK, map[string]any{"purged": len(removed)})
+}
+
 func (s *Server) restoreBookmark(w http.ResponseWriter, r *http.Request) {
 	principal, ok := s.principal(w, r)
 	if !ok || !s.mutationAllowed(w, r, principal) {
