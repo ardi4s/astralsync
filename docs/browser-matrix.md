@@ -720,3 +720,8 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
   holds the page colour to 8px into the capsules (inset + 16px) and ends 28px below the bar, about
   68px of fall on Android. At 390px on Stash the lower half of the capsules shows the rows under them
   again, and the small title stays on page colour. The bar keeps its 8px-higher position.
+- In a browser tab (`display-mode: browser`) the scroll edge is hidden (`in-tab:` variant): the
+  browser draws its own status bar there, so the page-coloured band read as a seam (owner report).
+  The bar title gets a soft page-coloured halo instead. Checked in headless Chromium (a tab): edge
+  `display: none`, rows visible through the capsules, title readable. The installed app keeps the
+  edge; that branch is plain CSS and was not run, because CDP does not emulate `display-mode`.
