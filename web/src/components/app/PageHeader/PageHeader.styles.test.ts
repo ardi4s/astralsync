@@ -39,13 +39,6 @@ describe("scroll edge", () => {
   });
 });
 
-describe("browser tab", () => {
-  it("has no scroll edge in a browser tab, where the status bar is the browser's colour, and gives the bar title a halo instead", () => {
-    expect(scrollEdge()).toContain("in-tab:hidden");
-    expect(navbarTitle()).toMatch(/in-tab:\[filter:drop-shadow\(.*var\(--color-bg\)/);
-  });
-});
-
 describe("navbar", () => {
   it("keeps the capsules and the bar title 8px under the status bar (iOS) or the top of the viewport (Android)", () => {
     expect(navbar()).toContain("pt-[calc(env(safe-area-inset-top)+var(--space-2))]");

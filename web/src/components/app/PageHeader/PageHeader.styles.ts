@@ -65,9 +65,6 @@ export const navbar = cva([
  */
 export const scrollEdge = cva([
   "pointer-events-none absolute -z-1 [inset:0_0_-28px]",
-  // In a browser tab the status bar is the browser's own colour, not the page's: a page-coloured
-  // band under it reads as a seam (owner report 2026-11-29), so the edge exists only when installed.
-  "in-tab:hidden",
   "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-4)),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.125_+_87.5%),transparent_100%)]",
 ]);
 
@@ -76,9 +73,6 @@ export const navbarTitle = cva(
     "max-w-full justify-self-center overflow-hidden text-center text-ellipsis whitespace-nowrap text-text",
     // The small title in the navigation bar: 17px semibold, as an iOS inline title.
     "text-phone-bar-title font-semibold",
-    // Without the scroll edge (browser tab) the title keeps a soft halo in the page colour, the same
-    // halo the card menus use over covers, so it stays readable over content.
-    "in-tab:[filter:drop-shadow(0_0_6px_var(--color-bg))_drop-shadow(0_0_2px_var(--color-bg))]",
   ],
 );
 

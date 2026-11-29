@@ -17,13 +17,6 @@
   }
 }
 
-/*
- * A normal browser tab (not installed): the browser draws its own status bar and toolbar
- * above the page, so layers meant to blend into the installed app's status bar would show
- * a seam there.
- */
-@custom-variant in-tab (@media (display-mode: browser));
-
 /* Same selectors as semantic.css: an explicit choice, or the system when unset. */
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) {
