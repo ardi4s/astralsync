@@ -38,11 +38,11 @@ export const search = cva("mt-2 pwa:[&_svg]:text-text-secondary");
  * the capsules do not sit hard against it.
  */
 export const navbar = cva([
-  "sticky top-0 z-(--z-sticky) isolate grid min-h-[calc(44px+var(--space-3)+var(--space-1))] select-none",
+  "sticky top-0 z-(--z-sticky) isolate grid min-h-[calc(44px+var(--space-3)+var(--space-1)+var(--as-ios-edge-clear))] select-none",
   "grid-cols-[max-content_minmax(0,1fr)_max-content] items-center gap-2",
   "[margin-inline:calc(-1*var(--as-gutter-start))_calc(-1*var(--as-gutter-end))]",
   "[border-bottom:0] bg-transparent",
-  "pt-[calc(env(safe-area-inset-top)+var(--space-3))] pr-[calc(var(--as-gutter-end)-var(--space-2))] pb-1 pl-[calc(var(--as-gutter-start)-var(--space-2))]",
+  "pt-[calc(env(safe-area-inset-top)+var(--space-3)+var(--as-ios-edge-clear))] pr-[calc(var(--as-gutter-end)-var(--space-2))] pb-1 pl-[calc(var(--as-gutter-start)-var(--space-2))]",
 ]);
 
 /**
@@ -65,7 +65,7 @@ export const navbar = cva([
  */
 export const scrollEdge = cva([
   "pointer-events-none absolute -z-1 [inset:0_0_-28px]",
-  "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-3)_+_var(--space-2)),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.125_+_87.5%),transparent_100%)]",
+  "[background-image:linear-gradient(to_bottom,var(--color-bg)_0,var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-3)_+_var(--space-2)_+_var(--as-ios-edge-clear)),color-mix(in_srgb,var(--color-bg)_96%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.875_+_12.5%),color-mix(in_srgb,var(--color-bg)_84%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.75_+_25%),color-mix(in_srgb,var(--color-bg)_68%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.625_+_37.5%),color-mix(in_srgb,var(--color-bg)_50%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.5_+_50%),color-mix(in_srgb,var(--color-bg)_32%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.375_+_62.5%),color-mix(in_srgb,var(--color-bg)_16%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.25_+_75%),color-mix(in_srgb,var(--color-bg)_4%,transparent)_calc((env(safe-area-inset-top)_+_var(--space-4))*0.125_+_87.5%),transparent_100%)]",
 ]);
 
 export const navbarTitle = cva(

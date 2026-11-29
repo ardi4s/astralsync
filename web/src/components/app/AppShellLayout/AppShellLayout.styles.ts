@@ -33,5 +33,5 @@ export const page = cva([
   "pwa:[--as-gutter-end:max(var(--page-gutter-tablet),env(safe-area-inset-right))]",
   "pwa:pt-0 pwa:pr-(--as-gutter-end) pwa:pb-[calc(var(--as-glass-bar)+var(--as-glass-gap)+var(--space-8)+var(--space-6))] pwa:pl-(--as-gutter-start)",
   // No navigation bar on this screen: still clear the status bar.
-  "pwa:[&:not(:has([data-navbar]))]:pt-[calc(var(--space-4)+env(safe-area-inset-top))]",
+  "pwa:[&:not(:has([data-navbar]))]:pt-[calc(var(--space-4)+env(safe-area-inset-top)+var(--as-ios-edge-clear))]",
 ]);

@@ -720,3 +720,10 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
   holds the page colour to 8px into the capsules (inset + 16px) and ends 28px below the bar, about
   68px of fall on Android. At 390px on Stash the lower half of the capsules shows the rows under them
   again, and the small title stays on page colour. The bar keeps its 8px-higher position.
+
+- iOS 26+ draws its own Liquid Glass scroll-edge blur about 38-40pt under the status bar of an installed
+  web app (black-translucent + viewport-fit=cover); CSS cannot turn it off. In the installed iPhone app only
+  (`@supports (-webkit-touch-callout: none)` + `display-mode: standalone`) the bar moves down 30px
+  (`--as-ios-edge-clear`, owner choice). Chromium: the variable stays 0px and the bar is unchanged (capsule
+  top 12px). Not verifiable here: the effect is system chrome, so the iPhone check is the acceptance test.
+  `e2e-motion` 33/33 (one flaky run of the phone stagger check, 32/33, passed on rerun).

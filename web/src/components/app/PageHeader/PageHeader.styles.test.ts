@@ -31,7 +31,7 @@ describe("scroll edge", () => {
   });
 
   it("holds the page colour only to 8px into the capsules, so their glass sees content below that", () => {
-    expect(scrollEdge()).toContain("var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-3)_+_var(--space-2)),");
+    expect(scrollEdge()).toContain("var(--color-bg)_calc(env(safe-area-inset-top)_+_var(--space-3)_+_var(--space-2)_+_var(--as-ios-edge-clear)),");
   });
 
   it("ends 28px below the bar", () => {
@@ -39,9 +39,20 @@ describe("scroll edge", () => {
   });
 });
 
+describe("iOS scroll edge effect", () => {
+  it("moves the bar below the system blur only in the installed iPhone app", async () => {
+    const fsModule = "node:fs";
+    const { readFileSync } = (await import(/* @vite-ignore */ fsModule)) as { readFileSync: (p: URL, e: string) => string };
+    const css = readFileSync(new URL("../../../styles/pwa/safe-area.css", import.meta.url), "utf8");
+    expect(css).toMatch(/--as-ios-edge-clear: 0px;/);
+    expect(css).toMatch(/@supports \(-webkit-touch-callout: none\)[\s\S]*display-mode: standalone[\s\S]*--as-ios-edge-clear: 30px;/);
+    expect(navbar()).toContain("min-h-[calc(44px+var(--space-3)+var(--space-1)+var(--as-ios-edge-clear))]");
+  });
+});
+
 describe("navbar", () => {
   it("keeps the capsules and the bar title 12px under the status bar (iOS) or the top of the viewport (Android)", () => {
-    expect(navbar()).toContain("pt-[calc(env(safe-area-inset-top)+var(--space-3))]");
+    expect(navbar()).toContain("pt-[calc(env(safe-area-inset-top)+var(--space-3)+var(--as-ios-edge-clear))]");
   });
 });
 
