@@ -22,20 +22,32 @@ export async function showResult(result: SaveResult, tab?: { id?: number; url?: 
   return showPayload(payloadFor(result), tab);
 }
 
+/**
+ * Only the toast in the page, with no popup or tooltip fallback. Returns whether it showed.
+ * The popup uses it before closing itself: when the page refuses, the popup stays open instead.
+ */
+export async function injectResult(result: SaveResult, tab?: { id?: number; url?: string }): Promise<boolean> {
+  return injectPayload(payloadFor(result), tab);
+}
+
+async function injectPayload(payload: ToastPayload, tab?: { id?: number; url?: string }): Promise<boolean> {
+  if (tab?.id === undefined || !injectable(tab.url) || !browser.scripting?.executeScript) return false;
+  try {
+    await browser.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: renderToast,
+      args: [payload, scopeToHost(toastCss)],
+    });
+    return true;
+  } catch {
+    // The page refused (a browser page, a store, a PDF viewer).
+    return false;
+  }
+}
+
 /** Same as `showResult` for words that are not a single save, such as a batch of tabs. */
 export async function showPayload(payload: ToastPayload, tab?: { id?: number; url?: string }): Promise<ShowPath> {
-  if (tab?.id !== undefined && injectable(tab.url) && browser.scripting?.executeScript) {
-    try {
-      await browser.scripting.executeScript({
-        target: { tabId: tab.id },
-        func: renderToast,
-        args: [payload, scopeToHost(toastCss)],
-      });
-      return "inject";
-    } catch {
-      // The page refused (a browser page, a store, a PDF viewer). Fall through.
-    }
-  }
+  if (await injectPayload(payload, tab)) return "inject";
   await holdResult(payload);
   const action = actionApi();
   try {

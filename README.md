@@ -23,8 +23,8 @@ On a phone (≤960px) the installed app has its own layout:
   each tag in its own soft Geist colour), search, and share-to-Stash. Choosing a folder opens an
   indented tree with search under the field, and your existing tags are one-tap chips under the tag field.
 - **Android Web Share Target** at `GET /share-target` with URL extraction,
-  a review screen (title, folder, tags, then **Save bookmark**; nothing is saved until you
-  press it), deduplication and save status.
+  a review screen (title, folder, tags, then **Save** or **Save and open**; nothing is saved
+  until you press one), deduplication and save status.
 - **Safari and iOS fallbacks**: a draggable bookmarklet and a copyable iOS
   Shortcut template, both using the same share route.
 - **Browser extension pairing** with one-time codes and hashed device keys.
@@ -261,8 +261,10 @@ docker logs astralsync-dev 2>&1 | grep req_4871ed8ec5ca0b10        # one request
 4. `/share-target` extracts the first valid `http(s)` URL from `url` or `text`,
    strips trailing prose punctuation and fragments for dedupe, and shows a review
    screen: edit the title, pick a folder (Stash by default), add tags, then press
-   **Save bookmark**. **Cancel** saves nothing. After saving, the page stays with
-   **Back to dashboard** and **Open Stash**; it does not redirect.
+   **Save** or **Save and open**. **Save** shows the result for a moment and closes the
+   window the share opened (where the browser refuses, the result stays on screen);
+   **Save and open** opens the bookmark's folder in the Library. **Cancel** saves nothing.
+   The dashboard's **Add bookmark** dialog offers the same two buttons.
 
 If the shared text has no URL, the page offers a manual add dialog. If the
 session expired, the URL stays in the query string and the page links to login
@@ -324,7 +326,9 @@ code, then paste it into the extension's Options page.
   - Tags can be added in the popup, the folder picker and Save all tabs (they go to every
     tab); the vault's most used tags are offered.
   - The popup has three tabs: **Save** (title, folder, tags, notes, and where the page
-    is already saved, plus **Save all tabs** into one new folder), **Recent**
+    is already saved; **Save** closes the popup and the page shows the result,
+    **Save and open** also opens the bookmark's folder in the vault; plus **Save all tabs**
+    into one new folder), **Recent**
     (history and open tabs with **Keep**) and **Sync**.
   - Extra permissions: `contextMenus` and `scripting`. Safari has no bookmarks or
     omnibox API and needs macOS and Xcode, so it stays on the bookmarklet and Shortcut.

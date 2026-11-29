@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { BookmarkCheck, BookmarkPlus, Layers } from "lucide-react";
+import { BookmarkCheck, BookmarkPlus, ExternalLink, Layers } from "lucide-react";
 import { getConfig } from "../../src/lib/config";
 import { readFolders } from "../../src/lib/folderCache";
 import { buildTree, flatten, pathOf, type VaultFolder } from "../../src/lib/folderTree";
 import { editBookmark, findSaved, parseTags, saveWithDetails, type SavedBookmark } from "../../src/lib/saved";
 import { isSyncableUrl } from "../../src/lib/sync/url";
 import { isPaired } from "../../src/lib/vault";
+import { injectResult } from "../../src/lib/toast/show";
+import { libraryUrl } from "../../src/lib/libraryUrl";
 import { TagsField } from "../../src/ui/TagsField";
 
-type Page = { url: string; title: string };
+type Page = { url: string; title: string; tabId?: number };
+/** Save closes the popup (the page shows the result); Save and open also opens the bookmark in the vault. */
+type Intent = "close" | "open";
 type Outcome = { ok: boolean; text: string } | null;
 
 export function SaveTab({ onOpenOptions, onSaveAll }: { onOpenOptions: () => void; onSaveAll: () => void }) {
@@ -23,6 +27,8 @@ export function SaveTab({ onOpenOptions, onSaveAll }: { onOpenOptions: () => voi
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>(null);
+  const [intent, setIntent] = useState<Intent>("close");
+  const [serverUrl, setServerUrl] = useState("");
 
   useEffect(() => {
     void (async () => {
@@ -35,10 +41,11 @@ export function SaveTab({ onOpenOptions, onSaveAll }: { onOpenOptions: () => voi
       ]);
       const tab = forced && /^\d+$/.test(forced) ? await browser.tabs.get(Number(forced)).catch(() => active) : active;
       setPaired(isPaired(config));
+      setServerUrl(config.serverUrl);
       setFolders(cache.folders);
       const stash = cache.folders.find((folder) => folder.systemKind === "stash");
       setFolderId(stash?.id ?? "");
-      const current = { url: tab?.url ?? "", title: tab?.title ?? "" };
+      const current = { url: tab?.url ?? "", title: tab?.title ?? "", tabId: tab?.id };
       setPage(current);
       setTitle(current.title);
       if (isPaired(config) && isSyncableUrl(current.url)) {
@@ -66,6 +73,10 @@ export function SaveTab({ onOpenOptions, onSaveAll }: { onOpenOptions: () => voi
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    // The button pressed; Enter in a field counts as Save.
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+    const chosen: Intent = submitter?.dataset.intent === "open" ? "open" : "close";
+    setIntent(chosen);
     if (!page || !saveable) return;
     setBusy(true);
     setOutcome(null);
@@ -78,8 +89,21 @@ export function SaveTab({ onOpenOptions, onSaveAll }: { onOpenOptions: () => voi
         setOutcome({ ok: false, text: result.message });
         return;
       }
-      setOutcome({ ok: true, text: result.message });
       void browser.runtime.sendMessage({ type: "after-save" }).catch(() => undefined);
+      if (chosen === "open") {
+        // Save and open: the bookmark's folder in the vault, in a new tab, then the popup closes.
+        const fresh = await findSaved(page.url);
+        await browser.tabs.create({ url: libraryUrl(serverUrl, fresh?.folderId ?? (folderId || "stash")), active: true });
+        window.close();
+        return;
+      }
+      // Save: the page shows the result and the popup closes. A page that cannot show it
+      // (a store, a PDF viewer) keeps the popup open with the result instead.
+      if (await injectResult(result, { id: page.tabId, url: page.url })) {
+        window.close();
+        return;
+      }
+      setOutcome({ ok: true, text: result.message });
       const fresh = await findSaved(page.url);
       if (fresh) fill(fresh);
     } finally {
@@ -169,9 +193,13 @@ export function SaveTab({ onOpenOptions, onSaveAll }: { onOpenOptions: () => voi
       ) : null}
 
       <div className="actions">
-        <button className="button primary" type="submit" disabled={busy || !saveable || checking}>
+        <button className="button primary" type="submit" data-intent="close" disabled={busy || !saveable || checking}>
           <BookmarkPlus size={15} aria-hidden="true" />
-          {busy ? "Saving…" : saved ? "Update" : "Save"}
+          {busy && intent === "close" ? "Saving…" : saved ? "Update" : "Save"}
+        </button>
+        <button className="button" type="submit" data-intent="open" disabled={busy || !saveable || checking}>
+          <ExternalLink size={15} aria-hidden="true" />
+          {busy && intent === "open" ? "Saving…" : saved ? "Update and open" : "Save and open"}
         </button>
         <button className="button" type="button" onClick={onSaveAll}>
           <Layers size={15} aria-hidden="true" />

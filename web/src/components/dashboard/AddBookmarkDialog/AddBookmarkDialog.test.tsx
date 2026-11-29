@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "../../../lib/toast";
 import { installMatchMedia } from "../../../test-utils/matchMedia";
 
 const createBookmark = vi.fn(async (input: { url: string }) => ({
-  bookmark: { id: "b1", url: input.url },
+  bookmark: { id: "b1", url: input.url, folderId: "reading" },
   created: true,
 }));
 
@@ -25,12 +26,29 @@ afterEach(() => {
   createBookmark.mockClear();
 });
 
-function renderDialog() {
+function Where() {
+  const location = useLocation();
+  return <p data-testid="where">{`${location.pathname}${location.search}`}</p>;
+}
+
+function renderDialog(onClose: () => void = () => undefined) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
       <ToastProvider>
-        <AddBookmarkDialog open onClose={() => undefined} />
+        <MemoryRouter initialEntries={["/"]}>
+          <Routes>
+            <Route
+              path="*"
+              element={
+                <>
+                  <Where />
+                  <AddBookmarkDialog open onClose={onClose} />
+                </>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
       </ToastProvider>
     </QueryClientProvider>,
   );
@@ -69,5 +87,27 @@ describe("AddBookmarkDialog tags", () => {
     // The dialog renders in a portal.
     await waitFor(() => expect(screen.getAllByRole("button", { name: /^Add tag / })).toHaveLength(2));
     expect(document.querySelector("datalist")).toBeNull();
+  });
+});
+
+describe("AddBookmarkDialog Save and Save and open", () => {
+  it("Save saves, closes, and stays on the page", async () => {
+    const onClose = vi.fn();
+    renderDialog(onClose);
+    fireEvent.change(screen.getByLabelText("URL"), { target: { value: "https://example.com/c" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled(), { timeout: 2000 });
+    expect(createBookmark).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("where").textContent).toBe("/");
+  });
+
+  it("Save and open saves, closes, and opens the bookmark's folder", async () => {
+    const onClose = vi.fn();
+    renderDialog(onClose);
+    fireEvent.change(screen.getByLabelText("URL"), { target: { value: "https://example.com/d" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save and open" }));
+    await waitFor(() => expect(screen.getByTestId("where").textContent).toBe("/bookmarks?folder=reading"));
+    expect(onClose).toHaveBeenCalled();
+    expect(createBookmark).toHaveBeenCalledTimes(1);
   });
 });

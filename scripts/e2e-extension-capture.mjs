@@ -307,27 +307,43 @@ try {
   await popup.getByLabel("Tags", { exact: true }).fill("alpha, beta , alpha");
   await popup.getByLabel("Notes").fill("why I kept it");
   await shot(popup, "popup-save");
+  check("the popup offers Save and Save and open", (await popup.getByRole("button", { name: "Save and open" }).count()) === 1);
+  const popupClosed = popup.waitForEvent("close", { timeout: 8000 }).then(() => true, () => false);
   await popup.getByRole("button", { name: "Save", exact: true }).click();
-  await popup.getByTestId("save-result").waitFor();
-  check("saving says Saved with the folder", /Saved\..*Reading|Saved\..*Go/.test(await popup.getByTestId("save-result").innerText()), await popup.getByTestId("save-result").innerText());
+  check("Save closes the popup by itself", await popupClosed);
+  await toastOf(pageB).waitFor({ timeout: 5000 });
+  check("and the page shows Saved with the folder", /Go/.test(await pageB.locator("#astralsync-toast-host .toast .detail").innerText()));
   const kept = (await vaultBookmarks("capture.test/popup-new"))[0];
   check("the bookmark is in the chosen folder", kept?.folderName === "Go", JSON.stringify(kept?.folderName));
   check("tags are saved once each", kept?.tags?.map((t) => t.name).sort().join() === "alpha,beta", JSON.stringify(kept?.tags));
   check("notes are saved", kept?.description === "why I kept it", kept?.description);
-  await popup.getByTestId("already-saved").waitFor();
-  check("the popup now shows where it is saved", /Saved in Go/.test(await popup.getByTestId("already-saved").innerText()));
-  check("the button becomes Update", (await popup.getByRole("button", { name: "Update" }).count()) === 1);
-
-  await popup.reload();
+  popup = await popupFor(popupTabId);
   await popup.getByTestId("already-saved").waitFor({ timeout: 8000 });
+  check("the popup now shows where it is saved", /Saved in Go/.test(await popup.getByTestId("already-saved").innerText()));
+  check("the button becomes Update", (await popup.getByRole("button", { name: "Update", exact: true }).count()) === 1);
   check("reopening the popup on a saved page shows the indicator", /Saved in Go/.test(await popup.getByTestId("already-saved").innerText()));
   check("and fills the tags back in", (await popup.getByLabel("Tags", { exact: true }).inputValue()) === "alpha, beta");
   await shot(popup, "popup-saved");
   await popup.getByLabel("Notes").fill("changed my mind");
-  await popup.getByRole("button", { name: "Update" }).click();
-  await popup.getByTestId("save-result").waitFor();
+  const updateClosed = popup.waitForEvent("close", { timeout: 8000 }).then(() => true, () => false);
+  await popup.getByRole("button", { name: "Update", exact: true }).click();
+  check("Update closes the popup too", await updateClosed);
   check("Update changes the bookmark and does not add one", (await vaultBookmarks("capture.test/popup-new")).length === 1 && (await vaultBookmarks("capture.test/popup-new"))[0].description === "changed my mind");
-  await popup.close();
+
+  // Save and open: saves, opens the bookmark's folder in the vault, and the popup closes.
+  await openPage("/popup-open");
+  popup = await popupFor(await tabIdOf("/popup-open"));
+  await popup.getByText("Not saved yet").waitFor({ timeout: 8000 });
+  await popup.getByLabel("Folder").selectOption({ label: "Reading / Go" });
+  const library = context.waitForEvent("page", { predicate: (p) => p.url().includes("/bookmarks?folder="), timeout: 8000 }).catch(() => null);
+  const openClosed = popup.waitForEvent("close", { timeout: 8000 }).then(() => true, () => false);
+  await popup.getByRole("button", { name: "Save and open" }).click();
+  const libraryTab = await library;
+  check("Save and open closes the popup", await openClosed);
+  const goId = (await vaultBookmarks("capture.test/popup-open"))[0]?.folderId;
+  check("Save and open opens the bookmark's folder in the vault", Boolean(libraryTab && goId && libraryTab.url().endsWith(`/bookmarks?folder=${goId}`)), libraryTab?.url());
+  check("Save and open saved it in the chosen folder", (await vaultBookmarks("capture.test/popup-open"))[0]?.folderName === "Go");
+  await libraryTab?.close();
 
   const odd = await context.newPage();
   await odd.goto("chrome://version");

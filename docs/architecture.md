@@ -49,10 +49,12 @@ params. The React route:
 2. extracts the first valid `http(s)` URL from `url` or `text`;
 3. strips trailing prose punctuation and fragments for dedupe;
 4. shows a review form (title, folder, tags) and saves nothing yet;
-5. on **Save bookmark** calls `POST /api/bookmarks` once with title, folder and tags, with CSRF
-   (fetching `/api/auth/me` if needed);
-6. shows a Geist saved/duplicate/unauthorized/error state and stays there, with links to the
-   dashboard and Stash.
+5. on **Save** or **Save and open** calls `POST /api/bookmarks` once with title, folder and tags,
+   with CSRF (fetching `/api/auth/me` if needed);
+6. after **Save**, shows the saved or duplicate state and closes the window after 900 ms
+   (`lib/afterSave.ts`; a window the browser will not let a script close keeps the result on
+   screen); after **Save and open**, opens `/bookmarks?folder=<id>`. Unauthorized and error
+   states stay, with Try again.
 
 The server re-validates the URL and deduplicates on `(owner, normalized_url)`
 with a partial unique index. The API response is `201` for a new bookmark and

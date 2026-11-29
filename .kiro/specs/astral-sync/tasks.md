@@ -508,4 +508,4 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **D8** Delete forever and Empty trash (`TestPurgeDeletedBookmarks`, `TestPurgeDeletedNeedsCSRFAndASession`, `scripts/e2e-deleted.mjs`).
 - [x] **D9** Keep is a quiet grey capsule with a bookmark-plus icon; toasts on the phone are a centred capsule.
 - [x] **D10** README, steering, API doc and the verification gates below.
-
+- [x] **D11** Save and Save and open in the Share target, Add bookmark and the extension popup (R20.11). Tests: `ShareTargetPage.test.tsx`, `AddBookmarkDialog.test.tsx`, `libraryUrl.test.ts`, `scripts/e2e-extension-capture.mjs` 92/92.

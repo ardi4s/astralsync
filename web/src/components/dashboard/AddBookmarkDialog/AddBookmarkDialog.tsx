@@ -2,6 +2,8 @@ import { field, fieldError, formControl, label } from "../../ui/FormControl";
 import { cn } from "../../../lib/cn";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { libraryPathFor, type SaveIntent } from "../../../lib/afterSave";
 import { TAGS_QUERY_KEY, createBookmark, getFolders, getTags } from "../../../lib/api";
 import { FolderSelect } from "../../ui/FolderSelect";
 import { errorMessage } from "../../../lib/format";
@@ -35,6 +37,15 @@ export function AddBookmarkDialog({
   const [tagDraft, setTagDraft] = useState("");
   const [validation, setValidation] = useState("");
   const [saved, setSaved] = useState(false);
+  // Which button was pressed: Save closes the dialog, Save and open also opens the bookmark's folder.
+  const [intent, setIntentState] = useState<SaveIntent>("close");
+  // Read by onSuccess, which may run before a re-render has picked up the new state.
+  const intentRef = useRef<SaveIntent>("close");
+  const setIntent = (next: SaveIntent) => {
+    intentRef.current = next;
+    setIntentState(next);
+  };
+  const navigate = useNavigate();
 
   const foldersQuery = useQuery({
     queryKey: ["folders"],
@@ -52,6 +63,7 @@ export function AddBookmarkDialog({
     setTagDraft("");
     setValidation("");
     setSaved(false);
+    setIntent("close");
   }, [initialTitle, initialUrl, open]);
 
   // How many tags the last save sent, for the "already exists" message.
@@ -59,8 +71,9 @@ export function AddBookmarkDialog({
   const mutation = useMutation({
     mutationFn: createBookmark,
     onSuccess: async (result) => {
-      await Promise.all([
+      void Promise.all([
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
+        queryClient.invalidateQueries({ queryKey: ["folders"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
       ]);
       notify(
@@ -71,6 +84,11 @@ export function AddBookmarkDialog({
             : "That bookmark already exists.",
         "success",
       );
+      if (intentRef.current === "open") {
+        onClose();
+        navigate(libraryPathFor(result.bookmark));
+        return;
+      }
       // Let the check land before the dialog leaves.
       setSaved(true);
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -80,6 +98,9 @@ export function AddBookmarkDialog({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // The submitter is the button pressed; Enter in a field counts as Save.
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLElement | null;
+    setIntent(submitter?.dataset.intent === "open" ? "open" : "close");
     setValidation("");
 
     let parsed: URL;
@@ -115,15 +136,26 @@ export function AddBookmarkDialog({
           <Button variant="tertiary" onClick={onClose}>
             Cancel
           </Button>
+          <Button
+            variant="secondary"
+            type="submit"
+            form="add-bookmark-form"
+            data-intent="open"
+            disabled={mutation.isPending || saved}
+          >
+            {mutation.isPending && intent === "open" ? "Saving…" : "Save and open"}
+          </Button>
           <StatusButton
             variant="primary"
             type="submit"
             form="add-bookmark-form"
-            status={saved ? "success" : mutation.isPending ? "pending" : "idle"}
+            data-intent="close"
+            status={saved ? "success" : mutation.isPending && intent === "close" ? "pending" : "idle"}
+            disabled={mutation.isPending}
             pendingLabel="Saving bookmark"
             successLabel="Saved"
           >
-            Save bookmark
+            Save
           </StatusButton>
         </>
       }

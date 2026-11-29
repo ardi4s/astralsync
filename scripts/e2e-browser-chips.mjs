@@ -130,6 +130,10 @@ const chips = () => page.getByRole("list", { name: "Browser" });
 const chipNames = async () => (await chips().getByRole("button").allInnerTexts()).map((t) => t.replace(/\s+/g, " ").trim());
 const noOverflow = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 const pageText = () => page.locator("#root").innerText();
+// The URL changes a moment before the list re-renders, so a check waits for the state it asserts
+// instead of reading the page right after a click. A timeout is not an error here: the check that
+// follows reports it.
+const settled = (condition, arg) => page.waitForFunction(condition, arg, { timeout: 5000 }).catch(() => {});
 const chip = (name) => page.getByRole("button", { name: new RegExp(name) });
 
 // History
@@ -144,6 +148,7 @@ check(
 );
 await chip(`Chrome ${stamp}`).click();
 await page.waitForURL(/device=/);
+await settled((w) => document.body.innerText.includes(`${w} chrome 0`) && !document.body.innerText.includes(`${w} dia 0`), word);
 let text = await pageText();
 check("History: choosing a browser shows only its visits", text.includes(`${word} chrome 0`) && !text.includes(`${word} dia 0`));
 check("History: the chosen chip is pressed", (await chip(`Chrome ${stamp}`).getAttribute("aria-pressed")) === "true");
@@ -157,6 +162,8 @@ check("History: All browsers brings everything back", text.includes(`${word} dia
 await page.goto(`${base}/tabs`);
 await chips().waitFor();
 await chip(`Dia ${stamp}`).click();
+await page.waitForURL(/device=/);
+await settled((w) => document.body.innerText.includes(`${w} tab dia 0`) && !document.body.innerText.includes(`${w} tab chrome 0`), word);
 text = await pageText();
 check("Open tabs: choosing a browser shows only its tabs", text.includes(`${word} tab dia 0`) && !text.includes(`${word} tab chrome 0`));
 
@@ -183,6 +190,7 @@ text = await pageText();
 check("Library: the Vault chip lists what no browser saved", !text.includes(`${word} saved by dia`));
 await chip("All browsers").click();
 await page.waitForFunction(() => !location.search.includes("device="));
+await settled(() => /Stash/.test(document.body.innerText));
 check("Library: All browsers goes back to the folder list", /Stash/.test(await pageText()));
 
 // Search

@@ -9,7 +9,7 @@ import {
   Plus,
 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandMark } from "../components/app/BrandMark";
 import { AddBookmarkDialog } from "../components/dashboard/AddBookmarkDialog";
 import { TagInput } from "../components/dashboard/TagInput";
@@ -25,6 +25,7 @@ import { tagSuggestions, withDraft } from "../lib/tags";
 import type { BookmarkTag } from "../lib/types";
 import { field, fieldError, formControl, label } from "../components/ui/FormControl";
 import { useAuth } from "../lib/auth";
+import { CLOSE_AFTER_MS, closeShareWindow, libraryPathFor, type SaveIntent } from "../lib/afterSave";
 import {
   errorMessage,
   extractSharedUrl,
@@ -38,6 +39,7 @@ type ShareState = "extracting" | "review" | "saving" | "saved" | "missing" | "un
 export function ShareTargetPage() {
   const [params] = useSearchParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { me, loading } = useAuth();
 
@@ -74,9 +76,13 @@ export function ShareTargetPage() {
     setState(me ? "review" : "unauthorized");
   }, [loading, me, params]);
 
-  async function save(event?: FormEvent) {
+  // The button pressed last, for its "Saving…" and "Try again" labels.
+  const [intent, setIntent] = useState<SaveIntent>("close");
+
+  async function save(event: FormEvent | undefined, chosen: SaveIntent) {
     event?.preventDefault();
     if (!sharedUrl) return;
+    setIntent(chosen);
     const names = withDraft(tags, tagDraft);
     setState("saving");
     setFailure("");
@@ -91,12 +97,20 @@ export function ShareTargetPage() {
       setSavedTags(result.bookmark.tags ?? []);
       setSavedFolder(result.bookmark.folderName || "Stash");
       setSavedTitle(result.bookmark.title || title);
-      setState("saved");
-      await Promise.all([
+      void Promise.all([
         queryClient.invalidateQueries({ queryKey: ["bookmarks"] }),
         queryClient.invalidateQueries({ queryKey: ["overview"] }),
         queryClient.invalidateQueries({ queryKey: ["folders"] }),
       ]);
+      if (chosen === "open") {
+        // Save and open: straight to the bookmark in the Library.
+        navigate(libraryPathFor(result.bookmark), { replace: true });
+        return;
+      }
+      // Save: show the result for a moment, then close the window the share opened. When the
+      // browser refuses (a tab the owner opened by hand), the saved screen simply stays.
+      setState("saved");
+      window.setTimeout(() => closeShareWindow(), CLOSE_AFTER_MS);
     } catch (error: unknown) {
       if (error instanceof ApiError && error.status === 401) {
         setState("unauthorized");
@@ -150,7 +164,7 @@ export function ShareTargetPage() {
                 </p>
               ) : null}
 
-              <form className={tagForm()} onSubmit={(event) => void save(event)}>
+              <form className={tagForm()} onSubmit={(event) => void save(event, "close")}>
                 <div className={field()}>
                   <label className={label()} htmlFor="share-title">
                     Title
@@ -195,7 +209,15 @@ export function ShareTargetPage() {
 
                 <div className={actions()} data-stretch-buttons="">
                   <Button variant="primary" type="submit" disabled={busy || !sharedUrl}>
-                    {busy ? "Saving…" : state === "error" ? "Try again" : "Save bookmark"}
+                    {busy && intent === "close" ? "Saving…" : state === "error" && intent === "close" ? "Try again" : "Save"}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    type="button"
+                    disabled={busy || !sharedUrl}
+                    onClick={() => void save(undefined, "open")}
+                  >
+                    {busy && intent === "open" ? "Saving…" : state === "error" && intent === "open" ? "Try again" : "Save and open"}
                   </Button>
                   <Link className={button({ variant: "secondary" })} to="/" aria-disabled={busy}>
                     Cancel
