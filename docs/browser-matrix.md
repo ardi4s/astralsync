@@ -740,3 +740,4 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
   no page colour (`--as-edge-hold: 0px`), so content scrolls up under the status bar and only the system blur
   covers it. All gradient stops now use `--as-edge-hold` (the inner stops still had the older inset + 16px).
   Emulated (inset 59px): rows visible from the top, capsules at 71-115px. Android unchanged (capsule top 12px).
+- iPhone bar offset 10px (owner choice), hold stays 0.

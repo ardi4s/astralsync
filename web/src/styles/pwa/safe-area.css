@@ -42,9 +42,9 @@
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) and (max-width: 960px) {
     :root {
-      /* Owner choice 2026-11-29: the bar back at its place, and no page-colour hold at all, so content
+      /* Owner choice 2026-11-29: the bar 10px lower, and no page-colour hold at all, so content
          scrolls up under the status bar and only the system's own blur covers it, as in a native app. */
-      --as-ios-edge-clear: 0px;
+      --as-ios-edge-clear: 10px;
       --as-edge-hold: 0px;
     }
   }
