@@ -1029,7 +1029,7 @@ export interface BrowserAdapter {
 
 | Route | Purpose |
 |---|---|
-| `/` | Overview: counts, recent bookmarks, recent history, active devices |
+| `/` | Overview (web and phone share one markup): counts, Stash, tags, folders, history from other browsers; web only: a Browsers list with each browser's state |
 | `/bookmarks` | Curated library, folder rail, tags, keyword search, add dialog |
 | `/history` | Read-only timeline, text filter, Promote |
 | `/tabs` | Active tabs grouped by device, text filter, Promote |

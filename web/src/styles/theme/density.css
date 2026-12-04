@@ -1,20 +1,37 @@
 /*
- * Desktop density (≥961px, owner decision 2026-11-23): toolbar controls 28px,
- * page buttons and inputs 32px, dialog and sign-in forms 36px, 13px labels.
- * Phones keep 44px touch targets from the component styles.
+ * Desktop density (≥961px). One control size, four type sizes (owner request 2026-11-30, after
+ * the 2026-11-23 density): every button, input, select, chip, toggle and menu trigger is 32px
+ * high with 12px of side padding, so a row of mixed controls shares one top and bottom edge.
+ * The three names stay (components ask for sm, md or lg) but share the value; only the phone,
+ * which is not touched here, keeps its own sizes from spacing.css.
  *
- * Typography (owner decision 2026-11-23): every weight one step lighter
- * (600→500, 500→400, 400→300).
+ * Type: title 24/32, heading 16/24, ui 13/20 (body, controls, rows, inputs) and meta 12/16
+ * (captions, counts, column heads). Phone sizes for the same roles are set in type.css.
+ *
+ * Weights (owner decision 2026-11-23): every weight one step lighter (600→500, 500→400, 400→300).
  */
 @media (min-width: 961px) {
   :root {
-    --control-height-sm: 28px;
+    --control-height-sm: 32px;
     --control-height-md: 32px;
-    --control-height-lg: 36px;
-    --control-padding-sm: 10px;
+    --control-height-lg: 32px;
+    --control-padding-sm: 12px;
     --control-padding-md: 12px;
-    --control-padding-lg: 14px;
-    --input-padding-x: 10px;
+    --control-padding-lg: 12px;
+    --input-padding-x: 12px;
+
+    --text-title: var(--type-heading-24-font-size);
+    --text-title--line-height: var(--type-heading-24-line-height);
+    --text-heading: var(--type-heading-16-font-size);
+    --text-heading--line-height: var(--type-heading-16-line-height);
+    --text-ui: var(--type-copy-13-font-size);
+    --text-ui--line-height: 20px;
+    --text-ui-sm: var(--type-copy-13-font-size);
+    --text-ui-sm--line-height: 20px;
+    --text-meta: var(--type-label-12-font-size);
+    --text-meta--line-height: var(--type-label-12-line-height);
+    --text-meta-lg: var(--type-label-12-font-size);
+    --text-meta-lg--line-height: var(--type-label-12-line-height);
 
     --font-weight-regular: 300;
     --font-weight-medium: 400;

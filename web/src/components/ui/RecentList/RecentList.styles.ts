@@ -13,11 +13,11 @@ export const recentIcon = cva("text-text-muted");
 export const recentMain = cva("grid min-w-0 gap-0.5");
 
 export const recentTitle = cva(
-  "overflow-hidden text-[14px]/[20px] font-medium text-ellipsis whitespace-nowrap",
+  "overflow-hidden text-ui font-medium text-ellipsis whitespace-nowrap",
 );
 
 export const recentUrl = cva(
-  "overflow-hidden font-mono text-[12px]/[16px] text-text-muted text-ellipsis whitespace-nowrap",
+  "overflow-hidden font-mono text-meta text-text-muted text-ellipsis whitespace-nowrap",
 );
 
-export const recentTime = cva("text-[12px]/[16px] text-text-muted tabular-nums whitespace-nowrap");
+export const recentTime = cva("text-meta text-text-muted tabular-nums whitespace-nowrap");

@@ -18,14 +18,14 @@ export const heroInitial = cva("text-[72px]/[1] font-heavy tracking-[-0.04em] te
 export const heading = cva("m-0 text-phone-detail font-heavy text-text [text-wrap:balance]");
 
 export const address = cva(
-  "block font-mono text-[14px]/[20px] break-all text-link no-underline focus-visible:rounded-sm focus-visible:shadow-focus focus-visible:outline-none",
+  "block font-mono text-ui break-all text-link no-underline focus-visible:rounded-sm focus-visible:shadow-focus focus-visible:outline-none",
 );
 
 export const chips = cva("m-0 flex list-none flex-wrap gap-2 p-0");
 
 export const chip = cva(
   [
-    "inline-flex h-8 items-center rounded-full bg-field px-3 text-[14px]/[20px] font-semibold text-text no-underline",
+    "inline-flex h-8 items-center rounded-full bg-field px-3 text-ui font-semibold text-text no-underline",
     "focus-visible:shadow-focus focus-visible:outline-none",
   ],
   { variants: { link: { true: "[-webkit-tap-highlight-color:transparent] active:bg-hover", false: "" } }, defaultVariants: { link: false } },

@@ -22,16 +22,16 @@ export const emptyIcon = cva(
   "grid size-9 flex-[0_0_36px] place-items-center rounded-sm border border-solid border-border text-text-secondary",
 );
 
-export const emptyTitle = cva("text-[16px]/[24px] font-semibold");
+export const emptyTitle = cva("text-[16px]/[24px] font-semibold web:text-heading");
 
-export const emptyDescription = cva("text-[14px]/[20px] text-text-secondary");
+export const emptyDescription = cva("text-ui text-text-secondary");
 
 export const emptyActions = cva("flex flex-wrap items-center gap-2");
 
 export const errorAlert = cva(
   [
     "flex items-start gap-2 rounded-sm border border-solid border-danger bg-danger-bg p-3",
-    "text-[14px]/[20px] text-danger-text",
+    "text-ui text-danger-text",
   ],
 );
 

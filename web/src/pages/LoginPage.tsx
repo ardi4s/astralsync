@@ -115,7 +115,7 @@ export function LoginPage() {
       <main className={column()}>
         <div className={brand()}>
           <span className={brandTile()}>
-            <BrandMark size={18} />
+            <BrandMark size={28} />
           </span>
           <span className={brandName()}>AstralSync</span>
         </div>

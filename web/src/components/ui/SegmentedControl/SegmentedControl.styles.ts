@@ -18,8 +18,8 @@ export const segmentedTrack = cva([
 ]);
 
 export const segmentedItem = cva([
-  "inline-flex min-h-10 min-w-0 cursor-pointer items-center justify-center gap-2 border border-solid border-transparent",
-  "bg-transparent px-3 text-[14px]/[20px] font-[500] whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
+  "inline-flex min-h-10 web:min-h-[calc(var(--control-height-md)-var(--space-1))] min-w-0 cursor-pointer items-center justify-center gap-2 border border-solid border-transparent",
+  "bg-transparent px-3 text-ui font-[500] whitespace-nowrap [-webkit-tap-highlight-color:transparent]",
   "web:rounded-[calc(var(--radius-md)-3px)] web:text-text-secondary pwa:rounded-full pwa:text-text",
   "active:opacity-60 focus-visible:outline-none focus-visible:shadow-focus",
   "[transition:background-color_120ms_var(--as-ease-out),color_120ms_var(--as-ease-out),opacity_100ms_var(--as-ease-out)]",

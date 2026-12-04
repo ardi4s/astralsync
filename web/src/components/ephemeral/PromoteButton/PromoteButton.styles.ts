@@ -16,7 +16,7 @@ export const promoteButton = cva(
   {
     variants: {
       shape: {
-        pill: "h-9 min-w-20 px-4 text-[13px]/[18px]",
+        pill: "h-9 min-w-20 px-4 text-ui-sm",
         round: "size-9",
       },
       done: {

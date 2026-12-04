@@ -13,14 +13,14 @@ export const tableWrap = cva(
   "relative w-full overflow-x-auto rounded-md border border-solid border-border bg-surface min-[1200px]:overflow-x-clip",
 );
 
-export const table = cva("w-full min-w-[600px] table-fixed border-collapse text-[14px]/[20px] text-text");
+export const table = cva("w-full min-w-[600px] table-fixed border-collapse text-ui text-text");
 
 /** Visually hidden, but it keeps the table's own caption styles. */
-export const caption = cva("text-left text-[13px]/[18px] text-text-secondary");
+export const caption = cva("text-left text-ui-sm text-text-secondary");
 
 export const th = cva(
   [
-    "h-9 overflow-hidden border-b border-solid border-b-border px-3 py-0 text-left text-[12px]/[16px] font-medium whitespace-nowrap text-text-muted",
+    "h-9 overflow-hidden border-b border-solid border-b-border px-3 py-0 text-left text-meta font-medium whitespace-nowrap text-text-muted",
     // Wide enough that the table never scrolls sideways: the header sticks under the top bar.
     "min-[1200px]:sticky min-[1200px]:top-(--topbar-height) min-[1200px]:z-2 min-[1200px]:bg-surface",
     "min-[1200px]:first:rounded-tl-md min-[1200px]:last:rounded-tr-md",
@@ -63,11 +63,11 @@ export const titleText = cva("min-w-0");
 export const title = cva("block max-w-none overflow-hidden font-medium text-ellipsis whitespace-nowrap text-text");
 
 export const description = cva(
-  "m-0 max-w-none overflow-hidden text-[12px]/[16px] text-ellipsis whitespace-nowrap text-text-secondary",
+  "m-0 max-w-none overflow-hidden text-meta text-ellipsis whitespace-nowrap text-text-secondary",
 );
 
 export const url = cva(
-  "block max-w-none overflow-hidden font-mono text-[12px]/[16px] text-ellipsis whitespace-nowrap text-text-muted",
+  "block max-w-none overflow-hidden font-mono text-meta text-ellipsis whitespace-nowrap text-text-muted",
 );
 
 /** Wraps an inline badge so it can carry its own morph name. */

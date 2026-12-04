@@ -16,11 +16,11 @@ export type LedgerStat = {
 
 const MotionPushLink = motion.create(PushLink);
 
-/** The four vault counts as one flat row. Phone only (the web dashboard keeps its stat strip). */
-export function StatLedger({ stats }: { stats: LedgerStat[] }): ReactNode {
+/** The four counts as one flat, centred row, on the phone and the web. */
+export function StatLedger({ stats, className }: { stats: LedgerStat[]; className?: string }): ReactNode {
   const press = usePress();
   return (
-    <nav aria-label="Vault summary">
+    <nav aria-label="Overview summary" className={className}>
       <ul className={ledger()}>
         {stats.map((stat) => {
           const text = typeof stat.value === "number" ? formatNumber(stat.value) : "—";

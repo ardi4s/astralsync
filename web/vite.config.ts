@@ -15,7 +15,7 @@ export default defineConfig({
       manifest: false,
       injectRegister: false,
       injectManifest: {
-        globPatterns: ["assets/**/*.{js,css,woff2,woff}", "offline.html", "favicon.svg", "icons/*.png"],
+        globPatterns: ["assets/**/*.{js,css,woff2,woff}", "offline.html", "favicon.png", "logo-b.png", "logo-w.png", "icons/*.png"],
       },
     }),
   ],

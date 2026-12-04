@@ -8,7 +8,16 @@ import tokens from "@astralsync/design-tokens/tokens.json";
  * sizes keeps both. Glass materials are fills, so a later `glass-*` replaces an
  * earlier one.
  */
-const typeRoles = Object.keys(tokens.typography);
+const typeRoles = [
+  ...Object.keys(tokens.typography),
+  // UI roles whose size depends on the layout (styles/theme/type.css and density.css).
+  "title",
+  "heading",
+  "ui",
+  "ui-sm",
+  "meta",
+  "meta-lg",
+];
 
 const twMerge = extendTailwindMerge<"glass">({
   extend: {

@@ -17,3 +17,25 @@
   --font-weight-bold: var(--font-weight-bold);
   --font-weight-heavy: var(--font-weight-heavy);
 }
+
+/*
+ * UI type roles (owner request 2026-11-30: fewer sizes on the desktop).
+ * Each role is one size and line height per layout. The values here are what the phone (≤960px)
+ * has always used, so `text-ui` on the phone is the old 14/20. density.css gives the same names
+ * their desktop value at ≥961px, where four sizes remain: title, heading, ui and meta.
+ * Roles are variables (not `@theme inline`) so density.css can change them per breakpoint.
+ */
+@theme {
+  --text-title: 28px;
+  --text-title--line-height: 36px;
+  --text-heading: 20px;
+  --text-heading--line-height: 26px;
+  --text-ui: 14px;
+  --text-ui--line-height: 20px;
+  --text-ui-sm: 13px;
+  --text-ui-sm--line-height: 18px;
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  --text-meta-lg: 12px;
+  --text-meta-lg--line-height: 18px;
+}

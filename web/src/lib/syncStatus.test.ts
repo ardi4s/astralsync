@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeFleet, summarizeSync } from "./syncStatus";
+import { deviceStatus, summarizeFleet, summarizeSync } from "./syncStatus";
 import type { Device } from "./types";
 
 const device = (over: Partial<Device>): Device => ({
@@ -65,5 +65,20 @@ describe("summarizeFleet", () => {
   it("shows the last sync, not a health claim, when every browser is offline", () => {
     const out = summarizeFleet([device({ online: false, lastSeenAt: new Date(Date.now() - 3_600_000).toISOString() })], null);
     expect(out).toEqual({ tone: "idle", text: "Last sync 1 hour ago" });
+  });
+});
+
+describe("deviceStatus", () => {
+  const sync = { strategy: "merge" as const, notifyOnly: false, pending: 0, ignored: 0, needsReview: false, reportedAt: "" };
+
+  it("puts review before waiting changes before online", () => {
+    expect(deviceStatus(device({ sync: { ...sync, needsReview: true, pending: 3 } }))).toEqual({ tone: "attention", label: "Needs review" });
+    expect(deviceStatus(device({ sync: { ...sync, pending: 1 } }))).toEqual({ tone: "attention", label: "1 change waiting" });
+    expect(deviceStatus(device({ sync: { ...sync, pending: 4 } })).label).toBe("4 changes waiting");
+  });
+
+  it("falls back to online or offline, also before a browser has reported", () => {
+    expect(deviceStatus(device({}))).toEqual({ tone: "live", label: "Online" });
+    expect(deviceStatus(device({ online: false }))).toEqual({ tone: "idle", label: "Offline" });
   });
 });

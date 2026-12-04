@@ -32,7 +32,9 @@ HttpOnly session. No account is created and the password is not stored in the br
 
 ### 2. Overview (15s)
 
-Point out the four counts and the two devices:
+The same sections as the phone's Home: the four counts (centred), the Stash with its covers,
+tags, folders and **From other browsers** (with Keep). The web adds a **Browsers** list with
+each browser's state. Point out the four counts and the two devices:
 
 - 8 seeded bookmarks
 - 8 history events
@@ -41,7 +43,7 @@ Point out the four counts and the two devices:
 
 The small notch in the brand mark and the dashed borders on the bookmarklet and
 pairing code are the only Kiroween motif. Everything else is Geist: gray-1000 primary buttons, hairline
-borders, Geist Sans, Geist Mono timestamps.
+borders, Geist Sans, Geist Mono hosts.
 
 ### 3. Android share target (25s)
 
@@ -51,9 +53,10 @@ Open this URL in the address bar to simulate the Android share sheet:
 http://localhost:8080/share-target?url=https%3A%2F%2Fexample.com%2Fastralsync-demo%3Ffrom%3Dandroid&title=AstralSync%20from%20Android
 ```
 
-The page validates the URL, saves it to Stash, and shows **Saved to Stash**. It
-redirects to the overview after 1.8 seconds. Open **Bookmarks → Stash** and show
-the new row.
+The page validates the URL and shows a review screen (title, folder, tags). Nothing is
+saved yet. Press **Save**: it shows **Saved to Stash** and, about a second later, closes the
+window the share opened (where the browser refuses, the result stays on screen). **Save and
+open** goes to the folder in the Library instead. Open **Bookmarks → Stash** and show the new row.
 
 ### 4. Duplicate protection (10s)
 

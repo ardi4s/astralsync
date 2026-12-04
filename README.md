@@ -12,7 +12,7 @@ yourself. No cloud account, no telemetry, no page content.
 On a phone (≤960px) the installed app has its own layout:
 
 <p>
-  <img src="docs/screenshots/phone-home.png" width="240" alt="Home on a phone: Vault, sync status, stat row, Stash covers and glass folders">
+  <img src="docs/screenshots/phone-home.png" width="240" alt="Home on a phone: Overview, sync status, stat row, Stash covers and glass folders">
   <img src="docs/screenshots/phone-library.png" width="240" alt="Library on a phone: a folder list with the Stash first">
   <img src="docs/screenshots/phone-detail.png" width="240" alt="Bookmark detail on a phone: cover, title, address, folder and tags, Open, Edit, Delete">
 </p>
@@ -71,7 +71,7 @@ On a phone (≤960px) the installed app has its own layout:
     menus, alerts, the selection toolbar and toasts.
   - Geist only, with a strong weight and size hierarchy. Folders are glass folder
     icons with a symbol in the middle.
-  - Home is Vault (sync status, stat row, Stash, tags, folders, "From other
+  - Home is Overview, the same page as on the web (sync status, stat row, Stash, tags, folders, "From other
     browsers"). Tags shows every tag as a chip with its count, most used first, wrapped onto as many rows as needed; one opens
     the bookmarks with that tag. Library opens on the folder list. Tapping a bookmark opens a
     Detail screen with Open, Edit and Delete (Delete asks first). History is
@@ -438,6 +438,11 @@ make test
 make typecheck
 make build
 ```
+
+Latest run (2026-12-04, after the Overview change and the new logo): `go vet` and `go test -count=1` (207 top-level
+tests), web typecheck, 618/618 tests and build, extension typecheck, 240/240 tests and the Chrome,
+Firefox and Edge builds, and `bun run audit:tokens`. The e2e scripts below were not re-run after
+this change, and the visual baseline was not re-recorded.
 
 Verified in this repository (2026-11-29, after the motion changes, R21, from a clean build): `go vet`
 and `go test` (207 top-level tests), web 588/588, extension 240/240, `bun run audit:tokens`, and the

@@ -23,7 +23,7 @@ export const tagRemove = cva(
 );
 
 export const tagField = cva(
-  "min-w-20 flex-1 border-none bg-transparent text-[14px]/[20px] text-text [outline:none] coarse:text-[16px]",
+  "min-w-20 flex-1 border-none bg-transparent text-ui text-text [outline:none] coarse:text-[16px]",
 );
 
 /** The editor plus the tags offered under it. */
@@ -38,7 +38,7 @@ export const tagSuggestions = cva(
 );
 
 /** The label has its own line, so the chips start under it and wrap evenly. */
-export const tagSuggestionsLabel = cva("basis-full text-[12px]/[16px] text-text-secondary");
+export const tagSuggestionsLabel = cva("basis-full text-meta text-text-secondary");
 
 /**
  * The chip hugs its badge, so the space between rows equals the space between chips (6px). The

@@ -28,7 +28,7 @@ describe("service worker routing", () => {
   it("caches hashed assets, fonts and images", () => {
     expect(strategyFor(req({ path: "/assets/index-abc.js", destination: "script" }), origin)).toBe("static");
     expect(strategyFor(req({ path: "/assets/a.woff2", destination: "font" }), origin)).toBe("static");
-    expect(strategyFor(req({ path: "/favicon.svg", destination: "image" }), origin)).toBe("static");
+    expect(strategyFor(req({ path: "/favicon.png", destination: "image" }), origin)).toBe("static");
   });
   it("ignores other same-origin fetches", () => {
     expect(strategyFor(req({ path: "/manifest.webmanifest" }), origin)).toBe("bypass");

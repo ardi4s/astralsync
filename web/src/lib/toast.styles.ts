@@ -34,7 +34,7 @@ export const toastRegion = cva([
 export const toast = cva([
   "flex! w-fit! max-w-[360px] items-start! gap-2! [overflow-wrap:normal]!",
   "rounded-sm border border-solid border-border bg-surface-overlay px-4 py-3 shadow-menu",
-  "text-[14px]/[20px]! text-text",
+  "text-ui! text-text",
   // Phone: the <li> is only a full-width, click-through lane that centres the pill (`toastPill`).
   "pwa:pointer-events-none! pwa:w-full! pwa:max-w-none pwa:justify-center! pwa:rounded-none pwa:border-none pwa:bg-transparent pwa:p-0 pwa:shadow-none",
 ]);

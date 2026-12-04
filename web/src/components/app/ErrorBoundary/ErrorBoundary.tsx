@@ -42,7 +42,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className={emptyBody()} role="alert">
           <h1 className={emptyTitle()}>This page failed to draw</h1>
           <p className={emptyDescription()}>Your data is safe. Reloading usually fixes it.</p>
-          {this.state.detail ? <p className={cn(emptyDescription(), "font-mono text-[12px]/[16px] break-all")}>{this.state.detail}</p> : null}
+          {this.state.detail ? <p className={cn(emptyDescription(), "font-mono text-meta break-all")}>{this.state.detail}</p> : null}
           <Button variant="primary" onClick={() => window.location.reload()}>
             Reload
           </Button>

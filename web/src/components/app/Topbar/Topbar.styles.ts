@@ -30,18 +30,18 @@ export const brand = cva([
 export const search = cva("w-[min(360px,100%)] pwa:w-full web:relative");
 
 export const searchInput = cva([
-  "peer search-glyph pl-8 web:text-[13px] coarse:text-[16px] web:pr-[calc(var(--space-2)+20px+var(--space-2))]",
+  "peer search-glyph pl-8 web:text-ui coarse:text-[16px] web:pr-[calc(var(--space-2)+20px+var(--space-2))]",
 ]);
 
 export const searchKey = cva([
   "hidden",
   "web:absolute web:top-1/2 web:right-2 web:grid web:h-5 web:min-w-5 web:place-items-center web:rounded-[5px] web:border web:border-solid web:border-border",
-  "web:bg-bg-subtle web:px-1 web:font-mono web:text-[11px] web:leading-none web:text-text-muted web:pointer-events-none web:[transform:translateY(-50%)]",
+  "web:bg-bg-subtle web:px-1 web:font-mono web:text-meta web:leading-none web:text-text-muted web:pointer-events-none web:[transform:translateY(-50%)]",
   "web:transition-opacity web:peer-focus:opacity-0 web:peer-[:not(:placeholder-shown)]:opacity-0",
 ]);
 
 export const status = cva([
-  "hidden items-center gap-2 text-[13px]/[18px] whitespace-nowrap text-text-secondary no-underline hover:text-text web:inline-flex",
+  "hidden items-center gap-2 text-ui-sm whitespace-nowrap text-text-secondary no-underline hover:text-text web:inline-flex",
 ]);
 
 export const statusDot = cva("size-1.5 flex-[0_0_6px] rounded-full", {
@@ -53,9 +53,9 @@ export const statusDot = cva("size-1.5 flex-[0_0_6px] rounded-full", {
 
 export const accountMeta = cva("hidden web:grid web:gap-0 web:text-right");
 
-export const accountName = cva("web:text-[13px]/[16px] web:font-medium");
+export const accountName = cva("web:text-ui web:font-medium");
 
-export const accountDetail = cva("web:text-[12px]/[16px] web:text-text-muted");
+export const accountDetail = cva("web:text-meta web:text-text-muted");
 
 /** The account link: quiet text, underlined on hover. */
 export const accountLink = cva(

@@ -59,3 +59,18 @@ export function summarizeFleet(devices: Device[], lastSyncAt: string | null): Fl
   if (devices.some((device) => device.online)) return { tone: "live", text: `Synced · ${when}` };
   return { tone: "idle", text: `Last sync ${when}` };
 }
+
+export type DeviceStatus = {
+  /** `attention`: the owner has something to do. `live`: online. `idle`: offline. */
+  tone: "live" | "idle" | "attention";
+  /** One short phrase, computed from what the browser reported. */
+  label: string;
+};
+
+/** One browser's line on the web Overview: review first, then waiting changes, then online or offline. */
+export function deviceStatus(device: Device): DeviceStatus {
+  if (device.sync?.needsReview) return { tone: "attention", label: "Needs review" };
+  const waiting = device.sync?.pending ?? 0;
+  if (waiting > 0) return { tone: "attention", label: `${waiting} ${waiting === 1 ? "change" : "changes"} waiting` };
+  return device.online ? { tone: "live", label: "Online" } : { tone: "idle", label: "Offline" };
+}

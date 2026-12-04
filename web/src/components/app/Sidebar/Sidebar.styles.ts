@@ -25,17 +25,17 @@ export const brand = cva("flex min-h-(--control-height-md) items-center gap-2 px
 
 export const brandMark = cva("grid size-6 place-items-center text-text");
 
-export const brandName = cva("text-[15px]/[20px] font-semibold tracking-[-0.2px]");
+export const brandName = cva("text-[15px]/[20px] web:text-heading font-semibold tracking-[-0.2px]");
 
 export const nav = cva("mt-4 grid gap-1 border-t border-solid border-t-border pt-4 web:relative");
 
 export const navPill = cva("web:rounded-sm web:bg-selected");
 
-export const navSection = cva("mx-2 mt-4 mb-1 text-[12px]/[16px] font-regular text-text-muted");
+export const navSection = cva("mx-2 mt-4 mb-1 text-meta font-regular text-text-muted");
 
 export const navLink = cva([
-  "flex min-h-9 items-center gap-2 rounded-sm px-2 text-[14px]/[20px] text-text-secondary no-underline",
-  "web:relative web:z-1 web:min-h-(--control-height-md) web:text-[13px]/[20px]",
+  "flex min-h-9 items-center gap-2 rounded-sm px-2 text-ui text-text-secondary no-underline",
+  "web:relative web:z-1 web:min-h-(--control-height-md)",
   "hover:bg-hover hover:text-text",
   "aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-text",
   "web:aria-[current=page]:bg-transparent",
@@ -47,7 +47,7 @@ export const footer = cva("mt-auto grid gap-2 border-t border-solid border-t-bor
 
 export const footerRow = cva("flex flex-wrap items-center justify-between gap-2");
 
-export const status = cva("inline-flex items-center gap-2 text-[13px]/[18px] whitespace-nowrap text-text-secondary");
+export const status = cva("inline-flex items-center gap-2 text-ui-sm whitespace-nowrap text-text-secondary");
 
 export const statusDot = cva("size-1.5 flex-[0_0_6px] rounded-full", {
   variants: {
@@ -56,4 +56,4 @@ export const statusDot = cva("size-1.5 flex-[0_0_6px] rounded-full", {
   defaultVariants: { tone: "idle" },
 });
 
-export const version = cva("font-mono text-[12px] text-text-secondary tabular-nums");
+export const version = cva("font-mono text-[12px] web:text-meta text-text-secondary tabular-nums");

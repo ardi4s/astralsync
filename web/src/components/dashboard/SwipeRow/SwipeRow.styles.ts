@@ -30,7 +30,7 @@ export const swipeContent = cva("relative [touch-action:pan-y]", {
 });
 
 export const swipeLayer = cva(
-  "absolute inset-y-0 flex w-1/2 items-center gap-2 px-4 text-[13px]/[18px] font-medium opacity-0",
+  "absolute inset-y-0 flex w-1/2 items-center gap-2 px-4 text-ui-sm font-medium opacity-0",
   {
     variants: {
       side: {

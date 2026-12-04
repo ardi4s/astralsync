@@ -4,16 +4,18 @@ import { formControl } from "./FormControl.styles";
 const classes = (value: string) => value.split(/\s+/);
 
 describe("form control styles", () => {
-  it("is 13px on the web, 16px on touch and 14px in a large-controls panel", () => {
+  it("takes its size from the ui type role and the control height tokens, 16px on touch", () => {
     const list = classes(formControl());
     expect(list).toEqual(
       expect.arrayContaining([
-        "web:text-[13px]",
+        "text-ui",
+        "h-(--control-height-md)",
         "coarse:text-[16px]",
-        "web:in-data-large-controls:text-[14px]",
+        "web:coarse:text-ui",
         "web:in-data-large-controls:h-(--control-height-lg)",
       ]),
     );
+    expect(list.filter((c) => /^(web:)?(in-data-large-controls:)?text-\[\d+px\]$/.test(c))).toEqual([]);
   });
 
   it("is a see-through fill inside a glass sheet, not an opaque slab", () => {

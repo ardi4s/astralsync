@@ -14,7 +14,7 @@ import { cva } from "class-variance-authority";
  */
 /** The look shared by every field, without the size steps below. */
 export const controlBase = cva([
-  "h-(--control-height-md) w-full rounded-sm border border-solid border-border bg-surface px-(--input-padding-x) py-0 font-sans text-[14px]/[20px] text-text",
+  "h-(--control-height-md) w-full rounded-sm border border-solid border-border bg-surface px-(--input-padding-x) py-0 font-sans text-ui text-text",
   "transition-[border-color,background-color] duration-(--duration-state) ease-standard placeholder:text-text-muted",
   "[&:hover:not([aria-invalid=true])]:border-border-strong aria-[invalid=true]:border-danger focus-visible:[outline:none] focus-visible:shadow-focus",
   "max-[600px]:min-h-11 pwa:rounded-full",
@@ -27,14 +27,13 @@ export const controlBase = cva([
 
 export const formControl = cva([
   controlBase(),
-  "coarse:text-[16px] web:text-[13px] web:coarse:text-[13px]",
-  "web:in-data-large-controls:h-(--control-height-lg) web:in-data-large-controls:text-[14px]",
-  "web:coarse:in-data-large-controls:text-[14px]",
+  "coarse:text-[16px] web:coarse:text-ui",
+  "web:in-data-large-controls:h-(--control-height-lg)",
 ]);
 
 /** A label above its control (the old `as-field` / `as-label` / `as-error`). */
 export const field = cva("grid gap-2");
 
-export const label = cva("text-[14px]/[20px] font-medium text-text");
+export const label = cva("text-ui font-medium text-text");
 
-export const fieldError = cva("text-[13px]/[18px] text-danger-text");
+export const fieldError = cva("text-ui-sm text-danger-text");

@@ -36,14 +36,14 @@ export const body = cva("flex flex-1 flex-col gap-2 p-3 pwa:min-h-[168px] pwa:px
 
 export const header = cva("flex items-center gap-1");
 
-export const domain = cva("overflow-hidden font-mono text-[11px]/[16px] text-ellipsis whitespace-nowrap text-text-muted");
+export const domain = cva("overflow-hidden font-mono text-[11px]/[16px] web:text-meta text-ellipsis whitespace-nowrap text-text-muted");
 
 export const title = cva([
-  "line-clamp-2 overflow-hidden pwa:min-h-[40px] text-[14px]/[20px] font-medium text-text no-underline hover:underline pwa:text-[15px]/[20px] pwa:font-semibold",
+  "line-clamp-2 overflow-hidden pwa:min-h-[40px] text-ui font-medium text-text no-underline hover:underline pwa:text-[15px]/[20px] pwa:font-semibold",
   "pwa:after:absolute pwa:after:inset-0 pwa:after:content-['']",
 ]);
 
-export const description = cva("m-0 line-clamp-2 flex-1 text-[12px]/[18px] text-text-secondary");
+export const description = cva("m-0 line-clamp-2 flex-1 text-meta-lg text-text-secondary");
 
 export const footer = cva("mt-auto flex items-center justify-between gap-2");
 

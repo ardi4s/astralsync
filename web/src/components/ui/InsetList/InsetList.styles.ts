@@ -12,18 +12,18 @@ export const insetList = cva("grid gap-2");
 
 export const insetHeading = cva("flex items-center justify-between gap-3 px-4 pwa:px-0");
 
-export const insetHeaderAction = cva("flex items-center text-[14px]");
+export const insetHeaderAction = cva("flex items-center text-[14px] web:text-ui");
 
 export const insetGroup = cva([
   "m-0 list-none overflow-hidden p-0 pwa:overflow-visible",
   "web:rounded-md web:border web:border-solid web:border-border web:bg-surface",
 ]);
 
-export const insetFooter = cva("m-0 px-4 text-[13px]/[18px] text-text-secondary pwa:px-0");
+export const insetFooter = cva("m-0 px-4 text-ui-sm text-text-secondary pwa:px-0");
 
 /** The group title. Literal 500 on every width, as before. */
 export const insetHeader = cva(
-  "m-0 text-[13px]/[18px] font-[500] text-text-secondary pwa:text-phone-section pwa:font-bold pwa:text-text",
+  "m-0 text-ui-sm font-[500] text-text-secondary pwa:text-phone-section pwa:font-bold pwa:text-text",
 );
 
 /**
@@ -76,7 +76,7 @@ export const insetTitle = cva("overflow-hidden text-[16px]/[22px] text-ellipsis 
 });
 
 export const insetSubtitle = cva(
-  "overflow-hidden text-[13px]/[18px] text-ellipsis whitespace-nowrap text-text-secondary",
+  "overflow-hidden text-ui-sm text-ellipsis whitespace-nowrap text-text-secondary",
 );
 
 export const insetTrailing = cva(

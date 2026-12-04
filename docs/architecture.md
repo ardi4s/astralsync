@@ -76,6 +76,7 @@ with a partial unique index. The API response is `201` for a new bookmark and
 | `sync_changes` | Change feed for sync: every folder and bookmark change, with tombstones (90 days) |
 | `sync_meta` | How far each owner's change feed was purged; older cursors get `410` |
 | `sync_ops` | Stored results of device operations, so a retry is answered, not re-applied (7 days) |
+| `imports` | One row per applied import, so it can be undone (R19); imported rows carry its `import_id` |
 | `store_migrations` | One-time data migrations already applied |
 
 Timestamps are RFC3339 UTC strings. IDs are UUIDv7. SQLite runs with WAL,

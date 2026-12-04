@@ -12,4 +12,4 @@ export const chipPill = scopePill;
 
 export const chip = cva([scopeChip(), "gap-2 whitespace-nowrap"]);
 
-export const count = cva("font-mono text-[13px]/[18px] font-normal tabular-nums opacity-70");
+export const count = cva("font-mono text-ui-sm font-normal tabular-nums opacity-70");

@@ -25,7 +25,7 @@ export const shareTitle = cva(`mt-4 ${screenTitle()}`);
 
 export const status = cva(
   [
-    "mt-4 flex items-center gap-2 text-[14px]/[20px] text-text [&_svg]:flex-none",
+    "mt-4 flex items-center gap-2 text-ui text-text [&_svg]:flex-none",
     "data-[state=saved]:text-success-text data-[state=warning]:text-warning-text data-[state=danger]:text-danger-text",
     // Phone: colour is a fill with its own ink, never text on the page.
     "pwa:w-fit pwa:rounded-full pwa:bg-field pwa:px-3 pwa:py-1.5 pwa:font-semibold",
@@ -37,13 +37,13 @@ export const status = cva(
 
 export const url = cva([
   "mt-4 block rounded-sm border border-solid border-border bg-code-bg px-3 py-2",
-  "font-mono text-[12px]/[18px] text-text-secondary break-all",
+  "font-mono text-meta-lg text-text-secondary break-all",
   "pwa:rounded-cover pwa:corner-squircle pwa:border-transparent pwa:bg-field pwa:px-4 pwa:py-3",
 ]);
 
 export const actions = cva("mt-6 flex flex-wrap gap-2");
 
-export const footnote = cva("mt-4 text-[12px]/[16px] text-text-muted");
+export const footnote = cva("mt-4 text-meta text-text-muted");
 
 /** Tags for the saved link: added after the save, so the share stays one tap. */
 export const tagForm = cva("mt-6 grid gap-3");

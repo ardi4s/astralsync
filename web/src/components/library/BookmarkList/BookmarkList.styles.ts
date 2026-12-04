@@ -27,18 +27,18 @@ export const item = cva(
 export const body = cva("grid min-w-0 flex-1 gap-0.5");
 
 export const title = cva([
-  "overflow-hidden text-[14px]/[20px] font-medium text-ellipsis whitespace-nowrap text-text no-underline hover:underline",
+  "overflow-hidden text-ui font-medium text-ellipsis whitespace-nowrap text-text no-underline hover:underline",
   "pwa:after:absolute pwa:after:inset-0 pwa:after:content-['']",
 ]);
 
 export const description = cva(
-  "m-0 line-clamp-2 text-[13px]/[18px] text-text-secondary pwa:line-clamp-1",
+  "m-0 line-clamp-2 text-ui-sm text-text-secondary pwa:line-clamp-1",
 );
 
 export const meta = cva("mt-1 flex flex-wrap items-center gap-2");
 
-export const host = cva("font-mono text-[12px] text-text-secondary tabular-nums");
+export const host = cva("font-mono text-[12px] web:text-meta text-text-secondary tabular-nums");
 
-export const time = cva("text-[12px] text-text-secondary");
+export const time = cva("text-[12px] web:text-meta text-text-secondary");
 
 export const actions = cva("flex items-center justify-end gap-1 pwa:relative pwa:z-1");

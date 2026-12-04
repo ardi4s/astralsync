@@ -10,8 +10,8 @@ export const vaultRow = cva("inline-flex items-center justify-between gap-4");
 
 export const vaultInfo = cva("inline-flex items-center gap-2");
 
-export const vaultTitle = cva("text-[14px]/[20px] font-medium text-text");
+export const vaultTitle = cva("text-ui font-medium text-text");
 
-export const vaultHelp = cva("text-[13px]/[18px] text-text-secondary");
+export const vaultHelp = cva("text-ui-sm text-text-secondary");
 
-export const help = cva("text-[13px]/[18px] text-text-secondary");
+export const help = cva("text-ui-sm text-text-secondary");

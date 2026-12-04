@@ -15,7 +15,7 @@ import { cva } from "class-variance-authority";
  */
 export const skipLink = cva([
   "fixed top-3 left-3 z-(--z-toast) [transform:translateY(-200%)] rounded-sm border border-solid border-border bg-bg px-3 py-2",
-  "text-[14px]/[20px] text-text no-underline focus:[transform:translateY(0)]",
+  "text-ui text-text no-underline focus:[transform:translateY(0)]",
 ]);
 
 export const shell = cva([

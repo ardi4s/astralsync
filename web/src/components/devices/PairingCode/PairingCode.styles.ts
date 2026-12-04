@@ -5,8 +5,8 @@ export const pairingCode = cva(
   "grid justify-items-center gap-2 rounded-md border border-dashed border-border-strong p-6 text-center",
 );
 
-export const pairingKicker = cva("text-[13px]/[18px] text-text-muted");
+export const pairingKicker = cva("text-ui-sm text-text-muted");
 
-export const pairingValue = cva("font-mono text-[32px]/[40px] font-semibold tracking-[4px] tabular-nums");
+export const pairingValue = cva("font-mono text-[32px]/[40px] web:text-title font-semibold tracking-[4px] tabular-nums");
 
-export const pairingHelp = cva("text-[13px]/[18px] text-text-secondary");
+export const pairingHelp = cva("text-ui-sm text-text-secondary");

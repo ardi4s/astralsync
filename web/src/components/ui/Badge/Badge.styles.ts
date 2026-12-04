@@ -9,7 +9,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 export const badge = cva(
   [
     "inline-flex min-h-6 items-center gap-1 border border-solid px-2 py-px whitespace-nowrap",
-    "text-[12px]/[16px] font-regular has-[>[data-folder-dot]]:gap-1.5",
+    "text-meta font-regular has-[>[data-folder-dot]]:gap-1.5",
     "web:rounded-sm pwa:rounded-full pwa:px-3",
   ],
   {

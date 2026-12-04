@@ -94,14 +94,14 @@ export const dialogHeader = cva("", {
 export const dialogTitle = cva("font-semibold tracking-[-0.4px]", {
   variants: {
     bar: {
-      false: "text-[20px]/[26px]",
+      false: "text-heading",
       true: "text-center text-[length:var(--type-heading-16-font-size)] leading-(--type-heading-16-line-height)",
     },
   },
   defaultVariants: { bar: false },
 });
 
-export const dialogDescription = cva("text-[14px]/[20px] text-text-secondary", {
+export const dialogDescription = cva("text-ui text-text-secondary", {
   variants: { bar: { false: "mt-1", true: "m-0 mb-3 text-center" } },
   defaultVariants: { bar: false },
 });

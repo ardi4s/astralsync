@@ -18,6 +18,6 @@ export const folderName = cva("flex min-w-0 flex-1 items-center gap-2 text-text"
 
 export const nameText = cva("min-w-0 truncate");
 
-export const count = cva("text-[12px]/[16px] text-text-muted tabular-nums");
+export const count = cva("text-meta text-text-muted tabular-nums");
 
 export const tools = cva("flex flex-none gap-0");

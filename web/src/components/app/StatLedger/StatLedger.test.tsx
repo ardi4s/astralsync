@@ -38,7 +38,7 @@ function renderLedger() {
 describe("StatLedger", () => {
   it("is one navigation landmark with a link per count, named by value and label", () => {
     renderLedger();
-    expect(screen.getByRole("navigation", { name: "Vault summary" })).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Overview summary" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "10 Bookmarks" }).getAttribute("href")).toBe("/bookmarks");
     expect(screen.getByRole("link", { name: "1,204 History" }).getAttribute("href")).toBe("/history");
     expect(screen.getByRole("link", { name: "0 Open tabs" }).getAttribute("href")).toBe("/tabs");

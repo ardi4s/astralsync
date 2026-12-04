@@ -27,6 +27,14 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Desktop body text is the ui role (13/20); html keeps 14px because rem is based on it. */
+  @media (min-width: 961px) {
+    body {
+      font-size: var(--text-ui);
+      line-height: var(--text-ui--line-height);
+    }
+  }
+
   h1,
   h2,
   h3,

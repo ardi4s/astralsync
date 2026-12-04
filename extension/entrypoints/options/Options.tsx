@@ -282,19 +282,7 @@ export function Options() {
   return (
     <main className="page">
       <div className="brand">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M7 4v16M17 4v16" />
-          <path d="M7 9h10M7 15h10" strokeDasharray="2 3" />
-        </svg>
+        <img src="/logo-b.png" width={24} height={23} alt="" aria-hidden="true" />
         AstralSync
       </div>
 

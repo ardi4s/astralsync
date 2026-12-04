@@ -746,3 +746,10 @@ Chromium 1228, throwaway vault, 1280px and 390px, light and dark:
   padding on the phone, so a 50px button left 0px for the icon (measured: icon 0x20). Button now has an
   `icon` variant (square, no side padding) and never shrinks an svg. Measured after: icon 20x20, centred, light
   and dark. Scan of 14 pages at 390px (839 icons in buttons and links) and 1280px (2616): none squeezed.
+- Overview (2026-12-03): the web page now has the phone Home's sections in the same order (stat row, Stash,
+  Tags, Folders, From other browsers) through the same components, with `web:` styles, plus a web-only
+  Browsers list (`pwa:hidden`). The phone's title is "Overview" (was "Vault"); its layout is unchanged.
+  Checked in Chromium on a throwaway vault (seeded demo, port 18080) at 1440px, 1100px and 390px: no
+  horizontal overflow (scrollWidth 1425/1440, 1085/1100, 390/390), the title reads "Overview" at all three.
+  Not done: the visual baseline was not re-recorded (Home changed on both layouts), and the e2e scripts
+  were not re-run.

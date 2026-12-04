@@ -155,20 +155,15 @@ lists them (compared without case).
 
 Folder list with live bookmark counts.
 
-### `GET /api/history?limit=100`
-
-Read-only events with device name. A `limit` outside 1–500, or not a number,
-falls back to 100.
-
 ### `POST /api/history/{id}/promote`
 
 Creates a Stash bookmark from the event: `201 {bookmark, created:true}`, or
 `200 {bookmark, created:false}` when the address is already saved. `404` for an
 unknown event, `422` when it has no http(s) address. The event is unchanged.
 
-### `GET /api/history`
+### `GET /api/history?limit=100`
 
-`?limit=` is how many of the newest visits to return: 100 by default, at most 2000 (a larger value gives
+Read-only events with device name. `?limit=` is how many of the newest visits to return: 100 by default, at most 2000 (a larger value gives
 2000; zero, negative or not a number gives the default). The answer is `{ events, total }`, where `total`
 is every visit the vault holds, so a list can say "latest 500 of 688".
 

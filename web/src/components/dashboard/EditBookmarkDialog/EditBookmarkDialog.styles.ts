@@ -8,7 +8,7 @@ export const form = cva("grid gap-4");
 
 export const optional = cva("text-text-secondary");
 
-export const address = cva("text-[12px] font-mono break-all text-text-secondary");
+export const address = cva("text-[12px] web:text-meta font-mono break-all text-text-secondary");
 
 /**
  * The description box. It also carries `formControl`; the web dialog sets inputs to

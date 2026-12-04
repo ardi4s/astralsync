@@ -21,10 +21,10 @@ export const panel = cva([
   "pwa:p-0",
 ]);
 
-export const kicker = cva("text-[13px]/[18px] text-text-muted");
+export const kicker = cva("text-ui-sm text-text-muted");
 
-export const title = cva("text-[24px]/[32px] font-semibold tracking-[-0.96px] pwa:text-phone-detail pwa:font-heavy");
+export const title = cva("text-heading-24 font-semibold pwa:text-phone-detail pwa:font-heavy");
 
-export const description = cva("mt-2 text-[14px]/[20px] text-text-secondary");
+export const description = cva("mt-2 text-ui text-text-secondary");
 
 export const column = cva("w-[min(400px,100%)]");

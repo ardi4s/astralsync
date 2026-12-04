@@ -15,9 +15,9 @@ export const header = cva("flex flex-wrap items-start justify-between gap-4 pb-6
 
 export const copy = cva("grid max-w-[680px] gap-2");
 
-export const title = cva("text-[28px]/[36px] font-semibold tracking-[-0.6px]");
+export const title = cva("text-title font-semibold tracking-[-0.6px]");
 
-export const description = cva("text-[14px]/[20px] text-text-secondary");
+export const description = cva("text-ui text-text-secondary");
 
 export const actions = cva("flex flex-wrap items-center gap-2");
 
@@ -28,7 +28,7 @@ export const largeHeader = cva(
 /** Phone hierarchy: Geist at 40px and weight 800, tight tracking (tokens: phone-title). */
 export const largeTitle = cva("text-phone-title font-heavy");
 
-export const subtitle = cva("text-[14px]/[20px] text-text-secondary tabular-nums");
+export const subtitle = cva("text-ui text-text-secondary tabular-nums");
 
 export const search = cva("mt-2 pwa:[&_svg]:text-text-secondary");
 

@@ -122,19 +122,7 @@ export function Popup() {
   return (
     <main className="popup">
       <header className="brand">
-        <svg
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M7 4v16M17 4v16" />
-          <path d="M7 9h10M7 15h10" strokeDasharray="2 3" />
-        </svg>
+        <img src="/logo-b.png" width={22} height={21} alt="" aria-hidden="true" />
         <span className="brand__name">AstralSync</span>
         <span className="brand__state muted">
           <span className={`dot ${connected ? "ok" : "bad"}`} aria-hidden="true" />

@@ -25,4 +25,4 @@ export const empty = cva("grid justify-items-center gap-2 px-6 py-8 text-center"
 
 export const emptyTitle = cva("m-0 text-[17px]/[24px] font-[600]");
 
-export const emptyText = cva("m-0 mb-2 max-w-[28ch] text-[14px]/[20px] text-text-secondary");
+export const emptyText = cva("m-0 mb-2 max-w-[28ch] text-ui text-text-secondary");

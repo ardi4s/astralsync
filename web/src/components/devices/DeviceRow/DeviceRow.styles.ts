@@ -11,8 +11,8 @@ export const deviceMain = cva("flex min-w-0 items-center gap-3");
 
 export const deviceText = cva("min-w-0");
 
-export const deviceName = cva("overflow-hidden text-[14px]/[20px] font-medium text-ellipsis whitespace-nowrap");
+export const deviceName = cva("overflow-hidden text-ui font-medium text-ellipsis whitespace-nowrap");
 
-export const deviceMeta = cva("text-[12px]/[16px] text-text-muted");
+export const deviceMeta = cva("text-meta text-text-muted");
 
 export const deviceActions = cva("flex items-center gap-2");

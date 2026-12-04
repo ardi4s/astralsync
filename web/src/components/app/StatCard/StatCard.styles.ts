@@ -14,10 +14,10 @@ export const statCard = cva([
   "max-[600px]:[border-bottom:1px_solid_var(--color-border)] max-[600px]:last:[border-bottom:0]",
 ]);
 
-export const label = cva("text-[13px]/[18px] text-text-secondary");
+export const label = cva("text-ui-sm text-text-secondary");
 
 export const value = cva(
-  "mt-1 text-[24px]/[32px] font-semibold tracking-[-0.96px] tabular-nums",
+  "mt-1 text-heading-24 font-semibold tabular-nums",
 );
 
-export const detail = cva("mt-1 text-[12px]/[16px] text-text-muted");
+export const detail = cva("mt-1 text-meta text-text-muted");

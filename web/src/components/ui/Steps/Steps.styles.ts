@@ -8,7 +8,7 @@ import { cva } from "class-variance-authority";
 export const steps = cva(
   [
     "m-0 grid gap-3 p-0 [counter-reset:step]",
-    "[&>li]:relative [&>li]:min-h-6 [&>li]:pl-[calc(24px+var(--space-2))] [&>li]:text-[14px]/[20px] [&>li]:text-text-secondary",
+    "[&>li]:relative [&>li]:min-h-6 [&>li]:pl-[calc(24px+var(--space-2))] [&>li]:text-ui [&>li]:text-text-secondary",
     "[&>li]:[counter-increment:step]",
     "[&>li]:before:absolute [&>li]:before:top-0 [&>li]:before:left-0 [&>li]:before:grid [&>li]:before:size-6",
     "[&>li]:before:place-items-center [&>li]:before:rounded-full [&>li]:before:border [&>li]:before:border-solid",

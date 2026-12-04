@@ -26,7 +26,7 @@ export const button = cva(
     "web:rounded-sm pwa:rounded-full pwa:font-semibold pwa:[-webkit-tap-highlight-color:transparent]",
     // `[data-flat-controls]`: the Geist button shape on the phone too (the button token's rounded.sm).
     "pwa:in-data-flat-controls:rounded-sm",
-    "web:in-data-large-controls:h-(--control-height-lg) web:in-data-large-controls:text-[14px]",
+    "web:in-data-large-controls:h-(--control-height-lg)",
     "max-[640px]:in-data-dialog-footer:w-full pwa:in-data-stretch-buttons:w-full",
     "disabled:border-transparent aria-disabled:border-transparent disabled:text-text-disabled aria-disabled:text-text-disabled",
     "web:disabled:bg-disabled-bg web:aria-disabled:bg-disabled-bg",
@@ -59,15 +59,15 @@ export const button = cva(
       size: {
         sm: [
           "h-(--control-height-sm) px-(--control-padding-sm)",
-          "web:text-copy-13 pwa:min-h-9 pwa:px-4 pwa:py-1.5 pwa:text-[15px]/[22px]",
+          "web:text-ui pwa:min-h-9 pwa:px-4 pwa:py-1.5 pwa:text-[15px]/[22px]",
         ],
         md: [
           "h-(--control-height-md) px-(--control-padding-md)",
-          "web:text-copy-13 pwa:min-h-11 pwa:px-5 pwa:py-2.5 pwa:text-[16px]/[22px]",
+          "web:text-ui pwa:min-h-11 pwa:px-5 pwa:py-2.5 pwa:text-[16px]/[22px]",
         ],
         lg: [
           "h-(--control-height-lg) px-(--control-padding-lg)",
-          "web:text-[14px]/[18px] pwa:min-h-[50px] pwa:px-6 pwa:py-3 pwa:text-[16px]/[22px]",
+          "web:text-ui pwa:min-h-[50px] pwa:px-6 pwa:py-3 pwa:text-[16px]/[22px]",
         ],
       },
       /** A button that holds only an icon (with an aria-label): square, the height of its size, no side padding. */

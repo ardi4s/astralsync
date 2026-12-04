@@ -28,13 +28,13 @@ export const tile = cva([
 export const body = cva("grid min-w-0 gap-1 px-3 pt-2 pb-3 pwa:px-2.5 pwa:pt-3");
 
 export const title = cva([
-  "line-clamp-2 overflow-hidden pwa:min-h-[36px] text-[13px]/[18px] font-medium text-text no-underline [overflow-wrap:anywhere] hover:underline pwa:text-[14px]/[18px] pwa:font-semibold",
+  "line-clamp-2 overflow-hidden pwa:min-h-[36px] text-ui-sm font-medium text-text no-underline [overflow-wrap:anywhere] hover:underline pwa:text-[14px]/[18px] pwa:font-semibold",
   "pwa:after:absolute pwa:after:inset-0 pwa:after:content-['']",
 ]);
 
 export const footer = cva("flex min-w-0 items-center");
 
-export const domain = cva("flex min-w-0 items-center gap-1 font-mono text-[11px]/[16px] text-text-muted");
+export const domain = cva("flex min-w-0 items-center gap-1 font-mono text-[11px]/[16px] web:text-meta text-text-muted");
 
 export const domainText = cva("truncate");
 

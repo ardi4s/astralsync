@@ -55,7 +55,7 @@ describe("modal styles", () => {
     expect(classes(dialogHeader({ bar: true }))).toContain("grid");
     expect(classes(dialogHeader())).toContain("flex");
     expect(classes(dialogTitle({ bar: true }))).toContain("text-center");
-    expect(classes(dialogTitle())).toContain("text-[20px]/[26px]");
+    expect(classes(dialogTitle())).toContain("text-heading");
   });
 
   it("never animates through CSS transitions (the sheet animation is legacy until task 4)", () => {

@@ -25,7 +25,7 @@ export const filterPill = cva("web:rounded-full web:bg-primary");
 
 export const filterChip = cva([
   "inline-flex h-(--control-height-sm) flex-[0_0_auto] cursor-pointer items-center gap-2 rounded-full border border-solid border-border",
-  "bg-bg px-3 text-[13px]/[18px] whitespace-nowrap text-text-secondary",
+  "bg-bg px-3 text-ui-sm whitespace-nowrap text-text-secondary",
   "not-aria-pressed:hover:border-border-strong not-aria-pressed:hover:text-text focus-visible:outline-none focus-visible:shadow-focus",
   "aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary",
   "transition-[background-color,border-color,color] duration-(--duration-state) ease-standard motion-reduce:transition-none",
@@ -35,15 +35,15 @@ export const filterChip = cva([
   "web:motion-reduce:transition-none",
 ]);
 
-export const filterCount = cva("text-[12px] tabular-nums opacity-70");
+export const filterCount = cva("text-[12px] web:text-meta tabular-nums opacity-70");
 
 export const filterControls = cva("flex flex-none items-center gap-2");
 
-export const filterMeta = cva("text-[12px]/[16px] whitespace-nowrap text-text-muted tabular-nums");
+export const filterMeta = cva("text-meta whitespace-nowrap text-text-muted tabular-nums");
 
 /** A labelled on/off switch in the controls slot ("Active only"). The switch itself is `filterSwitchInput`. */
 export const filterSwitch = cva(
-  "inline-flex h-(--control-height-sm) cursor-pointer items-center gap-2 text-[13px] text-text-secondary select-none has-[:checked]:text-text",
+  "inline-flex h-(--control-height-sm) cursor-pointer items-center gap-2 text-[13px] web:text-ui text-text-secondary select-none has-[:checked]:text-text",
 );
 
 /**

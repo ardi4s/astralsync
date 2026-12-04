@@ -69,6 +69,13 @@ nor arbitrary color values.
   words under a title is never mono.
 - Headings use tight negative tracking from the Geist scale; body copy stays at
   14–16px with 20–26px leading.
+- **Desktop sizes (owner request 2026-11-30).** At ≥961px there are four type sizes, as roles:
+  `text-title` 24/32, `text-heading` 16/24, `text-ui` 13/20 (body, controls, rows, inputs; `text-ui-sm`
+  is the same on the desktop) and `text-meta` 12/16 (`text-meta-lg` likewise). The roles are variables:
+  `theme/type.css` holds the phone value (the old 14/20, 13/18, 12/16 and so on, so the phone is
+  unchanged) and `theme/density.css` the desktop value. Use a role, never `text-[Npx]`. Every control
+  (button, input, select, chip, toggle, menu trigger) is 32px high with 12px side padding:
+  `--control-height-sm/md/lg` share one value on the desktop. `styles/density.test.ts` holds both.
 - Desktop (≥961px) weights are one step lighter than the Geist defaults (owner
   decision 2026-11-23): 300 body, 400 interactive and emphasis, 500 titles. Use
   the `--font-weight-*` tokens (as `web:font-*` utilities), never a literal

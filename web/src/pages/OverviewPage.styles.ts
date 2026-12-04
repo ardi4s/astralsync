@@ -1,66 +1,19 @@
 import { cva } from "class-variance-authority";
 
-export { muted, section, sectionDescription, sectionHeader, sectionTitle, stack } from "../components/ui/Section/Section.styles";
-export {
-  recentIcon,
-  recentItem,
-  recentList,
-  recentMain,
-  recentTime,
-  recentTitle,
-  recentUrl,
-} from "../components/ui/RecentList/RecentList.styles";
-export { status, statusDot } from "../components/ui/StatusDot/StatusDot.styles";
-
 /**
- * Overview. Two markups: the PWA home (stat ledger and inset lists, rendered at
- * ≤960px) and the web dashboard (stat strip, two columns).
+ * Overview. One markup for the phone Home and the web: the same sections in the same order
+ * (stat row, Stash, Tags, Folders, From other browsers). The phone is one column; the web is two,
+ * with the stat row and the Stash across both. "Browsers" is web only (`pwa:hidden`).
  */
+export const home = cva("grid gap-8 pb-6 web:grid-cols-2 web:gap-x-8 web:gap-y-10 web:pb-0");
 
-// ---- PWA ----
-export const home = cva("grid gap-8 pb-6");
+/** Spans both web columns. */
+export const wide = "web:col-span-2";
 
-// ---- Web ----
-export const page = cva("grid gap-8");
+/** Web only. The dot next to a browser's status; the phrase beside it carries the meaning. */
+export const browserDot = cva("size-1.5 flex-none rounded-full", {
+  variants: { tone: { live: "bg-success", idle: "bg-text-muted", attention: "bg-warning" } },
+  defaultVariants: { tone: "idle" },
+});
 
-export const stats = cva([
-  "grid grid-cols-4 border border-solid border-border rounded-md bg-surface",
-  "max-[1200px]:grid-cols-2 max-[600px]:grid-cols-1",
-]);
-
-export const grid = cva([
-  "grid grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)] [align-items:start] gap-8",
-  "max-[1200px]:grid-cols-[minmax(0,1fr)]",
-]);
-
-export const deviceList = cva("grid border-t border-solid border-t-border");
-
-export const deviceRow = cva(
-  "flex min-h-12 items-center justify-between gap-3 border-b border-solid border-b-border-subtle",
-);
-
-export const deviceMain = cva("flex min-w-0 items-center gap-2");
-
-export const deviceName = cva(
-  "overflow-hidden text-[14px]/[20px] text-ellipsis whitespace-nowrap",
-);
-
-export const timeline = cva("grid gap-4 border-l border-solid border-l-border pl-4");
-
-export const timelineItem = cva([
-  "relative grid gap-1",
-  "before:absolute before:top-[6px] before:left-[calc(-1*var(--space-4)-3px)] before:size-1.5",
-  "before:rounded-full before:border before:border-solid before:border-border-strong before:bg-bg",
-]);
-
-export const rowTitle = cva(
-  "overflow-hidden text-[14px]/[20px] font-medium text-text text-ellipsis whitespace-nowrap",
-);
-
-export const rowMeta = cva("text-[13px]/[18px] text-text-muted");
-
-export const quickPanel = cva("border border-solid border-border rounded-md bg-surface p-6");
-
-export const quickHeader = cva("inline-flex items-center justify-between gap-2");
-
-export const quickLinks = cva("mt-3 grid gap-2");
+export const browserStatus = cva("inline-flex items-center gap-2 whitespace-nowrap text-ui-sm text-text-secondary");

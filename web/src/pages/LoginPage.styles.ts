@@ -21,10 +21,10 @@ export const column = cva("grid w-full max-w-[400px] gap-6");
 
 export const brand = cva("flex items-center justify-center gap-2.5 text-text no-underline");
 
-/** The mark on a small inverted tile, as a product logo. */
-export const brandTile = cva("grid size-8 place-items-center rounded-sm bg-text text-bg");
+/** The logo, without a tile. */
+export const brandTile = cva("grid size-8 place-items-center");
 
-export const brandName = cva("text-[20px]/[28px] font-semibold tracking-[-0.4px] pwa:font-bold");
+export const brandName = cva("text-[20px]/[28px] web:text-heading font-semibold tracking-[-0.4px] pwa:font-bold");
 
 export const card = cva([
   "grid gap-6 rounded-md border border-solid border-border bg-bg p-6 shadow-raised",
@@ -33,9 +33,9 @@ export const card = cva([
 
 export const header = cva("grid gap-1.5");
 
-export const title = cva("m-0 text-[20px]/[28px] font-semibold tracking-[-0.4px] pwa:font-bold");
+export const title = cva("m-0 text-[20px]/[28px] web:text-title font-semibold tracking-[-0.4px] pwa:font-bold");
 
-export const description = cva("m-0 text-[14px]/[20px] text-text-secondary pwa:text-[15px]/[22px]");
+export const description = cva("m-0 text-ui text-text-secondary pwa:text-[15px]/[22px]");
 
 export const form = cva("grid gap-5");
 
@@ -46,7 +46,7 @@ export const fields = cva("grid gap-4");
  * `data-flat-controls` (on the screen), so the phone keeps the Geist input radius and border
  * colours instead of the capsule and the iOS separator.
  */
-export const input = cva("web:h-(--control-height-lg) web:text-[14px]");
+export const input = cva("web:h-(--control-height-lg) web:text-ui");
 
 /** The password field holds its show/hide button; the text never runs under it. */
 export const secret = cva("relative");
@@ -59,12 +59,12 @@ export const reveal = cva([
   "transition-colors duration-(--duration-state) ease-standard motion-reduce:transition-none",
 ]);
 
-export const hint = cva("m-0 flex items-center gap-1.5 text-[13px]/[18px] text-warning-text");
+export const hint = cva("m-0 flex items-center gap-1.5 text-ui-sm text-warning-text");
 
 /** One message for the whole form, above the button, where the eye goes next. */
 export const alert = cva([
   "m-0 flex items-start gap-2 rounded-sm border border-solid border-danger bg-danger-bg px-3 py-2.5",
-  "text-[14px]/[20px] text-danger-text",
+  "text-ui text-danger-text",
 ]);
 
 export const alertIcon = cva("mt-0.5 flex-none");
@@ -77,8 +77,8 @@ export const submit = cva([
 
 export const spinner = cva("animate-spin motion-reduce:animate-none");
 
-export const note = cva("m-0 text-center text-[13px]/[18px] text-text-muted");
+export const note = cva("m-0 text-center text-ui-sm text-text-muted");
 
-export const footer = cva("m-0 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-[12px]/[16px] text-text-muted");
+export const footer = cva("m-0 flex flex-wrap items-center justify-center gap-x-1.5 text-center text-meta text-text-muted");
 
 export const mono = cva("font-mono");

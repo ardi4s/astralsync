@@ -10,14 +10,14 @@ export const tableWrap = cva(
   "relative w-full overflow-x-auto rounded-md border border-solid border-border bg-surface min-[1200px]:overflow-x-clip",
 );
 
-export const table = cva("w-full min-w-[720px] border-collapse text-[14px]/[20px] text-text");
+export const table = cva("w-full min-w-[720px] border-collapse text-ui text-text");
 
 export const caption = cva(
-  "border-b border-solid border-b-border px-4 py-3 text-left text-[13px]/[18px] text-text-secondary",
+  "border-b border-solid border-b-border px-4 py-3 text-left text-ui-sm text-text-secondary",
 );
 
 export const th = cva([
-  "h-9 border-b border-solid border-b-border px-4 py-0 text-left text-[12px]/[16px] font-medium whitespace-nowrap text-text-muted",
+  "h-9 border-b border-solid border-b-border px-4 py-0 text-left text-meta font-medium whitespace-nowrap text-text-muted",
   "min-[1200px]:sticky min-[1200px]:top-(--topbar-height) min-[1200px]:z-2 min-[1200px]:bg-surface",
   "min-[1200px]:first:rounded-tl-md min-[1200px]:last:rounded-tr-md",
 ]);
@@ -29,7 +29,7 @@ export const row = cva([
 
 /** A day heading inside the table body ("Today", "Yesterday"): one quiet full-width row. */
 export const groupHeading = cva(
-  "h-9 border-b border-solid border-b-border-subtle bg-bg-subtle px-4 py-0 text-left text-[12px]/[16px] font-medium text-text-secondary",
+  "h-9 border-b border-solid border-b-border-subtle bg-bg-subtle px-4 py-0 text-left text-meta font-medium text-text-secondary",
 );
 
 export const td = cva(
@@ -46,7 +46,7 @@ export const title = cva(
 );
 
 export const url = cva(
-  "block max-w-[460px] overflow-hidden font-mono text-[12px]/[16px] text-ellipsis whitespace-nowrap text-text-muted",
+  "block max-w-[460px] overflow-hidden font-mono text-meta text-ellipsis whitespace-nowrap text-text-muted",
 );
 
 export const muted = cva("text-text-secondary");

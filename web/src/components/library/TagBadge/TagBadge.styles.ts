@@ -21,6 +21,6 @@ export const tagTone = cva("", {
 
 export const tagBadge = cva([
   "inline-flex min-h-6 items-center gap-1 border border-solid border-transparent px-2 py-px whitespace-nowrap",
-  "text-[12px]/[16px] font-medium",
+  "text-meta font-medium",
   "web:rounded-sm pwa:rounded-full pwa:px-3 pwa:font-semibold",
 ]);
