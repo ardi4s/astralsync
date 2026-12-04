@@ -1,10 +1,11 @@
+import { useQuery } from "@tanstack/react-query";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { BrandMark } from "../components/app/BrandMark";
 import { Button } from "../components/ui/Button";
 import { field, formControl, label } from "../components/ui/FormControl";
-import { ApiError } from "../lib/api";
+import { ApiError, getDemoLogin } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { cn } from "../lib/cn";
 import { APP_VERSION } from "../lib/version";
@@ -16,6 +17,12 @@ import {
   brandTile,
   card,
   column,
+  demo,
+  demoAccount,
+  demoLabel,
+  demoNote,
+  demoTitle,
+  demoValue,
   description,
   fields,
   footer,
@@ -54,6 +61,14 @@ export function signInProblem(caught: unknown): Problem {
   return { message: caught instanceof Error && caught.message ? caught.message : "Sign-in failed. Try again." };
 }
 
+/** "Anything you change is reset every hour." from the server's reset interval; null says nothing. */
+export function demoResetNote(minutes: number): string | null {
+  if (!Number.isFinite(minutes) || minutes <= 0) return null;
+  if (minutes === 60) return "Anything you change is reset every hour.";
+  if (minutes % 60 === 0) return `Anything you change is reset every ${minutes / 60} hours.`;
+  return `Anything you change is reset every ${minutes} minutes.`;
+}
+
 export function LoginPage() {
   const { me, loading, login } = useAuth();
   const navigate = useNavigate();
@@ -67,6 +82,9 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  // Only a public demo server answers; everywhere else this is a 404 and nothing is shown.
+  const demoQuery = useQuery({ queryKey: ["auth", "demo"], queryFn: getDemoLogin, retry: false, staleTime: Infinity });
+  const demoLogin = demoQuery.data ?? null;
 
   if (me) return <Navigate to={next} replace />;
 
@@ -127,6 +145,33 @@ export function LoginPage() {
             </h1>
             <p className={description()}>Enter your email and password below.</p>
           </div>
+
+          {demoLogin ? (
+            <section className={demo()} aria-labelledby="login-demo-title">
+              <h2 className={demoTitle()} id="login-demo-title">
+                Demo account
+              </h2>
+              <dl className={demoAccount()}>
+                <dt className={demoLabel()}>Email</dt>
+                <dd className={demoValue()}>{demoLogin.email}</dd>
+                <dt className={demoLabel()}>Password</dt>
+                <dd className={demoValue()}>{demoLogin.password}</dd>
+              </dl>
+              {demoResetNote(demoLogin.resetMinutes) ? <p className={demoNote()}>{demoResetNote(demoLogin.resetMinutes)}</p> : null}
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  setEmail(demoLogin.email);
+                  setPassword(demoLogin.password);
+                  setProblem(null);
+                  passwordRef.current?.focus();
+                }}
+              >
+                Use demo account
+              </Button>
+            </section>
+          ) : null}
 
             <form className={form()} data-large-controls="" data-stretch-buttons="" onSubmit={handleSubmit} noValidate>
               <div className={fields()}>

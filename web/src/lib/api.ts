@@ -4,6 +4,7 @@ import type {
   CreateBookmarkResponse,
   CreateFolderInput,
   DeletedBookmarksResponse,
+  DemoLogin,
   DevicesResponse,
   Folder,
   GetBookmarksParams,
@@ -97,6 +98,16 @@ export async function login(email: string, password: string): Promise<MeResponse
   });
   csrfToken = me.csrfToken;
   return me;
+}
+
+/** The demo account, or null when this server is not a public demo (the route answers 404). */
+export async function getDemoLogin(): Promise<DemoLogin | null> {
+  try {
+    return await request<DemoLogin>("/api/auth/demo");
+  } catch (caught) {
+    if (caught instanceof ApiError && caught.status === 404) return null;
+    throw caught;
+  }
 }
 
 export async function logout(): Promise<void> {

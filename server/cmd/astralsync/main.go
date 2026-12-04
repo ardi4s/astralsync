@@ -69,6 +69,10 @@ func main() {
 		os.Exit(1)
 	}
 	logger.Info("owner credentials ready", "email", email)
+	if cfg.DemoLogin {
+		logger.Warn("demo login is on: the sign-in page shows the owner email and password",
+			"reset_minutes", cfg.DemoResetMinutes)
+	}
 
 	var web http.Handler
 	if _, err := os.Stat(cfg.WebDist); err == nil {

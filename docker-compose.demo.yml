@@ -5,6 +5,9 @@
 #   cp .env.demo.example .env.demo   # then edit it
 #   docker compose -p astralsync-demo --env-file .env.demo -f docker-compose.demo.yml up -d --build
 #
+# Reset every hour (crontab on the host; removes the demo volume, then seeds again):
+#   0 * * * * cd /path/to/astralsync && docker compose -p astralsync-demo --env-file .env.demo -f docker-compose.demo.yml down -v && docker compose -p astralsync-demo --env-file .env.demo -f docker-compose.demo.yml up -d
+#
 # Nginx Proxy Manager: forward to `astralsync-demo` port `8095`.
 
 services:
@@ -25,6 +28,9 @@ services:
       ASTRALSYNC_PUBLIC_URL: ${ASTRALSYNC_PUBLIC_URL:-http://localhost:8095}
       ASTRALSYNC_TRUST_PROXY: ${ASTRALSYNC_TRUST_PROXY:-true}
       ASTRALSYNC_LOG_LEVEL: ${ASTRALSYNC_LOG_LEVEL:-info}
+      # Shows the demo email and password on the sign-in page (R16.11). Demo only.
+      ASTRALSYNC_DEMO_LOGIN: "true"
+      ASTRALSYNC_DEMO_RESET_MINUTES: ${ASTRALSYNC_DEMO_RESET_MINUTES:-60}
     volumes:
       - astralsync-demo-data:/data
     networks:

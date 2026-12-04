@@ -521,3 +521,9 @@ Order matters; each task is checked only when code and verification exist.
 - [x] **MO7** One sliding highlight on every single-choice control: browser and scope chips, `SegmentedControl` (theme, history retention) on web and phone, the web theme choice, extension Sync direction (R21.8). Tests: `SegmentedControl.styles.test.ts`, `scripts/e2e-motion.mjs`, `scripts/e2e-extension-sync.mjs`.
 - [x] **MO8** Rows reveal one by one after a chip press and on a phone tab switch (R21.9). Tests: `listMotion.test.ts`, `scripts/e2e-motion.mjs` 33/33.
 - Not done: a search field that expands on focus; WebKit and a real phone; screen recordings (skipped at the owner's request).
+
+## Public demo login (R16.11, 2026-12-04)
+
+- [x] **DL1** `ASTRALSYNC_DEMO_LOGIN` and `ASTRALSYNC_DEMO_RESET_MINUTES` in config; `GET /api/auth/demo` answers only when on, `me.demo` follows it, a startup warning, the password never logged (`TestDemoLoginIsHiddenByDefault`, `TestDemoLoginShowsTheOwnerAccountWhenOn`).
+- [x] **DL2** Sign-in page: a Demo account panel with email, password, the reset note and **Use demo account** (`LoginPage.test.tsx`).
+- [x] **DL3** `docker-compose.demo.yml` with its own container, volume and `.env.demo`; an hourly cron reset on the host; README and `docs/api.md`.

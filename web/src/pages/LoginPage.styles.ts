@@ -37,6 +37,20 @@ export const title = cva("m-0 text-[20px]/[28px] web:text-title font-semibold tr
 
 export const description = cva("m-0 text-ui text-text-secondary pwa:text-[15px]/[22px]");
 
+/** The public demo account (R16.11): a quiet panel inside the card, above the fields. */
+export const demo = cva("m-0 grid gap-3 rounded-sm border border-solid border-border bg-surface p-4");
+
+export const demoTitle = cva("m-0 text-ui font-medium web:font-medium");
+
+export const demoAccount = cva("m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1");
+
+export const demoLabel = cva("m-0 text-ui text-text-secondary");
+
+/** Values stay selectable and in Geist Mono, like codes elsewhere. */
+export const demoValue = cva("m-0 min-w-0 break-all font-mono text-ui text-text select-text");
+
+export const demoNote = cva("m-0 text-ui-sm text-text-muted");
+
 export const form = cva("grid gap-5");
 
 export const fields = cva("grid gap-4");

@@ -375,6 +375,7 @@ Acceptance criteria use EARS-style phrasing (`WHEN`, `IF`, `WHILE`, `THE SYSTEM 
 8. **R16.8** THE PROJECT SHALL document how Kiro specs, steering, hooks, and task execution shaped the implementation.
 9. **R16.9** THE PROJECT SHALL identify the submission category as **Frankenstein** and SHALL not claim bonus prizes without meeting their separate requirements.
 10. **R16.10** THE PROJECT SHALL be newly created during the Kiroween 2026 submission period, SHALL disclose any pre-existing code or third-party work, and SHALL confirm authorization to use any third-party API or SDK.
+11. **R16.11** WHEN `ASTRALSYNC_DEMO_LOGIN` is true, THE SYSTEM SHALL show the owner email and password on the sign-in page with a button that fills them in, and SHALL say how often the demo vault is reset when `ASTRALSYNC_DEMO_RESET_MINUTES` is set. It is off by default; with it off, `GET /api/auth/demo` SHALL answer `404` and the page SHALL show nothing. The demo SHALL use its own credentials, container and volume, never a personal vault (owner decision 2026-12-04).
 
 ## Requirement Traceability Summary
 

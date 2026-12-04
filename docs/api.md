@@ -78,6 +78,20 @@ rate_limited` with `Retry-After`, even for the right code.
 { "owner": { "id": "...", "name": "Owner", "email": "you@example.com" }, "csrfToken": "csrf_...", "demo": false }
 ```
 
+`demo` is true when the server runs as a public demo (`ASTRALSYNC_DEMO_LOGIN`).
+
+### `GET /api/auth/demo`
+
+No authentication. Only on a public demo server (`ASTRALSYNC_DEMO_LOGIN=true`, R16.11):
+
+```json
+{ "email": "demo@example.com", "password": "demo1234", "resetMinutes": 60 }
+```
+
+`resetMinutes` comes from `ASTRALSYNC_DEMO_RESET_MINUTES` (0 when unset). The answer is
+`Cache-Control: no-store`. Everywhere else the route answers `404 not_found`, and the sign-in
+page shows no demo account.
+
 ### `POST /api/auth/logout`
 
 Deletes the session row and clears the cookie. `204`. It needs no CSRF token and

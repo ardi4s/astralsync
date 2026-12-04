@@ -572,7 +572,8 @@ All app routes are canonical under `/api`; the same handlers are registered unde
 `/v1` for the original contract. The current, complete list of delivered
 routes is the API table in `README.md`, detailed in `docs/api.md`. In short:
 
-- Public: `/healthz`, `/readyz`, `POST /api/auth/login`, `POST /api/devices/pair`.
+- Public: `/healthz`, `/readyz`, `POST /api/auth/login`, `POST /api/devices/pair`, and
+  `GET /api/auth/demo` (the demo account, only when `ASTRALSYNC_DEMO_LOGIN` is on; `404` otherwise, R16.11).
 - Web only: `/api/auth/me`, `/api/devices` (list, pairing code, revoke).
   `/api/auth/logout` needs no session or CSRF; it clears the cookie if present.
 - Session or device: overview; bookmarks (list, get, create, edit, delete, bulk

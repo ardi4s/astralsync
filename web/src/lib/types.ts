@@ -142,6 +142,14 @@ export type MeResponse = {
   demo: boolean;
 };
 
+/** The public demo account, shown on the sign-in page only when the server enables it (R16.11). */
+export type DemoLogin = {
+  email: string;
+  password: string;
+  /** How often the demo vault is reset; 0 when the server does not say. */
+  resetMinutes: number;
+};
+
 export type CreateBookmarkInput = {
   url: string;
   title?: string;

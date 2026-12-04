@@ -220,6 +220,29 @@ docker compose up --build
 The database lives in the `astralsync-data` volume. The container serves the
 PWA and API on port `8080`.
 
+### Public demo
+
+`docker-compose.demo.yml` runs a separate demo vault: its own container
+(`astralsync-demo`), volume and credentials (`.env.demo`, git-ignored; see
+`.env.demo.example`), on `127.0.0.1:8095` behind a reverse proxy. It sets
+`ASTRALSYNC_DEMO_LOGIN=true`, so the sign-in page shows the demo email and
+password with a **Use demo account** button, and `ASTRALSYNC_DEMO_RESET_MINUTES=60`
+so the page says the vault is reset every hour. Never turn `ASTRALSYNC_DEMO_LOGIN`
+on for a vault with your own data: it shows the owner password to anyone.
+
+The reset runs outside the server, from cron on the host: it removes the demo
+volume and starts the container again, which seeds the demo data.
+
+```bash
+docker compose -p astralsync-demo --env-file .env.demo -f docker-compose.demo.yml up -d --build
+# crontab: reset at the top of every hour
+0 * * * * cd /path/to/astralsync && docker compose -p astralsync-demo --env-file .env.demo -f docker-compose.demo.yml down -v && docker compose -p astralsync-demo --env-file .env.demo -f docker-compose.demo.yml up -d
+```
+
+The hosted web app (`vercel.json`) builds only `web/` and forwards `/api` and
+`/v1` through `api/backend.js` to the server in the `BACKEND_URL` environment
+variable, set in the Vercel project, not in the repository.
+
 ### Logs
 
 The server writes one line per API request to stdout (`docker logs -f <container>`):
@@ -352,6 +375,7 @@ original spec contract. Key endpoints:
 |---|---|---|---|
 | `POST` | `/api/auth/login` | email + password | Exchange for session + CSRF |
 | `GET` | `/api/auth/me` | cookie | Owner and CSRF token |
+| `GET` | `/api/auth/demo` | none | The demo account, only when `ASTRALSYNC_DEMO_LOGIN=true`; `404` otherwise |
 | `GET` | `/api/overview` | cookie/device | Counts and recent activity |
 | `GET`/`POST` | `/api/bookmarks` | cookie+CSRF/device | List/search/sort/filter by `tag`, or create (with tags) |
 | `GET` | `/api/tags` | cookie/device | Tags with bookmark counts |

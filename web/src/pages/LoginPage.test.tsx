@@ -1,26 +1,37 @@
 // @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../lib/api";
+import type { DemoLogin } from "../lib/types";
 import { installMatchMedia } from "../test-utils/matchMedia";
-import { LoginPage, safeNext, signInProblem } from "./LoginPage";
+import { LoginPage, demoResetNote, safeNext, signInProblem } from "./LoginPage";
 
 const login = vi.fn();
 vi.mock("../lib/auth", () => ({ useAuth: () => ({ me: null, loading: false, login }) }));
+const getDemoLogin = vi.fn<() => Promise<DemoLogin | null>>();
+vi.mock("../lib/api", async (original) => ({ ...(await original<typeof import("../lib/api")>()), getDemoLogin: () => getDemoLogin() }));
 
 beforeAll(installMatchMedia);
-beforeEach(() => login.mockReset());
+beforeEach(() => {
+  login.mockReset();
+  getDemoLogin.mockReset();
+  getDemoLogin.mockResolvedValue(null);
+});
 afterEach(cleanup);
 
 function renderAt(path = "/login") {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="*" element={<p>Signed in page</p>} />
-      </Routes>
-    </MemoryRouter>,
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="*" element={<p>Signed in page</p>} />
+        </Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
@@ -79,6 +90,28 @@ describe("LoginPage", () => {
     expect(screen.getByRole("button", { name: "Hide password" }).getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("shows no demo account on an ordinary server", async () => {
+    renderAt();
+    await waitFor(() => expect(getDemoLogin).toHaveBeenCalled());
+    expect(screen.queryByRole("heading", { name: "Demo account" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Use demo account" })).toBeNull();
+  });
+
+  it("shows the demo account when the server offers one, and fills the form with it", async () => {
+    getDemoLogin.mockResolvedValue({ email: "demo@example.com", password: "demo1234", resetMinutes: 60 });
+    login.mockResolvedValue(undefined);
+    renderAt();
+    await screen.findByRole("heading", { name: "Demo account" });
+    expect(screen.getByText("demo@example.com")).toBeTruthy();
+    expect(screen.getByText("demo1234")).toBeTruthy();
+    expect(screen.getByText("Anything you change is reset every hour.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Use demo account" }));
+    expect(email().value).toBe("demo@example.com");
+    expect(password().value).toBe("demo1234");
+    submit();
+    await waitFor(() => expect(login).toHaveBeenCalledWith("demo@example.com", "demo1234"));
+  });
+
   it("warns when Caps Lock is on", () => {
     renderAt();
     fireEvent.keyDown(password(), { key: "A", modifierCapsLock: true } as never);
@@ -95,6 +128,15 @@ describe("signInProblem", () => {
   it("says when the server cannot be reached or fails", () => {
     expect(signInProblem(new TypeError("Failed to fetch")).message).toMatch(/reach the server/);
     expect(signInProblem(new ApiError(500, "internal", "boom")).message).toMatch(/could not sign you in/);
+  });
+});
+
+describe("demoResetNote", () => {
+  it("says how often the demo is reset, and nothing when the server does not say", () => {
+    expect(demoResetNote(60)).toBe("Anything you change is reset every hour.");
+    expect(demoResetNote(120)).toBe("Anything you change is reset every 2 hours.");
+    expect(demoResetNote(30)).toBe("Anything you change is reset every 30 minutes.");
+    expect(demoResetNote(0)).toBeNull();
   });
 });
 

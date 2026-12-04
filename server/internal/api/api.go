@@ -120,6 +120,7 @@ func (s *Server) register(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc("POST "+prefix+"/auth/login", s.login)
 	mux.HandleFunc("POST "+prefix+"/auth/logout", s.logout)
 	mux.HandleFunc("GET "+prefix+"/auth/me", s.me)
+	mux.HandleFunc("GET "+prefix+"/auth/demo", s.demoLogin)
 
 	mux.HandleFunc("GET "+prefix+"/overview", s.overview)
 	mux.HandleFunc("GET "+prefix+"/bookmarks", s.listBookmarks)
@@ -314,7 +315,22 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, meResponse{
 		Owner:     session.Owner,
 		CSRFToken: session.CSRFToken,
-		Demo:      false,
+		Demo:      s.cfg.DemoLogin,
+	})
+}
+
+// demoLogin tells the sign-in page the demo account (R16.11). It answers only
+// when ASTRALSYNC_DEMO_LOGIN is on; otherwise the route does not exist.
+func (s *Server) demoLogin(w http.ResponseWriter, r *http.Request) {
+	if !s.cfg.DemoLogin {
+		s.notFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	writeJSON(w, http.StatusOK, map[string]any{
+		"email":        strings.ToLower(strings.TrimSpace(s.cfg.OwnerEmail)),
+		"password":     s.cfg.OwnerPassword,
+		"resetMinutes": s.cfg.DemoResetMinutes,
 	})
 }
 
@@ -334,7 +350,7 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, meResponse{
 		Owner:     principal.Owner,
 		CSRFToken: principal.Session.CSRFToken,
-		Demo:      false,
+		Demo:      s.cfg.DemoLogin,
 	})
 }
 

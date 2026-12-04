@@ -26,6 +26,12 @@ type Config struct {
 	CORSOrigins          []string
 	// ImportMaxMB caps an uploaded import file (R19.12). Zero means 10.
 	ImportMaxMB int
+	// DemoLogin shows the owner email and password on the sign-in page (R16.11).
+	// Only for a public demo vault; off by default.
+	DemoLogin bool
+	// DemoResetMinutes is how often the demo vault is reset, shown on the sign-in
+	// page. Zero says nothing. The reset itself runs outside the server.
+	DemoResetMinutes int
 }
 
 func Load() (Config, error) {
@@ -41,6 +47,8 @@ func Load() (Config, error) {
 		TabTTL:               time.Duration(getint("ASTRALSYNC_TAB_TTL_SECONDS", 120)) * time.Second,
 		WebDist:              getenv("ASTRALSYNC_WEB_DIST", "../web/dist"),
 		ImportMaxMB:          getint("ASTRALSYNC_IMPORT_MAX_MB", 10),
+		DemoLogin:            getbool("ASTRALSYNC_DEMO_LOGIN", false),
+		DemoResetMinutes:     getint("ASTRALSYNC_DEMO_RESET_MINUTES", 0),
 		CORSOrigins:          split(getenv("ASTRALSYNC_CORS_ORIGINS", "http://localhost:4321,http://localhost:5173")),
 	}
 
@@ -68,6 +76,9 @@ func Load() (Config, error) {
 	}
 	if cfg.ImportMaxMB < 1 || cfg.ImportMaxMB > 200 {
 		return Config{}, fmt.Errorf("ASTRALSYNC_IMPORT_MAX_MB must be between 1 and 200")
+	}
+	if cfg.DemoResetMinutes < 0 || cfg.DemoResetMinutes > 1440 {
+		return Config{}, fmt.Errorf("ASTRALSYNC_DEMO_RESET_MINUTES must be between 0 and 1440")
 	}
 	if cfg.TabTTL < 30*time.Second {
 		return Config{}, fmt.Errorf("ASTRALSYNC_TAB_TTL_SECONDS must be at least 30")
