@@ -1,0 +1,8 @@
+{
+  "installCommand": "bun install --frozen-lockfile --ignore-scripts",
+  "buildCommand": "cd packages/design-tokens && bun run build && cd ../../web && bun run build",
+  "outputDirectory": "web/dist",
+  "rewrites": [
+    { "source": "/((?!assets/|icons/|sw\\.js|manifest\\.webmanifest|offline\\.html).*)", "destination": "/index.html" }
+  ]
+}
