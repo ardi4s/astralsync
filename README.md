@@ -214,7 +214,17 @@ server once and keep Vite's HMR.
 cp .env.example .env
 # set ASTRALSYNC_OWNER_EMAIL, ASTRALSYNC_OWNER_PASSWORD and ASTRALSYNC_PUBLIC_URL
 
-docker compose up --build
+docker compose pull        # prebuilt image: ghcr.io/ardi4s/astralsync:latest
+docker compose up -d
+# or build from this checkout instead: docker compose up -d --build
+```
+
+The image is published by `.github/workflows/image.yml` on every push to `main`
+(`latest` and the commit SHA, for linux/amd64 and linux/arm64). Without Compose:
+
+```bash
+docker run -d --name astralsync -p 8080:8080 --env-file .env \
+  -v astralsync-data:/data ghcr.io/ardi4s/astralsync:latest
 ```
 
 The database lives in the `astralsync-data` volume. The container serves the

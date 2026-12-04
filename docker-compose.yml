@@ -1,8 +1,12 @@
 services:
   astralsync:
+    # Prebuilt image from GitHub Container Registry (amd64 and arm64):
+    #   docker compose pull && docker compose up -d
+    # Or build it from this checkout instead:
+    #   docker compose up -d --build
+    image: ghcr.io/ardi4s/astralsync:latest
     build:
       context: .
-    image: astralsync:local
     restart: unless-stopped
     ports:
       - "8080:8080"
