@@ -82,7 +82,7 @@ Bearer keys now take precedence over cookies, and an invalid bearer does not
 fall back to a valid cookie. `TestPairingProducesBearerAccess` covers both
 cases.
 
-Screenshots (re-captured 2026-12-04 from the demo build with the new logo: desktop 1440px light and
+Screenshots (kept locally, not in the repository; re-captured 2026-12-04 from the demo build with the new logo: desktop 1440px light and
 dark, phone 390px at 2x, the extension popup and Options in Chromium 1228):
 
 - `docs/screenshots/overview.png`

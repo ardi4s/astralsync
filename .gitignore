@@ -45,3 +45,7 @@ docs/screenshots/dev/
 
 # Local dev stack for this host only
 docker-compose.dev.yml
+
+# Screenshots: only the README showcase images are in the repository
+docs/screenshots/*
+!docs/screenshots/showcase-*.jpg
