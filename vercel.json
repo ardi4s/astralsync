@@ -3,8 +3,8 @@
   "buildCommand": "cd packages/design-tokens && bun run build && cd ../../web && bun run build",
   "outputDirectory": "web/dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://backend.example.com/api/:path*" },
-    { "source": "/v1/:path*", "destination": "https://backend.example.com/v1/:path*" },
-    { "source": "/((?!assets/|icons/|sw\\.js|manifest\\.webmanifest|offline\\.html).*)", "destination": "/index.html" }
+    { "source": "/api/:path*", "destination": "/api/backend?path=api/:path*" },
+    { "source": "/v1/:path*", "destination": "/api/backend?path=v1/:path*" },
+    { "source": "/((?!api/|assets/|icons/|sw\\.js|manifest\\.webmanifest|offline\\.html).*)", "destination": "/index.html" }
   ]
 }
