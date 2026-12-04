@@ -45,9 +45,11 @@ services:
       start_period: 10s
       retries: 3
 
+# The reverse proxy's Docker network, so the proxy can reach `astralsync-demo:8095`.
 networks:
   proxy:
     external: true
+    name: ${ASTRALSYNC_PROXY_NETWORK:?set ASTRALSYNC_PROXY_NETWORK to your reverse proxy's Docker network}
 
 volumes:
   astralsync-demo-data:

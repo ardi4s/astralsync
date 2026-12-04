@@ -656,7 +656,7 @@ Chromium 1228 (headless, aarch64), throwaway vault with two paired browsers, por
 - A chip press on History at 390px takes about 390 to 470 ms to paint the new selection, both
   before and after this change (it re-renders about 500 rows); the reveal adds no measurement.
 - Deployed to `astralsync-dev` at commit bd4f62b (bundle `index-DEh5isTa.js`, the same on
-  https://demo.example.com): `e2e-motion` 33/33 against the live URL, chip checks included.
+  the deployed demo): `e2e-motion` 33/33 against the live URL, chip checks included.
   Backup taken with the container stopped; `integrity_check` ok, 84 bookmarks.
 
 ### Phone navigation bar: higher bar title, longer scroll edge (2026-11-29)
