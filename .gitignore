@@ -42,3 +42,6 @@ SUBMISSION.md
 docs/video-script.md
 docs/plans/
 docs/screenshots/dev/
+
+# Local dev stack for this host only
+docker-compose.dev.yml
