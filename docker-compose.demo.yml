@@ -5,7 +5,7 @@
 #   cp .env.demo.example .env.demo   # then edit it
 #   docker compose -p astralsync-demo --env-file .env.demo -f docker-compose.demo.yml up -d --build
 #
-# Nginx Proxy Manager: forward to `astralsync-demo` port `8080`.
+# Nginx Proxy Manager: forward to `astralsync-demo` port `8095`.
 
 services:
   astralsync:
@@ -15,9 +15,9 @@ services:
     container_name: astralsync-demo
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8095:8080"
+      - "127.0.0.1:8095:8095"
     environment:
-      ASTRALSYNC_ADDR: ":8080"
+      ASTRALSYNC_ADDR: ":8095"
       ASTRALSYNC_DB_PATH: /data/astralsync.db
       ASTRALSYNC_WEB_DIST: /app/web/dist
       ASTRALSYNC_OWNER_EMAIL: ${ASTRALSYNC_OWNER_EMAIL:?set ASTRALSYNC_OWNER_EMAIL}
@@ -30,7 +30,7 @@ services:
     networks:
       - proxy
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8095/healthz"]
       interval: 30s
       timeout: 3s
       start_period: 10s
