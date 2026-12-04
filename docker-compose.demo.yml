@@ -27,6 +27,9 @@ services:
       ASTRALSYNC_OWNER_PASSWORD: ${ASTRALSYNC_OWNER_PASSWORD:?set ASTRALSYNC_OWNER_PASSWORD}
       ASTRALSYNC_PUBLIC_URL: ${ASTRALSYNC_PUBLIC_URL:-http://localhost:8095}
       ASTRALSYNC_TRUST_PROXY: ${ASTRALSYNC_TRUST_PROXY:-true}
+      # The hosted web app's origin (for example https://astralsync.vercel.app), when the
+      # browser reaches this server through a proxy on another domain.
+      ASTRALSYNC_CORS_ORIGINS: ${ASTRALSYNC_CORS_ORIGINS:-}
       ASTRALSYNC_LOG_LEVEL: ${ASTRALSYNC_LOG_LEVEL:-info}
       # Shows the demo email and password on the sign-in page (R16.11). Demo only.
       ASTRALSYNC_DEMO_LOGIN: "true"
