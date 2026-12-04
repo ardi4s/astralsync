@@ -7,15 +7,15 @@ AstralSync is a Kiroween 2026 **Frankenstein** entry: a Go + SQLite server, a
 React PWA, and a WXT browser extension stitched into one small system you run
 yourself. No cloud account, no telemetry, no page content.
 
-![Overview](docs/screenshots/overview.png)
+![AstralSync on the web: Overview with counts, the Stash and tags](docs/screenshots/showcase-web-overview.jpg)
 
 On a phone (≤960px) the installed app has its own layout:
 
-<p>
-  <img src="docs/screenshots/phone-home.png" width="240" alt="Home on a phone: Overview, sync status, stat row, Stash covers and glass folders">
-  <img src="docs/screenshots/phone-library.png" width="240" alt="Library on a phone: a folder list with the Stash first">
-  <img src="docs/screenshots/phone-detail.png" width="240" alt="Bookmark detail on a phone: cover, title, address, folder and tags, Open, Edit, Delete">
-</p>
+![AstralSync installed on phones: Overview, folders and From other browsers, a Library folder, and History by day](docs/screenshots/showcase-phone.jpg)
+
+The Library in grid view, with covers fetched and served by your own server:
+
+![AstralSync Library in grid view with 5 columns](docs/screenshots/showcase-web-bookmarks.jpg)
 
 ## What works
 
